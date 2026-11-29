@@ -20,9 +20,23 @@ struct AnimalArticleView: View {
     @State private var showPhoto = false
     /// The end-of-article unlock card is on screen, so the floating unlock button steps aside.
     @State private var unlockCardVisible = false
-    @State private var confirmUnlock = false
+    /// First tap on "Unlock it now" arms it; a second tap within a few seconds unlocks.
+    @State private var unlockArmed = false
     /// A length or weight tapped in the facts: shown against something familiar.
     @State private var comparison: SizeComparison?
+
+    /// Tap twice to unlock early: the first tap asks for the second.
+    private func tapUnlock() {
+        if unlockArmed {
+            unlockArmed = false
+            Haptics.success()
+            withAnimation(.smooth) { _ = store.unlockReservedNow() }
+            Task { await Reminders.reschedule(store) }
+        } else {
+            Haptics.tap()
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { unlockArmed = true }
+        }
+    }
 
     /// On Today, once this animal's quiz is passed and the reader chose to wait: the next animal.
     private var waitingNext: Animal? {
@@ -64,7 +78,7 @@ struct AnimalArticleView: View {
             if mode == .today, let onStartQuiz, store.canUnlockAnywhere, !unlockCardVisible {
                 Group {
                     if let next = waitingNext {
-                        TomorrowPill(animal: next) { confirmUnlock = true }
+                        TomorrowPill(animal: next, armed: unlockArmed, tap: tapUnlock)
                     } else {
                         UnlockPill(action: onStartQuiz)
                     }
@@ -76,14 +90,11 @@ struct AnimalArticleView: View {
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: unlockCardVisible)
         .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }
-        .confirmationDialog("Unlock your next animal now?", isPresented: $confirmUnlock, titleVisibility: .visible) {
-            Button("Unlock now") {
-                withAnimation(.smooth) { _ = store.unlockReservedNow() }
-                Task { await Reminders.reschedule(store) }
-            }
-            Button("Wait for tomorrow", role: .cancel) {}
-        } message: {
-            Text("It's due tomorrow. Unlock it now and tomorrow still brings another.")
+        .task(id: unlockArmed) {
+            // An armed button quietly resets if the second tap doesn't come.
+            guard unlockArmed else { return }
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation(.smooth) { unlockArmed = false }
         }
         .task(id: animal.id) {
             // A passed quiz from an earlier visit: make sure tomorrow's animal is chosen.
@@ -368,7 +379,7 @@ struct AnimalArticleView: View {
             if mode == .today, let onStartQuiz {
                 Group {
                     if let next = waitingNext {
-                        TomorrowCard(animal: next) { confirmUnlock = true }
+                        TomorrowCard(animal: next, armed: unlockArmed, tap: tapUnlock)
                     } else {
                         UnlockCard(animal: animal, start: onStartQuiz)
                     }
@@ -809,7 +820,8 @@ struct HiddenAnimalTile: View {
 /// option to unlock it early.
 private struct TomorrowCard: View {
     let animal: Animal
-    let unlockNow: () -> Void
+    let armed: Bool
+    let tap: () -> Void
 
     var body: some View {
         VStack(spacing: 18) {
@@ -818,16 +830,20 @@ private struct TomorrowCard: View {
                 Text("Quiz passed")
                     .font(FaunaFont.display(26))
                     .foregroundStyle(.white)
-                Text("Your next animal arrives tomorrow. Can't wait? Unlock it now.")
+                Text("Your next animal arrives tomorrow. Can't wait? Tap twice to unlock it now.")
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.78))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button(action: unlockNow) {
-                Label("Unlock it now", systemImage: "lock.open.fill")
+            Button(action: tap) {
+                Label(armed ? "Tap again to unlock" : "Unlock it now",
+                      systemImage: armed ? "lock.open.fill" : "lock.fill")
+                    .contentTransition(.symbolEffect(.replace))
             }
-            .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
+            .buttonStyle(ProminentPillStyle(tint: armed ? .faunaGold : .faunaMoss))
+            .accessibilityIdentifier("tomorrow.unlock")
+            .accessibilityHint(armed ? "Unlocks your next animal" : "Tap twice to unlock your next animal now")
         }
         .padding(22)
         .frame(maxWidth: .infinity)
@@ -839,21 +855,22 @@ private struct TomorrowCard: View {
 /// Floating bar on Today while the next animal waits for tomorrow.
 private struct TomorrowPill: View {
     let animal: Animal
-    let unlockNow: () -> Void
+    let armed: Bool
+    let tap: () -> Void
 
     var body: some View {
-        Button(action: unlockNow) {
+        Button(action: tap) {
             HStack(spacing: 12) {
                 AnimalPhoto(animal: animal, size: .card)
                     .frame(width: 34, height: 34)
                     .blur(radius: 6, opaque: true)
                     .clipShape(Circle())
-                    .overlay(Image(systemName: "lock.fill").font(.system(size: 12, weight: .bold)))
+                    .overlay(Image(systemName: armed ? "lock.open.fill" : "lock.fill").font(.system(size: 12, weight: .bold)))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Next animal unlocks tomorrow")
+                    Text(armed ? "Tap again to unlock" : "Next animal unlocks tomorrow")
                         .font(.subheadline.weight(.bold))
-                    Text("Tap to unlock it now")
+                    Text(armed ? "Or wait for tomorrow" : "Tap twice to unlock it now")
                         .font(.caption)
                         .opacity(0.85)
                 }
@@ -862,16 +879,17 @@ private struct TomorrowPill: View {
                     .font(.footnote.weight(.bold))
                     .opacity(0.8)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(armed ? Color.black : .white)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(Color.faunaForest, in: Capsule())
+            .background(armed ? Color.faunaGold : Color.faunaForest, in: Capsule())
             .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
         }
         .buttonStyle(PressableStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Next animal unlocks tomorrow")
-        .accessibilityHint("Unlocks it now, after you confirm")
+        .accessibilityLabel(armed ? "Tap again to unlock" : "Next animal unlocks tomorrow")
+        .accessibilityHint(armed ? "Unlocks your next animal" : "Tap twice to unlock it now")
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("tomorrow.pill")
     }
 }

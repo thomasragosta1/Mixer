@@ -109,17 +109,18 @@ final class FaunaUITests: XCTestCase {
         let waiting = button(app, containing: "Next animal unlocks tomorrow")
         XCTAssertTrue(waiting.waitForExistence(timeout: 10), "the next one waits, blurred")
         XCTAssertFalse(unlockPill(app).exists, "no quiz to take again")
-        waiting.tap()
-        let confirm = app.buttons["Unlock now"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "unlocking early asks first")
-        // Cancel where iOS offers a cancel button (newer iOS shows a popover without one).
-        if app.buttons["Wait for tomorrow"].exists {
-            app.buttons["Wait for tomorrow"].tap()
-            XCTAssertEqual(title(app), before, "cancelling keeps it hidden")
-            waiting.tap()
-        }
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        confirm.tap()
+        let pill = app.buttons["tomorrow.pill"]
+        XCTAssertTrue(pill.waitForExistence(timeout: 5))
+        pill.tap()
+        XCTAssertTrue(button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3), "one tap only asks for a second")
+        XCTAssertEqual(title(app), before, "a single tap doesn't unlock")
+        XCTAssertFalse(app.sheets.firstMatch.exists, "no popup")
+        sleep(4)
+        XCTAssertTrue(waiting.exists, "without a second tap it resets")
+        XCTAssertEqual(title(app), before)
+        pill.tap()
+        XCTAssertTrue(button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3))
+        pill.tap()
         var now = title(app)
         for _ in 0..<20 where now == before || now.isEmpty { usleep(500_000); now = title(app) }
         XCTAssertNotEqual(now, before, "confirming unlocks it")
