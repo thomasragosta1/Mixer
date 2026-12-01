@@ -1,5 +1,11 @@
 # Fauna TestFlight feedback
 
+## 2026-12-01T15:33:41.528Z (build 66, iPhone18_4, iOS 26.6.1)
+
+Special concern should be in the “least concern” green if that’s what it’s being categorized as
+
+![screenshot](ALo2w8aFubgfXIaW4OeimUQ-0.jpg)
+
 ## 2026-12-01T14:43:16.967Z (build 64, iPhone18_4, iOS 26.6.1)
 
 This feels incomplete. How do they navigate with closed eyes ears nostrils
