@@ -1,0 +1,84 @@
+name: Fauna TestFlight feedback
+
+# Downloads the feedback testers sent from TestFlight (screenshot + comment, and any
+# shared crash reports) for Fauna, so it can be read and acted on outside App Store Connect.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/fauna-feedback.yml
+
+jobs:
+  feedback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      FAUNA_BUNDLE_ID: ${{ secrets.FAUNA_BUNDLE_ID }}
+    steps:
+      - name: Fetch feedback
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          mkdir -p feedback
+          python3 - <<'PY'
+          import json, os, re, time, urllib.request, urllib.error, jwt
+          trim = lambda s: re.sub(r"\s", "", s)
+          key = os.environ["ASC_KEY_P8"].replace("\r", "").strip()
+          if key.count("\n") < 2:
+              body = trim(re.sub(r"-----(BEGIN|END) PRIVATE KEY-----", "", key))
+              key = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i+64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n"
+          token = jwt.encode(
+              {"iss": trim(os.environ["ASC_ISSUER_ID"]), "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"},
+              key, algorithm="ES256", headers={"kid": trim(os.environ["ASC_KEY_ID"]), "typ": "JWT"})
+
+          def get(path):
+              url = path if path.startswith("http") else "https://api.appstoreconnect.apple.com" + path
+              req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+              try:
+                  return json.load(urllib.request.urlopen(req))
+              except urllib.error.HTTPError as e:
+                  print(f"{path} -> HTTP {e.code}: {e.read().decode()[:800]}")
+                  return None
+
+          bundle = trim(os.environ["FAUNA_BUNDLE_ID"])
+          app_id = get(f"/v1/apps?filter[bundleId]={bundle}")["data"][0]["id"]
+
+          def all_pages(path):
+              out, page = [], get(path)
+              while page:
+                  out += page.get("data", [])
+                  nxt = page.get("links", {}).get("next")
+                  page = get(nxt) if nxt else None
+              return out
+
+          items = []
+          for s in all_pages(f"/v1/apps/{app_id}/betaFeedbackScreenshotSubmissions?limit=50&sort=-createdDate&include=build"):
+              a = s["attributes"]
+              shots = []
+              for i, shot in enumerate(a.get("screenshots") or []):
+                  name = f"{s['id']}-{i}.png"
+                  try:
+                      urllib.request.urlretrieve(shot["url"], f"feedback/{name}")
+                      shots.append(name)
+                  except Exception as e:
+                      print("screenshot download failed:", e)
+              items.append({"kind": "screenshot", "id": s["id"], "date": a.get("createdDate"), "comment": a.get("comment"),
+                            "device": a.get("deviceModel"), "os": a.get("osVersion"), "screenshots": shots})
+          for s in all_pages(f"/v1/apps/{app_id}/betaFeedbackCrashSubmissions?limit=50&sort=-createdDate"):
+              a = s["attributes"]
+              log = get(f"/v1/betaFeedbackCrashSubmissions/{s['id']}/crashLog")
+              text = ((log or {}).get("data") or {}).get("attributes", {}).get("logText") or ""
+              open(f"feedback/crash-{s['id']}.txt", "w").write(text)
+              items.append({"kind": "crash", "id": s["id"], "date": a.get("createdDate"), "comment": a.get("comment"),
+                            "device": a.get("deviceModel"), "os": a.get("osVersion"), "log": f"crash-{s['id']}.txt"})
+          json.dump(items, open("feedback/feedback.json", "w"), indent=1)
+          print(f"{len(items)} feedback items")
+          for it in items:
+              print("-", it["date"], it["kind"], repr(it["comment"]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fauna-feedback
+          path: feedback/
