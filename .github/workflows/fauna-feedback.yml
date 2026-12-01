@@ -17,6 +17,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       FAUNA_BUNDLE_ID: ${{ secrets.FAUNA_BUNDLE_ID }}
+      BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
     steps:
       - name: Fetch feedback
         run: |
@@ -42,7 +43,11 @@ jobs:
                   print(f"{path} -> HTTP {e.code}: {e.read().decode()[:800]}")
                   return None
 
-          bundle = trim(os.environ["FAUNA_BUNDLE_ID"])
+          # Same rule as the build workflow: FAUNA_BUNDLE_ID, else BUNDLE_ID with ".fauna" in place of its last part.
+          bundle = trim(os.environ.get("FAUNA_BUNDLE_ID") or "")
+          if not bundle:
+              base = trim(os.environ["BUNDLE_ID"])
+              bundle = base.rsplit(".", 1)[0] + ".fauna" if "." in base else base + ".fauna"
           app_id = get(f"/v1/apps?filter[bundleId]={bundle}")["data"][0]["id"]
 
           def all_pages(path):
