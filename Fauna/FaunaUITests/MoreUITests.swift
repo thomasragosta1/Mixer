@@ -272,6 +272,14 @@ final class MoreUITests: XCTestCase {
         edgeTap(open: "Luna Moth", neighbour: "Jaguar", dx: 0.05)
     }
 
+    // MARK: Red List
+
+    func testTheScaleSpellsOutTheCategory() {
+        let app = launch(["-FaunaDemo"])
+        let name = app.staticTexts["Endangered"]
+        XCTAssertTrue(scroll(app, to: name, maxSwipes: 40), "the red panda's category is written out beside the scale")
+    }
+
     // MARK: Size comparisons
 
     func testTappingWeightComparesItWithSomethingFamiliar() {

@@ -359,7 +359,7 @@ struct AnimalArticleView: View {
                     ConservationScale(status: animal.status)
                         .padding(16)
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    Paragraph(store.measured(animal.outlook), highlightsStatuses: true)
+                    Paragraph(store.measured(animal.outlook))
                 }
             }
 
@@ -427,12 +427,7 @@ struct AnimalArticleView: View {
 
 private struct Paragraph: View {
     let text: String
-    /// Colour Red List categories ("Near Threatened") to match the status scale above them.
-    var highlightsStatuses = false
-    init(_ text: String, highlightsStatuses: Bool = false) {
-        self.text = text
-        self.highlightsStatuses = highlightsStatuses
-    }
+    init(_ text: String) { self.text = text }
     /// Content separates paragraphs with a blank line.
     private var paragraphs: [String] {
         text.components(separatedBy: "\n\n").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
@@ -441,47 +436,13 @@ private struct Paragraph: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                Text(highlightsStatuses ? StatusText.attributed(paragraph) : AttributedString(paragraph))
+                Text(paragraph)
                     .font(FaunaFont.body)
                     .lineSpacing(5)
                     .foregroundStyle(Color.primary.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-}
-
-/// Finds Red List categories in text and colours them like the status scale.
-enum StatusText {
-    /// Every mention of a category, as (range in the text, status). Title Case always counts
-    /// ("listed as Near Threatened"); lower case only right after "as" ("classed as endangered"),
-    /// so ordinary words like "vulnerable to disease" are left alone. Extinct is skipped, since
-    /// "went extinct" isn't a listing.
-    static func matches(in text: String) -> [(Range<String.Index>, ConservationStatus)] {
-        let statuses = ConservationStatus.allCases.filter { $0 != .EX }.sorted { $0.title.count > $1.title.count }
-        var found: [(Range<String.Index>, ConservationStatus)] = []
-        for status in statuses {
-            let title = NSRegularExpression.escapedPattern(for: status.title)
-            let lower = NSRegularExpression.escapedPattern(for: status.title.lowercased())
-            guard let re = try? NSRegularExpression(pattern: "\\b\(title)\\b|(?<=\\bas )\(lower)\\b") else { continue }
-            for m in re.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-                guard let r = Range(m.range, in: text) else { continue }
-                if found.contains(where: { $0.0.overlaps(r) }) { continue }
-                found.append((r, status))
-            }
-        }
-        return found.sorted { $0.0.lowerBound < $1.0.lowerBound }
-    }
-
-    static func attributed(_ text: String) -> AttributedString {
-        var out = AttributedString(text)
-        for (range, status) in matches(in: text) {
-            guard let lo = AttributedString.Index(range.lowerBound, within: out),
-                  let hi = AttributedString.Index(range.upperBound, within: out) else { continue }
-            out[lo..<hi].foregroundColor = status.color
-            out[lo..<hi].font = FaunaFont.body.weight(.semibold)
-        }
-        return out
     }
 }
 
