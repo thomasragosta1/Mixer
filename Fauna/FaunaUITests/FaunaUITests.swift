@@ -108,10 +108,11 @@ final class FaunaUITests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         save.tap()
         XCTAssertEqual(title(app), before, "today's animal stays")
-        let unlock = app.buttons["tomorrow.unlock"]
-        XCTAssertTrue(unlock.waitForExistence(timeout: 10), "the next one waits, blurred, at the end")
+        XCTAssertTrue(app.buttons["tomorrow.unlock"].waitForExistence(timeout: 10), "the next one waits, blurred, at the end")
         XCTAssertFalse(unlockPill(app).exists, "no quiz to take again")
-        XCTAssertTrue(scroll(app, to: unlock, maxSwipes: 40))
+        // Once the quiz is passed, the waiting animal floats over the article.
+        let unlock = app.buttons["tomorrow.pill"]
+        XCTAssertTrue(unlock.waitForExistence(timeout: 5), "the unlocks-tomorrow bar floats")
         unlock.tap()
         XCTAssertTrue(button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3), "one tap only asks for a second")
         XCTAssertEqual(title(app), before, "a single tap doesn't unlock")

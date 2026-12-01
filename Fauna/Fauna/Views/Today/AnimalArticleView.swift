@@ -70,6 +70,17 @@ struct AnimalArticleView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+        // Once today's quiz is passed, the waiting animal can float: the article has been read.
+        // An overlay, not a safe-area inset, so showing it never moves the page.
+        .overlay(alignment: .bottom) {
+            if let next = waitingNext {
+                TomorrowPill(animal: next, armed: unlockArmed, tap: tapUnlock)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 10)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: waitingNext?.id)
         .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }
         .task(id: unlockArmed) {
             // An armed button quietly resets if the second tap doesn't come.
@@ -373,7 +384,8 @@ struct AnimalArticleView: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 24)
-        .padding(.bottom, 48)
+        // Room for the floating "unlocks tomorrow" bar when it's showing.
+        .padding(.bottom, waitingNext == nil ? 48 : 110)
     }
 
     private var sourceFooter: some View {
@@ -859,3 +871,45 @@ private struct TomorrowCard: View {
     }
 }
 
+/// Floating bar on Today once the quiz is passed and the next animal waits for tomorrow.
+/// Two taps unlock it early, like the button on the card at the end.
+private struct TomorrowPill: View {
+    let animal: Animal
+    let armed: Bool
+    let tap: () -> Void
+
+    var body: some View {
+        Button(action: tap) {
+            HStack(spacing: 12) {
+                AnimalPhoto(animal: animal, size: .card)
+                    .frame(width: 34, height: 34)
+                    .blur(radius: 6, opaque: true)
+                    .clipShape(Circle())
+                    .overlay(Image(systemName: armed ? "lock.open.fill" : "lock.fill").font(.system(size: 12, weight: .bold)))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(armed ? "Tap again to unlock" : "Next animal unlocks tomorrow")
+                        .font(.subheadline.weight(.bold))
+                    Text(armed ? "Or wait for tomorrow" : "Tap twice to unlock it now")
+                        .font(.caption)
+                        .opacity(0.85)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.bold))
+                    .opacity(0.8)
+            }
+            .foregroundStyle(armed ? Color.black : .white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(armed ? Color.faunaGold : Color.faunaForest, in: Capsule())
+            .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(armed ? "Tap again to unlock" : "Next animal unlocks tomorrow")
+        .accessibilityHint(armed ? "Unlocks your next animal" : "Tap twice to unlock it now")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("tomorrow.pill")
+    }
+}
