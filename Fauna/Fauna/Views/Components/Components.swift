@@ -172,18 +172,10 @@ struct ConservationScale: View {
         VStack(alignment: .leading, spacing: 12) {
             if status.scaleIndex != nil {
                 // The full name of this animal's category, so "NT" isn't left to guesswork.
-                HStack(spacing: 8) {
-                    Text(status.rawValue)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(status.color, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                    Text(status.title)
-                        .font(.headline)
-                        .foregroundStyle(status.color)
-                }
-                .accessibilityIdentifier("status.name")
+                Text(status.title)
+                    .font(.headline)
+                    .foregroundStyle(status.color)
+                    .accessibilityIdentifier("status.name")
             }
             HStack(spacing: 4) {
                 ForEach(ConservationStatus.scale, id: \.self) { step in
