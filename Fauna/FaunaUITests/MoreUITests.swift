@@ -19,7 +19,8 @@ final class MoreUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
     }
 
-    private func pill(_ app: XCUIApplication) -> XCUIElement { button(app, "Unlock the next animal") }
+    /// "Take the quiz", at the end of today's article.
+    private func pill(_ app: XCUIApplication) -> XCUIElement { app.buttons["unlock.quiz"] }
 
     @discardableResult
     private func scroll(_ app: XCUIApplication, to element: XCUIElement, maxSwipes: Int = 25) -> Bool {
@@ -50,6 +51,7 @@ final class MoreUITests: XCTestCase {
 
     private func openQuiz(_ app: XCUIApplication) {
         XCTAssertTrue(pill(app).waitForExistence(timeout: 15))
+        XCTAssertTrue(scroll(app, to: pill(app), maxSwipes: 40))
         pill(app).tap()
         XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 10))
     }

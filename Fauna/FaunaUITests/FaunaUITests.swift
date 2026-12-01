@@ -24,8 +24,9 @@ final class FaunaUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
     }
 
+    /// "Take the quiz", at the end of today's article (there's no floating button).
     private func unlockPill(_ app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Unlock the next animal'")).firstMatch
+        app.buttons["unlock.quiz"]
     }
 
     private func tab(_ app: XCUIApplication, _ name: String) {
@@ -54,7 +55,8 @@ final class FaunaUITests: XCTestCase {
 
     private func openQuiz(_ app: XCUIApplication) {
         let pill = unlockPill(app)
-        XCTAssertTrue(pill.waitForExistence(timeout: 15), "no unlock button on Today")
+        XCTAssertTrue(pill.waitForExistence(timeout: 15), "no quiz button on Today")
+        XCTAssertTrue(scroll(app, to: pill, maxSwipes: 40), "the quiz is at the end of the article")
         pill.tap()
         XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 10), "quiz didn't open")
     }
@@ -106,21 +108,20 @@ final class FaunaUITests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         save.tap()
         XCTAssertEqual(title(app), before, "today's animal stays")
-        let waiting = button(app, containing: "Next animal unlocks tomorrow")
-        XCTAssertTrue(waiting.waitForExistence(timeout: 10), "the next one waits, blurred")
+        let unlock = app.buttons["tomorrow.unlock"]
+        XCTAssertTrue(unlock.waitForExistence(timeout: 10), "the next one waits, blurred, at the end")
         XCTAssertFalse(unlockPill(app).exists, "no quiz to take again")
-        let pill = app.buttons["tomorrow.pill"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 5))
-        pill.tap()
+        XCTAssertTrue(scroll(app, to: unlock, maxSwipes: 40))
+        unlock.tap()
         XCTAssertTrue(button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3), "one tap only asks for a second")
         XCTAssertEqual(title(app), before, "a single tap doesn't unlock")
         XCTAssertFalse(app.sheets.firstMatch.exists, "no popup")
         sleep(4)
-        XCTAssertTrue(waiting.exists, "without a second tap it resets")
+        XCTAssertTrue(button(app, containing: "Unlock it now").exists, "without a second tap it resets")
         XCTAssertEqual(title(app), before)
-        pill.tap()
+        unlock.tap()
         XCTAssertTrue(button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3))
-        pill.tap()
+        unlock.tap()
         var now = title(app)
         for _ in 0..<20 where now == before || now.isEmpty { usleep(500_000); now = title(app) }
         XCTAssertNotEqual(now, before, "confirming unlocks it")
@@ -272,9 +273,12 @@ final class FaunaUITests: XCTestCase {
 
     func testUnlockCardAtTheEndOfTheArticle() {
         let app = launch("-FaunaDemo")
-        let card = element(app, containing: "Curious for more?")
-        XCTAssertTrue(scroll(app, to: card))
-        button(app, containing: "Unlock another animal").tap()
+        XCTAssertTrue(app.staticTexts["Red Panda"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Unlock the next animal'")).firstMatch.exists,
+                       "no floating quiz button while reading")
+        let card = element(app, containing: "Ready for your quiz?")
+        XCTAssertTrue(scroll(app, to: card, maxSwipes: 40))
+        button(app, containing: "Take the quiz").tap()
         XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 10))
     }
 

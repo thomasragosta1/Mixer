@@ -128,3 +128,20 @@ final class SilhouetteTests: XCTestCase {
         }
     }
 }
+
+final class StatusTextTests: XCTestCase {
+    private func found(_ text: String) -> [ConservationStatus] { StatusText.matches(in: text).map(\.1) }
+
+    func testFindsListingsInTheirScaleColour() {
+        XCTAssertEqual(found("It is listed as Near Threatened by the IUCN."), [.NT])
+        XCTAssertEqual(found("Listed as Critically Endangered in 2008, later Endangered."), [.CR, .EN])
+        XCTAssertEqual(found("It is classed as endangered in Canada."), [.EN])
+        XCTAssertEqual(found("Least Concern overall, but Vulnerable in Europe."), [.LC, .VU])
+    }
+
+    func testLeavesOrdinaryWordsAlone() {
+        XCTAssertEqual(found("Chicks are vulnerable to gulls."), [])
+        XCTAssertEqual(found("Many endangered animals live here."), [])
+        XCTAssertEqual(found("The species went extinct in Britain."), [])
+    }
+}

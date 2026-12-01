@@ -18,8 +18,6 @@ struct AnimalArticleView: View {
     @State private var viewSize: CGSize = CGSize(width: 393, height: 852)
     @State private var topInset: CGFloat = 59
     @State private var showPhoto = false
-    /// The end-of-article unlock card is on screen, so the floating unlock button steps aside.
-    @State private var unlockCardVisible = false
     /// First tap on "Unlock it now" arms it; a second tap within a few seconds unlocks.
     @State private var unlockArmed = false
     /// A length or weight tapped in the facts: shown against something familiar.
@@ -72,23 +70,6 @@ struct AnimalArticleView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        // An overlay, not a safe-area inset: showing or hiding it must never change the
-        // page's layout, or the scroll position jumps.
-        .overlay(alignment: .bottom) {
-            if mode == .today, let onStartQuiz, store.canUnlockAnywhere, !unlockCardVisible {
-                Group {
-                    if let next = waitingNext {
-                        TomorrowPill(animal: next, armed: unlockArmed, tap: tapUnlock)
-                    } else {
-                        UnlockPill(action: onStartQuiz)
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 10)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-        }
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: unlockCardVisible)
         .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }
         .task(id: unlockArmed) {
             // An armed button quietly resets if the second tap doesn't come.
@@ -367,15 +348,14 @@ struct AnimalArticleView: View {
                     ConservationScale(status: animal.status)
                         .padding(16)
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    Paragraph(store.measured(animal.outlook))
+                    Paragraph(store.measured(animal.outlook), highlightsStatuses: true)
                 }
             }
 
             HelpSection(animal: animal)
                 .id("help")
 
-            sourceFooter
-
+            // The quiz waits at the end, once the article has been read.
             if mode == .today, let onStartQuiz {
                 Group {
                     if let next = waitingNext {
@@ -384,24 +364,16 @@ struct AnimalArticleView: View {
                         UnlockCard(animal: animal, start: onStartQuiz)
                     }
                 }
-                    .id("unlock")
-                    .onGeometryChange(for: Bool.self) { geo in
-                        // Swap the floating button for the card only once the card's own
-                        // "Unlock another animal" button (in its lower half) is clear of the
-                        // tab bar, so there's never a moment with neither button usable.
-                        let f = geo.frame(in: .global)
-                        return f.minY + f.height * 0.75 < UIScreen.main.bounds.height - 100
-                    } action: { visible in
-                        unlockCardVisible = visible
-                    }
+                .id("unlock")
             } else if mode == .journal {
                 QuizCard(animal: animal, passed: store.hasPassedQuiz(animal))
             }
+
+            sourceFooter
         }
         .padding(.horizontal, 22)
         .padding(.top, 24)
-        // Room for the floating unlock button, so it never covers the end of the page.
-        .padding(.bottom, mode == .today ? 110 : 48)
+        .padding(.bottom, 48)
     }
 
     private var sourceFooter: some View {
@@ -443,7 +415,12 @@ struct AnimalArticleView: View {
 
 private struct Paragraph: View {
     let text: String
-    init(_ text: String) { self.text = text }
+    /// Colour Red List categories ("Near Threatened") to match the status scale above them.
+    var highlightsStatuses = false
+    init(_ text: String, highlightsStatuses: Bool = false) {
+        self.text = text
+        self.highlightsStatuses = highlightsStatuses
+    }
     /// Content separates paragraphs with a blank line.
     private var paragraphs: [String] {
         text.components(separatedBy: "\n\n").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
@@ -452,13 +429,47 @@ private struct Paragraph: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                Text(paragraph)
+                Text(highlightsStatuses ? StatusText.attributed(paragraph) : AttributedString(paragraph))
                     .font(FaunaFont.body)
                     .lineSpacing(5)
                     .foregroundStyle(Color.primary.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+/// Finds Red List categories in text and colours them like the status scale.
+enum StatusText {
+    /// Every mention of a category, as (range in the text, status). Title Case always counts
+    /// ("listed as Near Threatened"); lower case only right after "as" ("classed as endangered"),
+    /// so ordinary words like "vulnerable to disease" are left alone. Extinct is skipped, since
+    /// "went extinct" isn't a listing.
+    static func matches(in text: String) -> [(Range<String.Index>, ConservationStatus)] {
+        let statuses = ConservationStatus.allCases.filter { $0 != .EX }.sorted { $0.title.count > $1.title.count }
+        var found: [(Range<String.Index>, ConservationStatus)] = []
+        for status in statuses {
+            let title = NSRegularExpression.escapedPattern(for: status.title)
+            let lower = NSRegularExpression.escapedPattern(for: status.title.lowercased())
+            guard let re = try? NSRegularExpression(pattern: "\\b\(title)\\b|(?<=\\bas )\(lower)\\b") else { continue }
+            for m in re.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                guard let r = Range(m.range, in: text) else { continue }
+                if found.contains(where: { $0.0.overlaps(r) }) { continue }
+                found.append((r, status))
+            }
+        }
+        return found.sorted { $0.0.lowerBound < $1.0.lowerBound }
+    }
+
+    static func attributed(_ text: String) -> AttributedString {
+        var out = AttributedString(text)
+        for (range, status) in matches(in: text) {
+            guard let lo = AttributedString.Index(range.lowerBound, within: out),
+                  let hi = AttributedString.Index(range.upperBound, within: out) else { continue }
+            out[lo..<hi].foregroundColor = status.color
+            out[lo..<hi].font = FaunaFont.body.weight(.semibold)
+        }
+        return out
     }
 }
 
@@ -649,37 +660,59 @@ private struct HelpSection: View {
 }
 
 /// End-of-article call to action: answer up to three questions to unlock the next animal.
+/// The one place the quiz is offered on Today, so it's made to stand out.
 private struct UnlockCard: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let animal: Animal
     let start: () -> Void
+    @State private var glow = false
 
     var body: some View {
         let inFocus = store.canUnlockInFocus
         let anywhere = store.canUnlockAnywhere
         VStack(spacing: 18) {
+            Text(anywhere ? "YOU REACHED THE END" : "ALL MET")
+                .font(.caption.weight(.bold))
+                .tracking(1.6)
+                .foregroundStyle(Color.faunaGold)
             ZStack {
-                Circle().fill(.white.opacity(0.12)).frame(width: 74, height: 74)
-                Image(systemName: anywhere ? "lock.open.fill" : "checkmark.seal.fill")
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(Color.faunaGold)
-                    .symbolEffect(.pulse, options: .repeating.speed(0.5))
+                Circle()
+                    .fill(Color.faunaGold.opacity(0.18))
+                    .frame(width: 96, height: 96)
+                    .scaleEffect(glow ? 1.12 : 0.94)
+                Circle()
+                    .fill(Color.faunaGold)
+                    .frame(width: 72, height: 72)
+                    .shadow(color: Color.faunaGold.opacity(0.6), radius: 16)
+                Image(systemName: anywhere ? "questionmark" : "checkmark.seal.fill")
+                    .font(.system(size: 32, weight: .black))
+                    .foregroundStyle(Color.faunaForest)
             }
             VStack(spacing: 8) {
-                Text(anywhere ? "Curious for more?" : "You've met them all")
-                    .font(FaunaFont.display(26))
+                Text(anywhere ? "Ready for your quiz?" : "You've met them all")
+                    .font(FaunaFont.display(30))
                     .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
                 Text(message(inFocus: inFocus, anywhere: anywhere))
                     .font(.callout)
-                    .foregroundStyle(.white.opacity(0.78))
+                    .foregroundStyle(.white.opacity(0.82))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if anywhere {
                 Button(action: start) {
-                    Label("Unlock another animal", systemImage: "sparkles")
+                    Label("Take the quiz", systemImage: "sparkles")
+                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .foregroundStyle(Color.faunaForest)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 18)
+                        .background(Color.faunaGold, in: Capsule())
+                        .shadow(color: Color.faunaGold.opacity(0.45), radius: 12, y: 4)
                 }
-                .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
+                .buttonStyle(PressableStyle())
+                .accessibilityIdentifier("unlock.quiz")
+                .accessibilityHint("Answer three questions about this animal to unlock another")
             }
             if !inFocus && store.hasFocus {
                 Button("Widen my focus") { store.showSettings = true }
@@ -692,16 +725,23 @@ private struct UnlockCard: View {
                     .foregroundStyle(.orange)
             }
         }
-        .padding(26)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 30)
         .frame(maxWidth: .infinity)
         .background {
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(Color.faunaForest)
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                .fill(LinearGradient(colors: [Color.faunaForest, Color.faunaMoss.opacity(0.85)],
+                                     startPoint: .top, endPoint: .bottom))
         }
         .overlay(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.08))
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                .strokeBorder(Color.faunaGold.opacity(0.55), lineWidth: 2)
         )
+        .shadow(color: Color.faunaGold.opacity(0.25), radius: 20, y: 8)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { glow = true }
+        }
     }
 
     private func message(inFocus: Bool, anywhere: Bool) -> String {
@@ -752,39 +792,6 @@ private struct QuizCard: View {
     }
 }
 
-/// Floating button on Today: the one obvious way to get the next animal.
-private struct UnlockPill: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: "lock.open.fill")
-                    .font(.system(size: 15, weight: .bold))
-                    .frame(width: 34, height: 34)
-                    .background(.white.opacity(0.2), in: Circle())
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Unlock the next animal")
-                        .font(.subheadline.weight(.bold))
-                    Text("3 quick questions about this one")
-                        .font(.caption)
-                        .opacity(0.85)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .opacity(0.8)
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(Color.faunaMoss, in: Capsule())
-            .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityHint("Answer three questions about this animal to unlock another")
-    }
-}
 
 /// The next animal, photo blurred so it stays a surprise. Its name is never shown or spoken.
 struct HiddenAnimalTile: View {
@@ -852,44 +859,3 @@ private struct TomorrowCard: View {
     }
 }
 
-/// Floating bar on Today while the next animal waits for tomorrow.
-private struct TomorrowPill: View {
-    let animal: Animal
-    let armed: Bool
-    let tap: () -> Void
-
-    var body: some View {
-        Button(action: tap) {
-            HStack(spacing: 12) {
-                AnimalPhoto(animal: animal, size: .card)
-                    .frame(width: 34, height: 34)
-                    .blur(radius: 6, opaque: true)
-                    .clipShape(Circle())
-                    .overlay(Image(systemName: armed ? "lock.open.fill" : "lock.fill").font(.system(size: 12, weight: .bold)))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(armed ? "Tap again to unlock" : "Next animal unlocks tomorrow")
-                        .font(.subheadline.weight(.bold))
-                    Text(armed ? "Or wait for tomorrow" : "Tap twice to unlock it now")
-                        .font(.caption)
-                        .opacity(0.85)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .opacity(0.8)
-            }
-            .foregroundStyle(armed ? Color.black : .white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(armed ? Color.faunaGold : Color.faunaForest, in: Capsule())
-            .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(armed ? "Tap again to unlock" : "Next animal unlocks tomorrow")
-        .accessibilityHint(armed ? "Unlocks your next animal" : "Tap twice to unlock it now")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("tomorrow.pill")
-    }
-}
