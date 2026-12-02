@@ -83,6 +83,23 @@ jobs:
           for it in items:
               print("-", it["date"], it["kind"], repr(it["comment"]))
           PY
+      - name: Print the newest screenshots (small JPEGs, base64) so they can be read from the log
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, io, json, os
+          from PIL import Image
+          items = [i for i in json.load(open("feedback/feedback.json")) if i.get("screenshots")]
+          for it in items[:3]:
+              for name in it["screenshots"][:1]:
+                  im = Image.open(os.path.join("feedback", name)).convert("RGB")
+                  im.thumbnail((600, 1300))
+                  buf = io.BytesIO(); im.save(buf, "JPEG", quality=70)
+                  b = base64.b64encode(buf.getvalue()).decode()
+                  print(f"SHOT-BEGIN {it['id']} {it['date']}")
+                  for i in range(0, len(b), 3000): print("SHOT " + b[i:i+3000])
+                  print("SHOT-END")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: fauna-feedback
