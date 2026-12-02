@@ -1,5 +1,11 @@
 # Fauna TestFlight feedback
 
+## 2026-12-02T03:35:44.247Z (build 68, iPhone18_4, iOS 26.6.1)
+
+When you hold down a different endangered status, the writing should change to that one. So in this case, if I hold NT, the Critically Endangered should change to Near Threatened in the corresponding color.
+
+![screenshot](AGa0T9UBU1J0Xlj9AHclqaY-0.jpg)
+
 ## 2026-12-01T15:33:41.528Z (build 66, iPhone18_4, iOS 26.6.1)
 
 Special concern should be in the “least concern” green if that’s what it’s being categorized as
