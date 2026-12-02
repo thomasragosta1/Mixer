@@ -15,6 +15,14 @@
   "page": "https://www.phylopic.org/images/932ef4c4-9e52-47ac-8ef5-1de77d06cba1",
   "taxon": "Proteles cristatus"
  },
+ "adder": {
+  "author": "Beth Reinke",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/a1cd1814-e0b4-409c-af18-8cb2f841569c",
+  "taxon": "Vipera berus"
+ },
  "adelie-penguin": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -206,6 +214,14 @@
   "match": "genus",
   "page": "https://www.phylopic.org/images/44a3628d-aafd-45cc-97a6-1cb74bd43dec",
   "taxon": "Euphausia pacifica"
+ },
+ "antarctic-toothfish": {
+  "author": "Antonarctica",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/d18f6a1f-c545-44c5-a224-141ff79bc49d",
+  "taxon": "Dissostichus mawsoni"
  },
  "antlions": {
   "author": "Caleb M. Gordon",
@@ -487,6 +503,14 @@
   "page": "https://www.phylopic.org/images/d7471762-ce76-45d9-bd25-e422188fb9e3",
   "taxon": "Arctictis binturong"
  },
+ "black-caiman": {
+  "author": "David Stanley",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/f0df5f4e-7a16-412a-9dfc-bd5fdc58278a",
+  "taxon": "Melanosuchus niger"
+ },
  "black-footed-ferret": {
   "author": "Vanessa Guerra",
   "license": "CC0",
@@ -719,6 +743,14 @@
   "page": "https://www.phylopic.org/images/cf57bcb2-d369-406f-a27a-96243328fa75",
   "taxon": "Neofelis nebulosa"
  },
+ "coastal-tailed-frog": {
+  "author": "Sarah Werning",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/81188abc-d825-41a8-bf27-20538cd2201f",
+  "taxon": "Ascaphus truei"
+ },
  "coconut-crab": {
   "author": "T. Michael Keesey",
   "license": "Public domain",
@@ -734,6 +766,14 @@
   "match": "relative (Latimeriidae)",
   "page": "https://www.phylopic.org/images/f81f45c4-b7de-437c-8e51-48299d131ac3",
   "taxon": "Foreyia maxkuhni"
+ },
+ "colossal-squid": {
+  "author": "Jamie Whitehouse",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "stand-in (Architeuthis dux)",
+  "page": "https://www.phylopic.org/images/32cafb8f-26f9-462d-868b-8a8fe88a662d",
+  "taxon": "Architeuthis dux"
  },
  "common-cuckoo": {
   "author": "Ferran Sayol",
@@ -807,6 +847,14 @@
   "page": "https://www.phylopic.org/images/2db31c7c-b0a9-460f-807e-da9181f21cf6",
   "taxon": "Corvus brachyrhynchos"
  },
+ "common-slow-worm": {
+  "author": "Steven Traver",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/3dd275e2-3ae8-4e24-86f7-a5db129897ce",
+  "taxon": "Anguis fragilis"
+ },
  "common-surinam-toad": {
   "author": "Dein Freund der Baum (vectorized by T. Michael Keesey)",
   "license": "CC BY-SA 3.0",
@@ -879,6 +927,14 @@
   "page": "https://www.phylopic.org/images/b7a75547-2a58-4303-9497-42eee2412700",
   "taxon": "Acanthaster planci"
  },
+ "cuviers-beaked-whale": {
+  "author": "Chris huh",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/625c4c03-2e1d-41d6-889c-6bea1c9764b2",
+  "taxon": "Ziphius cavirostris"
+ },
  "darwins-frog": {
   "author": "Beth Reinke",
   "license": "CC0",
@@ -894,6 +950,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/dd150b9b-9592-4df2-bcf6-da7f6e282314",
   "taxon": "Acherontia atropos"
+ },
+ "desert-tortoise": {
+  "author": "Andrew A. Farke",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/35c35a57-173f-424a-9f1a-8f4ccaddbae6",
+  "taxon": "Gopherus agassizii"
  },
  "dhole": {
   "author": "Steven Traver",
@@ -1231,6 +1295,14 @@
   "page": "https://www.phylopic.org/images/e73987bf-768c-40af-bf0e-e7edd3ea05ed",
   "taxon": "Hyalinobatrachium viridissimum"
  },
+ "glasswing-butterfly": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/4e7260b0-0333-4c96-9076-14c67fe5bcc6",
+  "taxon": "Greta oto"
+ },
  "goblin-shark": {
   "author": "Haplochromis (vectorized by T. Michael Keesey)",
   "license": "CC BY-SA 3.0",
@@ -1270,6 +1342,14 @@
   "match": "genus",
   "page": "https://www.phylopic.org/images/4291fa38-2fbd-4b3e-970c-ee8a937e4f4d",
   "taxon": "Chlamydotis undulata"
+ },
+ "great-frigatebird": {
+  "author": "Emily Willoughby",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/e1cc6d83-a146-4ba5-b937-c02fc213d6af",
+  "taxon": "Fregata magnificens"
  },
  "great-grey-owl": {
   "author": "Sharon Wegner-Larsen",
@@ -1447,6 +1527,14 @@
   "page": "https://www.phylopic.org/images/79ad5f09-cf21-4c89-8e7d-0c82a00ce728",
   "taxon": "Opisthocomus hoazin"
  },
+ "honduran-white-bat": {
+  "author": "Jorge D. Carballo-Morales, based on a photo by Mario Barroso",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "stand-in (Artibeus jamaicensis)",
+  "page": "https://www.phylopic.org/images/5024b63d-e684-45bf-8638-dbf863f43e35",
+  "taxon": "Artibeus planirostris"
+ },
  "honey-badger": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -1582,6 +1670,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/e29b80f3-df87-46f9-ad82-be4b6c212121",
   "taxon": "Macrocheira kaempferi"
+ },
+ "jerusalem-cricket": {
+  "author": "Didier Descouens",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "stand-in (Gryllus campestris)",
+  "page": "https://www.phylopic.org/images/1e045fef-4aa9-4ddd-b17f-75212b869238",
+  "taxon": "Gryllus campestris"
  },
  "kakapo": {
   "author": "Matthew Speight",
@@ -1742,6 +1838,14 @@
   "match": "genus",
   "page": "https://www.phylopic.org/images/15f040d4-d9db-4751-8b97-286fcc60288d",
   "taxon": "Myotis daubentonii"
+ },
+ "lord-howe-island-stick-insect": {
+  "author": "Matthew Speight",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/e150775e-ce0b-4273-b997-c9e930fc2787",
+  "taxon": "Dryococelus australis"
  },
  "luna-moth": {
   "author": "Chris A. Hamilton",
@@ -2103,6 +2207,14 @@
   "page": "https://www.phylopic.org/images/7fd7d388-f245-4d2d-a9ab-e8abc50c55d9",
   "taxon": "Otocolobus manul"
  },
+ "parsons-chameleon": {
+  "author": "T. Michael Keesey",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "stand-in (Chamaeleo calyptratus)",
+  "page": "https://www.phylopic.org/images/610a6dc2-9aee-47d0-bffe-89647d2884f2",
+  "taxon": "Chamaeleo calyptratus"
+ },
  "peacock-mantis-shrimp": {
   "author": "T. Michael Keesey (after Mivart)",
   "license": "CC0",
@@ -2231,6 +2343,14 @@
   "page": "https://www.phylopic.org/images/85d95128-912c-427a-9542-138e1dbf5651",
   "taxon": "Equus ferus przewalskii"
  },
+ "purple-frog": {
+  "author": "Jose Carlos Arenas-Monroy",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/9aa83c71-f6d9-4444-a589-a6f4a3206d70",
+  "taxon": "Nasikabatrachus sahyadrensis"
+ },
  "pygmy-hippopotamus": {
   "author": "T. Michael Keesey (after Marek Velechovský)",
   "license": "CC BY 3.0",
@@ -2238,6 +2358,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/72c02812-d2c8-4d0d-83ce-3f0677a01ace",
   "taxon": "Choeropsis liberiensis"
+ },
+ "pyrenean-desman": {
+  "author": "Matthew Speight",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/2471d1e0-d509-43d6-b59b-b83386d27858",
+  "taxon": "Galemys pyrenaicus"
  },
  "pyrosome": {
   "author": "Guillaume Dera",
@@ -2351,6 +2479,14 @@
   "page": "https://www.phylopic.org/images/42f85a2b-7517-439a-8dc3-b745a35c035d",
   "taxon": "Lagopus lagopus"
  },
+ "rough-skinned-newt": {
+  "author": "Neil Kelley",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/cd0cdc36-ecfa-414f-af87-1b5e0ec0c69b",
+  "taxon": "Taricha torosa"
+ },
  "ruby-throated-hummingbird": {
   "author": "Andy Wilson",
   "license": "CC0",
@@ -2407,6 +2543,14 @@
   "page": "https://www.phylopic.org/images/0d19238f-25ca-42a5-a1e2-d108defb75f1",
   "taxon": "Ara macao"
  },
+ "sea-angel": {
+  "author": "Madeline Eppley",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/3dda4fde-0f70-4eb1-bf50-8ab5dcbd0c6b",
+  "taxon": "Cliona celata"
+ },
  "sea-butterflies": {
   "author": "Elodie Jacob",
   "license": "CC0",
@@ -2430,6 +2574,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/d3a78afb-1b9e-45e0-b6f4-144d79f399f0",
   "taxon": "Enhydra lutris"
+ },
+ "sea-spider": {
+  "author": "Junnn11",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/e1ea9e91-6ae1-45c2-b399-8d1892c01915",
+  "taxon": "Flagellopantopus blocki"
  },
  "seahorse": {
   "author": "Kelly",
@@ -2495,6 +2647,14 @@
   "page": "https://www.phylopic.org/images/fa433f7b-662f-4c8b-a7b8-36974923dfc6",
   "taxon": "Symphalangus syndactylus syndactylus"
  },
+ "sidewinder": {
+  "author": "Bill Bouton (source photo) & T. Michael Keesey (vectorization)",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/5f0a231c-f254-468b-a8c3-83a7ae6171b9",
+  "taxon": "Crotalus oreganus oreganus"
+ },
  "sloth-bear": {
   "author": "Tracy A. Heath",
   "license": "CC0",
@@ -2527,6 +2687,14 @@
   "page": "https://www.phylopic.org/images/cf57bcb2-d369-406f-a27a-96243328fa75",
   "taxon": "Neofelis nebulosa"
  },
+ "snow-petrel": {
+  "author": "Bennet McComish, photo by Avenue",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "stand-in (Fulmarus glacialis)",
+  "page": "https://www.phylopic.org/images/e8c26a02-7902-4abe-9b95-918efce22ac7",
+  "taxon": "Fulmarus glacialis"
+ },
  "snowy-owl": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -2542,6 +2710,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/3c098bb8-4158-4777-b567-80e48049409c",
   "taxon": "Oncorhynchus nerka"
+ },
+ "sooty-shearwater": {
+  "author": "Edwin Price",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/8f1a834c-469a-4f21-83a3-247ea3f3f938",
+  "taxon": "Ardenna creatopus"
  },
  "southern-cassowary": {
   "author": "T. Michael Keesey",
@@ -2663,6 +2839,14 @@
   "page": "https://www.phylopic.org/images/7f877a9e-53d7-48d0-a422-d3fa0ff5e2f9",
   "taxon": "Nycticebus bengalensis"
  },
+ "sunflower-sea-star": {
+  "author": "Guillaume Dera",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/be5c73aa-407f-4a6f-b7ec-6061bec99d86",
+  "taxon": "Pycnopodia helianthoides"
+ },
  "superb-fairywren": {
   "author": "Michael Scroggie",
   "license": "CC0",
@@ -2718,6 +2902,14 @@
   "match": "stand-in (Phrynosoma cornutum)",
   "page": "https://www.phylopic.org/images/448fecbd-e606-451b-aca8-23b949a79770",
   "taxon": "Phrynosoma cornutum"
+ },
+ "three-wattled-bellbird": {
+  "author": "Kai Caspar",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/e9b3a10b-531a-4782-9a4d-c653ecb181a2",
+  "taxon": "Procnias tricarunculatus"
  },
  "tiger-shark": {
   "author": "Jimmy Bernot",
@@ -2775,6 +2967,14 @@
   "page": "https://www.phylopic.org/images/9d6fc9d2-cbd1-49fe-bb39-ac8355466e48",
   "taxon": "Euplectella aspergillum"
  },
+ "viviparous-lizard": {
+  "author": "Audrey Ely",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/b471c37e-8e9e-4ef2-a486-1fdee807b85a",
+  "taxon": "Zootoca vivipara"
+ },
  "walrus": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -2798,6 +2998,14 @@
   "match": "stand-in (Anax imperator)",
   "page": "https://www.phylopic.org/images/7ba461ab-1eb4-4fa9-8852-806006fba558",
   "taxon": "Anax imperator"
+ },
+ "weddell-seal": {
+  "author": "Gabriela Palomo-Munoz",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/81814d17-9379-4358-ad92-32e92dbf35eb",
+  "taxon": "Leptonychotes weddellii"
  },
  "wels-catfish": {
   "author": "Carlos Cano-Barbacil",
@@ -2846,6 +3054,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/1f9bbb79-f060-47c1-9954-ea78812d3b91",
   "taxon": "Gulo gulo gulo"
+ },
+ "wood-frog": {
+  "author": "Jose Carlos Arenas-Monroy",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/2c0cae10-ce70-4fd9-8b64-07a03a3a24a6",
+  "taxon": "Lithobates megapoda"
  },
  "yellow-bellied-sea-snake": {
   "author": "Dr Christina Zdenek",

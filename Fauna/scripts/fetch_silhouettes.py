@@ -45,7 +45,11 @@ STAND_INS = {
     "indri": "Propithecus verreauxi", "philippine-eagle": "Aquila chrysaetos", "harpy-eagle": "Aquila chrysaetos",
     "saola": "Oryx gazella", "takahe": "Porphyrio porphyrio", "giant-isopod": "Ligia oceanica",
     "darwins-frog": "Rana temporaria", "australian-green-tree-frog": "Hyla arborea", "asian-arowana": "Osteoglossum bicirrhosum",
-    "andean-flamingo": "Phoenicopterus roseus", "kereru": "Columba palumbus", "red-billed-quelea": "Passer domesticus",
+    "andean-flamingo": "Phoenicopterus roseus",
+    "arctic-woolly-bear-moth": "Lymantria dispar", "colossal-squid": "Architeuthis dux", "snow-petrel": "Fulmarus glacialis",
+    "bogong-moth": "Agrotis ipsilon", "blackfin-icefish": "Champsocephalus gunnari", "common-basilisk": "Basiliscus plumifrons",
+    "jerusalem-cricket": "Gryllus campestris", "parsons-chameleon": "Chamaeleo calyptratus", "plainfin-midshipman": "Opsanus tau",
+    "honduran-white-bat": "Artibeus jamaicensis", "kereru": "Columba palumbus", "red-billed-quelea": "Passer domesticus",
 }
 
 def licence_ok(href):
