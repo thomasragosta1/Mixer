@@ -14,6 +14,8 @@ struct AnimalArticleView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 44
     /// True once the photo has scrolled away, to fade in a frosted bar behind the status bar.
     @State private var pastHero = false
+    /// The photo's position before any scrolling.
+    @State private var heroRestY: CGFloat?
     @State private var heroImage: UIImage?
     @State private var viewSize: CGSize = CGSize(width: 393, height: 852)
     @State private var topInset: CGFloat = 59
@@ -53,23 +55,11 @@ struct AnimalArticleView: View {
     private var accent: Color { animal.group.color }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            article
-                .background(Color(.systemBackground))
-                .ignoresSafeArea(edges: .top)
-            // Pinned to the top of the safe area; its material extends up under the status bar.
-            Text(animal.name)
-                .font(.system(.headline, design: .serif))
-                .lineLimit(1)
-                .padding(.horizontal, 64)
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .background(.bar)
-                .overlay(alignment: .bottom) { Divider() }
-                .opacity(pastHero ? 1 : 0)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
+        // No bar across the top: the photo runs up under the status bar, and the toolbar
+        // buttons carry their own frosted circles so they read over photo and text alike.
+        article
+            .background(Color(.systemBackground))
+            .ignoresSafeArea(edges: .top)
         // Once today's quiz is passed, the waiting animal can float: the article has been read.
         // An overlay, not a safe-area inset, so showing it never moves the page.
         .overlay(alignment: .bottom) {
@@ -104,7 +94,7 @@ struct AnimalArticleView: View {
                         .font(.body.weight(.semibold))
                         .foregroundStyle(pastHero ? Color.primary : .white)
                         .frame(width: 36, height: 36)
-                        .background(pastHero ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Material.ultraThinMaterial), in: Circle())
+                        .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel("Share")
             }
@@ -119,7 +109,7 @@ struct AnimalArticleView: View {
                         .foregroundStyle(saved ? Color.faunaGold : (pastHero ? Color.primary : .white))
                         .symbolEffect(.bounce, value: saved)
                         .frame(width: 36, height: 36)
-                        .background(pastHero ? AnyShapeStyle(Color.clear) : AnyShapeStyle(Material.ultraThinMaterial), in: Circle())
+                        .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(saved ? "Remove bookmark" : "Bookmark")
                 .accessibilityIdentifier("article.bookmark")
@@ -214,10 +204,15 @@ struct AnimalArticleView: View {
         }
         .frame(height: heroHeight)
         .animation(.easeOut(duration: 0.35), value: heroImage == nil)
-        .onGeometryChange(for: Bool.self) { geo in
-            geo.frame(in: .scrollView).minY < -(heroHeight - topInset - 20)
-        } action: { past in
-            withAnimation(.easeInOut(duration: 0.25)) { pastHero = past }
+        .onGeometryChange(for: CGFloat.self) { geo in
+            geo.frame(in: .scrollView).minY
+        } action: { y in
+            // Measured from where the photo rests when the page opens, so the page always
+            // starts in its "over the photo" look until the reader actually scrolls.
+            let rest = heroRestY ?? y
+            if heroRestY == nil { heroRestY = y }
+            let past = rest - y > heroHeight - topInset - 20
+            if past != pastHero { withAnimation(.easeInOut(duration: 0.25)) { pastHero = past } }
         }
     }
 

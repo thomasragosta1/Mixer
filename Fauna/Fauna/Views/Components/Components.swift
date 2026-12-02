@@ -169,6 +169,7 @@ struct ConservationScale: View {
     let status: ConservationStatus
     /// The step being held down: its name shows in place of this animal's until it's let go.
     @State private var held: ConservationStatus?
+    @State private var rowWidth: CGFloat = 1
 
     private var shown: ConservationStatus? { held ?? (status.scaleIndex != nil ? status : nil) }
 
@@ -202,15 +203,24 @@ struct ConservationScale: View {
                             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: pressed)
                     }
                     .frame(height: 34, alignment: .bottom)
-                    .contentShape(Rectangle())
-                    // Hold a step to read its name; let go to return to this animal's.
-                    .onLongPressGesture(minimumDuration: 0.15, perform: {}, onPressingChanged: { pressing in
-                        if pressing { Haptics.select() }
-                        held = pressing ? step : (held == step ? nil : held)
-                    })
                     .accessibilityIdentifier("scale.\(step.rawValue)")
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
+            .contentShape(Rectangle())
+            // Touch anywhere on the row and slide: the step under the finger lights up and its
+            // name shows above. Only left-right position matters, so it stays lit if the finger
+            // drifts below the row, and the row never scrolls the page.
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                    .onChanged { value in
+                        let steps = ConservationStatus.scale
+                        let i = Int((value.location.x / max(rowWidth, 1)) * CGFloat(steps.count))
+                        let step = steps[min(max(i, 0), steps.count - 1)]
+                        if step != held { Haptics.select(); held = step }
+                    }
+                    .onEnded { _ in held = nil }
+            )
             HStack {
                 Text("Least concern")
                 Spacer()
