@@ -1,0 +1,729 @@
+[
+ {
+  "id": "adder",
+  "name": "Adder",
+  "scientificName": "Vipera berus",
+  "wikipediaTitle": "Adder",
+  "group": "reptile",
+  "regions": [
+   "europe",
+   "asia",
+   "arctic"
+  ],
+  "range": "Heaths, moors and woodland edges from Britain across Eurasia to the Pacific",
+  "status": "LC",
+  "coordinate": {
+   "latitude": 57.0,
+   "longitude": 60.0
+  },
+  "mapSpan": 80,
+  "tagline": "The snake that lives farther north than any other",
+  "lede": "No snake on Earth lives farther north than the adder, which slips beyond the Arctic Circle in Scandinavia. In several European countries it is the only venomous snake, yet it is a shy creature that would much rather vanish into the heather than strike.",
+  "home": "The adder has one of the widest ranges of any snake. It is found from Britain, France and the Low Countries through Scandinavia and Germany, south into Italy, the Balkans and northern Greece, and east across Russia to the Pacific coast, Sakhalin Island, North Korea, northern Mongolia and northern China.\n\nWhat it needs above all is a varied patch of ground, with sunny spots for basking, cover for hunting and safe places to hibernate. It turns up on chalk downs, rocky hillsides, moors, sandy heaths, meadows, woodland edges, hedgerows, coastal dunes, quarries and even rubbish tips, and will venture into wetlands if dry ground is close by. In southern Europe it keeps to low-lying wetlands or high mountains, climbing to about 3,000 metres in the Swiss Alps, while in Hungary and Russia it leaves open steppe to its relative the meadow viper.",
+  "anatomy": "This is a thick-bodied snake, usually about 60 cm long. The biggest live in Scandinavia, where a few have topped 1 metre, while in Britain and France the maximum is around 80 to 87 cm. Adults weigh between 50 and 180 grams. The head is fairly large and distinct, usually marked on top with a dark V or X, and a dark streak runs from each eye back along the neck.\n\nMost adders wear a bold zigzag along the whole back and tail. Unusually for snakes, the sexes can often be told apart by colour: females are brown with dark brown markings, while males are grey with black markings, so their zigzag stands out more sharply. Some adders are entirely black, and these are often females.",
+  "life": "Adders are mostly active by day, especially in the north; farther south they come out in the evening and even at night in summer. They mainly stay on the ground but will climb banks and low bushes to bask or hunt. Prey includes mice, voles, shrews and lizards, along with frogs, newts and slow worms, and occasionally moles, small weasels, nestling birds and eggs. Young adders start on worms, spiders and tiny lizards; in some mountain areas alpine salamanders may make up almost half their meals.\n\nThey bite only when cornered, stepped on or picked up. A threatened adder draws its front half into an S-shape, and some, often pregnant females, give a loud, sustained hiss. Winter is spent hibernating: around 150 days for British males and 180 for females, and 8 to 9 months in northern Sweden. Roughly 15% of adults and 30 to 40% of juveniles die before spring, though on mild days adders may emerge and even cross snow to bask.",
+  "family": "Mating happens in late April or May. Males track females by following scent trails, sometimes for hundreds of metres in a day, then court them side by side, flicking their tongues along the female's back. The pair stays together for a day or two. Females usually breed only every second or third year.\n\nAdders give birth to live young, usually in August or September. A litter holds 3 to 20 babies, each born inside a thin transparent sac that it must break out of. Newborns are about 17 cm long, already armed with working venom and carrying a reserve of yolk, and shed their skin within a day or two. They linger near their mother for a few days, but she shows little interest in them. Wild adders live about 10 years, and 15 or more in captivity.",
+  "remarkable": "In spring, rival males settle their disputes with the 'adder dance'. The two snakes face each other, rear the front of their bodies straight up, and sway and push, each trying to force the other to the ground. They repeat this again and again until one is exhausted and slinks away. No biting has ever been recorded during these bouts, and one researcher who watched many never saw an intruder beat the defending male.",
+  "outlook": "The IUCN lists the adder as Least Concern because of its huge range and wide choice of habitats, but notes that its population is falling. Habitat loss, fragmentation by intensive farming, and collection for the pet trade and for venom all play a part. A citizen science survey found widespread declines in the UK, especially among small, isolated populations. It has also been suggested that the 47 million pheasants and 10 million partridges released each year by British estates harm adders, and that the species could vanish from the UK by 2032.\n\nAdders are protected by law in Britain, Norway, Denmark, Sweden and Finland, are classed as endangered in Switzerland, and are listed under the Berne Convention.",
+  "people": "The word 'adder' comes from the Old English nædre, meaning snake. In the 14th century 'a nadder' was misheard as 'an adder', just as 'a napron' became 'an apron'. In Scandinavia its names mean roughly 'striking snake', and in Poland it is the 'zigzag viper'.\n\nAdder bites are painful but rarely fatal. Sweden sees around 1,300 bites a year, about 12% needing hospital care, while Britain recorded only 14 deaths between 1876 and 2005. Folklore once held that adders were deaf, that females swallowed their young for safety, and that an adder could not die before sunset. Druids told of spring gatherings of adders around a polished 'adder stone' with magical powers.",
+  "relatives": "The adder belongs to the viper family, Viperidae. Three subspecies are recognised, and two of them, from the Balkans and from Sakhalin, are sometimes treated as separate species. Its venom is simpler than that of the related nose-horned viper, which may explain why its bite is comparatively mild. Britain's other two native snakes, the barred grass snake and the smooth snake, are harmless.",
+  "didYouKnow": "At least eight different antivenoms have been made to treat adder bites.",
+  "facts": [
+   {
+    "label": "Length",
+    "value": "Usually about 60 cm"
+   },
+   {
+    "label": "Weight",
+    "value": "50–180 g"
+   },
+   {
+    "label": "Litter",
+    "value": "3–20 live young"
+   },
+   {
+    "label": "Lifespan",
+    "value": "About 10 years (wild)"
+   }
+  ],
+  "quiz": [
+   {
+    "prompt": "What is the 'adder dance'?",
+    "choices": [
+     "A contest between rival males",
+     "A courtship display by females",
+     "A way of loosening old skin after waking from winter hibernation",
+     "A trick to lure birds"
+    ],
+    "explanation": "Rival males rear up and push each other until one gives in."
+   },
+   {
+    "prompt": "Where does the word 'adder' come from?",
+    "choices": [
+     "An Old English word for snake",
+     "A Latin word for poison",
+     "A Norse word meaning 'striking snake' brought by Viking settlers",
+     "A Welsh word for viper"
+    ],
+    "explanation": "It comes from nædre; 'a nadder' later became 'an adder'."
+   },
+   {
+    "prompt": "How can male and female adders often be told apart?",
+    "choices": [
+     "By colour",
+     "By their length of fang",
+     "By a dark cross on the head that only males carry",
+     "By eye colour"
+    ],
+    "explanation": "Females are usually brown with dark brown markings, males grey with black."
+   }
+  ],
+  "charities": [
+   {
+    "name": "Amphibian and Reptile Conservation",
+    "url": "https://www.arc-trust.org",
+    "blurb": "Protects Britain's reptiles and amphibians and the heaths and dunes they live on."
+   },
+   {
+    "name": "The Wildlife Trusts",
+    "url": "https://www.wildlifetrusts.org",
+    "blurb": "Manages nature reserves across the UK, including heathland where adders live."
+   }
+  ]
+ },
+ {
+  "id": "black-caiman",
+  "name": "Black Caiman",
+  "scientificName": "Melanosuchus niger",
+  "wikipediaTitle": "Black caiman",
+  "group": "reptile",
+  "regions": [
+   "southAmerica"
+  ],
+  "range": "Rivers, lakes and flooded lands of the Amazon basin",
+  "status": "LC",
+  "coordinate": {
+   "latitude": -4.0,
+   "longitude": -62.0
+  },
+  "mapSpan": 25,
+  "tagline": "The Amazon's biggest predator, back from the brink",
+  "lede": "The black caiman is the largest predator in the Amazon basin and the biggest living member of the alligator family. Hunted almost to extinction for its handsome hide, it has crept back to rule the rivers again.",
+  "home": "Black caimans live across much of Amazonia, in Brazil, eastern Ecuador and Peru, northern Bolivia, eastern French Guiana and southern Guyana. They favour slow-moving rivers, lakes, swamps and savannas that flood with the seasons.\n\nThey share these waters with three other top predators, the giant otter, the green anaconda and the jaguar. Each tends to focus on different prey and different corners of the habitat, so they usually avoid each other, though fights occasionally break out.",
+  "anatomy": "Most adults measure 2.2 to 2.9 metres, but a few old males pass 5 metres and can weigh as much as 750 kg. Females guarding nests average about 2.8 metres. Wilder claims of 6-metre giants remain unconfirmed. Adults are a dark greenish-black, sometimes almost jet-black, a colour that hides them on night hunts and may help them soak up heat. The lower jaw has grey bands, turning brown with age, and young animals have bold pale yellow or white bands on their flanks that fade only slowly.\n\nCompared with other caimans the head is heavy, with a deep snout and noticeably large brown eyes suited to night work. Males have much more massive skulls than females and a stronger bite: a 3-metre animal of 103 kg produced a force of 4,310 newtons. Young black caimans can be told from spectacled caimans by their dark lower jaw marked with three black spots.",
+  "life": "Black caimans will eat almost anything they can overpower. Youngsters start on snails, small fish, frogs and insects, then graduate to piranhas, catfish and perch. Adults take turtles, snakes, birds and mammals that come to drink: monkeys, sloths, capybaras, deer, peccaries, tapirs, anacondas, giant otters, river dolphins and even cattle and horses. Their bite is powerful enough to shatter a river turtle's shell.\n\nMore than smaller caimans, they hunt on land at night, using sharp hearing and sight. Like all crocodilians they cannot chew, so they swallow prey whole after drowning or crushing it, and stash large carcasses until the flesh softens enough to tear. Because they can live off a meal for a long time, they may not need to hunt often. In the dry season they communicate with a deep rumble that sounds like distant thunder.",
+  "family": "At the end of the dry season the female piles up a nest of soil and plants about 1.5 metres across and lays 30 to 60 eggs, sometimes up to 65, each weighing about 144 grams. While she is away hunting, coatis, rodents, snakes, herons and vultures raid the nest. Guarding mothers are plagued by blood-sucking flies that gather around their eyes and leave them bloodshot.\n\nThe eggs hatch after about six weeks, just as the wet season floods the marshes. The mother gently cracks the eggs of chirping babies between her teeth, then carries the hatchlings in her mouth to a safe pool, which gave rise to the false idea that caimans eat their young. The young gather in groups called pods, sometimes mixed with babies from other nests, and rely on safety in numbers. Few survive. Females are not mature until about 20 years old and breed only every 2 to 3 years.",
+  "remarkable": "When hunters wiped out black caimans across much of their range, the rivers changed. With their main predator gone, piranhas and capybaras multiplied to unnaturally high numbers, and farmers began suffering heavier losses of crops and livestock. The caiman, it turned out, had been quietly holding the whole system in balance.",
+  "outlook": "The trade in black caiman leather peaked from the 1950s to the 1970s, and the species was classed as Endangered in the 1970s. As it grew scarce, hunters turned to the smaller, commoner spectacled caiman, and the black caiman has since recovered. Its large clutches helped. In 2025 the IUCN moved it from Conservation Dependent to Least Concern.\n\nThreats remain. Skins and meat are still traded on a small scale, controls are hard to enforce, and forest clearance is widespread. In many places spectacled caimans, which breed faster, now fill its role as the main fish-eating crocodilian and outnumber it, though a black caiman wins any one-on-one contest.",
+  "people": "Despite its size, the black caiman was barely studied until the 1980s, by which time the leather trade had already done its damage. It is dangerous to people. Most reports of attacks are poorly documented, but given its strength, attacks are often fatal.\n\nIt is rare in zoos and hard to breed. The first captive breeding outside its native range took place at Aalborg Zoo in Denmark in 2013. One famous captive male, Alcindo, at the Museu Paraense Emílio Goeldi in Belém, Brazil, was reported to measure about 4.5 metres and weigh about 500 kg.",
+  "relatives": "The black caiman is the only living species in its genus, Melanosuchus, and both its common and scientific names refer to its dark colour. Two fossil relatives have been described from South America, Melanosuchus fisheri in 1976, whose status is doubtful, and Melanosuchus latrubessei in 2020. It is one of six living caimans in the subfamily Caimaninae, and DNA studies show its closest relatives are the caimans of the genus Caiman.\n\nIt is the third-largest crocodilian of the American tropics; the American crocodile and the Orinoco crocodile reportedly reach similar sizes.",
+  "didYouKnow": "Jaguars prey on young black caimans, but very large males have been known to turn the tables and kill jaguars.",
+  "facts": [
+   {
+    "label": "Length",
+    "value": "Mostly 2.2–2.9 m"
+   },
+   {
+    "label": "Weight",
+    "value": "Up to 750 kg"
+   },
+   {
+    "label": "Clutch",
+    "value": "Usually 30–60 eggs"
+   },
+   {
+    "label": "Maturity",
+    "value": "About 20 years"
+   }
+  ],
+  "quiz": [
+   {
+    "prompt": "Why did piranhas and capybaras boom in some areas?",
+    "choices": [
+     "Their main predator was hunted out",
+     "The rivers grew warmer",
+     "Farmers released them to clear weeds from flooded rice fields",
+     "Dolphins disappeared"
+    ],
+    "explanation": "With black caimans gone, both multiplied to unnaturally high numbers."
+   },
+   {
+    "prompt": "How does a mother black caiman move her hatchlings?",
+    "choices": [
+     "She carries them in her mouth",
+     "On her back",
+     "She digs a channel from the nest so they can swim to the river",
+     "She rolls them"
+    ],
+    "explanation": "She carries them to a safe pool, which led to the myth that caimans eat their young."
+   },
+   {
+    "prompt": "Where was the black caiman first bred in captivity outside its native range?",
+    "choices": [
+     "Aalborg Zoo",
+     "London Zoo",
+     "A crocodile farm in northern Australia",
+     "Berlin Zoo"
+    ],
+    "explanation": "It happened at Aalborg Zoo in Denmark in 2013."
+   }
+  ],
+  "charities": [
+   {
+    "name": "WWF",
+    "url": "https://www.worldwildlife.org",
+    "blurb": "Works to protect the Amazon's rivers, forests and wildlife."
+   },
+   {
+    "name": "Wildlife Conservation Society",
+    "url": "https://www.wcs.org",
+    "blurb": "Runs field conservation programmes across the Amazon basin."
+   }
+  ]
+ },
+ {
+  "id": "coastal-tailed-frog",
+  "name": "Coastal Tailed Frog",
+  "scientificName": "Ascaphus truei",
+  "wikipediaTitle": "Tailed frog",
+  "group": "amphibian",
+  "regions": [
+   "naWest"
+  ],
+  "range": "Cold mountain streams of the Pacific Northwest, from coastal British Columbia south",
+  "status": "LC",
+  "coordinate": {
+   "latitude": 46.5,
+   "longitude": -122.5
+  },
+  "mapSpan": 15,
+  "tagline": "A tiny, voiceless frog from an ancient lineage",
+  "lede": "The male coastal tailed frog carries something no other frog has: a short 'tail' that is not a tail at all. It belongs to one of the oldest branches of the frog family tree, and it lives where most frogs could never breed, in icy torrents that would sweep their eggs away.",
+  "home": "Tailed frogs live in steep, cold, fast-flowing streams with beds of cobblestones. Together, the two species range through Montana, Idaho, Washington, Oregon and northern California in the north-western United States and into British Columbia, where the coastal tailed frog lives along the coast and its Rocky Mountain cousin lives in the south-east.\n\nThe stones on the stream bed matter enormously. Tadpoles are most plentiful where there are lots of cobbles and scarce where sand and other fine particles fill the gaps, and they need smooth stones at least 55 mm across to cling to.",
+  "anatomy": "These are small frogs, about 2.5 to 5 cm long. Unlike almost all other frogs, they have no voice and cannot call. The 'tail' is found only in males and is really an extension of the cloaca, the opening used for mating and waste.\n\nTheir skeletons are strikingly old-fashioned. Adults have nine vertebrae of a type mostly seen in fish and early fossil land animals, which allow the backbone to bend from side to side, as well as free ribs and a tail-wagging muscle, even though they have no true tail.",
+  "life": "Tailed frogs are cold-water specialists. Their tolerance for heat is unusually low for a North American frog: they seem to prefer 16 °C or less, eggs are rarely found above 20 °C, and adults and tadpoles move between pockets of the stream to stay cool. They may stay faithful to spots where the water is reliably cold, or perhaps move to colder water in autumn, but their movements are poorly understood.\n\nAdults spend much of their time in the water. By day they hide under submerged stones, and in cool, wet weather they come out to forage along the stream banks, occasionally feeding underwater too. They eat insects and their larvae, spiders and other arthropods, and snails. In winter they become less active and retreat beneath big logs and boulders.",
+  "family": "These are the only frogs in North America that fertilise their eggs internally, and the male's tail is the reason. A male lunges at a female, grips her around the waist and then flips her so they lie belly to belly before inserting his tail. Delivering sperm directly stops it being washed away by the current. Sometimes two males fight over one female, each trying to get the better hold, and the larger one usually wins.\n\nBreeding runs from May to September. Females lay strings of eggs under rocks in the stream, and the eggs develop best between 5 and 13.5 °C. The tadpoles take 1 to 4 years to become frogs. They cling to stones with a huge, sucker-like mouth, which lets them survive in turbulent water no other tadpole could handle, and they graze on green algae, desmids and, in season, large amounts of conifer pollen.",
+  "remarkable": "Tailed frogs defend themselves against bacteria with a family of chemicals found in no other frog. Their skin releases antimicrobial peptides called ascaphins, which fight bacteria such as E. coli and Staphylococcus aureus. Strangely, ascaphins have little in common with the defensive peptides of other frogs, yet they resemble antibacterial peptides made by two African scorpions.",
+  "outlook": "Few frogs have such narrow needs. The coastal tailed frog depends on cold, clean, fast water and on stream beds of open cobbles, and its tadpoles spend years growing up in the same stretch of stream. That makes it a sensitive sign of how healthy a mountain stream is: anything that warms the water or clogs the cobbles with fine sediment leaves it with fewer places to live.",
+  "people": "The tailed frog was described by the zoologist Leonhard Stejneger in 1899, and for about a century it was thought to be a single species. In 2001 a study by Nielson, Lohman and Sullivan raised the Rocky Mountain population to a species of its own, and the original became known as the coastal tailed frog.\n\nThe genus name Ascaphus means 'without a spade', from the Greek skaphís, a spade or shovel. It refers to the hard spade on the hind foot that many frogs use for digging, which tailed frogs lack.",
+  "relatives": "The two tailed frogs are the only members of the family Ascaphidae. Their closest relatives live on the other side of the Pacific: the primitive Leiopelma frogs of New Zealand. Genetic studies place these two groups together as the sister branch to every other living frog, which makes them some of the most ancient frogs known.",
+  "didYouKnow": "Tailed frogs have been found sheltering in crevices of spray-soaked cliff walls beside waterfalls.",
+  "facts": [
+   {
+    "label": "Length",
+    "value": "2.5–5 cm"
+   },
+   {
+    "label": "Voice",
+    "value": "None"
+   },
+   {
+    "label": "Tadpole stage",
+    "value": "1–4 years"
+   },
+   {
+    "label": "Diet",
+    "value": "Insects, spiders, snails"
+   }
+  ],
+  "quiz": [
+   {
+    "prompt": "What is the male's 'tail' really?",
+    "choices": [
+     "Part of the cloaca",
+     "A leftover tadpole tail",
+     "A fleshy flap used to grip slippery rocks in the current",
+     "A fat store"
+    ],
+    "explanation": "It is an extension of the cloaca used to deliver sperm."
+   },
+   {
+    "prompt": "How do the tadpoles avoid being swept away?",
+    "choices": [
+     "A big sucker-like mouth",
+     "Hooked claws",
+     "They burrow into fine sand at the bottom of quiet pools",
+     "Sticky skin"
+    ],
+    "explanation": "They cling to smooth stones with their large oral sucker."
+   },
+   {
+    "prompt": "Which frogs are the tailed frogs' closest relatives?",
+    "choices": [
+     "Leiopelma frogs of New Zealand",
+     "Bullfrogs",
+     "The poison frogs of Central and South American rainforests",
+     "Spadefoot toads"
+    ],
+    "explanation": "Together they form the sister branch to all other frogs."
+   }
+  ],
+  "charities": [
+   {
+    "name": "Save The Frogs",
+    "url": "https://www.savethefrogs.com",
+    "blurb": "Campaigns to protect amphibians and their habitats worldwide."
+   },
+   {
+    "name": "Amphibian Ark",
+    "url": "https://www.amphibianark.org",
+    "blurb": "Helps zoos and partners safeguard threatened amphibians."
+   }
+  ]
+ },
+ {
+  "id": "bogong-moth",
+  "name": "Bogong Moth",
+  "scientificName": "Agrotis infusa",
+  "wikipediaTitle": "Bogong moth",
+  "group": "insect",
+  "regions": [
+   "oceania"
+  ],
+  "range": "Southern and eastern Australia, migrating to the Australian Alps",
+  "status": "EN",
+  "coordinate": {
+   "latitude": -34.5,
+   "longitude": 147.5
+  },
+  "mapSpan": 20,
+  "tagline": "A night-flying migrant that may steer by the stars",
+  "lede": "Twice a year the bogong moth makes an epic night-time journey across south-eastern Australia, a nocturnal counterpart to the monarch butterfly. Its goal is the cool caves of the Australian Alps, where the moths gather in their millions to sit out the summer heat.",
+  "home": "Bogong moths breed mainly west of the Great Dividing Range, across New South Wales, southern Queensland and northern Victoria, in pastures and on self-mulching soils where their caterpillars' winter food plants grow. They also occur in Tasmania and in South and Western Australia, and strong winds have carried some as far as New Zealand.\n\nTheir summer refuges are cool, dark caves and crevices, the gaps beneath granite tors, and even hollow fallen trunks. Permanent sites lie at 1,500 metres or higher, and the largest, steadiest gatherings are on mountain summits such as Mount Gingera. Not every bogong moth migrates: some populations in Tasmania and along the New South Wales coast stay put and mature faster.",
+  "anatomy": "The adult is a dark brown moth with a wingspan of 40 to 50 mm and a body 25 to 35 mm long, weighing about a third of a gram. A dark stripe broken by two pale spots runs along each forewing. Migrating moths have brown hind wings, while non-migratory ones have paler hind wings.\n\nThe eggs are tiny ridged domes about 0.7 mm across. Caterpillars hatch pale and turn green with pale and dark stripes and spots as they feed, growing to 50 mm. The pupa is shiny brown and about 20 mm long.",
+  "life": "In early September the newly emerged moths head for the mountains, travelling up to 965 km and sipping nectar from flowers such as Grevillea and Eucalyptus to build fat. In the caves they stop eating altogether. Densities can reach 17,000 moths per square metre. The first arrivals take the darkest, deepest spots and grip the rock with their front feet; latecomers push themselves under the wings of those already settled to shade their light-sensitive eyes, and the close contact helps them all keep moisture. At dawn and dusk some stir, crawl about and fly out briefly, and a few drink.\n\nThe return flight begins as early as February but peaks in April. Moths are eaten along the way by little ravens, currawongs, pipits, bats, foxes, bush rats and dusky antechinuses. The endangered mountain pygmy-possum relies on them more than any other mammal does.",
+  "family": "Back in the lowlands, each female lays up to 2,000 eggs in the soil or on low plants, then dies. The eggs can hatch in 4 to 7 days. Caterpillars feed at night on winter pasture plants and weeds, growing slowly through the winter and then quickly in spring, passing through six stages before pupating in soil chambers 20 to 150 mm deep for 3 to 11 weeks.\n\nThe whole journey is a way of skipping summer. By then grasses take over the pastures, and caterpillars will not eat grass. Without this pause a bogong moth could mature in about 50 days, but migrating adults delay their development and only become ready to breed once they come back down.",
+  "remarkable": "Exactly how a night-flying moth finds its way across hundreds of kilometres to the same mountain caves, year after year, has long puzzled scientists. A study published in 2018 found that bogong moths use the Earth's magnetic field together with familiar landmarks to keep on course. In 2025 researchers found neurons in the moths that responded to a starry sky, suggesting they steer by the stars as well.",
+  "outlook": "Numbers began falling around 1980 and crashed after 2016. In the summers of 2017–18 and 2018–19 some alpine caves that once had their walls carpeted with moths were empty. Severe droughts in the breeding grounds, which leave too little food for caterpillars, and warmer caves, both driven largely by climate change, are blamed. In December 2021 the IUCN listed the species as Endangered. In 2026 sightings logged on Zoos Victoria's Moth Tracker rose sharply, giving biologists some hope, though the climate pressures remain.\n\nThe moths may also carry arsenic picked up as caterpillars in the lowlands up into the mountains. In 2001, dead moths washed out of one cave killed the grass nearby, and the arsenic shows up in the droppings of pygmy-possums.",
+  "people": "The name comes from the Dhudhuroa word bugung, for the moth's brown colour. A town in Victoria, the Bogong Peaks and Mount Bogong are named after it; the mountain's traditional name, Warkwoolowler, means the place where Aboriginal people collected the moths. For generations, Aboriginal peoples of south-eastern Australia travelled to the summits, scraped moths off cave walls, roasted them and ate them or pounded them into cakes. The taste was said to be nutty, like walnuts or almonds, and the harvests were great intertribal gatherings. A grinding stone from Cloggs Cave in Victoria, about 2,000 years old, carries the first confirmed insect food remains found on a stone tool anywhere.\n\nToday winds sometimes blow swarms off course into Canberra, Melbourne and Sydney, including during the 2000 Olympics, and Parliament House in Canberra has long struggled with moths drawn in by its lights. Caterpillars are also a minor, irregular crop pest.",
+  "relatives": "The French entomologist Jean Baptiste Boisduval described the moth in 1832 as Noctua infusa. Confusion over specimens with white or dark hind wings followed, until it was realised that Agrotis spina was the same species and that the pale-winged moths were simply a seasonal form. It now sits in the genus Agrotis, in the large family of owlet moths.",
+  "didYouKnow": "Two kinds of parasitic worm infect bogong moths through water trickling down cave walls, then wait in the cave floor for the next year's moths to arrive.",
+  "facts": [
+   {
+    "label": "Wingspan",
+    "value": "40–50 mm"
+   },
+   {
+    "label": "Weight",
+    "value": "About 0.33 g"
+   },
+   {
+    "label": "Migration",
+    "value": "Up to 965 km"
+   },
+   {
+    "label": "Eggs",
+    "value": "Up to 2,000"
+   }
+  ],
+  "quiz": [
+   {
+    "prompt": "What do bogong moths do in the mountain caves over summer?",
+    "choices": [
+     "Rest without feeding",
+     "Mate and lay eggs",
+     "Feed on lichens and mosses growing on the damp cave walls",
+     "Moult into adults"
+    ],
+    "explanation": "They stay dormant and do not eat until they leave."
+   },
+   {
+    "prompt": "Which mammal relies most on bogong moths for food?",
+    "choices": [
+     "Mountain pygmy-possum",
+     "Koala",
+     "The platypus, which snaps up moths that fall into alpine streams",
+     "Wombat"
+    ],
+    "explanation": "The endangered mountain pygmy-possum depends heavily on them."
+   },
+   {
+    "prompt": "What does the name 'bogong' first describe?",
+    "choices": [
+     "The moth's brown colour",
+     "A mountain",
+     "The sound of countless wings beating inside a cave at dusk",
+     "A cave"
+    ],
+    "explanation": "It comes from the Dhudhuroa word bugung."
+   }
+  ],
+  "charities": [
+   {
+    "name": "WWF-Australia",
+    "url": "https://www.wwf.org.au",
+    "blurb": "Works to protect Australia's wildlife and wild places."
+   },
+   {
+    "name": "Zoos Victoria",
+    "url": "https://www.zoo.org.au",
+    "blurb": "Runs the Moth Tracker citizen science project and works to save threatened local species."
+   }
+  ]
+ },
+ {
+  "id": "blackfin-icefish",
+  "name": "Blackfin Icefish",
+  "scientificName": "Chaenocephalus aceratus",
+  "wikipediaTitle": "Blackfin icefish",
+  "group": "fish",
+  "regions": [
+   "antarctica",
+   "openOcean"
+  ],
+  "range": "Icy seas of the Scotia Arc, from South Georgia to the Antarctic Peninsula",
+  "status": "NE",
+  "coordinate": {
+   "latitude": -58.0,
+   "longitude": -45.0
+  },
+  "mapSpan": 25,
+  "tagline": "A fish with clear blood and no red cells at all",
+  "lede": "The blackfin icefish has no red blood. It belongs to the only vertebrates on Earth that lack haemoglobin, so its blood is clear and its gills are creamy white.",
+  "home": "This icefish lives in the Southern Ocean, and most of what is known about it comes from the Scotia Arc: South Georgia, the South Shetland and South Orkney Islands, Bouvet Island and the Antarctic Peninsula. The water there stays within a few degrees of the freezing point of seawater, about −2 °C. Cold water holds a lot of dissolved oxygen, and that is what makes life without haemoglobin possible.\n\nIt is found from the surface down to about 770 metres. Larvae and juveniles swim more in open water, closer to shore, while adults live mostly on the bottom. The fish tolerates only a narrow band of temperatures and has a low upper limit.",
+  "anatomy": "The body is long and tapering, with a lightly built skeleton, no scales and thin skin threaded with blood vessels, which leaves the fish very easily injured. The head and snout are flattened, with a single nostril on each side and a large mouth full of small teeth. It is grey to brown, sometimes with dark vertical stripes along the sides.\n\nIt has no swim bladder, and thickened skin on its pelvic fins probably helps it rest on the seabed. Males have a longer, darker first dorsal fin, but females are bigger: they mature at 48 to 49 cm, while males mature at 34 to 40 cm. Like most Antarctic fishes, it makes antifreeze glycoproteins that stop ice crystals forming in its blood and body fluids.",
+  "life": "Adults are sedentary ambush hunters. They sit on the seabed and wait for prey to swim past, feeding mainly on smaller fish and krill and occasionally other crustaceans. Young icefish eat krill, then switch to mackerel icefish once they reach about 30 cm.\n\nThey seem to eat sporadically, gorging on large amounts at irregular intervals. That suits a fish without haemoglobin: short bursts of activity can be fuelled without oxygen, which reduces its need for oxygen.",
+  "family": "Blackfin icefish take 5 to 7 years to mature and invest heavily in each breeding attempt. As spawning time nears, they move closer to shore. The male digs a shallow, round hollow on the seabed and clears it of debris, and the female lays her eggs there. The eggs are large and yolky, up to 5 mm across, so she rarely produces more than 10,000 at a time. If food has been scarce, a mature female may skip a year.\n\nBecause the eggs lie on the seabed, where many predators roam, the male guards them fiercely for the months it takes them to hatch. Spawning falls between autumn and winter, later in the southernmost populations, and incubation lasts 2 to 6 months depending on latitude. The young drift in open water for years, growing about 6 to 10 cm a year.",
+  "remarkable": "Without haemoglobin, icefish blood carries only about a tenth as much oxygen as that of other bony fishes, so the whole body has been redesigned to compensate. With no red cells, the blood is thin and flows easily in the cold. The heart is enlarged and pumps 6 to 15 times more blood per beat than in other bony fishes, at low pressure, and the fish holds 2 to 4 times as much blood overall. Its heart muscle is packed with mitochondria, the energy factories of cells.",
+  "outlook": "Nobody fishes for the blackfin icefish directly, but it is often caught as bycatch in trawls for mackerel icefish, and its flesh is of excellent quality. Its fragile body means many die even when thrown back, and its habit of lying on the seabed puts it in the path of trawl nets. Males guarding nests are especially vulnerable. Researchers are studying how marine protected areas might help, and how to handle caught fish with less harm.\n\nThe bigger worry is warming. A fish that depends on ice-cold, oxygen-rich water has very little room to adjust, and scientists are testing how rising sea temperatures will affect its eggs and larvae in particular.",
+  "people": "The Swedish zoologist Einar Lönnberg first described the species in 1906 from South Georgia, naming it Chaenichthys aceratus. In 1913 the English ichthyologist Charles Tate Regan created the group Chaenocephalus for it. The genus name means 'gaping head', after the wide mouths typical of icefishes. The species name aceratus means 'without a horn', because it lacks the snout spine of a fish then thought to be a close relative. It is also called the Scotia Sea icefish, and physiologists study it to understand life without red blood.",
+  "relatives": "The blackfin icefish is one of at least 16 icefishes in the family Channichthyidae, part of the notothenioids, a group that makes up 90% of the fish on the Antarctic continental shelf. Icefishes probably descend from a sluggish bottom-dwelling ancestor. After a crash in Southern Ocean species, empty niches let even haemoglobin-less mutants survive, and their descendants evolved ways to cope. Whether this happened about 6 million or 15 to 20 million years ago is still debated, but Antarctic fishes began their story when the Antarctic Circumpolar Current formed 25 to 22 million years ago and cut the Southern Ocean off from warmer waters.\n\nThe blackfin's stay-at-home habits may have isolated it from other icefishes, while more free-swimming relatives such as the mackerel icefish did not become separated in the same way.",
+  "didYouKnow": "Icefishes may have lost not only haemoglobin but also myoglobin, the oxygen-holding protein of muscles.",
+  "facts": [
+   {
+    "label": "Length",
+    "value": "Females 48–49 cm at maturity"
+   },
+   {
+    "label": "Depth",
+    "value": "0–770 m"
+   },
+   {
+    "label": "Water",
+    "value": "Near −2 °C"
+   },
+   {
+    "label": "Diet",
+    "value": "Fish and krill"
+   }
+  ],
+  "quiz": [
+   {
+    "prompt": "What does the blackfin icefish's blood lack?",
+    "choices": [
+     "Haemoglobin",
+     "Water",
+     "Collagen, which forms the bones of most other fish",
+     "Salt"
+    ],
+    "explanation": "It has no haemoglobin, so its blood is clear."
+   },
+   {
+    "prompt": "Who guards the icefish's eggs?",
+    "choices": [
+     "The male",
+     "The female",
+     "Both parents, taking turns while the other goes off to feed",
+     "No one"
+    ],
+    "explanation": "The male guards the nest for months until the eggs hatch."
+   },
+   {
+    "prompt": "How much blood does the icefish heart pump per beat compared with other bony fishes?",
+    "choices": [
+     "6 to 15 times more",
+     "About the same",
+     "Half as much",
+     "A tenth as much, because the blood is so thin"
+    ],
+    "explanation": "Its enlarged heart moves huge volumes at low pressure."
+   }
+  ],
+  "charities": [
+   {
+    "name": "Antarctic and Southern Ocean Coalition",
+    "url": "https://www.asoc.org",
+    "blurb": "Campaigns to protect Antarctica's oceans and wildlife."
+   },
+   {
+    "name": "Oceana",
+    "url": "https://oceana.org",
+    "blurb": "Works to reduce bycatch and protect ocean life worldwide."
+   }
+  ]
+ },
+ {
+  "id": "sea-angel",
+  "name": "Sea Angel",
+  "scientificName": "Clione limacina",
+  "wikipediaTitle": "Sea angel",
+  "group": "marineInvertebrate",
+  "regions": [
+   "arctic",
+   "antarctica",
+   "openOcean"
+  ],
+  "range": "Cold polar seas, with relatives from under the sea ice to the tropics",
+  "status": "NE",
+  "coordinate": {
+   "latitude": 72.0,
+   "longitude": -10.0
+  },
+  "mapSpan": 60,
+  "tagline": "A see-through sea slug that flies through polar seas",
+  "lede": "Translucent, flapping a pair of tiny wings, the sea angel looks like a spirit drifting through the polar seas. In fact it is a free-swimming sea slug, and a specialist hunter with a remarkable way of eating.",
+  "home": "Sea angels live in open water across a huge range, from polar seas beneath the sea ice to warm equatorial oceans. The best-known species, Clione limacina, is a cold-water animal of the polar regions, and its counterpart Clione antarctica lives in the Southern Ocean.\n\nThey mostly swim in the upper 20 metres of the water. In the Sea of Okhotsk, sea angels live around 200 metres down from spring to autumn, then move in winter to the coast of northern Hokkaido along with the drift ice.",
+  "anatomy": "Sea angels are gelatinous, mostly transparent and very small. Clione limacina is the largest, reaching 5 cm, and those living in warmer waters are far smaller. The 'wings' are the animal's foot, which has evolved into two flapping flaps called parapodia. Each wing is worked by seven groups of muscles; one set changes the wing's thickness by adjusting fluid pressure inside it.\n\nWithout a heavy shell, the sea angel can hover near the surface for long periods, and its streamlined body cuts drag. Short, broad wings help it turn and accelerate quickly. The mouth sits at the very front, with a rasping tongue called a radula and tentacles for grasping prey, sometimes armed with suckers like those of an octopus.",
+  "life": "Sea angels are carnivores that feed only on sea butterflies, small swimming snails of the group Thecosomata. Over time the hunters have evolved alongside their prey, and their feeding methods match the shape and toughness of the sea butterflies' shells. Some sea angels lie in ambush while others give chase. Their metabolism is closely tied to that of their prey, and even their body size matches the size of the sea butterflies they eat.\n\nNormally they cruise slowly, beating their wings once or twice a second. By rowing at 1 to 3 beats a second they can reach about 10 cm per second, roughly twice as fast as a sea butterfly. For a sprint, a separate set of muscles kicks in to drive faster wingbeats, and the wings bend more and almost meet at the end of each stroke.",
+  "family": "Like many snails and slugs, sea angels are hermaphrodites, male and female at once, and fertilise each other internally. A fertilised animal releases a jelly-like mass of eggs that floats freely until the larvae hatch.\n\nThe larvae begin life with small shells but shed them within a few days of hatching, cutting through the muscles that held them in. So sea angels are not truly shell-less; they simply throw their shells away. Because so few larval shells have been described, their fossil history remains unknown.",
+  "remarkable": "Clione limacina hunts with startling speed. Once it touches a sea butterfly it shoots out a set of buccal cones from its head, partly driven by the same pressure system that shapes its wings. The cones seize the prey, and the sea angel works a set of hooks and its toothed radula inside the shell, scouring out the soft body.",
+  "outlook": "Sea angels can be extraordinarily abundant. Local densities of Clione antarctica have reached up to 300 animals per cubic metre of water.\n\nYet a hunter this specialised depends entirely on one kind of food. Whatever happens to the sea butterflies, for better or worse, is likely to ripple through to the sea angels that hunt them.",
+  "people": "The common name comes from the wing-like flaps and the shell-less, see-through body. They are sometimes called sea butterflies too, but that is confusing, since the name also belongs to the shelled Thecosomata that sea angels eat. The scientific group name Gymnosomata comes from the Greek for 'naked body'.\n\nScientists study sea angels to learn how tiny animals swim. Tracking the wingtip reveals a figure-of-eight path like those of some flying insects, small birds such as hummingbirds and sea butterflies, and the forces on a hunting Clione limacina resemble those on a fruit fly's wing. Whether the sea angel rows with paddles or truly flies with wings is still not settled.",
+  "relatives": "Sea angels form the clade Gymnosomata, a group of six families within the larger snail and slug group Heterobranchia. They were once lumped with sea butterflies as 'pteropods'. The two groups look similar, but sea butterflies have broader flaps and most keep a shell, and whether they are each other's closest relatives is still debated. Clione limacina belongs to the family Clionidae.",
+  "didYouKnow": "Within the first month of a sea angel's life, its droppings begin to glow in the dark.",
+  "facts": [
+   {
+    "label": "Length",
+    "value": "Up to 5 cm"
+   },
+   {
+    "label": "Speed",
+    "value": "About 10 cm per second"
+   },
+   {
+    "label": "Diet",
+    "value": "Sea butterflies only"
+   },
+   {
+    "label": "Wingbeats",
+    "value": "1–3 per second"
+   }
+  ],
+  "quiz": [
+   {
+    "prompt": "What do sea angels eat?",
+    "choices": [
+     "Sea butterflies",
+     "Krill",
+     "Tiny algae filtered from the water through combs on the wings",
+     "Fish larvae"
+    ],
+    "explanation": "They feed only on sea butterflies, small swimming snails."
+   },
+   {
+    "prompt": "What are a sea angel's 'wings'?",
+    "choices": [
+     "A modified foot",
+     "Its gills",
+     "Flaps of the larval shell that stay attached after the shell is shed",
+     "Its fins"
+    ],
+    "explanation": "The foot has evolved into two flapping parapodia."
+   },
+   {
+    "prompt": "What happens to a sea angel's larval shell?",
+    "choices": [
+     "It is shed soon after hatching",
+     "It grows larger",
+     "It slowly dissolves over several years as the animal reaches its adult size",
+     "It becomes the wings"
+    ],
+    "explanation": "Larvae discard their shells within a few days of hatching."
+   }
+  ],
+  "charities": [
+   {
+    "name": "Oceana",
+    "url": "https://oceana.org",
+    "blurb": "Campaigns to protect ocean life and habitats worldwide."
+   },
+   {
+    "name": "WWF",
+    "url": "https://www.worldwildlife.org",
+    "blurb": "Works to protect Arctic and polar seas and the life within them."
+   }
+  ]
+ },
+ {
+  "id": "cuviers-beaked-whale",
+  "name": "Cuvier's Beaked Whale",
+  "scientificName": "Ziphius cavirostris",
+  "wikipediaTitle": "Cuvier's beaked whale",
+  "group": "mammal",
+  "regions": [
+   "openOcean"
+  ],
+  "range": "Deep offshore waters of temperate and tropical oceans worldwide",
+  "status": "LC",
+  "coordinate": {
+   "latitude": 15.0,
+   "longitude": -140.0
+  },
+  "mapSpan": 80,
+  "tagline": "The deepest-diving mammal on the planet",
+  "lede": "A goose-faced whale that few people ever see, Cuvier's beaked whale spends most of its life in darkness, hunting squid far below the reach of sunlight. When Georges Cuvier described it from a skull in 1823, he believed he was naming an extinct animal.",
+  "home": "This is the most widely distributed of all the beaked whales. It lives in the Atlantic, Pacific and Indian Oceans and in semi-enclosed seas such as the Mediterranean and the Gulf of Mexico, mostly in temperate, subtropical and tropical waters, but avoids shallow seas like the North Sea and the Baltic.\n\nIt keeps to deep water far from shore, usually more than 1,000 metres deep, and gathers near continental slopes, submarine canyons and seamounts where prey is plentiful. The world population probably runs to tens of thousands or more. Surveys suggest about 80,000 in the eastern tropical Pacific, more than 15,000 around Hawaii and nearly 1,900 off the US west coast, while the Gulf of Mexico population is extremely small.",
+  "anatomy": "Cuvier's beaked whales are 4.5 to 8 metres long and weigh 1,800 to 3,100 kg, with a robust, cigar-shaped body. The sexes are similar in size, though females are sometimes larger. Males are mostly dark grey with a paler or even white head; females range from dark grey to reddish-brown. Males carry many scars from fights with rivals and from bites by cookiecutter sharks and lampreys, and they collect more with age.\n\nThe head is short and blunt, sloping into a small beak that gives a goose-like profile. Only adult males have erupted teeth: a pair of tusk-like teeth at the front corners of the lower jaw, probably used in duels. Males also have a dense, hardened area in the front of the skull.",
+  "life": "These whales follow a steady rhythm: a deep foraging dive, usually below 800 metres and lasting 30 to 90 minutes, followed by several shorter, shallower dives. Time at the surface between dives is often only a few minutes, which may reduce the risk from orcas and large sharks.\n\nThey hunt mainly squid, plus deep-sea fish and some crustaceans. In Pacific whales, cephalopods made up 98% of prey items, from at least 37 kinds of squid, including the vampire squid. They find prey by echolocation, focusing sound with the melon, the fatty bump on the forehead, then suck it in by expanding the throat with its pleats and pulling back the tongue. They usually travel in groups of 2 to 7, sometimes 30 to 40.",
+  "family": "Cuvier's beaked whales reach sexual maturity at about 11 years old. Breeding can happen at any time of year but is often in spring. After a pregnancy of around 12 months, a female gives birth to a single calf, about 2 to 3 metres long and weighing 250 to 300 kg, black or dark blue with a paler belly. Females calve about every two to three years, and these whales can live for up to 60 years.",
+  "remarkable": "This whale holds the records for both the deepest and the longest dives ever documented for any mammal. In 2014 one was tracked to 2,992 metres off California, and a study published in 2020 reported a dive lasting 222 minutes, more than 3.5 hours on a single breath. Deep divers like this conserve oxygen, slow their heart and withstand crushing pressure, avoiding the decompression sickness that would harm a human diver.",
+  "outlook": "The IUCN lists the species as Least Concern, but it is unusually sensitive to loud underwater noise, especially naval sonar. Mass strandings have followed naval exercises, including several in the Canary Islands after operations by the Spanish Navy. A 2019 review found stranded whales often had signs of decompression sickness and gas bubbles blocking blood vessels, probably caused by abnormal diving in response to the sonar. After sonar exercises were banned around the Canaries, the mass strandings there stopped, and scientists have urged a similar ban in the Mediterranean, where strandings continue. Around Hawaii, whales have been seen avoiding areas where sonar was in use.\n\nThe species is listed on Appendix II of CITES, protected in US waters by the Marine Mammal Protection Act, and covered by a Caribbean wildlife protocol. A bid to protect the Gulf of Mexico population was rejected in 2019.",
+  "people": "People have hunted this whale in small numbers, mainly in Japan. Before 1955, Japanese whalers took somewhere between 3 and 35 a year, but from 1955 to the 1990s more than 4,000 were reportedly caught. Others drown as bycatch in fishing gear in the Pacific, Atlantic, Mediterranean and South-East Asia; most recorded cases date from the late 20th century, though some still occur.\n\nMuch of what is known about its diet comes from the stomachs of stranded whales. It is also called the goose-beaked whale or simply ziphius.",
+  "relatives": "Cuvier based his description on a skull found on the Mediterranean coast of France, naming it Ziphius cavirostris, from Latin for 'hollow beak', after a deep hollow in the skull. In 1850 the zoologist Paul Gervais matched that skull to a whale that had just stranded, proving the species was alive and well. It is one of more than 20 living species in the beaked whale family, Ziphiidae.",
+  "didYouKnow": "Researchers can recognise individual Cuvier's beaked whales from the pattern of scars on their bodies.",
+  "facts": [
+   {
+    "label": "Length",
+    "value": "4.5–8 m"
+   },
+   {
+    "label": "Weight",
+    "value": "1,800–3,100 kg"
+   },
+   {
+    "label": "Deepest dive",
+    "value": "2,992 m"
+   },
+   {
+    "label": "Lifespan",
+    "value": "Up to 60 years"
+   }
+  ],
+  "quiz": [
+   {
+    "prompt": "How long did the longest recorded dive last?",
+    "choices": [
+     "222 minutes",
+     "45 minutes",
+     "About 9 hours, spread across several linked descents",
+     "90 seconds"
+    ],
+    "explanation": "A 2020 study reported a 222-minute dive, a record for any mammal."
+   },
+   {
+    "prompt": "What happened after sonar exercises were banned around the Canary Islands?",
+    "choices": [
+     "Mass strandings stopped",
+     "The whales left",
+     "Whale numbers fell because squid moved into deeper water",
+     "Whaling resumed"
+    ],
+    "explanation": "No more mass strandings were recorded there after the ban."
+   },
+   {
+    "prompt": "What makes up almost all of this whale's diet?",
+    "choices": [
+     "Squid",
+     "Krill",
+     "Crabs and lobsters picked off the seafloor",
+     "Seabirds"
+    ],
+    "explanation": "Cephalopods made up 98% of prey items in Pacific whales."
+   }
+  ],
+  "charities": [
+   {
+    "name": "Oceana",
+    "url": "https://oceana.org",
+    "blurb": "Campaigns to protect whales and reduce harm from fishing and ocean noise."
+   },
+   {
+    "name": "WWF",
+    "url": "https://www.worldwildlife.org",
+    "blurb": "Works to protect whales and the oceans they live in."
+   }
+  ]
+ },
+ {
+  "id": "sooty-shearwater",
+  "name": "Sooty Shearwater",
+  "scientificName": "Ardenna grisea",
+  "wikipediaTitle": "Sooty shearwater",
+  "group": "bird",
+  "regions": [
+   "openOcean",
+   "oceania",
+   "southAmerica"
+  ],
+  "range": "Breeds on southern islands and roams the Pacific and Atlantic to subarctic seas",
+  "status": "NT",
+  "coordinate": {
+   "latitude": -20.0,
+   "longitude": -160.0
+  },
+  "mapSpan": 80,
+  "tagline": "An ocean wanderer that inspired Hitchcock's The Birds",
+  "lede": "A sooty shearwater from New Zealand may fly 74,000 km in a single year, looping around an entire ocean to Japan, Alaska and California and back again. Few animals on Earth travel so far.",
+  "home": "Sooty shearwaters breed on small islands in two main groups. In the south Pacific they nest mainly around south-eastern Australia, New Zealand, the Auckland Islands and Phillip Island off Norfolk Island; in the south Atlantic they breed on the Falkland Islands, Tierra del Fuego and Tristan da Cunha. They nest in huge colonies, in burrows lined with plants. Burrow shapes vary with habitat and competition for space, and soil under dense tussac grass is easiest to dig.\n\nOutside the breeding season they roam the open ocean. In the Atlantic they travel more than 14,000 km from the Falklands to 60 to 70°N off northern Norway. In the Pacific, colonies lie at 35 to 50°S and the birds travel as far as the Aleutian Islands. In Britain they pass south in late August and September, and north-westerly gales sometimes trap them in the North Sea.",
+  "anatomy": "This is a medium-large shearwater, 40 to 51 cm long with a wingspan of 94 to 110 cm. It flies in the classic shearwater way, tilting from side to side on stiff, straight wings with few wingbeats, its wingtips almost brushing the water, like a very small albatross.\n\nIn poor light it looks all black, but in good light it is dark chocolate-brown with a silvery stripe along the centre of each underwing. In the Atlantic it is the only large, all-dark shearwater, though at a distance it can be mistaken for the paler Balearic shearwater, which lacks the silver stripe. In the Pacific the short-tailed shearwater is almost impossible to tell apart.",
+  "life": "The migration follows a giant circle. When nesting ends in March to May, the birds head north up the western side of the Pacific and Atlantic, reach subarctic waters by June and July, cross from west to east, then return south down the eastern side in September and October, averaging more than 500 km a day. Off Monterey Bay in California, flocks of hundreds of thousands have been seen passing.\n\nThey eat fish and squid, mostly snatched near the surface, though they can dive to 68 metres. They often follow whales to catch fish the whales disturb, and trail fishing boats for scraps. At sea they are usually silent, except when squabbling over food; at the colonies they fill the night with loud coos and croaks.",
+  "family": "Breeding begins in October. Each pair lays a single white egg, about 77.5 mm long and 48 mm wide, and incubates it for about 54 days. The parents then feed the chick for 86 to 109 days before it is ready to leave.\n\nAdults come and go from the burrows only after dark, which keeps them safe from large gulls and skuas.",
+  "remarkable": "On 18 August 1961, the Santa Cruz Sentinel reported thousands of crazed sooty shearwaters on the shores of north Monterey Bay, vomiting anchovies, flying into objects and dying in the streets. A local resident, Alfred Hitchcock, took note, and together with a story by Daphne du Maurier it helped inspire his 1963 thriller The Birds. Decades later, scientists found toxin-making algae in 79% of the plankton eaten by turtles and seabirds in the bay that year, and concluded the birds were probably poisoned. Leaky septic tanks from a housing boom may have fed the algae.",
+  "outlook": "The sooty shearwater is still extremely numerous, but its numbers have declined in recent decades, and the IUCN classes it as Near Threatened. In 2022, climate change was thought to be affecting the traditional harvest of its chicks in New Zealand.",
+  "people": "In New Zealand the bird is known by its Māori name, tītī. Each year Māori harvest about 250,000 chicks as muttonbirds, taking young birds from their burrows just before they fledge, plucking them and often preserving them in salt for food and oil. For Ngāi Tahu, the harvest is an important cultural tradition.\n\nJames Cook described the bird in 1777 in the account of his second Pacific voyage, and John Latham described a museum specimen in 1785, but neither gave it a valid scientific name. That came in 1789, when Johann Friedrich Gmelin named it Procellaria grisea.",
+  "relatives": "The sooty shearwater is now placed in the genus Ardenna, a name Ulisse Aldrovandi used for a seabird in 1603. Its species name grisea is medieval Latin for 'grey'. No subspecies are recognised. Its closest relatives seem to be the great shearwater and the short-tailed shearwater, both blunt-tailed and black-billed like it. The wedge-tailed shearwater and the short-tailed shearwater are also harvested as muttonbirds.",
+  "didYouKnow": "In June 1906, two sooty shearwaters were shot near Guadalupe Island off Mexico, several weeks before most of the population would normally pass by.",
+  "facts": [
+   {
+    "label": "Length",
+    "value": "40–51 cm"
+   },
+   {
+    "label": "Wingspan",
+    "value": "94–110 cm"
+   },
+   {
+    "label": "Dive depth",
+    "value": "Up to 68 m"
+   },
+   {
+    "label": "Clutch",
+    "value": "One egg"
+   }
+  ],
+  "quiz": [
+   {
+    "prompt": "Which film did a 1961 shearwater incident help inspire?",
+    "choices": [
+     "The Birds",
+     "Jaws",
+     "Psycho",
+     "Rear Window"
+    ],
+    "explanation": "Hitchcock's The Birds drew on the Monterey Bay event."
+   },
+   {
+    "prompt": "Why do adults visit their burrows only at night?",
+    "choices": [
+     "To avoid gulls and skuas",
+     "To keep eggs cool",
+     "Because their eyes cannot cope with bright daylight after months at sea",
+     "To catch insects"
+    ],
+    "explanation": "Darkness protects them from large predatory seabirds."
+   },
+   {
+    "prompt": "What is the sooty shearwater's Māori name?",
+    "choices": [
+     "Tītī",
+     "Kākā",
+     "Toroa",
+     "Kererū"
+    ],
+    "explanation": "It is called tītī, and its chicks are harvested as muttonbirds."
+   }
+  ],
+  "charities": [
+   {
+    "name": "BirdLife International",
+    "url": "https://www.birdlife.org",
+    "blurb": "Protects seabirds and their island breeding colonies worldwide."
+   },
+   {
+    "name": "Forest & Bird",
+    "url": "https://www.forestandbird.org.nz",
+    "blurb": "New Zealand's leading independent conservation charity."
+   }
+  ]
+ }
+]

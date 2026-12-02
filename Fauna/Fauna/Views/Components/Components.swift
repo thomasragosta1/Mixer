@@ -167,19 +167,26 @@ struct GroupPill: View {
 /// The seven-step Red List scale with the animal's category raised and labeled.
 struct ConservationScale: View {
     let status: ConservationStatus
+    /// The step being held down: its name shows in place of this animal's until it's let go.
+    @State private var held: ConservationStatus?
+
+    private var shown: ConservationStatus? { held ?? (status.scaleIndex != nil ? status : nil) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if status.scaleIndex != nil {
-                // The full name of this animal's category, so "NT" isn't left to guesswork.
-                Text(status.title)
+            if let shown {
+                // The full name of this animal's category (or of the step being held).
+                Text(shown.title)
                     .font(.headline)
-                    .foregroundStyle(status.color)
+                    .foregroundStyle(shown.color)
+                    .contentTransition(.opacity)
+                    .animation(.easeInOut(duration: 0.15), value: shown)
                     .accessibilityIdentifier("status.name")
             }
             HStack(spacing: 4) {
                 ForEach(ConservationStatus.scale, id: \.self) { step in
                     let current = step == status
+                    let pressed = step == held
                     VStack(spacing: 6) {
                         Text(step.rawValue)
                             .font(.system(size: current ? 13 : 11, weight: .bold, design: .rounded))
@@ -188,11 +195,20 @@ struct ConservationScale: View {
                             .frame(height: current ? 34 : 26)
                             .background(
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(current ? AnyShapeStyle(step.color) : AnyShapeStyle(step.color.opacity(0.15)))
+                                    .fill(current ? AnyShapeStyle(step.color) : AnyShapeStyle(step.color.opacity(pressed ? 0.35 : 0.15)))
                             )
                             .shadow(color: current ? step.color.opacity(0.45) : .clear, radius: 8, y: 4)
+                            .scaleEffect(pressed ? 1.08 : 1)
+                            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: pressed)
                     }
                     .frame(height: 34, alignment: .bottom)
+                    .contentShape(Rectangle())
+                    // Hold a step to read its name; let go to return to this animal's.
+                    .onLongPressGesture(minimumDuration: 0.15, perform: {}, onPressingChanged: { pressing in
+                        if pressing { Haptics.select() }
+                        held = pressing ? step : (held == step ? nil : held)
+                    })
+                    .accessibilityIdentifier("scale.\(step.rawValue)")
                 }
             }
             HStack {

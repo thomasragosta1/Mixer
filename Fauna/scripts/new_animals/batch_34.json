@@ -1,0 +1,306 @@
+[
+{
+ "id": "common-slow-worm",
+ "name": "Common Slow Worm",
+ "scientificName": "Anguis fragilis",
+ "wikipediaTitle": "Common slow worm",
+ "group": "reptile",
+ "regions": ["europe", "asia"],
+ "range": "Much of Europe, with closely related slow worms reaching western Asia",
+ "status": "LC",
+ "coordinate": {"latitude": 50.0, "longitude": 10.0},
+ "mapSpan": 35,
+ "tagline": "A lizard with no legs that may outlive every other lizard",
+ "lede": "Glossy and legless, gliding through damp grass, the slow worm looks for all the world like a small snake. Despite both halves of its name it is neither a worm nor a snake but a lizard, and quite possibly the longest-lived lizard on Earth.",
+ "home": "The common slow worm is native to Europe. In the strict modern sense it lives across western and northern Europe and into the western Balkans. It favours long grass and other moist places, and spends much of its time semi-buried or tucked away beneath logs, stones and other cover.\n\nIn Ireland it is thought to be a newcomer, perhaps arriving in the 1900s. Because it is so secretive it is hard to observe there, and it has been seen only in parts of County Clare and possibly County Galway, mostly in the Burren.",
+ "anatomy": "Most adults are 40 to 45 centimetres long, and the largest reach 57.5 centimetres. The body is round in cross-section with no visible neck, and the tail, which ends in a horny tip, flows seamlessly from the trunk and is often slightly longer than it. The smooth, round to hexagonal scales do not overlap, and beneath them lie small bony plates called osteoderms, which make a slow worm crawl more stiffly and clumsily than a snake.\n\nUnlike a snake, it has movable eyelids that can close, small eyes with round pupils, and ear openings usually hidden under scales. Its short, broad tongue is notched rather than finely forked, and since it lacks the gap in the upper lip that snakes have, it must open its mouth slightly to flick it out. Females often have a dark stripe down the back and dark flanks, males may carry blue spots, and the young are a gleaming gold with dark bellies.",
+ "life": "Slow worms do not bask in the open like most reptiles. Instead they warm up indirectly, lying beneath rocks and other objects heated by the sun. Their activity is irregular and shaped by conditions: they are often about in the first hours of sunlight, at twilight and after rain, perhaps because that is when their prey is active. They eat mainly slugs, snails and earthworms.\n\nMany animals hunt them, including adders, smooth snakes, badgers, foxes, hedgehogs, crows, pheasants, birds of prey and domestic cats. Slow worms sense danger by flicking their tongues to pick up scent. One seized by the tail can shed it and escape, but the tail grows back only as a short stub, probably because losing it barely affects how the animal moves, feeds or defends itself.",
+ "family": "In central Europe, slow worms mate between late April and June. Males fight hard for females, pushing, biting and wrapping tightly around their rivals, even though in most populations males are in the majority. During mating, which can last several hours, the male often grips the female by the head or neck in his jaws. Females sometimes mate again later with other males.\n\nThe young develop inside the mother for 11 to 14 weeks. Slow worms are ovoviviparous: between mid-July and the end of August the female usually produces 8 to 12 young, though litters range from 2 to 28. Each newborn, 7 to 10 centimetres long and weighing less than a gram, arrives inside a thin, transparent egg membrane that it pierces almost at once, still carrying a little yolk.",
+ "remarkable": "Slow worms are thought to live about 30 years in the wild. The record in captivity belongs to a male that lived at Copenhagen Zoo from 1892 until 1946, a span of at least 54 years, and nobody knew how old he already was when he arrived.",
+ "outlook": "Slow worm numbers have been falling in the United Kingdom, where the species is protected along with all other native British reptiles. Under the Wildlife and Countryside Act 1981, it is illegal to intentionally kill, injure or sell slow worms, or to advertise them for sale.",
+ "people": "British gardeners often meet slow worms in gardens and allotments, and many welcome them as helpers that clear away pests. Laying down black plastic, corrugated iron sheets or tiles, or building log piles, gives them warm shelters, and on a warm day one or several may be found lying underneath.\n\nThe name has nothing to do with speed. It comes from the Old English slāwyrm, where slā- referred to an earthworm or slow worm and wyrm meant serpent or reptile; the word 'slow' crept in later by association. Other names include deaf adder, blindworm, long-cripple, steelworm and hazelworm. The 'blind' refers to its small eyes, which in fact work perfectly well.",
+ "relatives": "Slow worms belong to the genus Anguis, which first appeared in Europe in the Eocene, between 43.5 and 41.2 million years ago. Remains of the Anguis fragilis species group are known from the late Miocene onwards.\n\nThe common slow worm was once split into two subspecies, but these are now treated as separate species. The eastern one, Anguis colchica, lives in eastern and northern Europe, the eastern Balkans and western Asia. Three more species have since been separated off: Anguis graeca of the southern Balkans, Anguis veronensis of the Apennine Peninsula and Anguis cephalonica of the Peloponnese.",
+ "didYouKnow": "A slow worm's trunk is wrapped in 125 to 150 rings of scales, with another 130 to 160 rings on the tail.",
+ "facts": [
+  {"label": "Length", "value": "40–45 cm, up to 57.5 cm"},
+  {"label": "Lifespan", "value": "About 30 years wild"},
+  {"label": "Diet", "value": "Slugs, snails, earthworms"},
+  {"label": "Young", "value": "Usually 8–12 per litter"}
+ ],
+ "quiz": [
+  {"prompt": "What kind of animal is the slow worm?", "choices": ["A legless lizard", "A small snake", "A large earthworm", "An amphibian related to the tropical caecilians"], "explanation": "Despite its looks and its name, the slow worm is a lizard without legs."},
+  {"prompt": "How does a slow worm usually warm itself?", "choices": ["Under sun-heated objects", "Basking in open sunshine", "By shivering its muscles", "By burrowing deep into warm compost heaps for the day"], "explanation": "It rarely basks in the open, preferring to lie beneath stones and other objects warmed by the sun."},
+  {"prompt": "Where did the record-holding captive slow worm live?", "choices": ["Copenhagen Zoo", "London Zoo", "Berlin Zoo", "A walled garden in County Clare, Ireland"], "explanation": "A male lived at Copenhagen Zoo from 1892 to 1946, at least 54 years."}
+ ],
+ "charities": [
+  {"name": "Amphibian and Reptile Conservation", "url": "https://www.arc-trust.org", "blurb": "Protects the UK's native reptiles and amphibians and the places they live."},
+  {"name": "The Wildlife Trusts", "url": "https://www.wildlifetrusts.org", "blurb": "A UK-wide network of local charities caring for nature reserves and helping wildlife in gardens."}
+ ]
+},
+{
+ "id": "sidewinder",
+ "name": "Sidewinder",
+ "scientificName": "Crotalus cerastes",
+ "wikipediaTitle": "Crotalus cerastes",
+ "group": "reptile",
+ "regions": ["naWest"],
+ "range": "Deserts of the southwestern United States and northwestern Mexico",
+ "status": "LC",
+ "coordinate": {"latitude": 34.0, "longitude": -115.0},
+ "mapSpan": 10,
+ "tagline": "The rattlesnake that travels sideways across the sand",
+ "lede": "Across the dunes of the American Southwest, a small rattlesnake loops sideways over the sand, leaving a row of J-shaped prints with the hook of each pointing the way it went. The sidewinder has turned this strange way of moving into an art, and its newborn young huddle together to do something no other snake is known to do.",
+ "home": "Sidewinders live in the desert regions of the southwestern United States, in southeastern California, southern Nevada, southwestern Utah and western Arizona, and in northwestern Mexico, in western Sonora and eastern Baja California. They are at home on windblown sand, where they often lie almost buried, and they also use the burrows of desert rodents.\n\nThey can be fairly common, with as many as 1 snake per hectare, yet outside the mating season individuals rarely meet one another.",
+ "anatomy": "This is a small rattlesnake, 43 to 80 centimetres long including the tail. Unusually among rattlesnakes in the United States, females grow larger than males. The body may be cream, buff, yellowish-brown, pink or ash grey, marked with 28 to 47 darker blotches along the back, a pattern that blends into the desert sand. It can even shift its colour with temperature, a process called metachrosis.\n\nAbove each eye sits a raised scale shaped like a small horn, which gives the species its other name, horned rattlesnake. These horns may shade the eyes or stop sand drifting over them while the snake lies buried. Because they fold down only when pressed from above, they probably also shield the eyes when the snake pushes against the roof of a rodent burrow.",
+ "life": "Sidewinding grips loose, shifting sand, but the snake uses it on any surface where it can travel fast. By pressing more of its body into the sand on a slope, a sidewinder can climb the steepest sandy incline possible without slipping, and engineers have built the same trick into snake-like robots.\n\nThese snakes are nocturnal in the hottest months and active by day in cooler weather. Adults eat desert rodents, birds and other snakes. Young sidewinders hunt lizards with a lure: they wiggle the tip of the tail, quickly like a fluttering moth or slowly like a crawling caterpillar, and both movements draw lizards within striking range. They lose this habit as they switch to adult prey.",
+ "family": "Sidewinders mature at 2 to 3 years and mate in April and May, sometimes again in autumn. The male crawls along the female's back, rubbing her with his chin, and mating can last hours; if one partner moves off, the other is dragged along. Females may mate with several males, and when food is scarce they may skip breeding for one or even two years.\n\nIn late summer or early autumn the female gives birth to 5 to 18 live young, about 10 on average, often in a small east-facing rodent burrow. The birth takes only 2 to 3 hours, and each baby wriggles free of its thin membrane within minutes. The mother seems to guard her young for 7 to 10 days until their first shed, after which they scatter for good. Wild females live about 5 years and often die of exhaustion after giving birth, while males can reach 13. Well-fed captives can live more than 20 years.",
+ "remarkable": "For about a week after birth, newborn sidewinders pile together to plug the entrance of their burrow during the day. The constantly shifting mass uses the hot desert outside and the cool burrow inside to hold an average temperature of 32 °C, within about 2 °C either way, which is ideal for shedding. Together they can occupy a spot that would be lethally hot for a single baby, or even an adult. This group temperature control has not been seen in any other snake.",
+ "outlook": "The sidewinder is listed as Least Concern on the IUCN Red List, thanks to its wide range and presumably large population, which was judged stable in 2007. Individual lives are cut short by predators, disease and collisions with vehicles on desert roads.",
+ "people": "Sidewinders are venomous, but their venom is weaker than that of many rattlesnakes and their venom glands are smaller, so they are less dangerous than their larger relatives. Any rattlesnake bite still needs urgent medical care. It can cause pain, blistering, bruising and swelling that sometimes spreads through a whole limb, along with nausea, dizziness, chills, blood disorders and shock. One man bitten by a single fang on a finger said it felt no worse than a pin prick, yet within 2.5 hours his whole arm was swollen and hurt 'as if the arm were soaked in a bucket of boiling oil.'\n\nThe snake lent its name to the AIM-9 Sidewinder missile, since both track their targets using infrared.",
+ "relatives": "The sidewinder is a pit viper, a member of the subfamily Crotalinae within the viper family, Viperidae. Three subspecies are recognised, including the Mojave Desert sidewinder.\n\nSidewinding is also the main way of moving for some other sand-dwelling desert snakes, such as the horned adder and Peringuey's adder, and many other snakes switch to it on slick surfaces like mud flats.",
+ "didYouKnow": "A sidewinder typically yields about 33 mg of venom per bite, with a recorded maximum of 80 mg.",
+ "facts": [
+  {"label": "Length", "value": "43–80 cm"},
+  {"label": "Diet", "value": "Rodents, birds, snakes"},
+  {"label": "Litter", "value": "5–18 young"},
+  {"label": "Lifespan", "value": "5–13 years in the wild"}
+ ],
+ "quiz": [
+  {"prompt": "What do young sidewinders use to lure lizards?", "choices": ["Their tail tip", "Their forked tongue", "Their horn-like scales", "A pale patch of skin near the mouth that looks like a beetle"], "explanation": "Juveniles wiggle their tail tip like a moth or caterpillar to draw lizards close."},
+  {"prompt": "Which sex grows larger in sidewinders?", "choices": ["Females", "Males", "Neither; both are the same size", "Males, because they must wrestle rivals every spring"], "explanation": "Female sidewinders are larger than males, which is unique among United States rattlesnakes."},
+  {"prompt": "What was named after the sidewinder?", "choices": ["A missile", "A desert highway", "A type of sand dune", "A cactus"], "explanation": "The AIM-9 Sidewinder missile, like the snake, tracks targets using infrared."}
+ ],
+ "charities": [
+  {"name": "The Nature Conservancy", "url": "https://www.nature.org", "blurb": "Protects lands and waters across the Americas, including desert habitats in the American Southwest."},
+  {"name": "Center for Biological Diversity", "url": "https://www.biologicaldiversity.org", "blurb": "Works to protect endangered species and wild places across North America."}
+ ]
+},
+{
+ "id": "rough-skinned-newt",
+ "name": "Rough-skinned Newt",
+ "scientificName": "Taricha granulosa",
+ "wikipediaTitle": "Rough-skinned newt",
+ "group": "amphibian",
+ "regions": ["naWest"],
+ "range": "Pacific Northwest of North America, from Alaska to Santa Cruz, California",
+ "status": "LC",
+ "coordinate": {"latitude": 47.0, "longitude": -123.0},
+ "mapSpan": 25,
+ "tagline": "A little newt armed with one of nature's deadliest poisons",
+ "lede": "At first glance the rough-skinned newt looks harmless: a stocky brown amphibian with a bright orange belly. Yet its skin carries one of the most potent poisons in nature, and it is locked in an evolutionary duel with a snake that has learned to eat it anyway.",
+ "home": "Rough-skinned newts live throughout the Pacific Northwest of North America. Their range stretches north into Alaska and south as far as Santa Cruz, California, and they are uncommon east of the Cascade Mountains.",
+ "anatomy": "This is a stocky newt with a rounded snout, 6 to 9 centimetres from snout to vent and 11 to 18 centimetres in total. Its back ranges from light brown to olive or brownish-black, while the underside, including the head, legs and tail, is a contrasting orange to yellow. The skin is granular, which gives the species its name, but males turn smooth-skinned in the breeding season, when they also develop large swollen vent lobes and hardened toe pads.\n\nThe newt is not fully immune to its own poison. Each time it releases toxin it doses itself with a few milligrams, and it is protected by a single change in one amino acid of the sodium channels the toxin attacks. Pufferfish carry a similar change that lets them survive their own poison.",
+ "life": "Many newts defend themselves with skin toxins, but those of the genus Taricha are especially potent. The rough-skinned newt's poison is tetrodotoxin, which in this species seems to be made by microbes living on its skin, and an acrid smell from the newt warns animals to keep away. The toxin is much larger than a sodium ion, so it plugs the sodium channels of nerve cells like a cork in a bottle. Nerves can no longer fire, and the victim is paralysed and dies of asphyxiation.\n\nThe newt also reads the chemistry of its surroundings. A garter snake that has swallowed and digested a newt gives off a chemical signature, and nearby newts detect it and move away, which may help them tell resistant snakes from vulnerable ones. Oddly, they do not avoid the remains of a dead newt left to decompose, unlike some salamanders that shun injured relatives.",
+ "family": "Mothers pass their protection on. Tetrodotoxin is found mainly in the skin glands, but the rough-skinned newt also carries it in its ovaries and eggs, and the more toxic a female's skin, the more toxic her eggs. Since poisoned eggs are more likely to survive predators such as garter snakes, potential mates may be favouring highly toxic partners, judging them by the toxin in their skin. That would push skin toxicity ever higher as an indirect result.",
+ "remarkable": "The common garter snake is the newt's great rival. In several snake populations across the newt's range, a genetic change alters the sodium channel in the snake's nerves so the toxin cannot bind properly, and these snakes can eat newts. A hunting snake even tests its prey, partly swallowing a newt and then either finishing the meal or letting it go if the dose seems too high. Toxin-resistant garter snakes are the only known animals today that can eat a rough-skinned newt and survive.\n\nEach advance on one side favours a counter-move on the other: more resistant snakes select for more toxic newts, which select for still more resistant snakes. As a result of this evolutionary arms race, some newts now carry enough toxin to kill several adult humans, while in some areas the snakes seem to have pulled ahead for good. Resistance has arisen independently in at least two garter snake species, and at least twice within the common garter snake.",
+ "outlook": "With such a powerful chemical defence, an adult rough-skinned newt has very few natural enemies. Newts occasionally turn up as far east as Montana, where they are considered exotic and may have been brought in by people, and an isolated population in several ponds just north of Moscow, Idaho, was most likely introduced.",
+ "people": "The toxin is generally dangerous only if a newt is swallowed, but some people have reported irritated skin after handling one, particularly if they touched their eyes before washing their hands. In 1979 a 29-year-old man from Oregon died after swallowing a rough-skinned newt.\n\nIts poison is the same tetrodotoxin found in pufferfish and a number of other marine animals. In this species it was formerly known as tarichatoxin.",
+ "relatives": "The rough-skinned newt is very similar to its close relative the California newt, Taricha torosa, but has smaller eyes, yellow irises, a V-shaped pattern of teeth and uniformly dark eyelids.\n\nSeveral subspecies have been proposed for local variants, but only two have had wider recognition. One of these, the Crater Lake newt of Crater Lake, Oregon, is now thought not to be valid, because similar-looking newts have been found in Alaska.",
+ "didYouKnow": "A parasitic fluke, Halipegus occidualis, can live as an adult in the newt's gullet and the front of its stomach.",
+ "facts": [
+  {"label": "Length", "value": "11–18 cm"},
+  {"label": "Toxin", "value": "Tetrodotoxin"},
+  {"label": "Range", "value": "Alaska to California"},
+  {"label": "Main predator", "value": "Common garter snake"}
+ ],
+ "quiz": [
+  {"prompt": "Which predator can eat rough-skinned newts and survive?", "choices": ["Toxin-resistant garter snakes", "Raccoons", "Great blue herons", "Bullfrogs that swallow them whole and spit out the skin"], "explanation": "Some garter snake populations have evolved nerves the newt's toxin cannot block."},
+  {"prompt": "Which other animal carries the same toxin as this newt?", "choices": ["Pufferfish", "Cane toad", "Black widow spider", "Box jellyfish, which fires it from stinging cells"], "explanation": "Tetrodotoxin is also found in pufferfish and several other marine animals."},
+  {"prompt": "How can a newt tell that a dangerous snake is nearby?", "choices": ["It smells chemicals from a digested newt", "It hears the snake hiss", "It sees the snake's shadow", "It feels the ground tremble as the snake slides through leaf litter nearby"], "explanation": "Snakes that have digested a newt release a chemical signature that other newts avoid."}
+ ],
+ "charities": [
+  {"name": "Amphibian Ark", "url": "https://www.amphibianark.org", "blurb": "Helps zoos and partners worldwide save amphibian species at risk."},
+  {"name": "Save The Frogs", "url": "https://www.savethefrogs.com", "blurb": "Works to protect amphibian populations and promote respect for wildlife."}
+ ]
+},
+{
+ "id": "arctic-woolly-bear-moth",
+ "name": "Arctic Woolly Bear Moth",
+ "scientificName": "Gynaephora groenlandica",
+ "wikipediaTitle": "Gynaephora groenlandica",
+ "group": "insect",
+ "regions": ["arctic", "naWest"],
+ "range": "High Arctic Canada, Greenland and Wrangel Island, with alpine outposts in Yukon",
+ "status": "NE",
+ "coordinate": {"latitude": 78.0, "longitude": -80.0},
+ "mapSpan": 40,
+ "tagline": "A caterpillar that freezes each winter for up to 7 years",
+ "lede": "In the far north of Canada and Greenland, a fuzzy caterpillar spends most of each year frozen inside a silk shelter and only a few short weeks awake. It can take up to 7 years to become a moth, making its life one of the slowest of any moth or butterfly.",
+ "home": "The Arctic woolly bear moth lives in the High Arctic of Greenland and the Canadian Arctic Archipelago, including Ellesmere Island, mostly north of about 70°. It reaches Ward Hunt Island and the northern tip of Greenland, making it one of the most northerly moths or butterflies in the Northern Hemisphere. A separate subspecies lives on Wrangel Island in Russia.\n\nIn 2013, two neighbouring populations were found in the alpine Ruby Range of southwest Yukon, 900 km south of the known range, and named as a new subspecies. There, in a warmer climate, the life cycle takes only 2 to 3 years. On the tundra, the caterpillars often anchor their winter cocoons to the base of rocks, and at one site mostly on the side sheltered from the wind.",
+ "anatomy": "The caterpillar is large for its kind, around 300 milligrams, and densely covered in soft-looking hairs that may irritate the skin and mouths of predators. It is usually a tan-brown, amber colour, with a distinctive tuft of hair on the eighth abdominal segment. The eggs are about 1.6 millimetres across.\n\nThe adults have plainer wings than their close relative Gynaephora rossii, lacking its broad dark band on the hind wings. Females have fully formed wings but in the Arctic they usually do not fly, while males fly high, fast and erratically by day.",
+ "life": "The caterpillars feed almost entirely on Arctic willow, and 97% of those feeding early in the season eat its fresh leaf buds; fewer than 3% choose alternatives such as saxifrage flowers or the old leaves of mountain avens. They feed only in June, when willow leaves are richest in nutrients and sugars, and cut back as the leaves fill with bitter phenols and tannins.\n\nSunshine is their engine. In June the sun never sets, but the ground is usually colder than 10 °C, so the caterpillars spend about 60% of their time basking, 20% feeding and 15% moving. Lying side-on to the sun's rays and out of the wind, a caterpillar can raise its body temperature by up to 20 °C. After a meal it often basks for about five hours, warming its gut so it digests faster. Without basking, scientists suggest, they would rarely rise above the 5 °C needed to develop at all.",
+ "family": "By late June or early July, with the Arctic summer barely half over, the caterpillars stop feeding, spin double-layered silk cocoons called hibernacula with their own hairs woven in, and shut down until the next snowmelt. Some share: two or even three caterpillars may spin a joint cocoon. Each spring they moult again, slowly passing through their larval stages over the years.\n\nWhen a caterpillar is finally grown, everything else happens within 3 to 4 weeks of a single summer: pupating, emerging, mating, laying eggs and hatching. Emergence and mating can take place within 24 hours. Females usually lay their eggs in a mass on or in the cocoon they emerged from, and because the adults live so briefly, they are hard to find in the wild.",
+ "remarkable": "In its winter dormancy the caterpillar can survive temperatures as low as −70 °C. As summer fades it builds up natural antifreezes such as glycerol and betaine and breaks down many of its mitochondria, the power stations of its cells, so that its metabolism almost stops. In spring, just a few hours of renewed activity are enough to restore them.",
+ "outlook": "Warming may reshape this caterpillar's life. At higher temperatures Arctic moth larvae breathe faster and grow more slowly, and they shift towards richer foods, changing how much Arctic willow they eat. Because of this sensitivity, the Arctic woolly bear moth has been suggested as an indicator species for studying climate change.\n\nIts deadliest natural enemies are parasitoids, a tachinid fly, Exorista thula, and an ichneumon wasp, Hyposoter diechmanni, whose young develop inside the caterpillars. Parasitism kills more than half of them. On Ellesmere Island the fly alone killed about 20% of mid-sized caterpillars, and the risk rises late in the season, when the cocoon becomes a valuable barrier. Birds also eat the caterpillars and tear open cocoons to reach the eggs.",
+ "people": "The moth was probably first collected on 16 June 1832 at Fury Bay on Somerset Island, Nunavut, by John Ross's expedition searching for the Northwest Passage, though its caterpillars were mistakenly described under another species. It was formally named from specimens gathered in northern Greenland in 1870 by the Second German North Polar Expedition and described in 1874. The collector noted that the adults had such crippled wings as to be nearly flightless.\n\nMore recently the caterpillar has appeared on television in Frozen Planet, the BBC's sequel to Planet Earth.",
+ "relatives": "The moth belongs to the tussock moths, subfamily Lymantriinae, in the family Erebidae. Its closest relative, Gynaephora rossii, lives alongside it in many parts of the northern Canadian Arctic, yet the two never interbreed. Caterpillars of G. rossii can be told apart by their finer, feathery hairs, and they spin single-layered cocoons.",
+ "didYouKnow": "Males still swerve away when they hear bat-like ultrasound from up to 25 metres away, while the females' bat-detecting hearing has dwindled, perhaps because it would compete for space with their ovaries.",
+ "facts": [
+  {"label": "Life cycle", "value": "Up to 7 years"},
+  {"label": "Cold tolerance", "value": "Down to −70 °C"},
+  {"label": "Food plant", "value": "Arctic willow"},
+  {"label": "Feeding season", "value": "June only"}
+ ],
+ "quiz": [
+  {"prompt": "What does the caterpillar mainly eat?", "choices": ["Arctic willow", "Lichen", "Moss", "Dead insects found frozen in the snow"], "explanation": "Almost all caterpillars feed on the leaves and fresh buds of Arctic willow."},
+  {"prompt": "How much of its active time does the caterpillar spend basking?", "choices": ["About 60%", "About 5%", "About 20%", "Nearly all of it, since it only feeds at night"], "explanation": "It basks about 60% of the time, raising its body temperature to grow and digest."},
+  {"prompt": "What kills more than half of these caterpillars?", "choices": ["Parasitoid flies and wasps", "Frost", "Snow buntings", "Arctic foxes digging them out of their cocoons"], "explanation": "Parasitoids such as a tachinid fly and an ichneumon wasp kill more than 50% of them."}
+ ],
+ "charities": [
+  {"name": "Xerces Society", "url": "https://xerces.org", "blurb": "Protects insects and other invertebrates and the habitats they need."},
+  {"name": "WWF", "url": "https://www.worldwildlife.org", "blurb": "Works worldwide, including in the Arctic, to protect wildlife and adapt to a changing climate."}
+ ]
+},
+{
+ "id": "lord-howe-island-stick-insect",
+ "name": "Lord Howe Island Stick Insect",
+ "scientificName": "Dryococelus australis",
+ "wikipediaTitle": "Dryococelus",
+ "group": "insect",
+ "regions": ["oceania"],
+ "range": "Ball's Pyramid, a sea stack off Lord Howe Island, Australia",
+ "status": "CR",
+ "coordinate": {"latitude": -31.75, "longitude": 159.25},
+ "mapSpan": 5,
+ "tagline": "The 'tree lobster' that survived on a lonely sea stack",
+ "lede": "For most of the 20th century, the world believed this giant insect was extinct. Then a handful of survivors turned up clinging to a bare rock in the ocean, and it has since been called the rarest insect in the world.",
+ "home": "This stick insect belongs to the Lord Howe Island Group in Australia. It once thrived on Lord Howe Island itself but vanished from there, and its only known wild home today is Ball's Pyramid, a rocky sea stack 23 kilometres south-east of Lord Howe.\n\nIn 2014 an unauthorised climbing team spotted live insects near the pyramid's summit, at about 500 metres, in a thicket of sedges rooted in very thin soil. That suggests the insects range more widely on the rock than once thought, and that they do not depend only on the shrub Melaleuca howeana for food.",
+ "anatomy": "Adults reach 20 centimetres long and weigh up to 25 grams, making them heavyweights among insects, and males are about 25% smaller than females. The body is oblong and the legs sturdy, and males have noticeably thicker thighs. Unlike most stick insects, it has no wings at all.\n\nThe young change dramatically as they grow. Newly hatched nymphs are bright green and active by day, but as they mature they turn black and become creatures of the night.",
+ "life": "Adult Lord Howe Island stick insects are nocturnal, spending the day hidden among plant debris and coming out after dark, which is a large part of why the survivors went unnoticed for so long. Their behaviour is highly unusual for an insect: in some pairs, males and females form a bond.",
+ "family": "Females lay their eggs while hanging from branches, and hatching can take up to nine months.\n\nFemales can also reproduce with no male present, a process called parthenogenesis. This ability has allowed the species to hang on when its numbers fell very low.",
+ "remarkable": "In 1964 climbers on Ball's Pyramid found a dead stick insect, and over the following years a few more fresh carcasses turned up, but expeditions failed to find a live one. In 2001 the Australian scientists David Priddel and Nicholas Carlile reasoned that the islet had enough vegetation to support the insects and went to look. After climbing 120 metres of grassy slope and finding only crickets, they spotted large insect droppings beneath a single Melaleuca shrub growing in a crevice about 100 metres above the sea.\n\nCarlile returned after dark with the local ranger Dean Hiscox, and by torchlight they found 24 insects living among the plant litter under that one bush.",
+ "outlook": "In 2003 a team from the New South Wales National Parks and Wildlife Service took two breeding pairs from Ball's Pyramid, one for a private breeder in Sydney and one for Melbourne Zoo. After early difficulties Melbourne succeeded: the captive population grew from about 50 insects in 2006 to 700 insects and 11,376 eggs in 2008, and by early 2016 the zoo had hatched 13,000 eggs. Eggs were sent to Bristol, San Diego and Toronto zoos to found insurance populations. Budapest Zoo, in 2012, was the first outside Australia to breed the insects, and Prague Zoo, which joined the programme in 2025, bred them for the first time in February 2026.\n\nThe long-term goal is a return to Lord Howe Island. In 2018 a plan to eradicate the island's black rats was approved, and as of 2023 there were plans to test reintroduction on Blackburn Island, an islet in the Lord Howe lagoon.",
+ "people": "On Lord Howe Island, where people called it the 'tree lobster', this stick insect was once so common that it was used as fishing bait. Its downfall began in 1918, when the supply ship SS Makambo ran aground on the island and black rats came ashore and became established. After 1920 no stick insects could be found, and the species was declared extinct.\n\nWhen Jane Goodall visited Melbourne Zoo in 2008, the captive colony was flourishing, and 20 of its insects were soon afterwards returned to a special habitat on Lord Howe Island.",
+ "relatives": "Dryococelus australis is a phasmid, or stick insect, and the only member of its genus, Dryococelus. Because the Ball's Pyramid insects look slightly different from old museum specimens collected on Lord Howe, some wondered whether they were truly the same species. A 2017 DNA study settled it: the two groups differ no more than the museum specimens differ among themselves. The same work found that the insect's genome is very large, over 4 gigabases, and probably hexaploid.",
+ "didYouKnow": "As of April 2012, Melbourne Zoo had reportedly bred more than 9,000 of these insects, including 1,000 adults, and held another 20,000 eggs.",
+ "facts": [
+  {"label": "Length", "value": "Up to 20 cm"},
+  {"label": "Weight", "value": "Up to 25 g"},
+  {"label": "Rediscovered", "value": "2001, on Ball's Pyramid"},
+  {"label": "Survivors found", "value": "24 insects"}
+ ],
+ "quiz": [
+  {"prompt": "What wiped the stick insect out on Lord Howe Island?", "choices": ["Rats from a shipwreck", "A volcanic eruption", "Collecting for fishing bait", "A bushfire that swept across the whole island in 1918"], "explanation": "Black rats got ashore when the SS Makambo ran aground in 1918."},
+  {"prompt": "Where was the last wild population found?", "choices": ["Ball's Pyramid", "Blackburn Island", "Melbourne", "A sea cave beneath the cliffs of Lord Howe Island"], "explanation": "Twenty-four insects were found under a shrub on Ball's Pyramid in 2001."},
+  {"prompt": "What lets females reproduce without males?", "choices": ["Parthenogenesis", "Metamorphosis", "Hibernation", "Pair bonding, which lets them store sperm for life"], "explanation": "Through parthenogenesis, females can produce young with no male present."}
+ ],
+ "charities": [
+  {"name": "Zoos Victoria", "url": "https://www.zoo.org.au", "blurb": "Runs Melbourne Zoo, which has led the captive breeding of the Lord Howe Island stick insect."},
+  {"name": "WWF-Australia", "url": "https://www.wwf.org.au", "blurb": "Works to protect Australia's threatened species and natural places."}
+ ]
+},
+{
+ "id": "colossal-squid",
+ "name": "Colossal Squid",
+ "scientificName": "Mesonychoteuthis hamiltoni",
+ "wikipediaTitle": "Colossal squid",
+ "group": "marineInvertebrate",
+ "regions": ["antarctica", "openOcean"],
+ "range": "Deep waters of the Southern Ocean around Antarctica",
+ "status": "LC",
+ "coordinate": {"latitude": -65.0, "longitude": 0.0},
+ "mapSpan": 70,
+ "tagline": "The heaviest invertebrate, with the largest eyes on Earth",
+ "lede": "Somewhere in the black depths of the Southern Ocean drifts the heaviest invertebrate alive, gazing into the darkness through the largest eyes ever measured. Almost everything we know about it comes from a few dead specimens and the stomachs of sperm whales.",
+ "home": "The colossal squid lives in the circumantarctic Southern Ocean, though its range reaches thousands of kilometres north of Antarctica, to southern South America, southern South Africa and the southern tip of New Zealand. It is often seen near the Cooperation Sea and the Ross Sea, where its prey and competitor, the Antarctic toothfish, is found, and the stretch between the Weddell Sea and the western Kerguelen archipelago is considered a hotspot.\n\nIts depth changes with age. Young squid live in the top 500 metres, adolescents between 500 and 2,000 metres, and adults mainly in the mesopelagic and bathypelagic zones, roughly 200 to 4,000 metres down.",
+ "anatomy": "Weighed specimens reach 495 kg, and beaks found in sperm whales suggest some may reach 600 to 700 kg. The longest confirmed total length is about 4.2 metres; much bigger figures of 10 or even 14 metres include feeding tentacles stretched out on dead animals, whereas in life the tentacles stay hidden until the squid strikes. An ordinary squid, by comparison, has a mantle about 30 centimetres long and weighs 100 to 200 grams.\n\nIt is the only member of its family with hooks on its arms and tentacles, some swivelling and some three-pointed. Its eyes measure 27 to 30 centimetres across, perhaps 40 centimetres in life, with lenses 12 centimetres wide. They glow in the dark thanks to long photophores beside each lens, lit by symbiotic bacteria.",
+ "life": "The colossal squid is probably a slow-moving ambush predator with a very slow metabolism: an adult of 500 kg may need only about 30 grams of food a day. It eats small fish such as lanternfish and deep-sea smelt, and larger fish too. Of 8,000 Antarctic toothfish hauled aboard trawlers between 2011 and 2014, 71 bore clear wounds from colossal squid, and squid remains in one female's stomach hint at cannibalism.\n\nIts huge eyes are thought to help it spot approaching sperm whales, perhaps from more than 120 metres away, the upper limit of the whale's sonar, by noticing the glow of plankton disturbed by their bodies. That matters, because the squid is probably deaf to high-pitched sounds such as whale sonar.",
+ "family": "Little is known about how colossal squid breed. The sexes are separate, and adult females have been found in much shallower water than usual, suggesting they rise to spawn. A female can hold more than 4.2 million eggs, an unusually high number for a squid of such cold waters, with about 2,175 eggs per gram of ovary, each between roughly 1.4 and 3.2 millimetres long. Spawning is thought to happen around summer, in surface water between −0.9 and 0 °C.",
+ "remarkable": "The colossal squid is a staple for Antarctic sperm whales. Its beaks make up 14% of the squid beaks found in their stomachs, which suggests these squid provide about 77% of the biomass the whales eat. Many sperm whales carry scars on their backs thought to come from the squid's hooks, a record of struggles fought far beyond human sight. Beaked whales, toothfish, elephant seals and albatrosses take younger squid, but beaks of mature adults have only been found in sperm whales and southern sleeper sharks.",
+ "outlook": "The colossal squid is assessed as Least Concern on the IUCN Red List. Fishers do not target it; it is caught only when it tries to eat fish already on their hooks. Because it lives so deep and so far south, meetings with people are rare.",
+ "people": "The species was first known from two arm crowns found in a sperm whale's stomach in the winter of 1924 to 1925. Guy Coburn Robson described it in 1925 and named it after E. Hamilton, who made the find. Complete animals remain rare: by 2015 only 12 had been recorded, half of them adults, against 55 beaks.\n\nThe largest, a female caught by a New Zealand fishing boat in the Ross Sea in February 2007, is on display at the Museum of New Zealand Te Papa Tongarewa. Staff considered thawing it in a giant microwave before choosing a bath of salt water. On 9 March 2025 a juvenile about 30 centimetres long was filmed alive in its natural habitat for the first time, 600 metres down near the South Sandwich Islands, by the Schmidt Ocean Institute's remotely operated vehicle SuBastian.",
+ "relatives": "The colossal squid is the only species in its genus, Mesonychoteuthis, and belongs to the family Cranchiidae, the cockatoo or glass squids. It is sometimes called the Antarctic cranch squid, or even the giant squid, but should not be confused with the true giant squids of the genus Architeuthis. Despite its size, its basic body plan of eight arms, two tentacles, a beak and two fins is much like that of any other squid.",
+ "didYouKnow": "In 2005 a colossal squid was hauled up from 1,625 metres off South Georgia while it was eating a toothfish caught on a longline.",
+ "facts": [
+  {"label": "Weight", "value": "Up to 495 kg confirmed"},
+  {"label": "Length", "value": "About 4.2 m"},
+  {"label": "Eye", "value": "27–40 cm across"},
+  {"label": "Depth", "value": "Down to about 4,000 m"}
+ ],
+ "quiz": [
+  {"prompt": "Which whale relies heavily on colossal squid as food?", "choices": ["Sperm whale", "Blue whale", "Humpback whale", "Southern right whale, which sieves them near the surface"], "explanation": "Colossal squid may make up about 77% of the biomass eaten by Antarctic sperm whales."},
+  {"prompt": "How much food might an adult colossal squid need each day?", "choices": ["About 30 grams", "About 30 kilograms", "About 3 kilograms", "Roughly its own body weight every week"], "explanation": "Its very slow metabolism means a 500 kg adult may need only about 30 grams a day."},
+  {"prompt": "Where is the largest known colossal squid displayed?", "choices": ["Te Papa, New Zealand", "Natural History Museum, London", "Smithsonian, Washington", "A research station aquarium on the Antarctic Peninsula"], "explanation": "The 2007 specimen is on display at the Museum of New Zealand Te Papa Tongarewa."}
+ ],
+ "charities": [
+  {"name": "Antarctic and Southern Ocean Coalition", "url": "https://www.asoc.org", "blurb": "Campaigns to protect Antarctica and the Southern Ocean's wildlife."},
+  {"name": "Oceana", "url": "https://oceana.org", "blurb": "Works to protect and restore the world's oceans."}
+ ]
+},
+{
+ "id": "weddell-seal",
+ "name": "Weddell Seal",
+ "scientificName": "Leptonychotes weddellii",
+ "wikipediaTitle": "Weddell seal",
+ "group": "mammal",
+ "regions": ["antarctica"],
+ "range": "Fast ice and coastal waters all around Antarctica",
+ "status": "LC",
+ "coordinate": {"latitude": -72.0, "longitude": -30.0},
+ "mapSpan": 60,
+ "tagline": "The seal that lives, sings and hunts beneath Antarctic ice",
+ "lede": "When winter blizzards scour the Antarctic coast, Weddell seals simply stay in the sea beneath the ice, poking only their heads up through breathing holes. Lazing on their sides on the ice they look sleepy, but below it they are powerful divers and among the top predators of the Antarctic.",
+ "home": "Weddell seals live all around Antarctica, mostly on fast ice, the sea ice fastened to land, where they gather in small groups around cracks and holes. They do not migrate, but shift locally as the pattern of breathing holes and exit cracks changes with the seasons, and glacier movement and tides can alter where they are found. Some populations, as on South Georgia, breed on land, which suggests the species can adapt to different settings.",
+ "anatomy": "Weddell seals are 2.5 to 3.5 metres long and weigh 400 to 600 kg, with bulky bodies and short front flippers. The sexes are similar in length, and females are often the heavier, while males rarely exceed about 500 kg but have thicker necks and broader heads and muzzles. With its short mouth line and the shape of its nose and whiskers, the face has been compared to a cat's.\n\nA thin fur coat covers almost the whole body, bluish-black to dark grey above and silvery grey below, often turning browner before the annual moult in early summer and fading with age. Adult males usually carry scars. The whiskers are complex sense organs, each attached to more than 500 nerve endings.",
+ "life": "Weddell seals dive as deep as 600 metres and stay down for up to an hour, diving deeper and longer by day than at night. After leaving a breathing hole they become negatively buoyant in the first 30 to 50 metres, so they can sink with little effort. When there is light they hunt by sight, but in the winter darkness under the ice they use their whiskers to feel the wakes of swimming fish.\n\nThey eat mostly Antarctic cod and silverfish, along with cephalopods, prawns and other crustaceans. A resting adult eats around 10 kg a day, an active one over 50 kg. Seabirds are not usual prey, yet they have been seen chasing and killing gentoo, emperor, Adélie and chinstrap penguins. On fast ice adults have no natural predators, but at sea killer whales and leopard seals take juveniles and pups.",
+ "family": "In spring the seals return, often to the same fast-ice colonies year after year, to give birth between early September and November, earlier at lower latitudes. Birth takes just 1 to 4 minutes. Newborns weigh 25 to 30 kg, double that within a week, and gain about 2 kg a day; they first swim at one to two weeks and are weaned at six to seven weeks, at around 100 kg. Lacking the brown fat other seals use for warmth, pups rely on their woolly lanugo coat and on shivering muscles rich in mitochondria. Mothers know their pups by scent and voice, and hungry pups call with urgent, high-pitched cries.\n\nMating happens underwater between late November and December, after the pups are weaned. Males defend underwater territories, fight rivals and call loudly enough to be felt through the ice. Thanks to delayed implantation, the embryo waits until mid-January to mid-February to implant, so the pup arrives in better conditions. Seals usually first breed at six to eight years old, and can live at least 25 years.",
+ "remarkable": "Weddell seals sing. Some produce songs built from the same vocal elements repeated in sequence, changing only slightly over time, and each singer has its own. Males also use trills, and the seals regularly make ultrasonic calls whose purpose is still unknown. A seal resting on the ice can even hear seals calling below, with the sound carried through the ice itself or up through breathing holes.",
+ "outlook": "The Weddell seal is listed as Least Concern by the IUCN and is protected under the Antarctic Treaty and the Convention for the Conservation of Antarctic Seals. It is the second most abundant Antarctic seal after the crabeater, and satellite images from November 2011 suggested about 202,000 females. Earlier estimates of around 800,000 covered less ground and relied more on extrapolation.\n\nCommercial sealing ended in the 1980s and populations recovered. Climate change is now the main worry, since changes in the extent and duration of sea ice could reduce pup survival, and the effects of growing tourism and of new fisheries for Antarctic toothfish are not yet known.",
+ "people": "The seal was discovered and named in the 1820s on expeditions led by the British sealing captain James Weddell, to the part of the Southern Ocean now called the Weddell Sea. Early in the age of Antarctic exploration, Weddell seals were hunted heavily for food and oil, and their numbers fell sharply.\n\nBecause they live on fast ice close to the continent, often right next to research bases, their lives are unusually well documented. The building of those bases once disturbed them, and in 1998 an environmental protocol to the Antarctic Treaty banned mining, oil drilling, rubbish dumping and pesticides in the region.",
+ "relatives": "The Weddell seal is a true, or earless, seal and the only species in its genus, Leptonychotes. Within its range it can be confused with two other true seals, the Ross seal and the crabeater seal. Its scientific name was often misspelt weddelli in the past, a form still common in scientific writing from before 1988.",
+ "didYouKnow": "The Weddell seal is one of the only seals that can give birth to twin pups.",
+ "facts": [
+  {"label": "Length", "value": "2.5–3.5 m"},
+  {"label": "Weight", "value": "400–600 kg"},
+  {"label": "Dive", "value": "To 600 m, up to 1 hour"},
+  {"label": "Lifespan", "value": "At least 25 years"}
+ ],
+ "quiz": [
+  {"prompt": "How do Weddell seals find fish in the winter darkness?", "choices": ["With their whiskers", "By echolocation", "By following penguins", "By listening for the sound of fish scales rubbing together"], "explanation": "Their whiskers, each with more than 500 nerve endings, detect the wakes of swimming fish."},
+  {"prompt": "Where do Weddell seals mate?", "choices": ["Underwater", "On the fast ice", "On rocky beaches", "In snow dens dug by the female at the edge of the ice"], "explanation": "Copulation has only been observed underwater, where males defend territories."},
+  {"prompt": "Who is the Weddell seal named after?", "choices": ["A sealing captain", "A penguin researcher", "A king of England", "An Antarctic research base"], "explanation": "It is named after James Weddell, a British sealing captain of the 1820s."}
+ ],
+ "charities": [
+  {"name": "Antarctic and Southern Ocean Coalition", "url": "https://www.asoc.org", "blurb": "Campaigns to protect Antarctica and the Southern Ocean's wildlife."},
+  {"name": "WWF", "url": "https://www.worldwildlife.org", "blurb": "Works worldwide to protect wildlife, including polar species facing a changing climate."}
+ ]
+},
+{
+ "id": "snow-petrel",
+ "name": "Snow Petrel",
+ "scientificName": "Pagodroma nivea",
+ "wikipediaTitle": "Snow petrel",
+ "group": "bird",
+ "regions": ["antarctica"],
+ "range": "Antarctica, its islands and the surrounding pack ice",
+ "status": "LC",
+ "coordinate": {"latitude": -70.0, "longitude": 0.0},
+ "mapSpan": 60,
+ "tagline": "A pure white seabird that nests deep inside Antarctica",
+ "lede": "Pure white but for its coal-black eyes, the snow petrel looks like a scrap of the ice it lives among. It is one of only three birds ever seen at the geographic South Pole.",
+ "home": "Snow petrels are almost entirely restricted to cold Antarctic waters. They breed on the Antarctic continent and on many Antarctic islands, nesting on exposed rocks, usually near the sea but also on inland mountain ranges more than 400 km from open water. These are the most southerly breeding sites of any bird.\n\nIn winter they disperse to the pack ice, ice floes and open sea, and they are only very rarely seen north of the pack ice. Flocks are characteristically seen sitting on icebergs.",
+ "anatomy": "The snow petrel is a small fulmarine petrel, 30 to 40 centimetres long with a wingspan of 75 to 95 centimetres, and is entirely white except for its small black bill and bluish grey feet. Birds come in a larger and a smaller form that interbreed extensively, which has made their classification and exact ranges hard to pin down. In the air it flies erratically, changing direction often.\n\nLike its relatives in the order Procellariiformes, it has tube-like nasal passages along the upper bill, called naricorns, and a bill made of seven to nine horny plates. A salt gland above the nasal passage removes the salt from the seawater it takes in, letting a briny solution drip from its nostrils.",
+ "life": "Snow petrels feed mainly on fish, along with some cephalopods, molluscs and krill. They also scavenge, eating seal placentas, dead and stillborn seals, whale carcasses and dead penguin chicks.\n\nLike other petrels, they make a stomach oil of wax esters and triglycerides, stored in a part of the gut called the proventriculus. It is a rich energy store for long flights and for feeding chicks, and it doubles as a weapon: the birds can spray it from their mouths at attackers, chiefly skuas.",
+ "family": "Snow petrels nest in colonies of all sizes. Some birds stay at the colony all year, though most arrive between mid-September and early November. The nest is a simple pebble-lined scrape, usually deep in a rock crevice with an overhang for shelter. A single white egg is laid between late November and mid-December and incubated for 41 to 49 days. The chick is brooded for 8 days and fledges about 7 weeks later, between late February and mid-May.\n\nLife here is precarious. Nests buried by heavy snowfall are abandoned, half of all eggs are lost, and 10 to 15% of chicks die. Partners stay faithful for life, which for a snow petrel is around 20 years.",
+ "remarkable": "Far from the sea, snow petrel colonies have their own cleaning areas, where the birds bathe not in water but in snow. For a bird whose beauty lies in its spotless white plumage, a snow bath is the next best thing when the ocean is out of reach.",
+ "outlook": "The snow petrel ranges over about 35,900,000 square kilometres and has an estimated population of 4 million adult birds. On those numbers, the IUCN classifies it as Least Concern.",
+ "people": "The German naturalist Georg Forster, who sailed with James Cook on Cook's second voyage to the Pacific, described the snow petrel in 1777 in his book A Voyage Round the World. He wrote of a petrel 'about the size of a pigeon, entirely white, with a black bill and blueish feet', which constantly appeared about the icy masses and 'may be looked upon as a sure fore-runner of ice'.\n\nThe word petrel comes from Peter the Apostle and the story of his walking on water, because petrels seem to run across the surface as they take off.",
+ "relatives": "Forster placed the bird in Procellaria, the genus Carl Linnaeus had created for petrels in 1758, naming it Procellaria nivea. In 1856 Charles Lucien Bonaparte gave it a genus of its own, Pagodroma, from the Greek words for 'frost' or 'sea ice' and 'runner'; nivea is Latin for 'snow-white'. It is still the only species in that genus, within the petrel family Procellariidae.\n\nTwo subspecies are recognised. The nominate form breeds on the Antarctic Peninsula, South Georgia and other islands of the Scotia Arc, while the larger P. n. major breeds on the South Sandwich Islands and the Géologie Archipelago. In 1912 Gregory Mathews treated the larger form as a separate species, Pagodroma confusa.",
+ "didYouKnow": "Hermann Schlegel, who described the two forms in 1863, mistakenly believed that Forster's original description referred to the larger one.",
+ "facts": [
+  {"label": "Length", "value": "30–40 cm"},
+  {"label": "Wingspan", "value": "75–95 cm"},
+  {"label": "Population", "value": "About 4 million adults"},
+  {"label": "Lifespan", "value": "Around 20 years"}
+ ],
+ "quiz": [
+  {"prompt": "How do snow petrels defend themselves against skuas?", "choices": ["By spraying stomach oil", "By diving underwater", "By mobbing in huge flocks", "By hiding their white plumage under drifting snow"], "explanation": "They can spray an oily stomach fluid from their mouths at predators, chiefly skuas."},
+  {"prompt": "How many eggs does a snow petrel lay each season?", "choices": ["One", "Two", "Three", "Four, laid a few days apart"], "explanation": "A single white egg is laid between late November and mid-December."},
+  {"prompt": "What does the genus name Pagodroma mean?", "choices": ["Frost runner", "Snow-white", "Ice diver", "Bird of the pagoda-shaped icebergs"], "explanation": "It combines Greek words for 'frost' or 'sea ice' and 'runner'."}
+ ],
+ "charities": [
+  {"name": "BirdLife International", "url": "https://www.birdlife.org", "blurb": "A global partnership working to conserve birds and their habitats, including seabirds."},
+  {"name": "Antarctic and Southern Ocean Coalition", "url": "https://www.asoc.org", "blurb": "Campaigns to protect Antarctica and the Southern Ocean's wildlife."}
+ ]
+}
+]

@@ -1,0 +1,718 @@
+[
+  {
+    "id": "desert-tortoise",
+    "name": "Desert Tortoise",
+    "scientificName": "Gopherus agassizii",
+    "wikipediaTitle": "Desert tortoise",
+    "group": "reptile",
+    "regions": [
+      "naWest"
+    ],
+    "range": "Mojave Desert of California, Nevada, Utah and Arizona, west of the Colorado River",
+    "status": "CR",
+    "coordinate": {
+      "latitude": 35.5,
+      "longitude": -116.0
+    },
+    "mapSpan": 10,
+    "tagline": "A desert survivor that carries its own water tank",
+    "lede": "Where the ground can heat past 60 °C, the desert tortoise simply digs its way out of trouble. It carries its own reservoir inside its body, can go a year or more without a drink, and may live for 80 years.",
+    "home": "Agassiz's desert tortoise lives in the Mojave Desert and neighbouring desert west of the Colorado River, in southeastern California, southern Nevada, southwestern Utah and western Arizona. It is found from below sea level in Death Valley up to about 1,600 metres, though it is commonest between about 300 and 1,050 metres. It favours alluvial fans, washes and canyons, wherever the soil is sandy loam that crumbles easily yet holds firm.\n\nAt least 95% of its life is spent in shelter, in burrows, under rocks, or in shallow scrapes called pallets. Each tortoise uses about 5 to 25 burrows a year and knows its home range of 4 to 40 hectares well, including where to find food, water and minerals.",
+    "anatomy": "Adults are 25 to 36 centimetres long and 10 to 15 centimetres high, and weigh 3.5 to 7 kg, with males slightly larger. The shell is a high dome, greenish-tan to dark brown, and the extra space inside gives room for the lungs, which helps the tortoise manage its body temperature. The front legs are flattened for digging and armoured with sharp, claw-like scales, while the back legs are long and thinner. A male can be told by a longer gular horn at the front of the lower shell, a concave plastron and a bigger tail.\n\nIts key adaptation is hidden. A large bladder can hold over 40% of the tortoise's body weight in water and wastes, and in dry spells it reabsorbs water from this store and passes its waste as a white paste rather than liquid urine.",
+    "life": "The desert tortoise is a plant-eater. Grasses make up most of its diet, along with herbs, annual wildflowers, and the new growth, flowers and fruit of cacti. It also swallows stones and soil, perhaps for calcium and other minerals, perhaps to help grind plant food as birds do with grit. Most of its water comes from juicy spring plants, but after rain it drinks deeply from any pool it finds and can put on up to 40% of its weight.\n\nIt is inactive for most of the year, brumating through winter from about November until February or later. It is busiest after seasonal rains and when its body is between 26 and 34 °C: late in the morning in spring and autumn, but early and late in the day in summer. Movements of up to 200 metres a day are common.",
+    "family": "Desert tortoises mate in spring and autumn. In the breeding season males grow 2 large white glands under the chin. A courting male circles the female, biting her shell, and once mounted may grunt and move his front legs up and down as if drumming. Months later, usually in June or July, the female lays 4 to 8 hard-shelled eggs the size and shape of ping-pong balls, in a nest 8 to 25 centimetres deep. She may lay up to 3 clutches a year.\n\nEggs take 90 to 135 days to hatch, and some wait through winter to hatch the next spring. In a laboratory study, eggs kept below 31 °C produced only males. Hatchlings are 5 to 7.5 centimetres long with thin, delicate shells, and only 2 to 5% survive to adulthood. Growth is slow: a tortoise takes 16 years or more to reach 20 centimetres and usually matures at 15 to 20.",
+    "remarkable": "A desert tortoise's burrow is shelter for a whole community. Its tunnels are shared with white-tailed antelope squirrels, woodrats, collared peccaries, burrowing owls, Gambel's quail, rattlesnakes, Gila monsters, beetles, spiders and scorpions. Up to 23 tortoises have been found in a single burrow, and sharing is commoner between males and females than between tortoises of the same sex.",
+    "outlook": "Populations in some areas have fallen by as much as 90% since the 1980s, and the Mojave population has been listed as threatened under the US Endangered Species Act since 1990. It is illegal to touch, harm, harass or collect a wild desert tortoise. Threats include urban growth, off-road vehicles that crush tortoises, eggs and burrows, invasive plants, illegal collection and vandalism. Ravens take many juveniles near towns. Huge solar and wind farms are a growing worry: at the Ivanpah solar project, developers hired about 100 biologists and spent US$22 million caring for tortoises, yet heavy losses were still expected.\n\nDisease has caused steep declines across the whole range. Upper respiratory tract disease, caused by Mycoplasma bacteria, spreads easily when captive tortoises escape or are released, and California alone holds an estimated 200,000 captive desert tortoises.",
+    "people": "The desert tortoise is the official state reptile of both California and Nevada, and its species name honours the Swiss-American zoologist Louis Agassiz. In 2008, when the US Army's Fort Irwin training centre expanded into tortoise country, about 650 tortoises were moved by helicopter and vehicle up to 35 km away. Wild tortoises cannot be taken as pets, but several states run programmes for adopting captive ones; in Nevada each adopted tortoise is fitted with a chip on its back.\n\nVisitors are urged not to pick up wild tortoises. A frightened tortoise may empty its bladder in defence, losing the water reserve it needs to get through the dry season.",
+    "relatives": "Gopherus is a genus of North American tortoises. In 2011, DNA, geography and behaviour showed that tortoises east of the Colorado River belong to a separate species, Morafka's desert tortoise, named after the biologist David Morafka, and the split shrank Agassiz's tortoise's range by about 70%. In 2016 researchers proposed splitting off the thornscrub populations of northern Sinaloa and southern Sonora in Mexico as Goode's thornscrub tortoise, the southernmost member of the genus. In the Phoenix area, 35% of pet desert tortoises turned out to be hybrids, some with the Texas tortoise.",
+    "didYouKnow": "Male desert tortoises use deeper burrows than females, and females start brumating later and wake up earlier than males.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "25–36 cm"
+      },
+      {
+        "label": "Weight",
+        "value": "3.5–7 kg"
+      },
+      {
+        "label": "Lifespan",
+        "value": "Up to about 80 years"
+      },
+      {
+        "label": "Diet",
+        "value": "Grasses, wildflowers, cacti"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "How much of its body weight can a desert tortoise's bladder hold?",
+        "choices": [
+          "Over 40%",
+          "About 5%",
+          "Exactly half, as long as it is pure water",
+          "Around 10%"
+        ],
+        "explanation": "Its large bladder can store over 40% of its body weight in water and wastes."
+      },
+      {
+        "prompt": "What did a laboratory study find about eggs kept below 31 °C?",
+        "choices": [
+          "They all hatched male",
+          "They all hatched female",
+          "None of them hatched, even after waiting through winter",
+          "They hatched in under a month"
+        ],
+        "explanation": "Incubation below 31 °C produced all-male clutches."
+      },
+      {
+        "prompt": "Which predator takes many young tortoises near towns in the Mojave?",
+        "choices": [
+          "Ravens",
+          "Bald eagles",
+          "Mountain lions that follow roads into the desert",
+          "Wolves"
+        ],
+        "explanation": "Ravens are thought to take many juvenile tortoises, especially near urban areas."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Center for Biological Diversity",
+        "url": "https://www.biologicaldiversity.org",
+        "blurb": "Works through science and law to protect endangered species and wild places in North America."
+      },
+      {
+        "name": "The Nature Conservancy",
+        "url": "https://www.nature.org",
+        "blurb": "Protects land and water across the American West and around the world."
+      }
+    ]
+  },
+  {
+    "id": "parsons-chameleon",
+    "name": "Parson's Chameleon",
+    "scientificName": "Calumma parsonii",
+    "wikipediaTitle": "Parson's chameleon",
+    "group": "reptile",
+    "regions": [
+      "africa"
+    ],
+    "range": "Humid forests of eastern and northern Madagascar",
+    "status": "NT",
+    "coordinate": {
+      "latitude": -17.0,
+      "longitude": 49.0
+    },
+    "mapSpan": 12,
+    "tagline": "The world's heaviest chameleon, and the slowest to hatch",
+    "lede": "Parson's chameleon is the heavyweight of its family, a slow, deliberate giant that lives high in the canopy of Madagascar's rainforests. Its eggs take longer to hatch than those of any other known reptile.",
+    "home": "This chameleon lives only in eastern and northern Madagascar, from the lowlands up to 1,195 metres above sea level. It mainly inhabits humid primary forest, but it also turns up in disturbed places with trees, including patches of tall trees in villages and in coffee plantations. Its range covers almost 40,000 square kilometres and includes several protected areas.\n\nIt seems to live at low densities, though it may simply be overlooked, as it likes to roost high up in the forest canopy.",
+    "anatomy": "Adult males usually weigh 500 to 700 grams. The widespread nominate subspecies reaches up to 65 centimetres including the tail, with unconfirmed reports of more than 80 centimetres, and has no spines along its back. The smaller subspecies cristifer, from the Andasibe area, has a small crest of spines and generally reaches 50 centimetres. Males have a casque on top of the head and ridges running from above the eyes to the nose, ending in 2 warty 'horns'.\n\nMales come in several colour forms, each in its own area. 'Orange eye' males of the lowlands between Toamasina and Mananara are green or turquoise with yellow or orange eyelids and some white on the head; 'yellow lip' males from around Ranomafana have a yellow edge to the mouth; 'yellow giants' from the southern Alaotra-Mangoro region are yellowish all over; and 'green giants' from Masoala are green or turquoise throughout. Females are smaller, with a smaller casque and little or no horns, and are usually greenish. A stressed male turns duller and darker, while a stressed female shows yellow, sometimes becoming mostly yellow with green spots. All of them grow paler as they sleep at night.",
+    "life": "Parson's chameleon is a sit-and-wait hunter. It feeds mostly on invertebrates, especially insects, but it is an opportunist and sometimes catches small vertebrates such as lizards and small birds. It moves slowly and is fairly inactive for much of the year, becoming busier in the breeding season. There are unconfirmed reports of it eating leaves, flowers and pollen, which would be unusual for a chameleon but not unique: plant matter has been confirmed in the diets of the Namaqua and veiled chameleons.",
+    "family": "Breeding is seasonal. Pairs mate at the start of the rainy season, and 3 to 5 months later, at its end, the female lays a single clutch of 20 to 60 eggs, burying them in a hole about 30 centimetres deep. A female can breed once a year but often skips a season. One female laid eggs several years running after mating only once, which strongly suggests she can store sperm for a long time.\n\nThe eggs usually take 400 to 660 days to hatch, and one healthy youngster emerged after 781 days. Warmer weather shortens the wait. Hatchlings are only 7 to 11 centimetres long, and they mature at about 3 years old, though anywhere from 2 to 5. Wild males have reached at least 9 years and females at least 8, and wild lifespan is estimated at 10 to 12 years.",
+    "remarkable": "It may be the longest-lived chameleon of all. Individuals in captivity have reached 14 years, older than any other chameleon species on record, and some might live as long as 20.",
+    "outlook": "Parson's chameleon is listed as Near Threatened by the IUCN. Its main threat is the ongoing loss of forest, above all to slash-and-burn farming but also to logging, because it is largely restricted to primary forest. A second danger is unregulated collection for the pet trade, which a species that breeds this slowly cannot easily absorb.",
+    "people": "The species name parsonii was coined in 1824 by the naturalist Georges Cuvier, in honour of the British physician James Parsons.\n\nThis chameleon was historically collected in large numbers for the international pet trade, which may have hurt some populations. Like almost all chameleons, it has been listed on CITES Appendix II since 1995, so legal international trade needs a permit, and Madagascar now limits exports to a set number each year. Even so, in years when the quota was zero, some illegal trade is known to have continued.",
+    "relatives": "Parson's chameleon belongs to the genus Calumma in the chameleon family, Chamaeleonidae. It has 2 recognised subspecies, the nominate parsonii and cristifer. Whether the 4 male colour forms of the nominate subspecies are simply morphs or deserve to be subspecies of their own is still unclear; most experts treat them as morphs, despite their separate ranges. Unlike them, cristifer males do not come in distinct forms: they are green or turquoise, usually with a yellow-orange or rusty patch on the side.\n\nAlthough it outweighs every other chameleon, it is not the longest. That title goes to another Madagascar native, the Malagasy giant chameleon, which is also one of the species confirmed to eat plants.",
+    "didYouKnow": "Young Parson's chameleons of both sexes look alike and can be brown, orangish or green.",
+    "facts": [
+      {
+        "label": "Weight",
+        "value": "Males 500–700 g"
+      },
+      {
+        "label": "Length",
+        "value": "Up to 65 cm"
+      },
+      {
+        "label": "Clutch",
+        "value": "20–60 eggs"
+      },
+      {
+        "label": "Incubation",
+        "value": "400–660 days"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "How long do Parson's chameleon eggs usually take to hatch?",
+        "choices": [
+          "400 to 660 days",
+          "About 6 weeks",
+          "Around 100 days, like most lizard eggs",
+          "Exactly a year"
+        ],
+        "explanation": "Incubation usually lasts 400 to 660 days, longer than any other known reptile."
+      },
+      {
+        "prompt": "What is the main threat to Parson's chameleon?",
+        "choices": [
+          "Forest loss",
+          "Introduced cats",
+          "Hunting for meat and traditional medicine",
+          "Pesticides"
+        ],
+        "explanation": "Slash-and-burn farming and logging destroy the primary forest it depends on."
+      },
+      {
+        "prompt": "Who is the species named after?",
+        "choices": [
+          "James Parsons, a British physician",
+          "A Malagasy king",
+          "Georges Cuvier",
+          "A ship"
+        ],
+        "explanation": "Georges Cuvier named it in 1824 in honour of James Parsons."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Durrell Wildlife Conservation Trust",
+        "url": "https://www.durrell.org",
+        "blurb": "Saves threatened species from extinction, with long-running programmes in Madagascar."
+      },
+      {
+        "name": "Wildlife Conservation Society",
+        "url": "https://www.wcs.org",
+        "blurb": "Protects wildlife and wild places worldwide, including Madagascar's forests."
+      }
+    ]
+  },
+  {
+    "id": "purple-frog",
+    "name": "Purple Frog",
+    "scientificName": "Nasikabatrachus sahyadrensis",
+    "wikipediaTitle": "Purple frog",
+    "group": "amphibian",
+    "regions": [
+      "asia"
+    ],
+    "range": "Western Ghats mountains of southern India",
+    "status": "EN",
+    "coordinate": {
+      "latitude": 10.0,
+      "longitude": 77.0
+    },
+    "mapSpan": 6,
+    "tagline": "A pig-nosed purple frog that lives underground",
+    "lede": "The purple frog looks like a plump purple balloon with a tiny pointed snout, and it spends almost its whole life buried in the earth. It comes to the surface for only about 2 weeks a year, when the monsoon rains arrive, to breed.",
+    "home": "The purple frog is found only in the Western Ghats of India, the mountain range known locally as the Sahyadri. It was once thought to live only south of the Palghat Gap, a break in the mountains, but later records extended its range north of the gap. It is now known to be quite widely distributed, from the Camel's Hump Hill Range in the north to the northernmost parts of the Agasthyamalai Hill Range in the south.\n\nIt lives near streams. When it breeds, it uses temporary streams fed by the monsoon rains and crevices along fast-flowing hill streams.",
+    "anatomy": "Its body is robust, bloated and rounded, and its arms and legs splay out in the usual frog fashion. Compared with other frogs it has a small head and an unusual pointed snout. Adults are dark purplish-grey. The sexes differ hugely in size: males are only about a third of the length of females. The specimen from which the species was described measured 7 centimetres from snout to vent. Its wedge-shaped skull and the shape of its limbs may allow it to burrow headfirst.\n\nThe tadpoles are built for torrents. They have suckers around the mouth that let them cling to rocks in fast water, an adaptation that hill-stream fishes such as Glyptothorax and Homaloptera evolved independently. Some of these fishes share the same streams as the tadpoles.",
+    "life": "Unlike many burrowing frogs, which come up to feed, the purple frog forages underground. It eats mainly termites, catching them with its tongue and a special groove in its mouth.\n\nWhen the monsoon arrives, males come up to call beside temporary rainwater streams. Their call is a drawn-out, harsh sound rather like the clucking of a chicken. Because the frogs are only active in the rainy season, when few field scientists are out working, the species went unstudied until recently.",
+    "family": "The male mounts the female and grips her around the middle of her back in amplexus. She then carries him on her back to the egg-laying site, usually a crevice along a fast-flowing stream. Around 3,000 eggs are laid and fertilised in a rock pool. The tadpoles take around 100 days to turn into frogs.\n\nThe speed of the water matters. Where the current is faster, more tadpoles are found, and they stay constantly active in the stream, so the tadpoles have a big influence on the streams where they live.",
+    "remarkable": "Male purple frogs call to females from beneath a thin layer of soil. A couple of other burrowing frogs also do this, but they have been seen calling from the surface as well, whereas the purple frog never has. Its courtship song rises from the ground itself.",
+    "outlook": "The biggest threat is the loss of natural habitat in the Western Ghats, as a growing human population turns large areas into farms and settlements; this kind of change has been blamed for the loss of almost 40% of the region's amphibians. Dams built in the monsoon season destroy the microhabitats the frog needs. Frogs are also used for food and for traditional medicine, as a remedy for burns, asthma and other lung ailments, and collecting for research and the pet trade has added to its decline. For many other amphibians of the region, so little data exist that almost nothing is known of their ecology or the threats they face.",
+    "people": "Local people knew this frog long before science did. It was formally described in 2003 by S. D. Biju of the Tropical Botanic Garden and Research Institute in Palode, with a colleague from the Free University of Brussels, from specimens collected in the Idukki district of Kerala. Earlier specimens and papers had been overlooked, and its tadpole had already been described in 1917 by Nelson Annandale and C. R. Narayan Rao.\n\nIn 2015 researchers learned that tribal communities traditionally eat its tadpoles. The Nadukani-Moolamattom-Kulamaav people developed their own method for collecting the clinging tadpoles, harvesting them from July to September in groups of 2 to 5 people. It is also known as the Indian purple frog, the Mahabali frog and the pignose frog.",
+    "relatives": "Its scientific name, Nasikabatrachus sahyadrensis, blends the Sanskrit nāsikā, 'nose', the Greek batrachos, 'frog', and Sahyadri, the local name for the Western Ghats. It belongs to its own family, Nasikabatrachidae. Its closest living relatives are the frogs of the family Sooglossidae, which are found only in the Seychelles, an island chain in the Indian Ocean, a link that stretches across the sea from the hills of southern India.",
+    "didYouKnow": "Another of its names, the purple pig-nosed frog, refers to its long snout, which is well suited to hunting termites underground.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "About 7 cm (female)"
+      },
+      {
+        "label": "Diet",
+        "value": "Mainly termites"
+      },
+      {
+        "label": "Eggs",
+        "value": "Around 3,000"
+      },
+      {
+        "label": "Tadpole stage",
+        "value": "About 100 days"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What does the purple frog mainly eat?",
+        "choices": [
+          "Termites",
+          "Earthworms",
+          "Small fish caught in the monsoon streams",
+          "Snails"
+        ],
+        "explanation": "It forages underground, feeding mainly on termites."
+      },
+      {
+        "prompt": "Where are the purple frog's closest living relatives found?",
+        "choices": [
+          "The Seychelles",
+          "Madagascar",
+          "The Andes mountains of South America",
+          "Sri Lanka"
+        ],
+        "explanation": "Its closest relatives are the sooglossid frogs of the Seychelles."
+      },
+      {
+        "prompt": "Where do male purple frogs call from?",
+        "choices": [
+          "Beneath a thin layer of soil",
+          "High in trees",
+          "Floating on the surface of rock pools",
+          "Inside termite mounds"
+        ],
+        "explanation": "Males call from under the soil and have never been seen calling from the surface."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Amphibian Ark",
+        "url": "https://www.amphibianark.org",
+        "blurb": "Helps save threatened amphibian species through conservation breeding and planning."
+      },
+      {
+        "name": "Save The Frogs",
+        "url": "https://www.savethefrogs.com",
+        "blurb": "Works to protect amphibian populations and raise awareness of their decline."
+      }
+    ]
+  },
+  {
+    "id": "glasswing-butterfly",
+    "name": "Glasswing Butterfly",
+    "scientificName": "Greta oto",
+    "wikipediaTitle": "Greta oto",
+    "group": "insect",
+    "regions": [
+      "centralAmerica",
+      "southAmerica"
+    ],
+    "range": "Rainforests from Mexico through Central America to northern South America",
+    "status": "NE",
+    "coordinate": {
+      "latitude": 9.0,
+      "longitude": -80.0
+    },
+    "mapSpan": 40,
+    "tagline": "A butterfly with wings like windowpanes",
+    "lede": "The glasswing butterfly flies on wings you can see straight through, clear panes framed in dark brown. They look fragile, yet the butterfly can carry up to 40 times its own weight.",
+    "home": "The glasswing is most common from Central America to northern South America, and has been seen as far north as Mexico and Texas and as far south as Chile. It thrives in the warm, humid conditions of tropical rainforest, and in Costa Rica it can be seen in many protected areas, from the Monteverde Cloud Forest Reserve to Chirripó National Park and La Amistad International Park.\n\nIt is also a traveller. Glasswings migrate to change elevation, covering up to 19 km a day at speeds of up to 13 km/h, and these movements make the butterflies denser in some places than in others.",
+    "anatomy": "Adults are 2.8 to 3 centimetres long with a wingspan of 5.6 to 6.1 centimetres. The wings are transparent, with opaque dark-brown borders tinted red or orange, and the body is dark brown.\n\nThe caterpillars are green, gaining yellow stripes as they grow. They are cylindrical, with smooth, filament-tipped projections along the back, and they are so reflective that predators struggle to see them. The pupa starts green with black specks and later turns silver. Before pupating, the caterpillar spins a silk pad on the underside of a leaf and hooks onto it with a bristle-like structure called the cremaster. The attachment is strong and tough enough that the pupa can swing safely in the wind or resist a tug from a predator.",
+    "life": "Females lay their eggs on plants of the genus Cestrum, in the nightshade family. These plants are poisonous, and they are the caterpillars' best food: larvae raised on other plants often die young or develop slowly. Chemicals stored from the plants probably make the caterpillars distasteful, and extracts of them are rejected by bullet ants.\n\nAdults drink nectar, mainly from Lantana flowers, and also from flowers in the daisy and borage families. They even feed on the droppings of insect-eating birds, absorbing amino acids that they turn into proteins. Males pick up toxic pyrrolizidine alkaloids from daisy-family nectar, and these toxins give the butterflies a foul taste that discourages birds, their main predators.",
+    "family": "Glasswings are polygynous: each male tries to win one or more females in a breeding season. Males gather in leks, large groups in shady parts of the rainforest, where they compete and display to attract females.\n\nThey also release scents to lure a mate. Males make these pheromones from the alkaloids they gather from flowers, by building a ring-shaped molecule and then chemically trimming it. Because the raw ingredients come from plants rather than from the butterfly itself, these scents are probably not used to tell one species from another.",
+    "remarkable": "Transparency is rare among butterflies and moths, which more often protect themselves through mimicry, and the glasswing uses it to vanish against the background as it flies. Its wings barely absorb, scatter or reflect light. Their surface is covered in tiny nanopillars, narrower than the wavelengths of visible light, scattered at random and of irregular heights, sitting on little pedestals. Together they create a smooth gradient between the wing and the air, so that light of every colour passes through from almost any angle instead of bouncing off as glare.",
+    "outlook": "Little has been published about threats to the glasswing, which is widespread across a large range. In Costa Rica, many national parks and reserves that feature the butterfly are working on its conservation, among them Guanacaste, Rincón de la Vieja, Palo Verde, Carara, Poás Volcano, Irazú Volcano, Juan Castro Blanco and La Selva. As a rainforest butterfly whose caterpillars depend on particular host plants, it relies on those forests surviving.",
+    "people": "In Spanish-speaking regions it is called espejitos, 'little mirrors', after its clear wings. Its wings have also interested scientists: tiny hair-like structures give the surface a low roughness, which researchers tested by measuring how water droplets stick to it.\n\nThe name draws a parallel between the butterfly's see-through wings and software flaws that hide in plain sight.",
+    "relatives": "Greta oto is a brush-footed butterfly in the subfamily Danainae, the tribe Ithomiini and the subtribe Godyridina. It closely resembles a member of its own genus, Greta andromica.",
+    "didYouKnow": "Lantana, the glasswing's favourite source of nectar, is a genus of about 150 species of perennial flowering plants.",
+    "facts": [
+      {
+        "label": "Wingspan",
+        "value": "5.6–6.1 cm"
+      },
+      {
+        "label": "Body length",
+        "value": "2.8–3 cm"
+      },
+      {
+        "label": "Caterpillar food",
+        "value": "Cestrum (nightshades)"
+      },
+      {
+        "label": "Travel",
+        "value": "Up to 19 km a day"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What does the Spanish name espejitos mean?",
+        "choices": [
+          "Little mirrors",
+          "Glass angels",
+          "Ghosts of the forest, from an old Maya word",
+          "Small windows"
+        ],
+        "explanation": "It means 'little mirrors', after the butterfly's clear wings."
+      },
+      {
+        "prompt": "What makes the glasswing's wings so clear?",
+        "choices": [
+          "Tiny nanopillars",
+          "A thin film of oil",
+          "Clear scales that bend light like a lens",
+          "Holes in the membrane"
+        ],
+        "explanation": "Randomly arranged nanopillars stop light reflecting off the wing surface."
+      },
+      {
+        "prompt": "Which plants do glasswing caterpillars feed on?",
+        "choices": [
+          "Cestrum, in the nightshade family",
+          "Milkweeds",
+          "Passion flowers",
+          "Figs"
+        ],
+        "explanation": "Poisonous Cestrum plants are their best food, and other host plants often kill them."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Xerces Society",
+        "url": "https://xerces.org",
+        "blurb": "Protects insects and other invertebrates and the habitats they depend on."
+      },
+      {
+        "name": "Rainforest Trust",
+        "url": "https://www.rainforesttrust.org",
+        "blurb": "Buys and protects threatened tropical forests with local partners."
+      }
+    ]
+  },
+  {
+    "id": "plainfin-midshipman",
+    "name": "Plainfin Midshipman",
+    "scientificName": "Porichthys notatus",
+    "wikipediaTitle": "Porichthys notatus",
+    "group": "fish",
+    "regions": [
+      "naWest"
+    ],
+    "range": "Pacific coast of North America from Alaska to Baja California",
+    "status": "LC",
+    "coordinate": {
+      "latitude": 42.0,
+      "longitude": -125.0
+    },
+    "mapSpan": 35,
+    "tagline": "The humming toadfish that sings all night",
+    "lede": "Imagine a chorus of kazoos, or a formation of bombers droning overhead, rising from beneath the sea on a summer night. That is the courtship song of the plainfin midshipman, a member of the only group of toadfishes that can glow.",
+    "home": "The plainfin midshipman lives along the Pacific coast of North America, from Sitka in Alaska to Magdalena Bay in southern Baja California. Outside the breeding season it stays in moderately deep water, from just below the tide line down to 366 metres, over sandy and muddy bottoms.\n\nIn late spring and early summer it migrates into the rocky intertidal zone to breed. In Monterey, California, for example, midshipmen move up from submarine canyons to rocky outcrops in the shallows, and at this time of year they can be found by lifting rocks or logs on the shore.",
+    "anatomy": "It reaches up to 38 centimetres, one of the largest of its genus. The back is brownish, olive or iridescent purple, fading to lighter sides and a yellowish or golden belly, with a whitish patch and a black crescent below the eye. It has wide pectoral fins, a narrow rounded tail and 4 lateral lines on the head and body. Rows of photophores, small light organs each about a millimetre wide, run along its head, sides and underside, more than 700 in all.\n\nThere are 3 kinds of adult. Females are about 10 to 15 centimetres long and weigh 11 to 47 grams. Type I males are much bigger, up to 21 centimetres and 206 grams, while Type II males weigh just 4 to 17 grams and can be mistaken for females carrying eggs, their bellies swollen with enlarged testes.",
+    "life": "Midshipmen are nocturnal. They spend the day buried in the sand and come out at night to hunt crustaceans and fish, while juveniles eat small crustacean larvae and zooplankton. They are eaten in turn by seals, sea lions, otters, mink, fish and crustaceans, and by northwestern crows, glaucous-winged gulls and great blue herons. In one study on Vancouver Island they were the commonest food that bald eagles brought to their chicks.\n\nBoth sexes make sounds, using muscles on the swim bladder. Females and Type II males give brief grunts in disputes, and Type I males grunt and growl while fighting. A Type I male's courtship call is a long hum at about 100 hertz, made only at night and kept up for over an hour at a time. Females ready to spawn swim towards it, and in the breeding season hormones change the female's inner ear so she can better hear the harmonics of the call.",
+    "family": "A Type I male digs a nest under a rock in the intertidal zone using his pectoral fins. Each visiting female lays 200 to 400 eggs in a single layer on the nest's roof and then leaves, so a popular male may end up guarding over 1,000 eggs. He fans them, keeps the nest clean and wets them if they start to dry out at low tide. A male tending his nest can be stranded completely out of water as the tide falls, and he copes by raising his red blood cell count, tolerating a build-up of lactate and breathing air; even his sperm work well in low oxygen.\n\nThe eggs hatch in 16 to 20 days, and the young stay attached to the nest wall by their yolk sacs for about a month. Type II males take another route: they guard no nest, but sneak into a Type I male's nest to fertilise eggs, sometimes fanning their sperm inside. Relative to body size their gonads are on average 9 times heavier, and Type I males outnumber them about 9 to 1.",
+    "remarkable": "Its glow is borrowed. The photophores contain luciferin, which produces a green light when switched on by the hormone norepinephrine, and the fish lights up only during courtship. Fish of the southern population, found as far north as San Francisco, glow, but most northern fish, especially those from Puget Sound, do not, because their photophores lack luciferin. Fed or injected with luciferin from a tiny luminous crustacean, an ostracod, these dark fish light up, which suggests that midshipmen get their luciferin by eating such crustaceans.",
+    "outlook": "The plainfin midshipman is not a threatened species. It is widespread and does not seem to be declining. One concern is that it carries relatively high levels of contaminants such as dioxins, which may pass to the birds and mammals that eat it. It also plays host to 2 species of parasitic copepods.",
+    "people": "Its name comes from its rows of photophores, which are arranged rather like the buttons on the uniform of a midshipman, the most junior rank of naval officer. 'Plainfin' sets it apart from the specklefin midshipman.\n\nWhere many males breed together, as in parts of Washington and around San Francisco Bay, the chorus can be clearly heard on land. The fish is notorious in Sausalito, California, where it keeps houseboat dwellers awake, humming loudest between midnight and 6 am. The town has embraced it anyway with the Sausalito Humming Toadfish Festival, and it is also known as the California singing fish.",
+    "relatives": "The plainfin midshipman belongs to the toadfish family, Batrachoididae, and the midshipman genus Porichthys. The only relative whose range overlaps with it is the specklefin midshipman, which has bands on its tail fin and a U-shaped series of photophores under the throat where the plainfin's is V-shaped. The mimetus midshipman is another close relative, told apart by the number of rays in the long second dorsal fin.",
+    "didYouKnow": "In young midshipmen the light organs point downwards, which may help hide the fish's silhouette from predators below.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "Up to 38 cm"
+      },
+      {
+        "label": "Depth",
+        "value": "Down to 366 m"
+      },
+      {
+        "label": "Eggs per female",
+        "value": "200–400"
+      },
+      {
+        "label": "Call",
+        "value": "Hum of about 100 Hz"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Where does the midshipman's name come from?",
+        "choices": [
+          "Its lights recall a naval uniform",
+          "It was first caught by a naval cadet on patrol off Alaska",
+          "It swims in mid-water",
+          "Its stripes"
+        ],
+        "explanation": "Its rows of photophores are arranged like the uniform of a midshipman."
+      },
+      {
+        "prompt": "What do Type II males do instead of guarding nests?",
+        "choices": [
+          "Sneak in to fertilise eggs",
+          "Guard females at sea",
+          "Build decoy nests to lure predators away from the real one",
+          "Hunt Type I males"
+        ],
+        "explanation": "Type II males sneak into Type I males' nests to fertilise the eggs."
+      },
+      {
+        "prompt": "Why do most northern midshipmen not glow?",
+        "choices": [
+          "Their photophores lack luciferin",
+          "The water is too cold",
+          "They have no light organs at all, having lost them over time",
+          "They glow only in winter"
+        ],
+        "explanation": "Northern fish probably cannot get luciferin from the crustaceans they eat."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Oceana",
+        "url": "https://oceana.org",
+        "blurb": "Campaigns to protect and restore the world's oceans and marine life."
+      }
+    ]
+  },
+  {
+    "id": "sunflower-sea-star",
+    "name": "Sunflower Sea Star",
+    "scientificName": "Pycnopodia helianthoides",
+    "wikipediaTitle": "Sunflower sea star",
+    "group": "marineInvertebrate",
+    "regions": [
+      "naWest"
+    ],
+    "range": "Northeast Pacific coast from Alaska to southern California",
+    "status": "CR",
+    "coordinate": {
+      "latitude": 48.0,
+      "longitude": -127.0
+    },
+    "mapSpan": 30,
+    "tagline": "A many-armed giant that guards the kelp forest",
+    "lede": "The sunflower sea star is a soft, velvety giant, among the largest sea stars in the world, and it crosses the seabed at what counts as a sprint for a sea star. Within a few years of 2013, it vanished from much of the coast it once ruled.",
+    "home": "Sunflower sea stars live in the northeast Pacific, from Alaska to southern California. They were once common along this whole coast and dominant in Puget Sound, British Columbia, northern California and southern Alaska.\n\nThey live in low intertidal and subtidal areas down to 435 metres, on bottoms rich in seaweed and kelp or covered in sand, mud, shells, gravel or rock. They stay out of the mid and high tide zones, because their heavy bodies need water to hold them up.",
+    "anatomy": "Its arm span can reach 1 metre, and at about 5 kg it is the heaviest sea star known. Only the little-known deep-water Midgardia xandaros has a wider span, at 134 centimetres, though its body is just 2.6 centimetres across. Adults usually have 16 to 24 arms armed with powerful suckers, and colours range from bright orange and yellow-red to brown, sometimes purple. The body is soft, with a velvety texture.\n\nGrowth is fast at first, about 8 centimetres a year in the first few years of life, then slows to about 2.5 centimetres a year later on.",
+    "life": "It moves at up to 1 metre a minute on about 15,000 tube feet on its underside. Sea urchins are a favourite food, and it is often found around urchin barrens, but it also eats mussels, clams, snails, abalone and other sea snails, crabs, barnacles, fish, sea cucumbers, sand dollars, other sea stars, and occasionally algae and sponges. What it eats depends on climate, the amount of prey around and latitude. It can open its mouth wide for big prey, or push its stomach out through its mouth to digest prey such as abalone outside its body.\n\nIt is easily stressed by predators such as large fish and other sea stars, and it can shed arms to escape, growing them back within a few weeks. King crabs also prey on it.",
+    "family": "The sexes are separate, and they breed from May to June by broadcast spawning. To spawn, a sea star arches up on about a dozen arms, lifting its fleshy central body clear of the seabed, and releases eggs or sperm into the water, where fertilisation takes place. The larvae drift and feed near the surface for 2 to 10 weeks before settling to the bottom and growing into juveniles. Juveniles start life with just 5 arms and add the rest as they grow. Most sunflower sea stars live 3 to 5 years.",
+    "remarkable": "The sunflower sea star is one of the main predators of sea urchins, and by keeping urchins in check it helps keep kelp forests healthy. With the sea stars gone, urchin numbers have been rising, and the growing herds of grazing urchins now threaten the kelp forests and the wealth of life they support.",
+    "outlook": "The sunflower sea star is listed as Critically Endangered by the IUCN, which first assessed it in 2020. Between 2013 and 2015, sea star wasting disease, helped along by warmer water linked to climate change, swept through its range. It disappeared from the waters off California and Oregon, and near Washington its numbers fell by 99.2%. Studies combining shallow-water observations with deep offshore trawl surveys found its mean biomass fell by 80 to 100% between 2004 and 2017.\n\nThe disease causes lesions and changes in behaviour, then the arms fall off and the animal decays and dies. It was long blamed on a virus, but in 2025 a bacterium, Vibrio pectenicida, which also infects scallops, was identified as a cause. The disease is more common and more harmful in warmer water.",
+    "people": "Efforts to bring the species back have begun. The Nature Conservancy, the University of Washington and partner institutions are working on captive breeding, studying how to produce young each season, how the larvae develop, and how juveniles grow and feed.\n\nThe species has also gained legal attention. In August 2021 the Center for Biological Diversity petitioned for it to be protected under the US Endangered Species Act, and in March 2023 the National Marine Fisheries Service proposed listing it as threatened.",
+    "relatives": "Pycnopodia helianthoides is the only species in its genus. It is an echinoderm, which makes the urchins it hunts its distant kin. Most sea star species have a mesh-like internal skeleton that protects their organs.",
+    "didYouKnow": "In Monterey Bay, California, sunflower sea stars may feed on dead or dying squid.",
+    "facts": [
+      {
+        "label": "Arm span",
+        "value": "Up to 1 m"
+      },
+      {
+        "label": "Weight",
+        "value": "About 5 kg"
+      },
+      {
+        "label": "Arms",
+        "value": "Usually 16–24"
+      },
+      {
+        "label": "Lifespan",
+        "value": "3–5 years"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What is one of the sunflower sea star's favourite foods?",
+        "choices": [
+          "Sea urchins",
+          "Kelp",
+          "Small fish ambushed at night in the open water",
+          "Jellyfish"
+        ],
+        "explanation": "It is one of the main predators of sea urchins."
+      },
+      {
+        "prompt": "What was identified in 2025 as a cause of sea star wasting disease?",
+        "choices": [
+          "A bacterium",
+          "A virus",
+          "A parasitic worm that burrows into the arms",
+          "Plastic pollution"
+        ],
+        "explanation": "The bacterium Vibrio pectenicida was identified as a causative agent."
+      },
+      {
+        "prompt": "How many arms does a young sunflower sea star start with?",
+        "choices": [
+          "5",
+          "24",
+          "12",
+          "None at all"
+        ],
+        "explanation": "Juveniles begin with 5 arms and grow the rest as they mature."
+      }
+    ],
+    "charities": [
+      {
+        "name": "The Nature Conservancy",
+        "url": "https://www.nature.org",
+        "blurb": "Works with partners on captive breeding to help the sunflower sea star recover."
+      },
+      {
+        "name": "Center for Biological Diversity",
+        "url": "https://www.biologicaldiversity.org",
+        "blurb": "Petitioned for the sunflower sea star's protection under the US Endangered Species Act."
+      }
+    ]
+  },
+  {
+    "id": "honduran-white-bat",
+    "name": "Honduran White Bat",
+    "scientificName": "Ectophylla alba",
+    "wikipediaTitle": "Honduran white bat",
+    "group": "mammal",
+    "regions": [
+      "centralAmerica"
+    ],
+    "range": "Lowland rainforests of Honduras, Nicaragua, Costa Rica and western Panama",
+    "status": "NT",
+    "coordinate": {
+      "latitude": 11.5,
+      "longitude": -84.5
+    },
+    "mapSpan": 8,
+    "tagline": "A tiny white bat that folds leaves into tents",
+    "lede": "The Honduran white bat is a fluffy white ball of a bat with a bright yellow nose and ears. By day it hides in a tent it has cut from a leaf, where sunlight filtering through the green turns its white fur a soft green.",
+    "home": "It lives in Honduras, Nicaragua, Costa Rica and western Panama, from sea level up to 700 metres, in wet evergreen forest and secondary forest that can meet both its roosting and its feeding needs. It is one of only 4 leaf-nosed bats found only in Central America; most of its family live in South America.",
+    "anatomy": "Its head and body measure 37 to 47 millimetres, its forearm about 28 to 29 millimetres, and it weighs only 5 to 6 grams. It has no tail, an upright nose-leaf, large rounded ears, black wing membranes and 8 to 10 small warts under its mouth. The individual hairs of its white coat have grey tips, more so towards the rear. All-white fur is found in only 6 of the roughly 1,467 known species of bat.\n\nThe yellow-orange of its ears, nose-leaf and lips comes from carotenoid pigments, and it was the first mammal found with enough of them in its skin to show visible colour. Adult males have brighter nose-leaves than females, and males with the brightest nose-leaves tend to be in better condition, so females may use the colour as an honest signal when choosing a mate.",
+    "life": "It is a fruit specialist, eating almost nothing but the figs of one tree, Ficus colubrinae, though it occasionally takes other figs. It prefers trees heavy with fruit and close to its roost. These trees fruit at different times, so figs are available all year. Its narrow diet means it ranges widely, with an average home range of 63 hectares, and how it survives on so little variety is still a puzzle. Along with the little white-shouldered bat, it is one of the 2 smallest fruit-eating bats in the world.\n\nIt clings to the roof of its tent in colonies of 1 to 15, and rather than staying in one tent it moves between a network of tents across the forest, though a single tent may be used for up to 45 days. Its likely predators include capuchin monkeys, Central American squirrel monkeys and snakes.",
+    "family": "Little is known of its breeding. Births may happen in April and September, with females able to conceive again soon after giving birth, so they can probably have 2 pregnancies a year. Females in a colony all give birth within the same week, each to a single pup. While nursing, mothers come back to the roost up to 6 times a night to feed their pup, and the young can fly at 3 to 4 weeks old.",
+    "remarkable": "It is one of about 22 bats known to roost in leaf tents. The bats bite through the side veins of large Heliconia leaves so that the leaf folds down, and several bats probably work on each tent. They choose young leaves under 30 days old, 0.8 to 1.2 metres long and less than 2 metres above the ground, in spots with a dense canopy overhead but open space below for flying in and out. The tent stays at a steady 23.3 °C and keeps off rain and predators. Cutting kills the leaf, which then lasts about 7.5 weeks instead of 61, so new tents are built all year round.",
+    "outlook": "The Honduran white bat is listed as Near Threatened by the IUCN, and it is close to qualifying as Vulnerable. Its population is in significant decline as forest is turned into farmland and the human population grows. Because it depends so heavily on a single kind of fig, it is especially vulnerable to the loss of its habitat.",
+    "people": "Harrison Allen described the species in 1892 from a specimen collected near the Coco River in Honduras by Charles Haskins Townsend. Despite its striking colour, it then went unrecorded for more than 60 years, until another was found in 1963. It is also called the Caribbean white tent-making bat.\n\nToday it interests medical researchers. Its yellow comes from lutein taken from its figs, which it stores in its skin in an esterified form, a conversion humans cannot make. Lutein helps protect the retina, and understanding the bat's trick could help in research on macular degeneration.",
+    "relatives": "It is the only member of the genus Ectophylla, from the Greek for 'out' and 'leaf', after its nose-leaf, while alba is Latin for 'white'. It belongs to the leaf-nosed bat family, Phyllostomidae, and the subfamily Stenodermatinae. Its closest relative is MacConnell's bat, which was once placed in the same genus.\n\nStudies of its family tree suggest that the yellow colouring evolved along with tent-roosting. Light passing through green leaves is yellowish, so bats with a yellow tinge would have been better camouflaged.",
+    "didYouKnow": "The only other white bat that shares its range is the northern ghost bat, which is easily told apart because it lacks the Honduran white bat's large nose-leaf.",
+    "facts": [
+      {
+        "label": "Weight",
+        "value": "5–6 g"
+      },
+      {
+        "label": "Head and body",
+        "value": "37–47 mm"
+      },
+      {
+        "label": "Diet",
+        "value": "Figs of one tree species"
+      },
+      {
+        "label": "Colony",
+        "value": "1–15 bats"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What gives the bat its yellow nose and ears?",
+        "choices": [
+          "Carotenoid pigments",
+          "Pollen",
+          "Blood vessels that flush the skin when the bat is warm",
+          "Sunburn"
+        ],
+        "explanation": "Carotenoids from its diet colour the skin of its ears, nose-leaf and lips."
+      },
+      {
+        "prompt": "Which plant's leaves does it usually turn into tents?",
+        "choices": [
+          "Heliconia",
+          "Banana",
+          "Palm fronds from high in the forest canopy",
+          "Fig"
+        ],
+        "explanation": "It cuts the side veins of large Heliconia leaves so they fold into a tent."
+      },
+      {
+        "prompt": "What does the Honduran white bat mainly eat?",
+        "choices": [
+          "Figs of one tree",
+          "Insects",
+          "Nectar from flowers that open only at night",
+          "Mixed fruit"
+        ],
+        "explanation": "It specialises on the figs of Ficus colubrinae."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Bat Conservation International",
+        "url": "https://www.batcon.org",
+        "blurb": "Protects bats and their habitats around the world."
+      },
+      {
+        "name": "Rainforest Trust",
+        "url": "https://www.rainforesttrust.org",
+        "blurb": "Buys and protects threatened tropical forests with local partners."
+      }
+    ]
+  },
+  {
+    "id": "three-wattled-bellbird",
+    "name": "Three-wattled Bellbird",
+    "scientificName": "Procnias tricarunculatus",
+    "wikipediaTitle": "Three-wattled bellbird",
+    "group": "bird",
+    "regions": [
+      "centralAmerica"
+    ],
+    "range": "Forests from western Honduras to eastern Panama",
+    "status": "VU",
+    "coordinate": {
+      "latitude": 10.5,
+      "longitude": -84.5
+    },
+    "mapSpan": 10,
+    "tagline": "A bird with dangling wattles and a deafening bonk",
+    "lede": "From somewhere high in a Central American cloud forest comes a hollow, wooden 'bonk', thought to be among the loudest bird calls on Earth. The singer is the male three-wattled bellbird, who has three black, worm-like strips of skin dangling from the base of his beak.",
+    "home": "The three-wattled bellbird lives from western Honduras south through Nicaragua and Costa Rica to eastern Panama. It is a migrant. It breeds mainly in the cloud forests of the Costa Rican highlands from March to September, then moves down to lower elevations, as far as the mangroves, for the rest of the year, and some birds travel on to Honduras, Nicaragua and Panama.",
+    "anatomy": "It is 25 to 30 centimetres long. The male has a chestnut-brown body, tail and wings, a white head, neck and upper breast, and a black bill, eye-ring and eye-stripe. His wattles can be 10 centimetres long when extended during songs and encounters, but they stay limp even then. They are neither erectile nor under muscular control and simply hang straight down, though he can shake them. Old illustrations and specimens showing the side wattles sticking out and the central one pointing skywards are wrong, and nobody knows what the wattles are for.\n\nFemales are smaller and plainer, olive with yellowish streaks below and a pure yellow vent, and have no wattles. They blend into the forest, which helps them hide their nests from predators, and the nests are very hard to spot: by January 2019 only 6 had ever been found in Monteverde.",
+    "life": "The bellbird eats nothing but fruit, swallowing the fruits of trees in the laurel family, Lauraceae, to which the avocado belongs. It brings back up the seeds it cannot digest and drops them in forest gaps beneath its song perches, which nearly doubles the survival of the seedlings. That gives it an important role in spreading the trees of its forest.\n\nIt is secretive and shy, and is far more often heard than seen; many birds are detected only by the male's call.",
+    "family": "Young males look like females, olive and streaked, until they mature at about 7 years old, and they only slowly moult into the white and copper plumage of an adult. Their wattles start to grow when they are 1 to 2 years old and keep growing for the rest of their lives.\n\nCourtship is startling. A male creeps up behind a female perched on a high branch, opens his mouth a full 180 degrees and bonks right into her ear, knocking her off her perch. The sequence is repeated, and once courtship is over the female leaves to build the nest and raise the chicks on her own.",
+    "remarkable": "The bellbird learns its song. Donald Kroodsma studied recordings archived at the Cornell Lab of Ornithology and found that the song had changed over the years it had been recorded, which shows it is learned rather than set by instinct. That makes the three-wattled bellbird unique among the members of its suborder.",
+    "outlook": "The three-wattled bellbird is listed as Vulnerable by the IUCN. In 2021 its population was estimated at 3,600 to 14,000 mature birds, and numbers are falling as its forests are destroyed. In Costa Rica, the Monteverde Institute is restoring habitat through reforestation, planting more than 250,000 trees of over 140 species in the Bellbird Biological Corridor. The corridor aims to reconnect the patches of habitat that this and many other species need as they migrate.",
+    "people": "The bird takes its name from its bell-like call and its 3 wattles, and the hollow 'bonk' is the note that earned it the name. It is famous for having one of the most unusual voices of any bird in its range. To human ears, its call carries for more than 800 metres. Birds sing differently from place to place. Close up, many Costa Rican birds give a complex three-part song, while birds in Nicaragua and in Panama sing different versions that include an extremely loud but less bell-like note.",
+    "relatives": "The three-wattled bellbird belongs to the cotinga family, Cotingidae. It is one of 4 species of bellbird, all found in Central and South America, and its scientific name is Procnias tricarunculatus.",
+    "didYouKnow": "The bellbird's song can also be a short 'Heee-Ahhh', and some listeners have likened it to microphone feedback.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "25–30 cm"
+      },
+      {
+        "label": "Wattles",
+        "value": "Up to 10 cm"
+      },
+      {
+        "label": "Diet",
+        "value": "Fruit of the laurel family"
+      },
+      {
+        "label": "Population",
+        "value": "3,600–14,000 adults"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "How does a male bellbird court a female?",
+        "choices": [
+          "He bonks into her ear",
+          "He brings her fruit",
+          "He dances on the forest floor in a cleared arena",
+          "He builds her a nest"
+        ],
+        "explanation": "He calls right into her ear, knocking her off the branch."
+      },
+      {
+        "prompt": "At what age do male bellbirds reach maturity?",
+        "choices": [
+          "About 7 years",
+          "1 year",
+          "About 3 months, after their first moult",
+          "20 years"
+        ],
+        "explanation": "Young males look like females until they mature at about 7."
+      },
+      {
+        "prompt": "What did old recordings reveal about the bellbird's song?",
+        "choices": [
+          "It is learned",
+          "It is the same everywhere",
+          "It is made with the wattles, not the voice box",
+          "It is sung only at night"
+        ],
+        "explanation": "The song changed over the years, showing it is learned rather than instinctive."
+      }
+    ],
+    "charities": [
+      {
+        "name": "BirdLife International",
+        "url": "https://www.birdlife.org",
+        "blurb": "A global partnership protecting birds and the places they need."
+      },
+      {
+        "name": "Rainforest Trust",
+        "url": "https://www.rainforesttrust.org",
+        "blurb": "Buys and protects threatened tropical forests with local partners."
+      }
+    ]
+  }
+]

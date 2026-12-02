@@ -1,0 +1,305 @@
+[
+{
+"id": "viviparous-lizard",
+"name": "Viviparous Lizard",
+"scientificName": "Zootoca vivipara",
+"wikipediaTitle": "Viviparous lizard",
+"group": "reptile",
+"regions": ["europe", "asia", "arctic"],
+"range": "Northern Eurasia, from Ireland and northern Spain to Japan and the subarctic",
+"status": "LC",
+"coordinate": {"latitude": 56.0, "longitude": 60.0},
+"mapSpan": 80,
+"tagline": "A lizard that freezes solid and thaws out in spring",
+"lede": "Reptiles are supposed to need warmth, yet this little brown lizard lives farther north than any other land reptile on Earth, reaching well into the subarctic. It also breaks a reptile habit that its name gives away: in most places the mothers give birth to live young instead of laying eggs.",
+"home": "The viviparous lizard, also called the common lizard, is native to much of northern Eurasia. In Europe it lives mainly north of the Alps and the Carpathians, including Britain and Ireland but not Iceland, with outposts in northern Iberia and the Balkans. In Asia it is found across most of Russia except northern Siberia, and in northern Kazakhstan, Mongolia, China and Japan.\n\nIt is a ground-dweller of heathland, moorland, woodland and grassland, though it sometimes climbs to higher perches. Each lizard keeps to a home range of roughly 539 to 1,692 square metres; males roam more widely than females, and the size of a range depends on how crowded the area is and how much prey it holds.",
+"anatomy": "This is a small lizard, usually 50 to 77 mm long and weighing just 2 to 5 g. Its colour varies widely: individuals may be brown, red, grey, green or black. Males tend to have bright undersides of yellow, orange, green and blue, with spots along the back, while females usually carry darker stripes down the back and flanks.\n\nMales also have bigger heads. In one study the average male head measured 5.6 mm wide and 10.5 mm long, against 5.3 mm and 9.7 mm for females. Females come in three belly colours, pale yellow, bright orange or a mix of the two, and each female keeps her colour for life, inheriting it from her mother.",
+"life": "Unlike many lizards, this species eats only small animals: flies, spiders, cicadas and other bugs, moth larvae and mealworms, all hunted down actively. Relative to their size, females eat more than males. Even in cold places the lizard keeps itself warm by basking in the sun, rather than simply putting up with whatever temperature the weather brings, and it hibernates from October to March.\n\nPredators include birds of prey, crows, snakes, shrikes, hedgehogs, shrews, foxes and domestic cats. Great grey shrikes pick off adult males more often than females or young, perhaps because males move about so much in the breeding season. A threatened lizard flicks its tongue, and females sometimes fight each other, with the colour of their side stripe seeming to shape the contest.",
+"family": "Young lizards become mature in their second year. For about 2 weeks after waking from hibernation the males are infertile. Courtship begins with a stage called 'capture', in which the male seizes the female in his jaws, so a big head pays off; males also use their heads as weapons in fights over females, and bigger-headed males win more often and mate more.\n\nThe three female colour types follow different strategies. Yellow females produce the fewest offspring, orange females more, and mixed females the most. Orange females suffer most when the population is crowded, but their smaller clutches contain larger, hardier young. In the few egg-laying populations, lizards at high altitude start breeding later and often lay only one clutch a season. A viviparous lizard typically lives 5 to 6 years.",
+"remarkable": "In the far north this lizard survives winter in a way few reptiles could. It spends the cold months in a supercooled state, its body fluids chilled below freezing without turning to ice. If the temperature falls below about −3 °C, the lizard freezes completely and stays that way until warmer weather thaws it, often 2 months later. It can hibernate in the upper layers of the soil at temperatures as low as −10 °C, and in some subarctic places unfrozen groundwater keeps the soil just warm enough to shelter it.",
+"outlook": "With the largest distribution of any lizard in the world, this species is widespread, though its survival in the far north depends on finding those rare pockets of soil that never get cold enough to kill it.\n\nLike other reptiles it carries parasites. Small parasitic worms are commonest in larger lizards, and one study found blood parasites in 39.8% of viviparous lizards, compared with 22.3% of sand lizards living alongside them.",
+"people": "For most people in north-western Europe this is simply the common lizard, the one most likely to be spotted sunning itself on a heath path or a log. In Ireland it has a special status: it is the country’s only native land reptile.\n\nBoth parts of its scientific name mean 'live birth', Zootoca in Latinised Greek and vivipara in Latin. Until 2007 it was known as Lacerta vivipara, when the herpetologists Arnold, Arribas and Carranza split the old genus Lacerta into nine genera.",
+"relatives": "The species is a puzzle for scientists studying how live birth evolves. Live-bearing populations stretch from France to Russia, while egg-laying ones are found only in northern Spain and south-western France. Some researchers think live birth evolved just once in the species; others argue it arose several times, and that a return to egg-laying has happened 2 or 3 times in its history.\n\nIn the Italian Alps, egg-laying and live-bearing populations meet without interbreeding, and some scientists suggest they should be treated as separate species. Crossed in the laboratory they produce malformed embryos, and hybrid females hold their embryos far longer than egg-layers, wrapped in thin, see-through shells.",
+"didYouKnow": "Viviparous lizards feed more on sunny days, with their feeding rate rising as the amount of sunshine increases.",
+"facts": [
+{"label": "Length", "value": "50–77 mm"},
+{"label": "Weight", "value": "2–5 g"},
+{"label": "Lifespan", "value": "5–6 years"},
+{"label": "Diet", "value": "Insects and spiders"}
+],
+"quiz": [
+{"prompt": "What happens to a viviparous lizard if winter temperatures drop below about −3 °C?", "choices": ["It freezes solid", "It migrates south", "It shelters in birds’ nests", "It burrows below the frost line and stays fully awake all winter"], "explanation": "It freezes completely and thaws out when warmer weather returns, often 2 months later."},
+{"prompt": "The viviparous lizard is the only native land reptile of which country?", "choices": ["Ireland", "Iceland", "Japan", "Mongolia, where it is also the national emblem"], "explanation": "It is Ireland’s only native land reptile; it does not live in Iceland at all."},
+{"prompt": "Which female colour type tends to produce the most offspring?", "choices": ["Mixed", "Yellow", "Orange", "Green with blue spots"], "explanation": "Mixed yellow-and-orange females produce the most young, yellow females the fewest."}
+],
+"charities": [
+{"name": "The Wildlife Trusts", "url": "https://www.wildlifetrusts.org", "blurb": "A federation of local charities protecting heaths, moors and other wild places across the UK."},
+{"name": "IUCN", "url": "https://www.iucn.org", "blurb": "The global authority on the status of species and the measures needed to protect them."}
+]
+},
+{
+"id": "common-basilisk",
+"name": "Common Basilisk",
+"scientificName": "Basiliscus basiliscus",
+"wikipediaTitle": "Common basilisk",
+"group": "reptile",
+"regions": ["centralAmerica", "southAmerica"],
+"range": "Rainforest rivers from Nicaragua to northwestern Colombia and Venezuela",
+"status": "LC",
+"coordinate": {"latitude": 9.0, "longitude": -79.0},
+"mapSpan": 20,
+"tagline": "The lizard that sprints across the surface of rivers",
+"lede": "Startle a common basilisk on a riverbank and it may do something that looks impossible: drop onto the water and race across the surface on its hind legs, body held high. That trick has given this crested lizard one of the most famous nicknames in the animal world.",
+"home": "The common basilisk lives in tropical rainforests through Central America and into north-western South America, always near rivers and streams. It mostly keeps to low ground, from sea level to about 600 m, though in parts of Costa Rica it climbs as high as 1,200 m.\n\nOn the Pacific side of the isthmus it ranges from south-western Nicaragua to north-western Colombia, and on the Atlantic side from central Panama to north-western Venezuela. In Costa Rica it is found mostly on the Pacific side of the country.",
+"anatomy": "This is a big lizard, reaching a total length of 76 cm, but most of that is tail: the tail makes up 70 to 75% of the length, so a 70 cm basilisk carries about 50 cm of tail. Females weigh 135 to 194 g, about half as much as males. Both sexes are brown to olive, with a pale stripe of white, cream or yellow along the upper lip and a second stripe down each side of the body. These stripes are bold in young lizards and fade with age.\n\nThe species stands out from similar lizards in its range by its size and by the tall, fin-like crest along its back. Males carry extra crests on the head and tail. The large mouth is lined with saw-like teeth on the inner sides of the jaws.",
+"life": "The common basilisk is an omnivore. It eats insects such as beetles and dragonflies, flowers, and small vertebrates including snakes, birds, eggs and fish. It is an excellent climber and a strong swimmer, and it has been known to stay underwater for up to half an hour.\n\nLarge reptiles, birds and some mammals all hunt it, so the basilisk relies first on staying hidden. It can tuck itself under leaves on the forest floor and keep perfectly still for a long time. If it has to flee, it heads for the water and runs; when it can no longer stay on the surface, it dives and keeps swimming underwater.",
+"family": "Females lay 3 or 4 clutches a year, each of 10 to 20 eggs. The eggs take about 3 months to hatch, and the newborn lizards are tiny, 38 to 43 mm long. From the start they rely on superb camouflage, staying undetected as long as they keep still.\n\nIn captivity common basilisks live about 7 years on average.",
+"remarkable": "Running on water depends on the basilisk’s large hind feet. Its third, fourth and fifth toes carry fringes of scales that lie folded against the toes on land. When the lizard leaps into the water, the fringes spread out, greatly increasing the area of each foot.\n\nEvery stride on water has three parts. First comes the slap, as the foot strikes down, pushing water away and trapping pockets of air around the foot. Next is the stroke, a backward push that drives the lizard forward, and finally the recovery, as the foot lifts clear to slap again. Smaller basilisks can cover about 10 to 20 m before sinking, and young ones generally run farther than adults while keeping more of the body above the surface.",
+"outlook": "The common basilisk has a wide range spread across several countries of Central and South America, and it is common along suitable rainforest rivers. Its fortunes are tied to the forested streams it needs for feeding, hiding and escaping, since a basilisk without water nearby loses its best defence.",
+"people": "Because it seems to walk on water, the common basilisk is known as the Jesus Christ lizard, the Jesus lizard, the South American Jesus lizard or, in Spanish, lagarto de Jesus Cristo, after the biblical story of Jesus walking on water. Other members of its genus share the nickname and the skill.\n\nIts proper name comes from the basilisk of Greek mythology, a monster made of parts of a rooster, a snake and a lion that could turn a man to stone with its gaze. The genus, species and common names all derive from the Greek basilískos, meaning 'little king'. Carl Linnaeus gave the species its scientific name in the 10th edition of his Systema Naturae.",
+"relatives": "The common basilisk belongs to the family Corytophanidae, a group of crested lizards of the American tropics. Within its genus, Basiliscus, every species can run across water.\n\nIts nearest counterpart in Costa Rica is the green basilisk, Basiliscus plumifrons, which takes its place on the Atlantic side of the country, living in similar habitats with similar habits.",
+"didYouKnow": "A newly hatched common basilisk weighs only about 2 grams.",
+"facts": [
+{"label": "Length", "value": "Up to 76 cm"},
+{"label": "Tail", "value": "70–75% of length"},
+{"label": "Diet", "value": "Omnivore"},
+{"label": "Clutch", "value": "10–20 eggs"}
+],
+"quiz": [
+{"prompt": "How far can smaller basilisks run on water before sinking?", "choices": ["About 10–20 metres", "About 1 metre", "Over 200 metres", "Several kilometres, resting on floating leaves"], "explanation": "Smaller basilisks can run about 10 to 20 metres across water."},
+{"prompt": "What does the Greek word behind 'basilisk' mean?", "choices": ["Little king", "Water runner", "Crested one", "Stone gaze, after the monster that turned men to stone"], "explanation": "The names derive from the Greek basilískos, meaning 'little king'."},
+{"prompt": "How long has a common basilisk been known to stay underwater?", "choices": ["Up to half an hour", "About 10 seconds", "Two minutes", "It cannot swim at all"], "explanation": "It is a strong swimmer and can stay submerged for up to half an hour."}
+],
+"charities": [
+{"name": "Rainforest Trust", "url": "https://www.rainforesttrust.org", "blurb": "Buys and protects threatened tropical forests with local partners."},
+{"name": "WWF", "url": "https://www.worldwildlife.org", "blurb": "Works worldwide to conserve forests, rivers and wildlife."}
+]
+},
+{
+"id": "wood-frog",
+"name": "Wood Frog",
+"scientificName": "Lithobates sylvaticus",
+"wikipediaTitle": "Wood frog",
+"group": "amphibian",
+"regions": ["naEast", "naWest", "arctic"],
+"range": "Forests from the southern Appalachians to Alaska and beyond the Arctic Circle",
+"status": "LC",
+"coordinate": {"latitude": 55.0, "longitude": -100.0},
+"mapSpan": 60,
+"tagline": "The frog that spends winter frozen solid",
+"lede": "Few frogs could survive an Alaskan winter, but the wood frog simply lets itself freeze. It is the only frog in North America found north of the Arctic Circle, and each spring it thaws out and heads for the nearest pool to breed.",
+"home": "The wood frog’s range runs from northern Georgia and north-eastern Canada in the east to southern British Columbia and Alaska in the west, covering the boreal forests of Canada. It is the most widely distributed frog in Alaska, and isolated populations live elsewhere, including in Medicine Bow National Forest in Wyoming and Colorado and in lowland eastern North Carolina.\n\nIt is a frog of the forest floor rather than of ponds. Adults spend the summer in moist woodlands, forested swamps, ravines and bogs. In autumn they move to nearby uplands and overwinter in the top layers of soil under the leaf litter, usually within 65 m of a breeding pool, so the spring journey is short.",
+"anatomy": "Wood frogs are 51 to 70 mm long, and females are larger than males. They are brown, tan or rust-coloured, usually with a dark mask through the eye, and pale underneath with a yellow or green tinge. In northern populations the belly may be faintly mottled.\n\nThey can change their colour. Sunlight darkens them, their shade may shift with the seasons, and the naturalist Conant illustrated one individual in 1958 that was light brown at one time and dark brown at another. This flexible camouflage helps them vanish against the leaf litter.",
+"life": "Wood frogs are active mostly by day and eat a variety of small forest-floor invertebrates, mainly insects. Their tadpoles are omnivores, grazing on algae and plant debris and also eating other tadpoles, of their own and other species.\n\nA feeding strike is triggered by movement: the frog lunges, opens its mouth and flips out its tongue, which is hinged near the front of the jaw. Unlike more aquatic relatives such as the bullfrog, which wrap prey in a broad sweep of tongue, the wood frog touches its prey with just the tip, much as a toad does. Adults are eaten by larger frogs, garter, ribbon and northern water snakes, herons, raccoons, skunks and American mink; diving beetles, water bugs and salamander larvae eat the tadpoles.",
+"family": "Wood frogs breed mainly in vernal pools, temporary woodland ponds that hold no fish to eat their eggs and tadpoles. Along with spring peepers they are among the first amphibians to breed after snowmelt. They are explosive breeders, and a whole population may finish mating within a week. Males swim about calling, while females stay underwater, probably to avoid harassment, until a male clasps one from behind.\n\nFemales lay their eggs beside other egg masses, building large rafts. Eggs in the centre stay warmer, develop faster and are better protected, but if a pool dries before the tadpoles become froglets, they all die. Most frogs return to their birth pool to breed and breed only once in their lives, though some breed 2 or 3 times. In one Appalachian study, every adult returned to the pond where it first bred, while 18% of juveniles moved to new ponds.",
+"remarkable": "Before winter the frog loads its tissues with urea, and as ice begins to form inside it, the liver converts large stores of glycogen into glucose. Both act as antifreeze, limiting how much ice forms and stopping cells from shrinking too far. A wood frog can survive the freezing of 65 to 70% of its body water. While frozen it has no heartbeat, no breathing, no blood flow and no detectable brain activity.\n\nIn natural hibernation, Alaskan frogs stayed frozen for about 193 days in a row, at an average of −6.3 °C and minimums near −14.6 °C, far colder than the −3 to −6 °C that frogs in southern Canada can tolerate. A calcium pump in their muscles carries 7 small changes that keep it working in the cold.",
+"outlook": "The wood frog is not endangered or threatened, but cities and roads are splitting many populations apart. Studies show that once forest loss or road density passes certain thresholds, wood frogs drop out of places they once lived. The small, isolated wetlands they breed in are themselves more imperilled than the frogs, and in the United States they are largely unprotected by federal law.\n\nRoad salt washing into pools reduces tadpoles’ activity and weight, causes deformities and lowers survival. Warmer water combined with toxic metals from pesticides can also deform tadpoles, making them easier prey for dragonfly larvae.",
+"people": "Biologists have long been drawn to the wood frog for its freeze tolerance, its unusually land-based life for a member of its family, its links to peat bogs, vernal pools and uplands, and its long journeys between them. Individual frogs range for hundreds of metres, and the genetic neighbourhood of a single breeding pool stretches more than a kilometre away. It has been proposed as the official state amphibian of New York.",
+"relatives": "The wood frog belongs to the true frog family, Ranidae, and is known by two scientific names, Lithobates sylvaticus and Rana sylvatica, depending on which classification is followed. Its relatives include the green frog, leopard frog and American bullfrog.\n\nOther northern frogs also survive freezing near the surface. The Japanese tree frog is even hardier than the wood frog, surviving temperatures as low as −35 °C for up to 120 days.",
+"didYouKnow": "Male wood frogs in a breeding chorus make duck-like quacking sounds.",
+"facts": [
+{"label": "Length", "value": "51–70 mm"},
+{"label": "Body water frozen", "value": "Up to 65–70%"},
+{"label": "Time frozen", "value": "About 193 days"},
+{"label": "Diet", "value": "Mainly insects"}
+],
+"quiz": [
+{"prompt": "What does a frozen wood frog have none of?", "choices": ["A heartbeat", "Skin", "Eyes", "Ice anywhere in its body, thanks to natural antifreeze"], "explanation": "A frozen wood frog has no heartbeat, breathing or blood flow, though much of its body water is ice."},
+{"prompt": "Where do wood frogs usually lay their eggs?", "choices": ["Temporary woodland pools", "Large lakes", "Fast rivers", "Saltwater marshes along the Atlantic coast"], "explanation": "They breed mainly in vernal pools, which hold no fish."},
+{"prompt": "Which sugar does the wood frog's liver make as antifreeze?", "choices": ["Glucose", "Lactose", "Sucrose", "Maltose"], "explanation": "The liver turns glycogen into glucose, which limits ice formation."}
+],
+"charities": [
+{"name": "Amphibian Ark", "url": "https://www.amphibianark.org", "blurb": "Helps safeguard amphibian species worldwide."},
+{"name": "The Nature Conservancy", "url": "https://www.nature.org", "blurb": "Protects forests and wetlands across North America and beyond."}
+]
+},
+{
+"id": "jerusalem-cricket",
+"name": "Jerusalem Cricket",
+"scientificName": "Stenopelmatini",
+"wikipediaTitle": "Jerusalem cricket",
+"group": "insect",
+"regions": ["naWest", "centralAmerica"],
+"range": "Western United States, Mexico and Central America",
+"status": "NE",
+"coordinate": {"latitude": 30.0, "longitude": -108.0},
+"mapSpan": 40,
+"tagline": "A big-headed burrower that talks by drumming the ground",
+"lede": "With a bulbous, almost human-looking head and a swollen, striped belly, the Jerusalem cricket looks like nothing else in North America. It is not a true cricket and has nothing to do with Jerusalem, and instead of singing to find a mate, it drums.",
+"home": "Jerusalem crickets are a group of related insects from two genera. Ammopelmatus lives in the western United States and parts of Mexico, while Stenopelmatus is found in Central America. They are at home in sandy soils but also turn up in sand dunes, chaparral, grasslands, woodlands and forests.\n\nThey spend most of their lives underground, digging burrows and hiding beneath rocks, logs and other debris. Many species live only on particular dunes or mountains, isolated from their relatives.",
+"anatomy": "A Jerusalem cricket has a shiny, wingless body with a very round abdomen banded in black, and a large, bulbous head as wide as the thorax behind it. Adults can reach 5 to 8 cm long. Most are reddish-brown with paler legs, but the shade ranges from light tan to dark mahogany depending on habitat: forest insects are often darker and desert ones lighter.\n\nThe legs are short and thick, with small spines that help with digging and defence, and the feet are highly adapted for burrowing. The jaws are powerful. Males and females look alike, though females are often larger and males have longer hind legs.",
+"life": "These are night-time insects. They use their strong jaws to feed mainly on dead organic matter, digging through moist soil to reach decaying roots and tubers, and they also eat other insects. Despite this they are not considered serious crop pests.\n\nThey are not venomous, but they can give a painful bite and release a foul smell. A threatened Jerusalem cricket flips onto its back, snaps its jaws and kicks out with its hind legs. A few species rub their hind legs against the sides of the abdomen to make a rasping hiss, probably to deter predators. They cannot hiss by forcing air through their breathing holes as some beetles and cockroaches do. Foxes, skunks, opossums, barn and burrowing owls, kestrels and pallid bats all eat them, and they are an important food for many birds, bats, mammals and other insects.",
+"family": "Each species has its own courtship song, drummed out by beating the abdomen against the ground. Mating can be dangerous for males, since females often eat their partners afterwards. In Stenopelmatus talpa the young also eat each other, but in other species the only known cannibalism is that of females eating males.\n\nEggs are laid in masses in holes in the soil. The nymphs that hatch moult up to 10 times over 1 to 2 years before reaching adulthood, after which they live for only 2 to 6 months.",
+"remarkable": "Jerusalem crickets have no ears. True crickets and katydids sing by rubbing their wings together and listen with hearing organs, but Jerusalem crickets have neither singing wings nor hearing organs. Instead they feel their drummed messages as vibrations travelling through the ground, picked up by sensory organs in all six legs.",
+"outlook": "Jerusalem crickets as a group have not been assessed for conservation. Because so many species are confined to single dune systems or mountain ranges, they are vulnerable to habitat fragmentation, which can cut off small populations with nowhere else to go.",
+"people": "The insect is important in several Native American cultures. The Hopi of Arizona portray it as a racing kachina spirit named Sösööpa, carved into katsina dolls as a yellow, human-like figure with beady black eyes, a black-and-white plaid skirt and antennae of sand grass. The Navajo linked it to the yucca, which had to be eaten as a cure for its bite, which may be how the myth of a venomous bite began. In Chumash folklore, recorded by the entomologist Edward Oliver Essig, it is associated with death. Indigenous communities also ate it.\n\nOne theory holds that Franciscan priests, hearing the Navajo speak of a 'skull insect', thought of Calvary, the 'place of the skull' outside Jerusalem. Navajo names include 'red-skull' and 'big red-skull'; the Hopi call it qalatötö, 'shiny bug', and in Spanish it is niño de la tierra, 'child of the earth', or cara de niño, 'child’s face'.",
+"relatives": "Jerusalem crickets make up the tribe Stenopelmatini, all of them in the Americas. Stenopelmatus has 19 accepted species and 13 more of doubtful status; it once held most of the 20 species now placed in Ammopelmatus. Their family, Stenopelmatidae, also includes several Old World genera.\n\nThey are not true crickets, which belong to the family Gryllidae. Their wider superfamily includes the weta and king crickets of Australia and New Zealand, which share many of their features.",
+"didYouKnow": "In parts of their range Jerusalem crickets are also called potato bugs.",
+"facts": [
+{"label": "Length", "value": "Up to 5–8 cm"},
+{"label": "Wings", "value": "None"},
+{"label": "Adult life", "value": "2–6 months"},
+{"label": "Diet", "value": "Mostly dead organic matter"}
+],
+"quiz": [
+{"prompt": "How do Jerusalem crickets court a mate?", "choices": ["Drumming the abdomen on the ground", "Chirping with their wings", "Flashing lights", "Releasing a scent that drifts for kilometres on the wind"], "explanation": "Each species drums its own song by beating its abdomen on the ground."},
+{"prompt": "How do Jerusalem crickets sense each other's signals?", "choices": ["Organs in their legs", "Ears on their wings", "Their antennae", "Hearing organs on the sides of the abdomen, like grasshoppers"], "explanation": "They feel ground vibrations through sensory organs in all six legs."},
+{"prompt": "What does the Spanish name niño de la tierra mean?", "choices": ["Child of the earth", "Little devil", "Red skull", "Stone ant"], "explanation": "It means 'child of the earth'; another Spanish name is cara de niño, 'child's face'."}
+],
+"charities": [
+{"name": "Xerces Society", "url": "https://xerces.org", "blurb": "Protects insects and other invertebrates and the habitats they need."}
+]
+},
+{
+"id": "antarctic-toothfish",
+"name": "Antarctic Toothfish",
+"scientificName": "Dissostichus mawsoni",
+"wikipediaTitle": "Antarctic toothfish",
+"group": "fish",
+"regions": ["antarctica", "openOcean"],
+"range": "Subzero waters of the Southern Ocean south of 60°S, especially the Ross Sea",
+"status": "NE",
+"coordinate": {"latitude": -74.0, "longitude": 178.0},
+"mapSpan": 40,
+"tagline": "A giant fish that makes its own antifreeze",
+"lede": "In the dark, ice-covered water around Antarctica swims the largest bony fish of the Southern Ocean. The Antarctic toothfish is thought to fill the role that sharks play in other oceans, as the great roving predator of the open water.",
+"home": "The Antarctic toothfish lives in water below freezing, south of latitude 60°S. It survives thanks to antifreeze glycoproteins, molecules that stop ice forming in its body. Most are caught in the Ross Sea during the southern summer, but the species has also been recorded off the Antarctic coast south of the Indian Ocean, near the Antarctic Peninsula and around the South Sandwich Islands.\n\nYounger fish gather in shallower water on the continental shelf, while many older ones live on the continental slope. Toothfish have been caught as deep as 2,200 m, though few seem to go that deep. This separation by size may help small fish avoid being eaten by big ones.",
+"anatomy": "A full-grown Antarctic toothfish can be more than 1.7 m long and weigh 135 kg, twice the size of any other Antarctic fish. It is black to olive-brown, sometimes paler below, with mottling on the body and fins that helps small fish blend in among sponges and corals on the sea floor. It has a broad head, a long body, long dorsal and anal fins, large pectoral fins and a rudder-like tail.\n\nIts eyes and lateral line, the system of sensors along its sides, are tuned to the dim light under sea ice, through the polar winter and in deep water. Its sense of smell is very keen, which is why toothfish are so easily caught on baited hooks.",
+"life": "The toothfish is a voracious hunter. Over the continental shelf it eats shrimp and small fish, especially the Antarctic silverfish, which is also hunted by Adélie and emperor penguins, Weddell seals and Antarctic minke whales, so competition for it may be intense. On the slope it feeds mostly on grenadiers, along with other fish, skates and even colossal squid. Like many big ocean fish it will eat its own young, and it scavenges the remains of penguins killed by other predators. Its large appetite also helps it cope with the cold.\n\nIt usually moves slowly but can put on bursts of speed to escape seals. Large toothfish are eaten by sperm whales, killer whales and Weddell seals, and possibly by colossal squid.",
+"family": "Toothfish grow quickly when young, reaching about a third of their maximum size by 5 years and half by 10, after which growth slows sharply. Growing fast early is a common strategy among predatory fish, as it shortens the time spent small and vulnerable. The oldest one recorded was 48 years old.\n\nThey mature late, males at about 13 years and females at about 17, and may not spawn every year. Very few fish carrying ripe eggs have ever been caught, so little is known about how many young they produce. They spawn sometime in winter, and large, mature fish found among the seamounts of the Pacific-Antarctic Ridge suggest this is an important spawning area.",
+"remarkable": "The Antarctic toothfish is one of only five notothenioid species that are neutrally buoyant as adults, neither sinking nor floating. It has no swim bladder; instead, its skeleton is light and partly made of cartilage, and it carries deposits of fat that also serve as an energy store. Neutral buoyancy arrives once a fish reaches 100 to 120 cm. It lets the toothfish hang in mid-water without wasting energy, so it can hunt both on the bottom and above it, while most other Antarctic fish are confined to the sea floor.",
+"outlook": "A fishery for Antarctic toothfish, managed by the Commission for the Conservation of Antarctic Marine Living Resources (CCAMLR), has operated since 1997. It is controversial, because key facts about the population, such as its original size and how many young it produces, are poorly known. Managers estimate the spawning stock in the Ross Sea region at about 75% of its size before fishing. Strict rules on weighted lines and bird-scaring streamers have cut seabird deaths almost to zero, and only two southern giant petrels have been killed in the Ross Sea fishery since 1996/97.\n\nIn 2010 the Ross Sea fishery was certified as sustainable by the Marine Stewardship Council, a decision many conservation groups protested. A 2011 genetic study found that much of the certified toothfish on sale did not come from the certified stock, and some was not toothfish at all.",
+"people": "The Antarctic toothfish is sold as Chilean sea bass, together with its northern relative, and is often wrongly called Antarctic cod. 'Toothfish' refers to the 2 rows of teeth in its upper jaw, said to give it a shark-like look. The genus name Dissostichus comes from Greek words meaning 'twofold line', after its 2 long lateral lines.\n\nThe species name honours the Australian geologist Douglas Mawson, who led the Australasian Antarctic Expedition of 1911 to 1914, which collected the first specimen. The English ichthyologist John Roxborough Norman formally described the fish in 1937, from one caught off MacRobertson Land.",
+"relatives": "The toothfish belongs to the Nototheniidae, a family of fishes abundant in Antarctic and subantarctic waters, part of the larger group called notothenioids. Its sister species is the Patagonian toothfish, which lives farther north in slightly warmer water and, unlike most Antarctic notothenioids, does not produce antifreeze glycoproteins.",
+"didYouKnow": "Many toothfish caught over the seamounts are almost completely depleted of fat, probably because spawning and the migration to spawn use up so much energy.",
+"facts": [
+{"label": "Length", "value": "Over 1.7 m"},
+{"label": "Weight", "value": "Up to 135 kg"},
+{"label": "Oldest recorded", "value": "48 years"},
+{"label": "Depth", "value": "Down to 2,200 m"}
+],
+"quiz": [
+{"prompt": "Under what name is the Antarctic toothfish sold as food?", "choices": ["Chilean sea bass", "Antarctic salmon", "Ice cod", "Southern halibut, after its flattened shape"], "explanation": "It is marketed as Chilean sea bass along with the Patagonian toothfish."},
+{"prompt": "How does the toothfish manage to float in mid-water without a swim bladder?", "choices": ["Fat and a light skeleton", "A large air sac", "Gulping air", "By swimming nonstop with its large pectoral fins beating"], "explanation": "Fat deposits and a light, partly cartilaginous skeleton make adults neutrally buoyant."},
+{"prompt": "What does the name 'toothfish' refer to?", "choices": ["Two rows of upper teeth", "Tooth-shaped fins", "Toothed scales", "A sharp spine"], "explanation": "The 2 rows of teeth in the upper jaw are thought to give it a shark-like look."}
+],
+"charities": [
+{"name": "Oceana", "url": "https://oceana.org", "blurb": "Campaigns for science-based fishing and healthy oceans."},
+{"name": "WWF", "url": "https://www.worldwildlife.org", "blurb": "Works to protect polar seas and the wildlife that depends on them."}
+]
+},
+{
+"id": "sea-spider",
+"name": "Sea Spider",
+"scientificName": "Pycnogonida",
+"wikipediaTitle": "Sea spider",
+"group": "marineInvertebrate",
+"regions": ["antarctica", "openOcean", "arctic"],
+"range": "Oceans worldwide, from rocky shores to 7,000 metres deep and from pole to pole",
+"status": "NE",
+"coordinate": {"latitude": -65.0, "longitude": 0.0},
+"mapSpan": 80,
+"tagline": "Almost all legs, with its gut running down each one",
+"lede": "A sea spider is so nearly all legs that its body has no room for its own organs: its gut and reproductive organs branch out into its limbs. In polar seas and the deep ocean some grow to more than 70 cm across, stalking the sea floor on stilts.",
+"home": "Sea spiders live in oceans all over the world, from Australia, New Zealand and the Pacific coast of the United States to the Mediterranean and Caribbean, and in the seas around both poles. They are most common in shallow water but have been found as deep as 7,000 m, and some live in estuaries.\n\nMost of the over 1,300 known species are small and live in fairly shallow water, where they hide among rocks and seaweed along the shore. It is in Antarctic waters and the deep sea that sea spiders reach giant sizes.",
+"anatomy": "The body is a narrow tube divided into a head, a trunk and a tiny, almost vestigial abdomen ending in the anus. At the front is a proboscis with three-fold symmetry and a Y-shaped mouth, a structure found in no other animal group. A small turret on the head carries up to two pairs of simple eyes, which may be reduced or missing in deep-sea species; sea spiders have no compound eyes at all.\n\nBesides the walking legs, many species have pincer-tipped feeding limbs, sensory palps and a pair of egg-carrying limbs called ovigers. The smallest species have a leg span of just 1 mm. Each leg usually has eight segments and ends in a claw, and most adults have four pairs. A few species have five or six pairs, including members of the giant family Colossendeidae such as Decolopoda, with 10 legs, and Dodecolopoda, with 12.",
+"life": "Most sea spiders walk slowly along the bottom on their stilt-like legs, though they can also swim with a pulsing, umbrella-like motion. They are mostly predators or scavengers of soft-bodied animals such as cnidarians, sponges, bristle worms and bryozoans, feeding by pushing the proboscis into their prey. Sea anemones usually survive the attack, so the sea spider acts more like a parasite than a predator. One species, Nymphonella tapetis, lives as a parasite inside clams.\n\nLittle is known about what eats sea spiders, if anything. Some can shed a leg and grow it back, and some are distasteful because their bodies hold high levels of moulting hormones. The young of one shore species can even regrow the rear part of the body.",
+"family": "Almost all sea spiders have separate sexes; only one species, Ascorhynchus corderoi, is known to be a hermaphrodite. To mate, the male usually climbs on top of the female and both release sperm and eggs from openings on their legs. The male then glues the fertilised eggs together and carries them on his ovigers, so it is the father that looks after the brood. The giant Colossendeidae are an exception, laying their egg masses on the sea floor, well camouflaged.\n\nMost young hatch as a larva called a protonymphon, a tiny animal with only a head and three pairs of limbs. New segments and legs are added with each moult. In some species the larvae cling to the father until they have 2 or 3 pairs of legs, while others live inside temporary hosts, or burrow into colonies of polyps and form cysts.",
+"remarkable": "Sea spiders have no gills or lungs. Oxygen soaks in through the thin, porous skin of the legs and spreads through the body by diffusion, a system made possible by their long, thin shape. A slender heart beats vigorously, 90 to 180 times a minute, but it only drives blood around the trunk and the tops of the legs. Further down each leg, the gut does the pumping: rhythmic squeezing of the gut branches pushes the blood along. In species with no heart at all, this gut pumping is thought to run the entire circulation.",
+"outlook": "As a group, sea spiders remain among the least understood animals in the sea. For two whole families, the reproductive behaviour and life cycle have never been observed, and how the giant Colossendeidae breed was unknown until the mid-2020s. With so little known about most species, it is hard to say how they will fare as polar and deep-sea habitats change.",
+"people": "Naturalists have long struggled to place these creatures. Despite the name they are not spiders, nor even arachnids, and in the past they were classed as arachnids or as crustaceans. The scientific name of the class, Pycnogonida, comes from the genus Pycnogonum, and the single living order, Pantopoda, means 'all feet'.\n\nTheir fossils are rare. Two Jurassic genera from Germany’s Solnhofen Limestone, long thought to be sea spiders, turned out to be crustacean larvae. The first true Mesozoic sea spiders were described in 2007 by researchers from the University of Lyon, from the Jurassic rocks of La Voulte-sur-Rhône in south-east France.",
+"relatives": "Sea spiders are chelicerates, and most studies now place them as the sister group of horseshoe crabs and arachnids together. In the 2000s some scientists argued they sat outside all other living arthropods as survivors of an ancient Cambrian lineage, but studies of Hox genes showed their front feeding limbs match the fangs of spiders. A 2025 study suggests sea spiders and their relatives split during the Cambrian.\n\nThe oldest possible sea spider fossils are larvae about 500 million years old from Sweden. Devonian fossils from Germany’s Hunsrück Slate, about 400 million years old, show features no living sea spider has, such as a segmented abdomen and flattened swimming legs.",
+"didYouKnow": "Some sea spiders in the genus Sericosura farm bacteria on their own exoskeletons and eat them.",
+"facts": [
+{"label": "Species", "value": "Over 1,300"},
+{"label": "Leg span", "value": "1 mm to over 70 cm"},
+{"label": "Depth", "value": "Down to 7,000 m"},
+{"label": "Heart rate", "value": "90–180 beats a minute"}
+],
+"quiz": [
+{"prompt": "Which parent looks after sea spider eggs?", "choices": ["The father", "The mother", "Neither parent", "Both parents in turns, swapping every few days"], "explanation": "Males glue the eggs together and carry them on special limbs called ovigers."},
+{"prompt": "How do sea spiders take in oxygen?", "choices": ["Through their legs", "With gills", "With book lungs", "Through a snorkel-like tube at the tip of the proboscis"], "explanation": "Oxygen diffuses in through the porous skin of the legs."},
+{"prompt": "Which animals are sea spiders most closely related to?", "choices": ["Horseshoe crabs and arachnids", "True crabs", "Octopuses", "Insects"], "explanation": "They are chelicerates, the sister group of horseshoe crabs and arachnids."}
+],
+"charities": [
+{"name": "Oceana", "url": "https://oceana.org", "blurb": "Campaigns to protect ocean habitats and the life they hold."},
+{"name": "Marine Conservation Society", "url": "https://www.mcsuk.org", "blurb": "Works for healthy seas and protected marine habitats."}
+]
+},
+{
+"id": "pyrenean-desman",
+"name": "Pyrenean Desman",
+"scientificName": "Galemys pyrenaicus",
+"wikipediaTitle": "Pyrenean desman",
+"group": "mammal",
+"regions": ["europe"],
+"range": "Mountain streams of the Pyrenees and northwestern Iberia",
+"status": "EN",
+"coordinate": {"latitude": 42.5, "longitude": -4.0},
+"mapSpan": 10,
+"tagline": "A trunk-nosed swimmer of clear mountain streams",
+"lede": "Imagine a mole that took up swimming and grew a tiny elephant’s trunk, and you have the Pyrenean desman. This secretive night-time hunter of mountain torrents feels its way along the stream bed in the dark, and few people ever see one.",
+"home": "The Pyrenean desman lives only in the Pyrenees and the mountains of north-western Iberia, mainly the Cantabrian Mountains and the Sistema Central, across Andorra, Spain, France and Portugal. It needs clear, nutrient-poor streams that flow all year with a strong current, and it also uses high mountain lakes, but avoids streams that dry up and stagnant, poorly oxygenated water.\n\nIts range closely matches areas with more than 1,000 mm of rain a year, and rivers running over hard rocks such as granite and slate. It is mostly a mid- and high-mountain animal; a record at just 15 m above sea level in the Pyrénées-Atlantiques is exceptional.",
+"anatomy": "The desman is about 25 cm long in total, more than half of it tail, and weighs 50 to 60 g. Its grey-brown fur has a silvery sheen underneath and a tawny chest. The coat has two layers, a dense underfur that stays dry and long, flat guard hairs that trap a layer of air when it dives. The desman keeps it waterproof by grooming in an oily secretion from glands on its belly. The trapped air keeps it warm but makes it buoyant, so it must keep moving to stay under.\n\nUnderwater it streamlines its body, tucking in the forelimbs and paddling with large webbed hind feet whose sharp claws grip rocks. Valves close its nostrils during dives, which usually last about 20 seconds. Its eyes can tell little more than light from dark, and its ears are hidden openings with no outer flaps.",
+"life": "Desmans are active mainly at night, for about 8 hours. Most of that time is spent searching the stream bed for the larvae of mayflies, stoneflies and caddisflies, which make up about 80% of prey items. They also take fly larvae, freshwater shrimp and other small animals. They cannot chase swimming prey, so they hunt in slower water, and favour energy-rich caddisfly larvae. Their metabolism is fast: a desman eats a third to half its own weight each day, and in mid-winter up to its whole body weight.\n\nA female uses about 250 m of river and a male about 450 m. The desman patrols this stretch, swimming against strong currents and climbing small waterfalls, and sometimes 'drums', striking the water with its forepaws to send out low-frequency waves whose echoes may tell it about its surroundings. Its main predator is the Eurasian otter.",
+"family": "Much of the desman’s breeding is still a mystery. Males are sexually active from December to May and females from February to June, with peaks of pregnancy in February, March and May. No one has watched a birth or a pregnancy, but by comparison with moles, pregnancy probably lasts 30 to 40 days, and births are thought to happen in burrows. Litters have up to five young, usually three or four, and nursing lasts 4 to 5 weeks.\n\nDesmans live about 3 to 4 years; tooth analysis of 87 specimens found none older than 4. The species has never been bred in captivity.",
+"remarkable": "The desman’s trunk is about 2.5 cm long, a quarter of its body length, flexible enough to grasp, and split at the tip into two lobes holding the nostrils. As in an elephant, it formed when the nose fused with the upper lip. Whiskers at its base sense vibrations, and the tip is covered with hundreds of thousands of touch receptors called Eimer’s organs, making it one of the most sensitive touch organs of any mammal. A chemical-sensing organ in the nose lets it smell larvae underwater from up to 5 cm away.\n\nThat sense of touch feeds a remarkable brain. In tests desmans can tell shapes and textures apart by touch, even when shapes are rotated, and their cerebellum is proportionally larger than that of moles, rivalled only by whales and dolphins.",
+"outlook": "In 2021 the IUCN moved the Pyrenean desman from Vulnerable to Endangered, after a decline of nearly 50% across its range since 2011. On the French side of the Pyrenees it has vanished from about 60% of the streams it used in 2000, and a 2018 study found a fall of about 70% in Andorra.\n\nDams, rock-armoured riverbanks and other works that break up streams are the main threat. After the banks of one French river were reinforced with rock, only 6 of 25 known resting sites remained in use. Desmans also get trapped in water intakes, suffer from pollution that kills their insect prey, and lose food where canyoning tramples stream beds. Invasive American mink hunt them in Spain, and climate models suggest the species could vanish from the Sistema Central and northern Portugal later this century.",
+"people": "The French naturalist Étienne Geoffroy Saint-Hilaire described the desman in 1811 from dead specimens from the mountains near Tarbes, and for long afterwards it remained barely known. Its snout earned it the name 'trumpet rat'. It is almost absent from Pyrenean place names, unlike the brown bear or chamois, a sign of how rarely people noticed it.\n\nCountry folklore said it hunted trout, and until the 2000s some anglers and fish farmers killed desmans for it, a belief fuelled by magazine photos of captive desmans fed on fish.",
+"relatives": "The Pyrenean desman belongs to the mole family, Talpidae. Its only living relative in the desman group is the larger Russian desman, from which it split about 10 million years ago; unlike its Russian cousin, it rarely eats fish or amphibians.\n\nFossils show desmans across Europe, from the Urals to the Atlantic, between about 15 and 5.3 million years ago. Its genus, Galemys, appears about 2.6 million years ago and then shrank back to Iberia, whose ice-free mountains sheltered it through the ice ages, leaving the desman a relict of a once widespread group.",
+"didYouKnow": "Desman droppings are twisted, oily pellets 10 to 15 mm long, dark green to black, with a musky smell.",
+"facts": [
+{"label": "Length", "value": "About 25 cm with tail"},
+{"label": "Weight", "value": "50–60 g"},
+{"label": "Lifespan", "value": "3–4 years"},
+{"label": "Diet", "value": "Aquatic insect larvae"}
+],
+"quiz": [
+{"prompt": "Why is the Pyrenean desman called the 'trumpet rat'?", "choices": ["Its trunk-like snout", "Its loud call", "Its trumpet-shaped ears", "The sound it makes slapping its tail on the water"], "explanation": "Its long, flexible snout gives it the name."},
+{"prompt": "What does the desman mainly eat?", "choices": ["Aquatic insect larvae", "Trout", "Frogs", "Seeds and berries gathered along the riverbank"], "explanation": "Larvae of mayflies, stoneflies and caddisflies make up most of its prey; the trout-eating story is a myth."},
+{"prompt": "What is the desman's main natural predator?", "choices": ["Eurasian otter", "Golden eagle", "Wolf", "Brown bear"], "explanation": "The Eurasian otter is its main predator."}
+],
+"charities": [
+{"name": "WWF", "url": "https://www.worldwildlife.org", "blurb": "Works to protect rivers, freshwater wildlife and the habitats they need."},
+{"name": "IUCN", "url": "https://www.iucn.org", "blurb": "Assesses the status of species such as the desman and guides their conservation."}
+]
+},
+{
+"id": "great-frigatebird",
+"name": "Great Frigatebird",
+"scientificName": "Fregata minor",
+"wikipediaTitle": "Great frigatebird",
+"group": "bird",
+"regions": ["openOcean", "oceania"],
+"range": "Tropical Pacific and Indian oceans, with a few in the South Atlantic",
+"status": "LC",
+"coordinate": {"latitude": 0.0, "longitude": -170.0},
+"mapSpan": 80,
+"tagline": "An ocean wanderer that cannot land on the sea",
+"lede": "Black, angular and enormous-winged, the great frigatebird is built for life above tropical seas, yet it never settles on the water and usually cannot take off again if it does. In the breeding season, males announce themselves with a vast scarlet balloon of skin at the throat.",
+"home": "Great frigatebirds range across the world’s tropical seas. Hawaii marks the northern edge of their Pacific range, with around 10,000 pairs, mostly in the Northwestern Hawaiian Islands, and colonies are found on most island groups from Wake Island to the Galápagos and New Caledonia. In the Indian Ocean they nest on islands including Aldabra and Aride in the Seychelles, Christmas Island, the Maldives and Mauritius. The Atlantic population is tiny, confined to Ascension, St Helena and the Brazilian islands of Trindade and Martim Vaz.\n\nThey travel widely. Birds tagged on Tern Island in Hawaii regularly flew to Johnston Atoll, 873 km away, and one turned up in Quezon City in the Philippines. A male from Europa Island in the Mozambique Channel spent four months in the Maldives, 4,400 km away. Even so, most return to breed in the colony where they hatched.",
+"anatomy": "This large, lightly built seabird measures 85 to 105 cm long with a wingspan of 205 to 230 cm. Females are bigger than males, weighing 1,215 to 1,590 g against the males’ 1,000 to 1,450 g. The wings are long, narrow and pointed and the tail is long and deeply forked. Frigatebirds have more wing area for their weight than any other bird, which may let them ride thermals rising from tiny differences between air and sea temperatures.\n\nMales are black, with shoulder feathers that shine green in sunlight. Females are black with a white throat and breast and a red ring around the eye. Juveniles are black with a white, rust-tinged head.",
+"life": "Great frigatebirds feed over the open ocean within 80 km of their colony or roost. Flying fish are their main prey, with other fish and squid. They snatch food in flight, from just below the surface or from the air when flying fish burst out of the water, and they follow tuna and dolphins that drive fish upwards. They often forage in mixed flocks with sooty terns and wedge-tailed shearwaters.\n\nSome females also hunt the chicks of terns, noddies and even other frigatebirds, and a few individuals do most of the killing. Turtle hatchlings and scraps from fishing boats are taken too. Frigatebirds chase boobies, tropicbirds and petrels to make them drop their catch, but this piracy is only a supplement: one study found that frigatebirds robbing masked boobies got on average just 5% of the food they needed.",
+"family": "Pairs stay together for one breeding season, which can last two years from courtship to the end of parental care. They nest in colonies of up to several thousand pairs in bushes and trees, often shared with red-footed boobies. Groups of males sit together and spend about 20 minutes pumping air into their red throat sacs, then waggle their heads, shake their wings and call as females fly over. Females inspect many groups before choosing.\n\nThe male gathers twigs, vines and flotsam, sometimes stealing them from other birds, even whole black noddy nests, while the female builds a loose platform that is soon caked in droppings. She lays a single chalky white egg. Parents take turns incubating in shifts of 3 to 6 days, losing up to a third of their body weight, and the chick hatches after about 55 days, naked and helpless. It leaves the nest after 4 to 6 months. Females breed at 8 to 9 years and males at 10 to 11, and on Tern Island one bird was at least 44 years old.",
+"remarkable": "No other bird looks after its young for as long after they fledge. Young great frigatebirds go on being fed by their parents for 150 to 428 days after leaving the nest, and longer in poor years such as El Niño years, while they gradually learn to find food for themselves. They also play: one fledgling picks up a stick and drops it, and others race to catch it before it hits the water, a game thought to hone the aerial skills they need for fishing.",
+"outlook": "Thanks to its huge population and range, the great frigatebird is listed by the IUCN as Least Concern. The South Atlantic subspecies tells a different story. It once nested on St Helena, where it is now known only from subfossil bones, and it has disappeared from the main island of Trindade after its forest was destroyed and introduced goats stopped it growing back. Feral cats there were finally eradicated in 1998, and small numbers survive elsewhere in the archipelago, but in Brazil the species is considered critically endangered.",
+"people": "The English naturalist George Edwards described and illustrated the species in 1760 as the 'man of war bird'. John Latham called it the 'lesser frigate pelican' in 1785, and in 1789 Johann Friedrich Gmelin gave it the scientific name Pelecanus minor. The rules of naming kept 'minor', Latin for 'smaller', so the great frigatebird’s scientific name oddly calls it the lesser one.",
+"relatives": "The great frigatebird is one of five closely related species that make up the genus Fregata and the family Fregatidae. Its closest relative is the Christmas Island frigatebird.\n\nFive subspecies are usually recognised: one in the western Indian Ocean, one from the central and eastern Indian Ocean to the South China Sea, one across the western and central Pacific, one in the eastern Pacific, including the Galápagos, and the rare South Atlantic form.",
+"didYouKnow": "Late Pleistocene fossil wing bones from Ulupau Head on Oahu cannot be told apart from those of today's great frigatebirds.",
+"facts": [
+{"label": "Length", "value": "85–105 cm"},
+{"label": "Wingspan", "value": "205–230 cm"},
+{"label": "Weight", "value": "1–1.6 kg"},
+{"label": "Eggs", "value": "One per season"}
+],
+"quiz": [
+{"prompt": "What is the great frigatebird's most common prey?", "choices": ["Flying fish", "Squid", "Krill", "Small seabirds snatched from the air far out at sea"], "explanation": "Flying fish are the most common item in its diet."},
+{"prompt": "How long may young frigatebirds be fed after fledging?", "choices": ["Up to 428 days", "About a week", "One month", "Until they are 10 years old and breeding themselves"], "explanation": "Parents feed fledglings for 150 to 428 days, the longest of any bird."},
+{"prompt": "Why is the scientific name Fregata minor odd?", "choices": ["Minor means 'smaller'", "Minor means 'black'", "Minor means 'pirate'", "Minor means 'sea'"], "explanation": "Naming rules kept 'minor', Latin for 'smaller', for the great frigatebird."}
+],
+"charities": [
+{"name": "BirdLife International", "url": "https://www.birdlife.org", "blurb": "A global partnership protecting birds and their island and ocean habitats."},
+{"name": "IUCN", "url": "https://www.iucn.org", "blurb": "Tracks the status of species worldwide and guides conservation."}
+]
+}
+]
