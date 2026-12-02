@@ -1,5 +1,17 @@
 # Fauna TestFlight feedback
 
+## 2026-12-02T13:50:20.791Z (build 69, iPhone18_4, iOS 26.6.1)
+
+When I slide my finger across these after holding one, it shouldn’t drag the screen left and right but instead move across the different ones. Also I should be able to drag and then move my finger down while holding and it still stay lit up. Like essentially you can’t scroll from those little buttons but hold and move
+
+![screenshot](APZY-SaWcyi3pK2-XBEAhuM-0.jpg)
+
+## 2026-12-02T13:48:08.215Z (build 69, iPhone18_4, iOS 26.6.1)
+
+When I open the app, the image is getting cut by this grey thing. The grey should never be there.
+
+![screenshot](AP_iPyOF6LoVNKlDjrhWGNc-0.jpg)
+
 ## 2026-12-02T03:35:44.247Z (build 68, iPhone18_4, iOS 26.6.1)
 
 When you hold down a different endangered status, the writing should change to that one. So in this case, if I hold NT, the Critically Endangered should change to Near Threatened in the corresponding color.
