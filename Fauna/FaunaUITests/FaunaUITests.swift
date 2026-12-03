@@ -134,7 +134,8 @@ final class FaunaUITests: XCTestCase {
     func testHighlighting() {
         let app = launch("-FaunaDemo")
         tapWhenReady(app.buttons["article.highlight"])
-        XCTAssertTrue(element(app, containing: "Tap a sentence to highlight").waitForExistence(timeout: 5), "highlighting starts")
+        XCTAssertTrue(app.links.firstMatch.waitForExistence(timeout: 5), "highlighting starts")
+        XCTAssertTrue(element(app, containing: "Tap a sentence to highlight").waitForExistence(timeout: 5), "the tip shows the first time")
         // Closing the tip keeps highlighting on.
         app.buttons["highlight.close"].tap()
         XCTAssertFalse(app.buttons["highlight.close"].waitForExistence(timeout: 2), "the tip closes")

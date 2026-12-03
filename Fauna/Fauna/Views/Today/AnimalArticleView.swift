@@ -164,23 +164,7 @@ struct AnimalArticleView: View {
     private var highlightButton: some View {
         let on = reader.highlighting
         let shown = store.state.showHighlights
-        return Menu {
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights.toggle() }
-            } label: {
-                Label(shown ? "Hide all highlights" : "See all highlights", systemImage: shown ? "eye.slash" : "eye")
-            }
-        } label: {
-            Image(systemName: "highlighter")
-                .font(.body.weight(.semibold))
-                // Amber over the white page, bright yellow over the photo, so it always reads.
-                .foregroundStyle(on ? Color.black : (pastHero ? Color(red: 0.85, green: 0.6, blue: 0) : Color.yellow))
-                .frame(width: 36, height: 36)
-                .background {
-                    if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
-                }
-                .symbolEffect(.bounce, value: on)
-        } primaryAction: {
+        return Button {
             Haptics.tap()
             reader.endFind()
             withAnimation(.easeOut(duration: 0.2)) {
@@ -194,6 +178,24 @@ struct AnimalArticleView: View {
                         reader.showingTip = true
                     }
                 }
+            }
+        } label: {
+            Image(systemName: "highlighter")
+                .font(.body.weight(.semibold))
+                // Amber over the white page, bright yellow over the photo, so it always reads.
+                .foregroundStyle(on ? Color.black : (pastHero ? Color(red: 0.85, green: 0.6, blue: 0) : Color.yellow))
+                .frame(width: 36, height: 36)
+                .background {
+                    if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
+                }
+                .symbolEffect(.bounce, value: on)
+        }
+        // Touch and hold, then slide down to the option and let go.
+        .contextMenu {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights.toggle() }
+            } label: {
+                Label(shown ? "Hide all highlights" : "See all highlights", systemImage: shown ? "eye.slash" : "eye")
             }
         }
         .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
