@@ -114,12 +114,7 @@ struct AnimalArticleView: View {
         .toolbarColorScheme(pastHero ? nil : .dark, for: .navigationBar)
         .toolbar {
             ToolbarItemGroup(placement: .topBarLeading) {
-                ShareLink(item: animal.wikipediaURL,
-                          subject: Text(animal.name),
-                          message: Text("I met the \(animal.name) on Fauna today. \(animal.tagline).")) {
-                    toolbarIcon("square.and.arrow.up")
-                }
-                .accessibilityLabel("Share")
+                highlightButton
                 Button {
                     Haptics.tap()
                     reader.highlighting = false
@@ -132,7 +127,12 @@ struct AnimalArticleView: View {
                 .accessibilityIdentifier("article.find")
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                highlightButton
+                ShareLink(item: animal.wikipediaURL,
+                          subject: Text(animal.name),
+                          message: Text("I met the \(animal.name) on Fauna today. \(animal.tagline).")) {
+                    toolbarIcon("square.and.arrow.up")
+                }
+                .accessibilityLabel("Share")
                 let saved = store.isBookmarked(animal)
                 Button {
                     Haptics.tap()
@@ -158,62 +158,64 @@ struct AnimalArticleView: View {
 
     // MARK: Highlights and find
 
-    /// Starts highlighting; once this article has highlights, it also offers showing or hiding them.
-    @ViewBuilder
+    /// The highlighter: one tap turns highlighting on, another turns it off. Always the same
+    /// button, never a menu. While on it turns yellow, like a real highlighter pen.
     private var highlightButton: some View {
-        let has = store.hasHighlights(animal)
-        if reader.highlighting || !has {
-            Button {
-                Haptics.tap()
-                reader.endFind()
+        let on = reader.highlighting
+        return Button {
+            Haptics.tap()
+            reader.endFind()
+            withAnimation(.easeOut(duration: 0.2)) {
                 reader.highlighting.toggle()
-            } label: {
-                toolbarIcon("highlighter", active: reader.highlighting)
+                // Highlighting always shows what's already highlighted.
+                if reader.highlighting { store.state.showHighlights = true }
             }
-            .accessibilityLabel(reader.highlighting ? "Stop highlighting" : "Highlight")
-            .accessibilityIdentifier("article.highlight")
-        } else {
-            Menu {
-                Toggle(isOn: Binding(get: { store.state.showHighlights },
-                                     set: { on in withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights = on } })) {
-                    Label("Show highlights", systemImage: "eye")
+        } label: {
+            Image(systemName: "highlighter")
+                .font(.body.weight(.semibold))
+                // Amber over the white page, bright yellow over the photo, so it always reads.
+                .foregroundStyle(on ? Color.black : (pastHero ? Color(red: 0.85, green: 0.6, blue: 0) : Color.yellow))
+                .frame(width: 36, height: 36)
+                .background {
+                    if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
                 }
-                Button {
-                    reader.endFind()
-                    reader.highlighting = true
-                } label: {
-                    Label("Highlight more", systemImage: "highlighter")
-                }
-                Button(role: .destructive) {
-                    withAnimation(.easeOut(duration: 0.2)) { store.clearHighlights(animal) }
-                } label: {
-                    Label("Remove all highlights", systemImage: "trash")
-                }
-            } label: {
-                toolbarIcon("highlighter", active: store.state.showHighlights)
-            }
-            .accessibilityLabel("Highlights")
-            .accessibilityIdentifier("article.highlight")
+                .symbolEffect(.bounce, value: on)
         }
+        .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
+        .accessibilityIdentifier("article.highlight")
     }
 
     private var highlightBanner: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "highlighter")
-                .font(.body.weight(.bold))
-                .foregroundStyle(Color.faunaGold)
-            Text("Tap a sentence to highlight it. Tap it again to remove it.")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.white)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            Button("Done") {
-                Haptics.tap()
-                reader.highlighting = false
+        let has = store.hasHighlights(animal)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Image(systemName: "highlighter")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(Color.yellow)
+                Text("Tap any sentence to highlight it. Tap it again to remove it.")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button("Done") {
+                    Haptics.tap()
+                    withAnimation(.easeOut(duration: 0.2)) { reader.highlighting = false }
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Color.yellow)
+                .accessibilityIdentifier("highlight.done")
             }
-            .font(.subheadline.weight(.bold))
-            .foregroundStyle(Color.faunaGold)
-            .accessibilityIdentifier("highlight.done")
+            if has {
+                // Once there are highlights, they can be hidden while reading and shown again.
+                Toggle(isOn: Binding(get: { store.state.showHighlights },
+                                     set: { v in withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights = v } })) {
+                    Text("Show my highlights when reading")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+                .tint(.yellow)
+                .accessibilityIdentifier("highlight.show")
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
