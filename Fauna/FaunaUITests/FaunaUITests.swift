@@ -134,19 +134,18 @@ final class FaunaUITests: XCTestCase {
     func testHighlighting() {
         let app = launch("-FaunaDemo")
         tapWhenReady(app.buttons["article.highlight"])
-        XCTAssertTrue(element(app, containing: "Tap any sentence to highlight").waitForExistence(timeout: 5), "highlighting starts")
+        XCTAssertTrue(element(app, containing: "Tap a sentence to highlight").waitForExistence(timeout: 5), "highlighting starts")
+        // Closing the tip keeps highlighting on.
+        app.buttons["highlight.close"].tap()
+        XCTAssertFalse(app.buttons["highlight.close"].waitForExistence(timeout: 2), "the tip closes")
         let sentence = app.links.firstMatch
-        XCTAssertTrue(sentence.waitForExistence(timeout: 5), "sentences can be tapped")
+        XCTAssertTrue(sentence.waitForExistence(timeout: 5), "sentences can still be tapped")
         sentence.tap()
-        XCTAssertTrue(app.switches["highlight.show"].waitForExistence(timeout: 5), "with a highlight saved, they can be hidden")
-        app.buttons["highlight.done"].tap()
-        XCTAssertFalse(app.buttons["highlight.done"].waitForExistence(timeout: 2), "done ends highlighting")
-        // The same button turns highlighting straight back on: no menu in between.
+        // The highlighter turns it off, and on again.
         tapWhenReady(app.buttons["article.highlight"])
-        XCTAssertTrue(element(app, containing: "Tap any sentence to highlight").waitForExistence(timeout: 5), "highlighting starts again")
-        XCTAssertTrue(app.links.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.links.firstMatch.waitForExistence(timeout: 2), "highlighting is off")
         tapWhenReady(app.buttons["article.highlight"])
-        XCTAssertFalse(app.buttons["highlight.done"].waitForExistence(timeout: 2), "the button also turns it off")
+        XCTAssertTrue(app.links.firstMatch.waitForExistence(timeout: 5), "and back on")
     }
 
     func testSavingTheNextAnimalForTomorrowKeepsItHidden() {

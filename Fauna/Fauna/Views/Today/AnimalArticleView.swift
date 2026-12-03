@@ -80,7 +80,7 @@ struct AnimalArticleView: View {
                     .padding(.horizontal, 12)
                     .padding(.bottom, 8)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else if reader.highlighting {
+            } else if reader.highlighting, !reader.tipClosed {
                 highlightBanner
                     .padding(.horizontal, 16)
                     .padding(.bottom, 10)
@@ -95,6 +95,7 @@ struct AnimalArticleView: View {
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: waitingNext?.id)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.finding)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.highlighting)
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.tipClosed)
         .environment(reader)
         .navigationDestination(item: $readNext) { AnimalArticleView(animal: $0, mode: .journal) }
         .onChange(of: reader.query) { reader.index = 0; reader.refresh(measured: store.measured) }
@@ -181,41 +182,42 @@ struct AnimalArticleView: View {
                 }
                 .symbolEffect(.bounce, value: on)
         }
+        .contextMenu {
+            if store.hasHighlights(animal) {
+                Toggle(isOn: Binding(get: { store.state.showHighlights },
+                                     set: { v in withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights = v } })) {
+                    Label("Show highlights", systemImage: "eye")
+                }
+            }
+        }
         .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
         .accessibilityIdentifier("article.highlight")
     }
 
+    /// The tip shown when highlighting starts. Closing it only hides the tip: highlighting
+    /// stays on until the highlighter button is tapped again.
     private var highlightBanner: some View {
-        let has = store.hasHighlights(animal)
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                Image(systemName: "highlighter")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(Color.yellow)
-                Text("Tap any sentence to highlight it. Tap it again to remove it.")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Button("Done") {
-                    Haptics.tap()
-                    withAnimation(.easeOut(duration: 0.2)) { reader.highlighting = false }
-                }
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(Color.yellow)
-                .accessibilityIdentifier("highlight.done")
+        HStack(spacing: 12) {
+            Image(systemName: "highlighter")
+                .font(.body.weight(.bold))
+                .foregroundStyle(Color.faunaGold)
+            Text("Tap a sentence to highlight it. Tap it again to remove it.")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button {
+                Haptics.tap()
+                reader.tipClosed = true
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .frame(width: 30, height: 30)
+                    .background(.white.opacity(0.15), in: Circle())
             }
-            if has {
-                // Once there are highlights, they can be hidden while reading and shown again.
-                Toggle(isOn: Binding(get: { store.state.showHighlights },
-                                     set: { v in withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights = v } })) {
-                    Text("Show my highlights when reading")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.85))
-                }
-                .tint(.yellow)
-                .accessibilityIdentifier("highlight.show")
-            }
+            .accessibilityLabel("Close tip")
+            .accessibilityIdentifier("highlight.close")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
