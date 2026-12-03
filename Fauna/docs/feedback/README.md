@@ -1,5 +1,11 @@
 # Fauna TestFlight feedback
 
+## 2026-12-02T21:39:23.725Z (build 70, iPhone18_4, iOS 26.6.1)
+
+Are nurses mentioned earlier in the article? If not this is a little unclear
+
+![screenshot](AIszrTpTtsm4WDhvrjkXyB0-0.jpg)
+
 ## 2026-12-02T13:50:20.791Z (build 69, iPhone18_4, iOS 26.6.1)
 
 When I slide my finger across these after holding one, it shouldn’t drag the screen left and right but instead move across the different ones. Also I should be able to drag and then move my finger down while holding and it still stay lit up. Like essentially you can’t scroll from those little buttons but hold and move
