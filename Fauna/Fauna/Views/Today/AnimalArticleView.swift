@@ -80,7 +80,7 @@ struct AnimalArticleView: View {
                     .padding(.horizontal, 12)
                     .padding(.bottom, 8)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else if reader.highlighting, !reader.tipClosed {
+            } else if reader.highlighting, reader.showingTip {
                 highlightBanner
                     .padding(.horizontal, 16)
                     .padding(.bottom, 10)
@@ -95,7 +95,7 @@ struct AnimalArticleView: View {
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: waitingNext?.id)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.finding)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.highlighting)
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.tipClosed)
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.showingTip)
         .environment(reader)
         .navigationDestination(item: $readNext) { AnimalArticleView(animal: $0, mode: .journal) }
         .onChange(of: reader.query) { reader.index = 0; reader.refresh(measured: store.measured) }
@@ -159,17 +159,16 @@ struct AnimalArticleView: View {
 
     // MARK: Highlights and find
 
-    /// The highlighter: one tap turns highlighting on, another turns it off. Always the same
-    /// button, never a menu. While on it turns yellow, like a real highlighter pen.
+    /// The highlighter. A tap turns highlighting on or off; a long press (hold and slide down)
+    /// offers hiding or showing every highlight. Highlights show by default.
     private var highlightButton: some View {
         let on = reader.highlighting
-        return Button {
-            Haptics.tap()
-            reader.endFind()
-            withAnimation(.easeOut(duration: 0.2)) {
-                reader.highlighting.toggle()
-                // Highlighting always shows what's already highlighted.
-                if reader.highlighting { store.state.showHighlights = true }
+        let shown = store.state.showHighlights
+        return Menu {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights.toggle() }
+            } label: {
+                Label(shown ? "Hide all highlights" : "See all highlights", systemImage: shown ? "eye.slash" : "eye")
             }
         } label: {
             Image(systemName: "highlighter")
@@ -181,21 +180,29 @@ struct AnimalArticleView: View {
                     if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
                 }
                 .symbolEffect(.bounce, value: on)
-        }
-        .contextMenu {
-            if store.hasHighlights(animal) {
-                Toggle(isOn: Binding(get: { store.state.showHighlights },
-                                     set: { v in withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights = v } })) {
-                    Label("Show highlights", systemImage: "eye")
+        } primaryAction: {
+            Haptics.tap()
+            reader.endFind()
+            withAnimation(.easeOut(duration: 0.2)) {
+                reader.highlighting.toggle()
+                if reader.highlighting {
+                    // Highlighting shows what's already highlighted.
+                    store.state.showHighlights = true
+                    // The tip appears the first time only, ever.
+                    if !store.state.seenHighlightTip {
+                        store.state.seenHighlightTip = true
+                        reader.showingTip = true
+                    }
                 }
             }
         }
         .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
+        .accessibilityHint("Touch and hold to hide or show all highlights.")
         .accessibilityIdentifier("article.highlight")
     }
 
-    /// The tip shown when highlighting starts. Closing it only hides the tip: highlighting
-    /// stays on until the highlighter button is tapped again.
+    /// The tip shown the first time highlighting starts. Closing it only hides the tip:
+    /// highlighting stays on until the highlighter button is tapped again.
     private var highlightBanner: some View {
         HStack(spacing: 12) {
             Image(systemName: "highlighter")
@@ -208,7 +215,7 @@ struct AnimalArticleView: View {
             Spacer(minLength: 0)
             Button {
                 Haptics.tap()
-                reader.tipClosed = true
+                reader.showingTip = false
             } label: {
                 Image(systemName: "xmark")
                     .font(.subheadline.weight(.bold))

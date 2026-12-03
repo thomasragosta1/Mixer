@@ -16,9 +16,9 @@ struct FindMatch: Equatable {
 @Observable
 final class ArticleReader {
     let animal: Animal
-    var highlighting = false { didSet { if highlighting { tipClosed = false } } }
-    /// The highlighting tip was closed; highlighting itself carries on.
-    var tipClosed = false
+    var highlighting = false { didSet { if !highlighting { showingTip = false } } }
+    /// The one-time highlighting tip is on screen. Closing it leaves highlighting on.
+    var showingTip = false
     var finding = false
     var query = ""
     private(set) var matches: [FindMatch] = []

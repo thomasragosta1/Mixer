@@ -146,6 +146,10 @@ final class FaunaUITests: XCTestCase {
         XCTAssertFalse(app.links.firstMatch.waitForExistence(timeout: 2), "highlighting is off")
         tapWhenReady(app.buttons["article.highlight"])
         XCTAssertTrue(app.links.firstMatch.waitForExistence(timeout: 5), "and back on")
+        XCTAssertFalse(element(app, containing: "Tap a sentence to highlight").exists, "the tip only ever shows once")
+        // Touch and hold offers hiding them all.
+        app.buttons["article.highlight"].press(forDuration: 1.2)
+        XCTAssertTrue(button(app, containing: "Hide all highlights").waitForExistence(timeout: 5))
     }
 
     func testSavingTheNextAnimalForTomorrowKeepsItHidden() {

@@ -30,6 +30,8 @@ struct AppState: Codable, Equatable {
     var highlights: [String: [String]] = [:]
     /// Whether highlights are drawn in articles.
     var showHighlights = true
+    /// The highlighting tip has been shown. It only ever appears once.
+    var seenHighlightTip = false
 
     init() {}
 
@@ -76,6 +78,7 @@ struct AppState: Codable, Equatable {
         bookmarkedIDs = (try? c.decodeIfPresent([String].self, forKey: .bookmarkedIDs)) ?? d.bookmarkedIDs
         highlights = (try? c.decodeIfPresent([String: [String]].self, forKey: .highlights)) ?? d.highlights
         showHighlights = (try? c.decodeIfPresent(Bool.self, forKey: .showHighlights)) ?? d.showHighlights
+        seenHighlightTip = (try? c.decodeIfPresent(Bool.self, forKey: .seenHighlightTip)) ?? d.seenHighlightTip
     }
 }
 
@@ -384,6 +387,7 @@ final class AppStore {
         fresh.bookmarkedIDs = keep.bookmarkedIDs
         fresh.highlights = keep.highlights
         fresh.showHighlights = keep.showHighlights
+        fresh.seenHighlightTip = keep.seenHighlightTip
         state = fresh
         rebuildQueue()
         refreshDay()
