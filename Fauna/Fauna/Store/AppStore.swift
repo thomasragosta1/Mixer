@@ -25,6 +25,11 @@ struct AppState: Codable, Equatable {
     var distanceUnits: UnitPreference? = nil
     /// Favourite animals, most recently bookmarked first.
     var bookmarkedIDs: [String] = []
+    /// Highlighted sentences per animal, as "section|sentence" (the original, metric wording).
+    /// Kept forever, even when progress is reset.
+    var highlights: [String: [String]] = [:]
+    /// Whether highlights are drawn in articles.
+    var showHighlights = true
 
     init() {}
 
@@ -69,6 +74,8 @@ struct AppState: Codable, Equatable {
         weightUnits = (try? c.decodeIfPresent(UnitPreference.self, forKey: .weightUnits)) ?? nil
         distanceUnits = (try? c.decodeIfPresent(UnitPreference.self, forKey: .distanceUnits)) ?? nil
         bookmarkedIDs = (try? c.decodeIfPresent([String].self, forKey: .bookmarkedIDs)) ?? d.bookmarkedIDs
+        highlights = (try? c.decodeIfPresent([String: [String]].self, forKey: .highlights)) ?? d.highlights
+        showHighlights = (try? c.decodeIfPresent(Bool.self, forKey: .showHighlights)) ?? d.showHighlights
     }
 }
 
@@ -175,6 +182,34 @@ final class AppStore {
         } else {
             state.bookmarkedIDs.insert(animal.id, at: 0)
         }
+    }
+
+    // MARK: Highlights
+
+    static func highlightKey(section: String, sentence: String) -> String {
+        section + "|" + sentence.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    func isHighlighted(_ animal: Animal, section: String, sentence: String) -> Bool {
+        state.highlights[animal.id]?.contains(Self.highlightKey(section: section, sentence: sentence)) ?? false
+    }
+
+    func toggleHighlight(_ animal: Animal, section: String, sentence: String) {
+        let key = Self.highlightKey(section: section, sentence: sentence)
+        var list = state.highlights[animal.id] ?? []
+        if let i = list.firstIndex(of: key) { list.remove(at: i) } else { list.append(key) }
+        state.highlights[animal.id] = list.isEmpty ? nil : list
+        // A new highlight should be seen.
+        if !list.isEmpty && !state.showHighlights { state.showHighlights = true }
+    }
+
+    func hasHighlights(_ animal: Animal) -> Bool { !(state.highlights[animal.id] ?? []).isEmpty }
+
+    func clearHighlights(_ animal: Animal) { state.highlights[animal.id] = nil }
+
+    /// Journal animals whose quiz hasn't been passed, apart from the ones given.
+    func unquizzed(excluding ids: Set<String>) -> [Animal] {
+        quizzesToTake.map(\.animal).filter { !ids.contains($0.id) }
     }
 
     /// Bookmarked animals, newest first. Animals an update removed are skipped.
@@ -345,6 +380,8 @@ final class AppStore {
         fresh.weightUnits = keep.weightUnits
         fresh.distanceUnits = keep.distanceUnits
         fresh.bookmarkedIDs = keep.bookmarkedIDs
+        fresh.highlights = keep.highlights
+        fresh.showHighlights = keep.showHighlights
         state = fresh
         rebuildQueue()
         refreshDay()

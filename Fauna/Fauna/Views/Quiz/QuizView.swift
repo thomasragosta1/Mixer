@@ -8,6 +8,8 @@ struct QuizView: View {
     let animal: Animal
     /// Practice quizzes (from the Journal) test you without unlocking a new animal.
     var practice = false
+    /// Opens another animal's article: one picked from the "not quizzed yet" cards.
+    var onRead: ((Animal) -> Void)? = nil
 
     private struct Item: Identifiable {
         let id = UUID()
@@ -28,6 +30,8 @@ struct QuizView: View {
     /// The animal that comes next, kept hidden until the reader chooses to meet it.
     @State private var upcoming: Animal?
     @State private var revealed = false
+    /// Animals met but not yet quizzed, offered once this quiz is passed.
+    @State private var toQuiz: [Animal] = []
 
     private var passed: Bool { correctCount == items.count && !items.isEmpty }
 
@@ -245,8 +249,8 @@ struct QuizView: View {
                     .foregroundStyle(.white.opacity(0.75))
             }
 
-            if let upcoming, !practice {
-                VStack(spacing: 12) {
+            VStack(spacing: 14) {
+                if let upcoming, !practice {
                     HiddenAnimalTile(animal: upcoming, caption: "Your next animal is ready")
                     Button {
                         store.unlockReservedNow()
@@ -256,22 +260,70 @@ struct QuizView: View {
                         Label("Meet my next animal", systemImage: "sparkles")
                     }
                     .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
-                    Button("Save it for tomorrow") { dismiss() }
-                        .font(.headline)
-                        .foregroundStyle(.white.opacity(0.85))
-                        .padding(.vertical, 6)
+                    .accessibilityIdentifier("quiz.meetNext")
                 }
-                .opacity(revealed ? 1 : 0)
-                .offset(y: revealed ? 0 : 30)
-                .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.35), value: revealed)
-            } else {
-                Button(practice ? "Done" : "Back to today") { dismiss() }
-                    .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
+                if showsCards {
+                    unquizzedCards
+                }
+                Button((upcoming != nil && !practice) || showsCards ? "Not now" : (practice ? "Done" : "Back to today")) { dismiss() }
+                    .font(.headline)
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.vertical, 6)
+                    .accessibilityIdentifier("quiz.notNow")
             }
+            .opacity(revealed ? 1 : 0)
+            .offset(y: revealed ? 0 : 30)
+            .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.35), value: revealed)
             Spacer()
         }
         .padding(.horizontal, 24)
         .onAppear { revealed = true }
+    }
+
+    private var showsCards: Bool { !toQuiz.isEmpty && onRead != nil }
+
+    /// Animals already met whose quiz is still to take, as cards: tap one to read it.
+    private var unquizzedCards: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(upcoming != nil && !practice ? "Or read one you haven't been quizzed on" : "Read one you haven't been quizzed on?")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.8))
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(Array(toQuiz.enumerated()), id: \.element.id) { i, other in
+                        Button {
+                            Haptics.tap()
+                            onRead?(other)
+                            dismiss()
+                        } label: {
+                            VStack(alignment: .leading, spacing: 0) {
+                                AnimalPhoto(animal: other, size: .card)
+                                    .frame(width: 132, height: 96)
+                                    .clipped()
+                                Text(other.name)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(2, reservesSpace: true)
+                                    .multilineTextAlignment(.leading)
+                                    .padding(10)
+                                    .frame(width: 132, alignment: .leading)
+                            }
+                            .background(.ultraThinMaterial)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.15)))
+                        }
+                        .buttonStyle(PressableStyle())
+                        .accessibilityLabel("Read about the \(other.name)")
+                        .accessibilityIdentifier("quiz.read.\(i)")
+                    }
+                }
+                .padding(.horizontal, 24)
+            }
+            .scrollIndicators(.hidden)
+            .padding(.horizontal, -24)
+        }
     }
 
     private var retry: some View {
@@ -320,6 +372,7 @@ struct QuizView: View {
         picked = nil
         correctCount = 0
         upcoming = nil
+        toQuiz = []
         revealed = false
         phase = .asking
     }
@@ -339,7 +392,7 @@ struct QuizView: View {
     private var successMessage: String {
         if practice { return "The \(animal.name) is yours." }
         guard upcoming != nil else { return "You've discovered every animal in Fauna. Come back tomorrow." }
-        return "Meet it now, or save it for tomorrow."
+        return "Meet it now, or it'll be waiting tomorrow."
     }
 
     private func advance() {
@@ -358,6 +411,10 @@ struct QuizView: View {
                 upcoming = store.reserveNext()
                 Task { await Reminders.reschedule(store) }
                 Haptics.success()
+            }
+            if passed {
+                // Quizzes still to take, newest first; a random quiz never unlocks a new animal.
+                toQuiz = Array(store.unquizzed(excluding: [animal.id]).prefix(12))
             }
             withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) { phase = .results }
         }

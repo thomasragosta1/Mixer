@@ -24,6 +24,18 @@ struct AnimalArticleView: View {
     @State private var unlockArmed = false
     /// A length or weight tapped in the facts: shown against something familiar.
     @State private var comparison: SizeComparison?
+    /// Highlighting and find in page.
+    @State private var reader: ArticleReader
+    /// An unquizzed animal picked at the end of a quiz, opened once the quiz closes.
+    @State private var readNext: Animal?
+    @FocusState private var findFocused: Bool
+
+    init(animal: Animal, mode: Mode = .today, onStartQuiz: (() -> Void)? = nil) {
+        self.animal = animal
+        self.mode = mode
+        self.onStartQuiz = onStartQuiz
+        _reader = State(initialValue: ArticleReader(animal: animal))
+    }
 
     /// Tap twice to unlock early: the first tap asks for the second.
     private func tapUnlock() {
@@ -63,7 +75,17 @@ struct AnimalArticleView: View {
         // Once today's quiz is passed, the waiting animal can float: the article has been read.
         // An overlay, not a safe-area inset, so showing it never moves the page.
         .overlay(alignment: .bottom) {
-            if let next = waitingNext {
+            if reader.finding {
+                findBar
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if reader.highlighting {
+                highlightBanner
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 10)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if let next = waitingNext {
                 TomorrowPill(animal: next, armed: unlockArmed, tap: tapUnlock)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 10)
@@ -71,6 +93,11 @@ struct AnimalArticleView: View {
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: waitingNext?.id)
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.finding)
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.highlighting)
+        .environment(reader)
+        .navigationDestination(item: $readNext) { AnimalArticleView(animal: $0, mode: .journal) }
+        .onChange(of: reader.query) { reader.index = 0; reader.refresh(measured: store.measured) }
         .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }
         .task(id: unlockArmed) {
             // An armed button quietly resets if the second tap doesn't come.
@@ -86,35 +113,158 @@ struct AnimalArticleView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(pastHero ? nil : .dark, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItemGroup(placement: .topBarLeading) {
                 ShareLink(item: animal.wikipediaURL,
                           subject: Text(animal.name),
                           message: Text("I met the \(animal.name) on Fauna today. \(animal.tagline).")) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(pastHero ? Color.primary : .white)
-                        .frame(width: 36, height: 36)
-                        .background(.ultraThinMaterial, in: Circle())
+                    toolbarIcon("square.and.arrow.up")
                 }
                 .accessibilityLabel("Share")
+                Button {
+                    Haptics.tap()
+                    reader.highlighting = false
+                    reader.finding = true
+                    findFocused = true
+                } label: {
+                    toolbarIcon("magnifyingglass", active: reader.finding)
+                }
+                .accessibilityLabel("Find in article")
+                .accessibilityIdentifier("article.find")
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                highlightButton
                 let saved = store.isBookmarked(animal)
                 Button {
                     Haptics.tap()
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { store.toggleBookmark(animal) }
                 } label: {
-                    Image(systemName: saved ? "bookmark.fill" : "bookmark")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(saved ? Color.faunaGold : (pastHero ? Color.primary : .white))
+                    toolbarIcon(saved ? "bookmark.fill" : "bookmark", active: saved)
                         .symbolEffect(.bounce, value: saved)
-                        .frame(width: 36, height: 36)
-                        .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel(saved ? "Remove bookmark" : "Bookmark")
                 .accessibilityIdentifier("article.bookmark")
             }
         }
+    }
+
+    /// A toolbar symbol in its own frosted circle, so it reads over the photo and the text alike.
+    private func toolbarIcon(_ name: String, active: Bool = false) -> some View {
+        Image(systemName: name)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(active ? Color.faunaGold : (pastHero ? Color.primary : .white))
+            .frame(width: 36, height: 36)
+            .background(.ultraThinMaterial, in: Circle())
+    }
+
+    // MARK: Highlights and find
+
+    /// Starts highlighting; once this article has highlights, it also offers showing or hiding them.
+    @ViewBuilder
+    private var highlightButton: some View {
+        let has = store.hasHighlights(animal)
+        if reader.highlighting || !has {
+            Button {
+                Haptics.tap()
+                reader.endFind()
+                reader.highlighting.toggle()
+            } label: {
+                toolbarIcon("highlighter", active: reader.highlighting)
+            }
+            .accessibilityLabel(reader.highlighting ? "Stop highlighting" : "Highlight")
+            .accessibilityIdentifier("article.highlight")
+        } else {
+            Menu {
+                Toggle(isOn: Binding(get: { store.state.showHighlights },
+                                     set: { on in withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights = on } })) {
+                    Label("Show highlights", systemImage: "eye")
+                }
+                Button {
+                    reader.endFind()
+                    reader.highlighting = true
+                } label: {
+                    Label("Highlight more", systemImage: "highlighter")
+                }
+                Button(role: .destructive) {
+                    withAnimation(.easeOut(duration: 0.2)) { store.clearHighlights(animal) }
+                } label: {
+                    Label("Remove all highlights", systemImage: "trash")
+                }
+            } label: {
+                toolbarIcon("highlighter", active: store.state.showHighlights)
+            }
+            .accessibilityLabel("Highlights")
+            .accessibilityIdentifier("article.highlight")
+        }
+    }
+
+    private var highlightBanner: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "highlighter")
+                .font(.body.weight(.bold))
+                .foregroundStyle(Color.faunaGold)
+            Text("Tap a sentence to highlight it. Tap it again to remove it.")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button("Done") {
+                Haptics.tap()
+                reader.highlighting = false
+            }
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(Color.faunaGold)
+            .accessibilityIdentifier("highlight.done")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.faunaForest, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
+        .accessibilityIdentifier("highlight.banner")
+    }
+
+    private var findBar: some View {
+        @Bindable var bindable = reader
+        let term = reader.query.trimmingCharacters(in: .whitespaces)
+        return HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Find in article", text: $bindable.query)
+                    .focused($findFocused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .onSubmit { reader.next(); findFocused = true }
+                    .accessibilityIdentifier("find.field")
+                if !term.isEmpty {
+                    Text(reader.matches.isEmpty ? "None" : "\(reader.index + 1) of \(reader.matches.count)")
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                        .accessibilityIdentifier("find.count")
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color(.tertiarySystemFill), in: Capsule())
+            Button { Haptics.tap(); reader.previous() } label: { Image(systemName: "chevron.up") }
+                .disabled(reader.matches.isEmpty)
+                .accessibilityLabel("Previous match")
+                .accessibilityIdentifier("find.previous")
+            Button { Haptics.tap(); reader.next() } label: { Image(systemName: "chevron.down") }
+                .disabled(reader.matches.isEmpty)
+                .accessibilityLabel("Next match")
+                .accessibilityIdentifier("find.next")
+            Button("Done") {
+                findFocused = false
+                reader.endFind()
+            }
+            .font(.body.weight(.semibold))
+            .accessibilityIdentifier("find.done")
+        }
+        .font(.body.weight(.semibold))
+        .padding(8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
     }
 
     private var article: some View {
@@ -126,6 +276,10 @@ struct AnimalArticleView: View {
                 }
             }
             .task { await scrollForScreenshot(proxy) }
+            .onChange(of: reader.current) { _, match in
+                guard let match else { return }
+                withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(match.paragraphID, anchor: .center) }
+            }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewSize = $0 }
         .background {
@@ -274,10 +428,7 @@ struct AnimalArticleView: View {
                     .foregroundStyle(accent)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text(store.measured(animal.lede))
-                    .font(FaunaFont.lede)
-                    .lineSpacing(6)
-                    .fixedSize(horizontal: false, vertical: true)
+                ReaderText(section: "lede", text: animal.lede, font: FaunaFont.lede, color: .primary, lineSpacing: 6)
             }
 
             FactGrid(facts: animal.facts.map { Fact(label: $0.label, value: store.measured($0.value)) }, tint: accent,
@@ -300,7 +451,7 @@ struct AnimalArticleView: View {
                                 .environment(\.colorScheme, .dark)
                                 .padding(10)
                         }
-                    Paragraph(store.measured(animal.home))
+                    ReaderText(section: "home", text: animal.home)
                     FlowLayout(spacing: 6) {
                         ForEach(animal.regions) { region in
                             Label(region.title, systemImage: region.symbol)
@@ -316,36 +467,36 @@ struct AnimalArticleView: View {
 
             if let anatomy = animal.anatomy, !anatomy.isEmpty {
                 ArticleSection(title: "Body and senses", symbol: "eye.fill", tint: accent) {
-                    Paragraph(store.measured(anatomy))
+                    ReaderText(section: "anatomy", text: anatomy)
                 }
             }
 
             ArticleSection(title: "How it lives", symbol: "leaf.fill", tint: accent) {
-                Paragraph(store.measured(animal.life))
+                ReaderText(section: "life", text: animal.life)
             }
 
             if let family = animal.family, !family.isEmpty {
                 ArticleSection(title: "Family life", symbol: "figure.2.and.child.holdinghands", tint: accent) {
-                    Paragraph(store.measured(family))
+                    ReaderText(section: "family", text: family)
                 }
             }
 
             ArticleSection(title: "What makes it remarkable", symbol: "sparkles", tint: accent) {
-                Paragraph(store.measured(animal.remarkable))
+                ReaderText(section: "remarkable", text: animal.remarkable)
             }
 
-            DidYouKnowCard(text: store.measured(animal.didYouKnow), tint: accent)
+            DidYouKnowCard(text: animal.didYouKnow, tint: accent)
                 .id("didYouKnow")
 
             if let relatives = animal.relatives, !relatives.isEmpty {
                 ArticleSection(title: "Relatives and origins", symbol: "tree.fill", tint: accent) {
-                    Paragraph(store.measured(relatives))
+                    ReaderText(section: "relatives", text: relatives)
                 }
             }
 
             if let people = animal.people, !people.isEmpty {
                 ArticleSection(title: "People and the \(animal.name)", symbol: "person.2.fill", tint: accent) {
-                    Paragraph(store.measured(people))
+                    ReaderText(section: "people", text: people)
                 }
             }
 
@@ -354,7 +505,7 @@ struct AnimalArticleView: View {
                     ConservationScale(status: animal.status)
                         .padding(16)
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    Paragraph(store.measured(animal.outlook))
+                    ReaderText(section: "outlook", text: animal.outlook)
                 }
             }
 
@@ -372,7 +523,7 @@ struct AnimalArticleView: View {
                 }
                 .id("unlock")
             } else if mode == .journal {
-                QuizCard(animal: animal, passed: store.hasPassedQuiz(animal))
+                QuizCard(animal: animal, passed: store.hasPassedQuiz(animal)) { readNext = $0 }
             }
 
             sourceFooter
@@ -419,27 +570,6 @@ struct AnimalArticleView: View {
 }
 
 // MARK: - Pieces
-
-private struct Paragraph: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-    /// Content separates paragraphs with a blank line.
-    private var paragraphs: [String] {
-        text.components(separatedBy: "\n\n").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                Text(paragraph)
-                    .font(FaunaFont.body)
-                    .lineSpacing(5)
-                    .foregroundStyle(Color.primary.opacity(0.88))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-}
 
 private struct ArticleSection<Content: View>: View {
     let title: String
@@ -543,11 +673,8 @@ private struct DidYouKnowCard: View {
             Label("Did you know?", systemImage: "lightbulb.max.fill")
                 .font(.system(.subheadline, design: .rounded).weight(.bold))
                 .foregroundStyle(.white.opacity(0.9))
-            Text(text)
-                .font(FaunaFont.display(20, weight: .medium))
-                .foregroundStyle(.white)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
+            ReaderText(section: "didYouKnow", text: text, font: FaunaFont.display(20, weight: .medium),
+                       color: .white, lineSpacing: 4, highlight: Color.white.opacity(0.3))
         }
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -730,7 +857,10 @@ private struct UnlockCard: View {
 private struct QuizCard: View {
     let animal: Animal
     let passed: Bool
+    /// Opens another animal's article, picked from the quiz's results.
+    let onRead: (Animal) -> Void
     @State private var showQuiz = false
+    @State private var pendingRead: Animal?
 
     var body: some View {
         Button { showQuiz = true } label: {
@@ -756,7 +886,11 @@ private struct QuizCard: View {
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(PressableStyle())
-        .fullScreenCover(isPresented: $showQuiz) { QuizView(animal: animal, practice: true) }
+        .fullScreenCover(isPresented: $showQuiz, onDismiss: {
+            if let next = pendingRead { pendingRead = nil; onRead(next) }
+        }) {
+            QuizView(animal: animal, practice: true) { pendingRead = $0 }
+        }
     }
 }
 

@@ -306,6 +306,6 @@ final class MoreUITests: XCTestCase {
         openQuiz(app)
         answerCorrectly(app)
         XCTAssertTrue(button(app, "Meet my next animal").waitForExistence(timeout: 10))
-        XCTAssertTrue(button(app, "Save it for tomorrow").exists)
+        XCTAssertTrue(app.buttons["quiz.notNow"].exists)
     }
 }

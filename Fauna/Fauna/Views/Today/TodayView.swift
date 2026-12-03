@@ -3,9 +3,12 @@ import SwiftUI
 struct TodayView: View {
     @Environment(AppStore.self) private var store
     @State private var quizAnimal: Animal?
+    @State private var path = NavigationPath()
+    /// An animal picked from the quiz results, opened once the quiz has closed.
+    @State private var pendingRead: Animal?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if let animal = store.currentAnimal {
                     AnimalArticleView(animal: animal, mode: .today) { quizAnimal = animal }
@@ -21,7 +24,11 @@ struct TodayView: View {
             .animation(.smooth(duration: 0.6), value: store.currentAnimal?.id)
             .navigationDestination(for: Animal.self) { AnimalArticleView(animal: $0, mode: .journal) }
         }
-        .fullScreenCover(item: $quizAnimal) { QuizView(animal: $0) }
+        .fullScreenCover(item: $quizAnimal, onDismiss: {
+            if let next = pendingRead { pendingRead = nil; path.append(next) }
+        }) {
+            QuizView(animal: $0) { picked in pendingRead = picked }
+        }
         .onAppear {
             if ProcessInfo.processInfo.arguments.contains("-FaunaQuiz") { quizAnimal = store.currentAnimal }
         }

@@ -88,7 +88,7 @@ final class FaunaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["3 for 3. You really read it."].waitForExistence(timeout: 10))
         let meet = app.buttons["Meet my next animal"]
         XCTAssertTrue(meet.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["Save it for tomorrow"].exists, "meeting the next animal is a choice")
+        XCTAssertTrue(app.buttons["quiz.notNow"].exists, "meeting the next animal is a choice")
         meet.tap()
         var now = title(app)
         for _ in 0..<20 where now == before || now.isEmpty {
@@ -99,12 +99,59 @@ final class FaunaUITests: XCTestCase {
         return now
     }
 
+    func testPassingOffersAnimalsNotYetQuizzed() {
+        let app = launch("-FaunaDemo")
+        let before = title(app)
+        openQuiz(app)
+        answer(app)
+        XCTAssertTrue(app.buttons["Meet my next animal"].waitForExistence(timeout: 10))
+        let card = app.buttons["quiz.read.0"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "unquizzed animals show as cards")
+        XCTAssertTrue(app.buttons["quiz.notNow"].exists)
+        card.tap()
+        // The newest animal met but not yet quizzed opens, and its quiz is at the end.
+        XCTAssertTrue(app.staticTexts["Jaguar"].waitForExistence(timeout: 10), "the picked animal opens")
+        XCTAssertTrue(scroll(app, to: button(app, containing: "Take the quiz"), maxSwipes: 40))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts[before].waitForExistence(timeout: 10), "back to today")
+    }
+
+    func testFindInPage() {
+        let app = launch("-FaunaDemo")
+        tapWhenReady(app.buttons["article.find"])
+        let field = app.textFields["find.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("panda")
+        let count = app.staticTexts["find.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 5))
+        XCTAssertTrue(count.label.hasPrefix("1 of "), count.label)
+        app.buttons["find.next"].tap()
+        XCTAssertTrue(count.label.hasPrefix("2 of "), count.label)
+        app.buttons["find.done"].tap()
+        XCTAssertFalse(field.waitForExistence(timeout: 2), "Done closes find")
+    }
+
+    func testHighlighting() {
+        let app = launch("-FaunaDemo")
+        tapWhenReady(app.buttons["article.highlight"])
+        XCTAssertTrue(app.otherElements["highlight.banner"].waitForExistence(timeout: 5)
+                      || element(app, containing: "Tap a sentence to highlight").exists, "highlighting starts")
+        let sentence = app.links.firstMatch
+        XCTAssertTrue(sentence.waitForExistence(timeout: 5), "sentences can be tapped")
+        sentence.tap()
+        app.buttons["highlight.done"].tap()
+        // With a highlight saved, the button offers showing or hiding them.
+        tapWhenReady(app.buttons["article.highlight"])
+        XCTAssertTrue(element(app, containing: "Show highlights").waitForExistence(timeout: 5))
+        XCTAssertTrue(element(app, containing: "Remove all highlights").exists)
+    }
+
     func testSavingTheNextAnimalForTomorrowKeepsItHidden() {
         let app = launch("-FaunaDemo")
         let before = title(app)
         openQuiz(app)
         answer(app)
-        let save = app.buttons["Save it for tomorrow"]
+        let save = app.buttons["quiz.notNow"]
         XCTAssertTrue(save.waitForExistence(timeout: 10))
         save.tap()
         XCTAssertEqual(title(app), before, "today's animal stays")

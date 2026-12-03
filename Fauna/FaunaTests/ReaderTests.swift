@@ -1,0 +1,83 @@
+import XCTest
+@testable import Fauna
+
+/// Highlights, sentences and find in page.
+@MainActor
+final class ReaderTests: XCTestCase {
+    private var animal: Animal { AnimalLibrary.load().first { $0.id == "axolotl" }! }
+
+    func testSentencesRebuildTheParagraphExactly() {
+        for a in AnimalLibrary.load().prefix(40) {
+            for section in ArticleReader.sections(of: a) {
+                for p in ReaderText.paragraphs(section.text) {
+                    let parts = ReaderText.sentences(p)
+                    XCTAssertEqual(parts.joined(), p, "\(a.id) \(section.key)")
+                    XCTAssertFalse(parts.isEmpty)
+                }
+            }
+        }
+        XCTAssertEqual(ReaderText.sentences("One thing. Two things here. Three.").count, 3)
+    }
+
+    func testHighlightsToggleAndSurviveAReset() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("fauna-hl-\(UUID()).json")
+        let store = AppStore(fileURL: url)
+        let sentence = ReaderText.sentences(ReaderText.paragraphs(animal.life)[0])[0]
+        XCTAssertFalse(store.hasHighlights(animal))
+        store.toggleHighlight(animal, section: "life", sentence: sentence)
+        XCTAssertTrue(store.isHighlighted(animal, section: "life", sentence: sentence))
+        XCTAssertFalse(store.isHighlighted(animal, section: "home", sentence: sentence), "keyed by section")
+        XCTAssertTrue(store.hasHighlights(animal))
+
+        store.resetProgress()
+        XCTAssertTrue(store.isHighlighted(animal, section: "life", sentence: sentence), "highlights last forever")
+        XCTAssertTrue(AppStore(fileURL: url).isHighlighted(animal, section: "life", sentence: sentence), "saved to disk")
+
+        store.state.showHighlights = false
+        store.toggleHighlight(animal, section: "life", sentence: sentence)
+        XCTAssertFalse(store.hasHighlights(animal), "a second tap removes it")
+        store.toggleHighlight(animal, section: "life", sentence: sentence)
+        XCTAssertTrue(store.state.showHighlights, "a new highlight turns highlights back on")
+        store.clearHighlights(animal)
+        XCTAssertFalse(store.hasHighlights(animal))
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    func testOlderSavedStateStillLoads() throws {
+        let json = #"{"hasOnboarded":true,"bookmarkedIDs":["axolotl"]}"#
+        let state = try JSONDecoder.fauna.decode(AppState.self, from: Data(json.utf8))
+        XCTAssertTrue(state.highlights.isEmpty)
+        XCTAssertTrue(state.showHighlights)
+        XCTAssertEqual(state.bookmarkedIDs, ["axolotl"])
+    }
+
+    func testFindCountsAndCyclesThroughMatches() {
+        let reader = ArticleReader(animal: animal)
+        reader.query = "AXOLOTL"
+        reader.refresh(measured: { $0 })
+        let expected = ArticleReader.sections(of: animal).map { section in
+            section.text.lowercased().components(separatedBy: "axolotl").count - 1
+        }.reduce(0, +)
+        XCTAssertEqual(reader.matches.count, expected, "case doesn't matter")
+        XCTAssertGreaterThan(expected, 1)
+        XCTAssertEqual(reader.index, 0)
+        reader.next()
+        XCTAssertEqual(reader.index, 1)
+        reader.previous(); reader.previous()
+        XCTAssertEqual(reader.index, expected - 1, "wraps round")
+        reader.query = "zzqqxx"
+        reader.refresh(measured: { $0 })
+        XCTAssertTrue(reader.matches.isEmpty)
+        XCTAssertNil(reader.current)
+        reader.endFind()
+        XCTAssertFalse(reader.finding)
+    }
+
+    func testUnquizzedLeavesOutPassedAndExcludedAnimals() {
+        let store = AppStore.demo()
+        let ids = store.unquizzed(excluding: ["jaguar"]).map(\.id)
+        XCTAssertFalse(ids.contains("jaguar"))
+        XCTAssertFalse(ids.contains("axolotl"), "already passed")
+        XCTAssertTrue(ids.contains("atlantic-puffin"))
+    }
+}
