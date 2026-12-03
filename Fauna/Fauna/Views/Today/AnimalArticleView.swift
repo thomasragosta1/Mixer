@@ -797,13 +797,7 @@ private struct UnlockCard: View {
             }
             if anywhere {
                 Button(action: start) {
-                    Label("Take the quiz", systemImage: "sparkles")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
-                        .foregroundStyle(Color.faunaForest)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 18)
-                        .background(Color.faunaGold, in: Capsule())
-                        .shadow(color: Color.faunaGold.opacity(0.45), radius: 12, y: 4)
+                    QuizButtonLabel()
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("unlock.quiz")
@@ -849,6 +843,55 @@ private struct UnlockCard: View {
             return "You've met every animal in your focus. Answer \(questions) about the \(animal.name) to unlock one from anywhere in the world."
         }
         return "Answer \(questions) about the \(animal.name) to show you read it, and we'll introduce you to another."
+    }
+}
+
+/// The big green "Take the quiz" button: a glowing gradient with a light sweeping across it,
+/// gently breathing, so it's the obvious next thing to do. Still when Reduce Motion is on.
+private struct QuizButtonLabel: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var sweep = false
+    @State private var breathe = false
+    private let green = Color(red: 0.16, green: 0.78, blue: 0.38)
+    private let deep = Color(red: 0.05, green: 0.55, blue: 0.27)
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 26, weight: .bold))
+                .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
+                .accessibilityHidden(true)
+            Text("Take the quiz")
+                .font(.system(size: 26, weight: .heavy, design: .rounded))
+        }
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 26)
+        .background {
+            Capsule().fill(LinearGradient(colors: [green, deep], startPoint: .top, endPoint: .bottom))
+        }
+        .overlay {
+            // The shimmer: a soft band of light that sweeps across every couple of seconds.
+            GeometryReader { geo in
+                LinearGradient(colors: [.clear, .white.opacity(0.55), .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: geo.size.width * 0.35)
+                    .rotationEffect(.degrees(20))
+                    .offset(x: sweep ? geo.size.width * 1.2 : -geo.size.width * 0.5)
+                    .blendMode(.plusLighter)
+            }
+            .clipShape(Capsule())
+            .allowsHitTesting(false)
+            .opacity(reduceMotion ? 0 : 1)
+        }
+        .overlay(Capsule().strokeBorder(.white.opacity(0.35), lineWidth: 1.5))
+        .shadow(color: green.opacity(breathe ? 0.8 : 0.4), radius: breathe ? 22 : 12, y: 6)
+        .scaleEffect(breathe ? 1.03 : 1)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.8).delay(0.4).repeatForever(autoreverses: false)) { sweep = true }
+            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { breathe = true }
+        }
     }
 }
 
