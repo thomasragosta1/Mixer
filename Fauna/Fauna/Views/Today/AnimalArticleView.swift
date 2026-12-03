@@ -33,6 +33,7 @@ struct AnimalArticleView: View {
     @State private var highlightMenu = false
     /// The finger, still down after the hold, has slid onto the pill.
     @State private var menuHover = false
+    @State private var holdOpenedMenu = false
     /// Where the highlighter sits on screen, so the pill drops from right under it.
     @State private var highlighterFrame = CGRect(x: 16, y: 60, width: 36, height: 36)
 
@@ -175,6 +176,7 @@ struct AnimalArticleView: View {
             .onChanged { value in
                 guard case .second(true, let drag) = value else { return }
                 if !highlightMenu {
+                    holdOpenedMenu = true
                     Haptics.tap()
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { highlightMenu = true }
                 }
@@ -189,26 +191,30 @@ struct AnimalArticleView: View {
                     toggleShowHighlights()
                 }
                 menuHover = false
+                // If the button's own tap doesn't follow (the finger slid away), clear the flag.
+                Task { try? await Task.sleep(for: .milliseconds(300)); holdOpenedMenu = false }
             }
-        return Image(systemName: "highlighter")
-            .font(.body.weight(.semibold))
-            // Amber over the white page, bright yellow over the photo, so it always reads.
-            .foregroundStyle(on ? Color.black : (pastHero ? Color(red: 0.85, green: 0.6, blue: 0) : Color.yellow))
-            .frame(width: 36, height: 36)
-            .background {
-                if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
-            }
-            .scaleEffect(highlightMenu ? 1.12 : 1)
-            .symbolEffect(.bounce, value: on)
-            .contentShape(Circle())
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { highlighterFrame = $0 }
-            .gesture(hold.exclusively(before: TapGesture().onEnded { toggleHighlighting() }))
-            .accessibilityElement()
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
-            .accessibilityAction { toggleHighlighting() }
-            .accessibilityAction(named: store.state.showHighlights ? "Hide all highlights" : "See all highlights") { toggleShowHighlights() }
-            .accessibilityIdentifier("article.highlight")
+        return Button {
+            // A hold that opened the pill shouldn't also toggle highlighting when the finger lifts.
+            if holdOpenedMenu { holdOpenedMenu = false; return }
+            toggleHighlighting()
+        } label: {
+            Image(systemName: "highlighter")
+                .font(.body.weight(.semibold))
+                // Amber over the white page, bright yellow over the photo, so it always reads.
+                .foregroundStyle(on ? Color.black : (pastHero ? Color(red: 0.85, green: 0.6, blue: 0) : Color.yellow))
+                .frame(width: 36, height: 36)
+                .background {
+                    if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
+                }
+                .scaleEffect(highlightMenu ? 1.12 : 1)
+                .symbolEffect(.bounce, value: on)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { highlighterFrame = $0 }
+        }
+        .simultaneousGesture(hold)
+        .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
+        .accessibilityAction(named: store.state.showHighlights ? "Hide all highlights" : "See all highlights") { toggleShowHighlights() }
+        .accessibilityIdentifier("article.highlight")
     }
 
     private func toggleHighlighting() {

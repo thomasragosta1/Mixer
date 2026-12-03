@@ -57,8 +57,12 @@ final class FaunaUITests: XCTestCase {
         let pill = unlockPill(app)
         XCTAssertTrue(pill.waitForExistence(timeout: 15), "no quiz button on Today")
         XCTAssertTrue(scroll(app, to: pill, maxSwipes: 40), "the quiz is at the end of the article")
-        pill.tap()
-        XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 10), "quiz didn't open")
+        // The button breathes and the page may still be settling: wait, and retry a missed tap.
+        for _ in 0..<3 {
+            tapWhenReady(pill)
+            if app.staticTexts["1 of 3"].waitForExistence(timeout: 5) { break }
+        }
+        XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 5), "quiz didn't open")
     }
 
     /// Answers the open quiz; `wrong` lists the questions (0-based) to get wrong.
