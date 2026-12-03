@@ -294,8 +294,10 @@ final class AppStore {
         guard key != state.dayKey || todayAnimals.isEmpty else { return }
         var next = state
         next.dayKey = key
+        // Picked while yesterday's chain is still there, so it never repeats the last one's kind.
+        let picked = popNext(in: &next, allowOutsideFocus: true)
         next.todayChain = []
-        if let id = popNext(in: &next, allowOutsideFocus: true) {
+        if let id = picked {
             next.todayChain = [id]
             record(id, source: .daily, date: now, in: &next)
         }
@@ -400,6 +402,7 @@ final class AppStore {
         next.queue.removeAll { byID[$0] == nil }
         let known = Set(next.queue).union(next.journal.map(\.animalID)).union(next.todayChain)
         next.queue += animals.filter { !known.contains($0.id) && matchesFocus($0) }.map(\.id).shuffled()
+        next.queue = spread(next.queue, after: lastShown(in: next))
         state = next
         refreshDay()
     }
@@ -425,8 +428,36 @@ final class AppStore {
     private func rebuildQueue() {
         var next = state
         let met = metIDs.union(next.todayChain)
-        next.queue = library.filter { matchesFocus($0) && !met.contains($0.id) }.map(\.id).shuffled()
+        next.queue = spread(library.filter { matchesFocus($0) && !met.contains($0.id) }.map(\.id).shuffled(),
+                            after: lastShown(in: next))
         state = next
+    }
+
+    /// The animal met most recently: the last one today, else the newest in the journal.
+    private func lastShown(in s: AppState) -> Animal? {
+        if let id = s.todayChain.last, let a = byID[id] { return a }
+        return s.journal.max { $0.date < $1.date }.flatMap { byID[$0.animalID] }
+    }
+
+    /// Reorders as little as possible so no animal follows one of the same kind (two ants,
+    /// two bears). When only one kind is left, they have to come together.
+    func spread(_ ids: [String], after previous: Animal?) -> [String] {
+        var kinds: [String: (kind: String, genus: String)] = [:]
+        for id in ids { if let a = byID[id] { kinds[id] = (a.kind, a.genus) } }
+        func clash(_ id: String, _ prev: (kind: String, genus: String)?) -> Bool {
+            guard let prev, let k = kinds[id] else { return false }
+            return k.kind == prev.kind || k.genus == prev.genus
+        }
+        var rest = ids, out: [String] = []
+        var prev = previous.map { (kind: $0.kind, genus: $0.genus) }
+        out.reserveCapacity(ids.count)
+        while !rest.isEmpty {
+            let i = rest.firstIndex { !clash($0, prev) } ?? 0
+            let id = rest.remove(at: i)
+            out.append(id)
+            if let k = kinds[id] { prev = k }
+        }
+        return out
     }
 
     private func popNext(in s: inout AppState, allowOutsideFocus: Bool, unmetOnly: Bool = false) -> String? {
@@ -437,9 +468,14 @@ final class AppStore {
             s.queue = library.filter { matchesFocus($0, groups: groups, regions: regions) && !met.contains($0.id) }
                 .map(\.id).shuffled()
         }
+        let previous = lastShown(in: s)
+        s.queue = spread(s.queue, after: previous)
         if !s.queue.isEmpty { return s.queue.removeFirst() }
         guard allowOutsideFocus else { return nil }
-        if let any = library.filter({ !met.contains($0.id) }).randomElement() { return any.id }
+        let unmet = library.filter { !met.contains($0.id) }
+        if let any = unmet.filter({ a in previous.map { !a.isSameKind(as: $0) } ?? true }).randomElement() ?? unmet.randomElement() {
+            return any.id
+        }
         guard !unmetOnly else { return nil }
         // Every animal has been met: revisit the one seen longest ago.
         return s.journal.sorted { $0.date < $1.date }.first { !s.todayChain.contains($0.animalID) }?.animalID
