@@ -29,6 +29,12 @@ struct AnimalArticleView: View {
     /// An unquizzed animal picked at the end of a quiz, opened once the quiz closes.
     @State private var readNext: Animal?
     @FocusState private var findFocused: Bool
+    /// The hide/show pill under the highlighter, opened by touching and holding it.
+    @State private var highlightMenu = false
+    /// The finger, still down after the hold, has slid onto the pill.
+    @State private var menuHover = false
+    /// Where the highlighter sits on screen, so the pill drops from right under it.
+    @State private var highlighterFrame = CGRect(x: 16, y: 60, width: 36, height: 36)
 
     init(animal: Animal, mode: Mode = .today, onStartQuiz: (() -> Void)? = nil) {
         self.animal = animal
@@ -96,6 +102,7 @@ struct AnimalArticleView: View {
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.finding)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.highlighting)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.showingTip)
+        .overlay(alignment: .topLeading) { highlightMenuPill }
         .environment(reader)
         .navigationDestination(item: $readNext) { AnimalArticleView(animal: $0, mode: .journal) }
         .onChange(of: reader.query) { reader.index = 0; reader.refresh(measured: store.measured) }
@@ -159,48 +166,105 @@ struct AnimalArticleView: View {
 
     // MARK: Highlights and find
 
-    /// The highlighter. A tap turns highlighting on or off; a long press (hold and slide down)
-    /// offers hiding or showing every highlight. Highlights show by default.
+    /// The highlighter. A tap turns highlighting on or off. Touching and holding drops a pill
+    /// under it to hide or show every highlight: slide onto it and let go, or let go and tap it.
     private var highlightButton: some View {
         let on = reader.highlighting
-        let shown = store.state.showHighlights
-        return Button {
-            Haptics.tap()
-            reader.endFind()
-            withAnimation(.easeOut(duration: 0.2)) {
-                reader.highlighting.toggle()
-                if reader.highlighting {
-                    // Highlighting shows what's already highlighted.
-                    store.state.showHighlights = true
-                    // The tip appears the first time only, ever.
-                    if !store.state.seenHighlightTip {
-                        store.state.seenHighlightTip = true
-                        reader.showingTip = true
-                    }
+        let hold = LongPressGesture(minimumDuration: 0.35)
+            .sequenced(before: DragGesture(minimumDistance: 0))
+            .onChanged { value in
+                guard case .second(true, let drag) = value else { return }
+                if !highlightMenu {
+                    Haptics.tap()
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { highlightMenu = true }
+                }
+                let over = (drag?.translation.height ?? 0) > 26
+                if over != menuHover {
+                    if over { Haptics.tap() }
+                    withAnimation(.easeOut(duration: 0.12)) { menuHover = over }
                 }
             }
-        } label: {
-            Image(systemName: "highlighter")
-                .font(.body.weight(.semibold))
-                // Amber over the white page, bright yellow over the photo, so it always reads.
-                .foregroundStyle(on ? Color.black : (pastHero ? Color(red: 0.85, green: 0.6, blue: 0) : Color.yellow))
-                .frame(width: 36, height: 36)
-                .background {
-                    if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
+            .onEnded { value in
+                if case .second(true, let drag) = value, (drag?.translation.height ?? 0) > 26 {
+                    toggleShowHighlights()
                 }
-                .symbolEffect(.bounce, value: on)
-        }
-        // Touch and hold, then slide down to the option and let go.
-        .contextMenu {
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { store.state.showHighlights.toggle() }
-            } label: {
-                Label(shown ? "Hide all highlights" : "See all highlights", systemImage: shown ? "eye.slash" : "eye")
+                menuHover = false
+            }
+        return Image(systemName: "highlighter")
+            .font(.body.weight(.semibold))
+            // Amber over the white page, bright yellow over the photo, so it always reads.
+            .foregroundStyle(on ? Color.black : (pastHero ? Color(red: 0.85, green: 0.6, blue: 0) : Color.yellow))
+            .frame(width: 36, height: 36)
+            .background {
+                if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
+            }
+            .scaleEffect(highlightMenu ? 1.12 : 1)
+            .symbolEffect(.bounce, value: on)
+            .contentShape(Circle())
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { highlighterFrame = $0 }
+            .gesture(hold.exclusively(before: TapGesture().onEnded { toggleHighlighting() }))
+            .accessibilityElement()
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
+            .accessibilityAction { toggleHighlighting() }
+            .accessibilityAction(named: store.state.showHighlights ? "Hide all highlights" : "See all highlights") { toggleShowHighlights() }
+            .accessibilityIdentifier("article.highlight")
+    }
+
+    private func toggleHighlighting() {
+        Haptics.tap()
+        reader.endFind()
+        withAnimation(.easeOut(duration: 0.2)) {
+            highlightMenu = false
+            reader.highlighting.toggle()
+            if reader.highlighting {
+                // Highlighting shows what's already highlighted.
+                store.state.showHighlights = true
+                // The tip appears the first time only, ever.
+                if !store.state.seenHighlightTip {
+                    store.state.seenHighlightTip = true
+                    reader.showingTip = true
+                }
             }
         }
-        .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
-        .accessibilityHint("Touch and hold to hide or show all highlights.")
-        .accessibilityIdentifier("article.highlight")
+    }
+
+    private func toggleShowHighlights() {
+        Haptics.tap()
+        withAnimation(.easeOut(duration: 0.2)) {
+            store.state.showHighlights.toggle()
+            highlightMenu = false
+            menuHover = false
+        }
+    }
+
+    /// The pill that drops from the highlighter when it's held. Tapping anywhere else closes it.
+    @ViewBuilder
+    private var highlightMenuPill: some View {
+        if highlightMenu {
+            let shown = store.state.showHighlights
+            ZStack(alignment: .topLeading) {
+                Color.black.opacity(0.001)
+                    .ignoresSafeArea()
+                    .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { highlightMenu = false } }
+                Button { toggleShowHighlights() } label: {
+                    Label(shown ? "Hide all highlights" : "See all highlights", systemImage: shown ? "eye.slash.fill" : "eye.fill")
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(menuHover ? Color.black : .white)
+                        .padding(.horizontal, 20)
+                        .frame(height: 50)
+                        .background(menuHover ? Color.yellow : Color.faunaForest, in: Capsule())
+                        .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
+                        .scaleEffect(menuHover ? 1.06 : 1, anchor: .topLeading)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("highlight.toggleShown")
+                .padding(.top, highlighterFrame.maxY + 10)
+                .padding(.leading, max(12, highlighterFrame.minX - 4))
+                .transition(.scale(scale: 0.6, anchor: .topLeading).combined(with: .opacity))
+            }
+            .ignoresSafeArea()
+        }
     }
 
     /// The tip shown the first time highlighting starts. Closing it only hides the tip:
