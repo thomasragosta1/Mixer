@@ -171,19 +171,19 @@ struct ConservationScale: View {
     @State private var held: ConservationStatus?
     @State private var rowWidth: CGFloat = 1
 
-    private var shown: ConservationStatus? { held ?? (status.scaleIndex != nil ? status : nil) }
+    /// The step being held, else this animal's own category (on the scale or not).
+    private var shown: ConservationStatus { held ?? status }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let shown {
-                // The full name of this animal's category (or of the step being held).
-                Text(shown.title)
-                    .font(.headline)
-                    .foregroundStyle(shown.color)
-                    .contentTransition(.opacity)
-                    .animation(.easeInOut(duration: 0.15), value: shown)
-                    .accessibilityIdentifier("status.name")
-            }
+            // The full name of this animal's category (or of the step being held). Categories off
+            // the scale, like Not Evaluated, show in plain black.
+            Text(shown.title)
+                .font(.headline)
+                .foregroundStyle(shown.scaleIndex == nil ? Color.primary : shown.color)
+                .contentTransition(.opacity)
+                .animation(.easeInOut(duration: 0.15), value: shown)
+                .accessibilityIdentifier("status.name")
             HStack(spacing: 4) {
                 ForEach(ConservationStatus.scale, id: \.self) { step in
                     let current = step == status
@@ -229,7 +229,7 @@ struct ConservationScale: View {
             .font(.caption2)
             .foregroundStyle(.secondary)
             if status.scaleIndex == nil {
-                Text("\(status.title): the IUCN has not placed this species on the scale.")
+                Text("The IUCN has not placed this species on the scale.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
