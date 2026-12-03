@@ -206,9 +206,9 @@ final class MoreUITests: XCTestCase {
         take.tap()
         XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 10))
         answerCorrectly(app)
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["quiz.notNow"].waitForExistence(timeout: 10))
         XCTAssertFalse(button(app, "Meet my next animal").exists, "journal quizzes don't unlock animals")
-        app.buttons["Done"].tap()
+        app.buttons["quiz.notNow"].tap()
         XCTAssertTrue(scroll(app, to: button(app, "Retake the quiz")), "and can be taken again")
     }
 

@@ -134,8 +134,7 @@ final class FaunaUITests: XCTestCase {
     func testHighlighting() {
         let app = launch("-FaunaDemo")
         tapWhenReady(app.buttons["article.highlight"])
-        XCTAssertTrue(app.otherElements["highlight.banner"].waitForExistence(timeout: 5)
-                      || element(app, containing: "Tap a sentence to highlight").exists, "highlighting starts")
+        XCTAssertTrue(element(app, containing: "Tap a sentence to highlight").waitForExistence(timeout: 5), "highlighting starts")
         let sentence = app.links.firstMatch
         XCTAssertTrue(sentence.waitForExistence(timeout: 5), "sentences can be tapped")
         sentence.tap()
@@ -370,9 +369,11 @@ final class FaunaUITests: XCTestCase {
         retake.tap()
         XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 10))
         answer(app)
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
+        // Practice offers other animals still to quiz, or "Not now"; never a new animal.
+        XCTAssertTrue(app.buttons["quiz.notNow"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["quiz.read.0"].exists, "unquizzed animals are offered")
         XCTAssertFalse(button(app, containing: "Meet my next animal").exists, "practice must not unlock an animal")
-        app.buttons["Done"].tap()
+        app.buttons["quiz.notNow"].tap()
         tab(app, "Journal")
         XCTAssertTrue(app.staticTexts["12"].waitForExistence(timeout: 5))
     }

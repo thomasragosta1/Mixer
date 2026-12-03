@@ -219,7 +219,6 @@ struct AnimalArticleView: View {
         .padding(.vertical, 12)
         .background(Color.faunaForest, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
-        .accessibilityIdentifier("highlight.banner")
     }
 
     private var findBar: some View {
