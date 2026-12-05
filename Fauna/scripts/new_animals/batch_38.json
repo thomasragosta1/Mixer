@@ -1,0 +1,272 @@
+[
+  {
+    "id": "golden-toad",
+    "name": "Golden Toad",
+    "scientificName": "Incilius periglenes",
+    "wikipediaTitle": "Golden toad",
+    "group": "amphibian",
+    "regions": [
+      "centralAmerica"
+    ],
+    "range": "Elfin cloud forest north of Monteverde, Costa Rica (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 10.33,
+      "longitude": -84.79
+    },
+    "mapSpan": 5,
+    "tagline": "Costa Rica's blazing orange toad, unseen since 1989",
+    "lede": "For a few weeks each spring, crowds of vivid orange toads appeared on a misty Costa Rican ridge, as bright as anything in the rainforest. Then, within two years, they were gone, and the golden toad became the best-known symbol of the worldwide collapse of amphibians.",
+    "home": "The golden toad lived only in elfin cloud forest in what is now the Monteverde Cloud Forest Reserve, north of the town of Monteverde in northern Costa Rica. Its whole range covered no more than 8 square kilometres, and possibly as little as half a square kilometre, at elevations of 1,500 to 1,620 metres. Within that band it seemed to prefer the lower slopes.\n\nIts heartland was a cold, wet ridge called Brillante. Here the toads spent most of their lives hidden in moist burrows underground, especially through the dry season, and came to the surface only briefly to breed.",
+    "anatomy": "Golden toads were small, with smooth skin. Males measured 39 to 48 mm from snout to vent and were a brilliant orange, sometimes slightly mottled on the belly. Females were larger, at 42 to 56 mm, and looked like a different animal: mostly dark charcoal outlined with yellow lines, though individuals showed a range of colours including black, yellow, red, green and white.\n\nThe sexes differed in shape as well as colour. Males had proportionally longer limbs and a longer, sharper nose, while females carried enlarged bony crests above the eye sockets, which in males sat much lower.",
+    "life": "The toads emerged from their burrows in late March and April, once the dry season had ended and the forest grew wetter. When heavy rain fell between March and June they bred explosively, and males gathered in large numbers near puddles on the ground to wait for females.\n\nCourtship was crude. A male grabbed hold of any toad he met and only then worked out whether it was female. Males fought one another for chances to mate throughout the short breeding season, after which everyone vanished back underground.",
+    "family": "Males usually outnumbered females, in some years by as many as ten to one; at the breeding pools in 1977 and 1982 the ratio was more than 8 to 1. Unpaired males often attacked couples already locked in amplexus, the mating embrace, forming what have been called writhing masses of toad balls.\n\nEach pair produced 200 to 400 eggs a week over a six-week mating period. The eggs were black and tan spheres about 3 mm across, laid in rainwater pools among tree roots that were often barely 2.5 centimetres deep. Tadpoles hatched within days but needed another four or five weeks to turn into toadlets, and during that time the weather decided their fate: too much rain washed them down the steep hillsides, too little dried out their pools. Nobody knows how long the toads lived, but related true toads average 10 to 12 years.",
+    "remarkable": "The American ecologist Martha Crump watched what may have been the species' last great gathering. On 15 April 1987 she counted 133 toads mating in a single pool the size of a kitchen sink. Five days later the pools around her were drying up, leaving eggs shrivelled and covered in mould. The toads tried again in May, but of 43,500 eggs she found, only 29 tadpoles survived.",
+    "outlook": "The golden toad is listed as Extinct by the IUCN (International Union for Conservation of Nature). Its last recorded breeding was in April and May 1987. Only ten or eleven toads were seen in 1988, and on 15 May 1989 Crump saw a lone male, the same one she had found the year before. No toad has been verified since. For years researchers hoped survivors were waiting underground, but the IUCN declared the species extinct in 2004 after extensive searches, in an evaluation that included Jay Savage, the scientist who had first found it.\n\nThe cause is still debated. The disappearance was first blamed on a severe drought, when an El Niño event in 1986 and 1987 brought Monteverde its lowest recorded rainfall and highest temperatures. The IUCN lists restricted range, global warming, the fungal disease chytridiomycosis and airborne pollution as possible factors. Chytrid is thought very likely to have played a part, possibly helped by climate shifts, but three preserved specimens tested negative for it, perhaps because they were collected before the fungus reached Monteverde.",
+    "people": "Savage discovered the toad in 1964 and described it in 1966. It has also been called the Monte Verde toad, Alajuela toad and orange toad. Because its known home was so small, a reserve of 4 square kilometres was set up around it, later growing to cover 105 square kilometres. Between its discovery and its disappearance, the golden toad was a favourite image on posters promoting the wildlife of Costa Rica.\n\nCrump later wrote about it in her book In Search of the Golden Frog, calling the mating gathering one of the most incredible sights she had ever seen and describing the males as statues, dazzling jewels on the forest floor.",
+    "relatives": "The golden toad belonged to the Bufonidae, the true toads, a family of about 500 species, and is now placed in the genus Incilius. Its fate has been shared by many tropical American amphibians. In the harlequin toads of the genus Atelopus, an estimated two thirds of roughly 110 species have become extinct or endangered, and chytrid fungus is implicated.\n\nThere is occasional good news. Holdridge's toad, another species, was declared extinct in 2008 but has since been rediscovered.",
+    "didYouKnow": "In 1999 the UN's Intergovernmental Panel on Climate Change named the golden toad as one of just two species, alongside a rodent from Oceania, whose extinction the climate crisis was implicated in driving.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "39–56 mm"
+      },
+      {
+        "label": "Range",
+        "value": "8 km² at most"
+      },
+      {
+        "label": "Last seen",
+        "value": "15 May 1989"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "2004 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What colour were male golden toads?",
+        "choices": [
+          "Orange",
+          "Charcoal with yellow lines",
+          "Green",
+          "Bright blue with black spots along the back"
+        ],
+        "explanation": "Males were brilliant orange, while females were mostly dark charcoal outlined in yellow."
+      },
+      {
+        "prompt": "Where did golden toads spend most of their lives?",
+        "choices": [
+          "In moist burrows",
+          "High in the forest canopy",
+          "In fast mountain streams",
+          "Inside bromeliad plants growing on the trunks of trees"
+        ],
+        "explanation": "They hid underground for most of the year, especially in the dry season, and surfaced only to breed."
+      },
+      {
+        "prompt": "Who saw the last known golden toad in 1989?",
+        "choices": [
+          "Martha Crump",
+          "Jay Savage",
+          "A park ranger",
+          "A visiting team of British schoolchildren on a field trip"
+        ],
+        "explanation": "Crump saw a lone male on 15 May 1989, the same toad she had seen the year before."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Save The Frogs",
+        "url": "https://www.savethefrogs.com",
+        "blurb": "Works to protect frogs and other amphibians through education, research and habitat projects."
+      },
+      {
+        "name": "Rainforest Trust",
+        "url": "https://www.rainforesttrust.org",
+        "blurb": "Buys and protects threatened tropical forests, including cloud forests in Central America."
+      }
+    ]
+  },
+  {
+    "id": "rabbs-fringe-limbed-treefrog",
+    "name": "Rabbs' Fringe-limbed Treefrog",
+    "scientificName": "Ecnomiohyla rabborum",
+    "wikipediaTitle": "Ecnomiohyla rabborum",
+    "group": "amphibian",
+    "regions": [
+      "centralAmerica"
+    ],
+    "range": "Cloud forest above El Valle de Antón, central Panama (extinct)",
+    "status": "CR",
+    "coordinate": {
+      "latitude": 8.62,
+      "longitude": -80.12
+    },
+    "mapSpan": 5,
+    "tagline": "A gliding frog whose tadpoles fed on their father's skin",
+    "lede": "Leaping from the treetops with its huge webbed hands and feet spread wide, this big frog could sail through the cloud forest of Panama. Its fathers raised their young in a way never seen in any other frog, yet the species slipped away almost as soon as scientists had found it.",
+    "home": "Rabbs' fringe-limbed treefrog was known only from cloud forest on the Pacific-facing slopes of the mountains above the town of El Valle de Antón, between the provinces of Coclé and Panamá in central Panama. Its entire range covered less than 100 square kilometres, at altitudes of 900 to 1,150 metres.\n\nIt lived high in the forest canopy, where water-filled holes in tree trunks served as its nurseries.",
+    "anatomy": "This was a large treefrog: males measured 62 to 97 mm from snout to vent and females 61 to 100 mm. The head was wider than the body and flat on top. The arms were short and stout and the legs slender, but the hands and feet were enormous, with fully webbed fingers and toes ending in large, flattened discs. A scalloped fringe of skin ran from each elbow to the fourth finger and from each heel along the foot, giving the species its name.\n\nThe granular skin was mottled brown, with pale yellow on the backs of the thighs and a white belly speckled with brown. Green flecks dotted the back, eyelids and limbs, and the frog could change their appearance at will, an ability called metachrosis. The eyes were reddish brown. In the breeding season, males developed hugely swollen upper arms carrying a bony ridge and black, horny spines, probably used to grip females while mating.",
+    "life": "The frogs were active at night and ate insects. When threatened, one could leap from its perch, spread its giant webbed hands and feet, and glide away, steering as it dropped; glides of 9 metres were observed. The fringes of skin along its limbs probably evolved to help it move between trees.\n\nMales were fiercely territorial, each defending a tree hole. Their call began with a warm-up of three to five owl-like notes followed by a single rasping grrrrrck, sometimes likened to a bark. Calling bouts happened only at night and lasted a minute or two, both attracting females and warning off rivals. Mating went on all year, but calling grew more intense around the full moon and during the peak season from mid-March to May.",
+    "family": "Females laid their eggs in the tree holes, stuck to the wood or bark just above the waterline, and then left. The male stayed to guard them. Because males could mate more than once, a single hole might hold a clutch of 60 to 200 eggs.\n\nThe tadpoles were large and pale brown, with flattened bodies, short blunt snouts and robust, finely serrated beaks. They measured roughly 25 to 27 mm from snout to vent by the time their legs appeared, and could be so crowded that a tree hole sometimes seemed to contain more tadpole than water.",
+    "remarkable": "The fathers fed their young with their own bodies. During the day, a male would back into the tadpole-filled water of his tree hole and stay there, half submerged, until night. The tadpoles swam around him, rasping off tiny pieces of skin from his back and eating them. It was the first time any frog had been seen doing this, though some female caecilians, legless amphibians, feed their young in a similar way.",
+    "outlook": "The IUCN (International Union for Conservation of Nature) lists the species as Critically Endangered and possibly extinct, from its last assessment in 2009, but it is widely considered extinct. The last wild record was a single male heard calling, but not seen, in 2007. The main cause was an epidemic of chytridiomycosis, a disease caused by the chytrid fungus, which has wiped out amphibians in the Americas, Australia and New Zealand. Its origin is unknown, though it may have spread around the world with imported African clawed frogs.\n\nIn 2006, frogs were sent to the El Valle Amphibian Conservation Centre, Zoo Atlanta and the Atlanta Botanical Garden. They thrived there, but never mated. The last female died in 2009. On 17 February 2012, one of the two surviving males was euthanised at Zoo Atlanta as its health failed; because amphibians decompose quickly, this was the only way to be sure of saving its genetic material. The last known individual, a male named Toughie, died at the Atlanta Botanical Garden on 26 September 2016.",
+    "people": "The species was discovered in 2005, when Edgardo Griffith and Heidi Ross collected tadpoles near El Valle de Antón on 15 July. The team first took it for a known species, Ecnomiohyla fimbrimembra, until Brian Kubicki recognised it as new. The specimens used to define the species were raised from those tadpoles in captivity, and it was formally described in 2008 by a team led by Joseph R. Mendelson III, who later remarked that biologists were becoming forensic taxonomists, naming species just before or after they disappear.\n\nIts name honours George B. Rabb and Mary S. Rabb, a husband-and-wife pair of conservationists and herpetologists.",
+    "relatives": "The frog belonged to Ecnomiohyla, a genus of fringe-limbed treefrogs in the subfamily Hylinae of the treefrog family Hylidae. All members of the genus share its ability to glide. The genus name combines the Greek ecnomios, meaning marvellous or unusual, with Hylas, the companion of Hercules in Greek myth.",
+    "didYouKnow": "Its tadpoles' eyes sat on top of the head, pointing sideways, so they could not be seen when a tadpole was viewed from below.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "61–100 mm"
+      },
+      {
+        "label": "Glide",
+        "value": "9 m observed"
+      },
+      {
+        "label": "Clutch",
+        "value": "60–200 eggs"
+      },
+      {
+        "label": "Last known",
+        "value": "Toughie, died 2016"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What did the tadpoles of this frog eat?",
+        "choices": [
+          "Their father's skin",
+          "Unfertilised eggs",
+          "Mosquito larvae",
+          "Algae scraped from the inside walls of the tree hole"
+        ],
+        "explanation": "Males sat half submerged in the tree hole while the tadpoles rasped skin from their backs."
+      },
+      {
+        "prompt": "How did the frog escape danger?",
+        "choices": [
+          "By gliding",
+          "By playing dead",
+          "By spraying toxins",
+          "By burrowing deep into the leaf litter on the forest floor"
+        ],
+        "explanation": "It leapt from its perch and spread its huge webbed hands and feet to glide, steering as it went."
+      },
+      {
+        "prompt": "Where did the last known individual live?",
+        "choices": [
+          "In Atlanta",
+          "In Panama City",
+          "In London",
+          "In a protected cloud forest reserve near El Valle de Antón"
+        ],
+        "explanation": "Toughie, the last known survivor, lived at the Atlanta Botanical Garden until 2016."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Amphibian Ark",
+        "url": "https://www.amphibianark.org",
+        "blurb": "Helps zoos and aquariums run conservation breeding for amphibians at risk of extinction."
+      },
+      {
+        "name": "Save The Frogs",
+        "url": "https://www.savethefrogs.com",
+        "blurb": "Works to protect frogs and other amphibians through education, research and habitat projects."
+      }
+    ]
+  },
+  {
+    "id": "chinese-paddlefish",
+    "name": "Chinese Paddlefish",
+    "scientificName": "Psephurus gladius",
+    "wikipediaTitle": "Chinese paddlefish",
+    "group": "fish",
+    "regions": [
+      "asia"
+    ],
+    "range": "Yangtze and Yellow River basins and nearby Chinese seas (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 30.5,
+      "longitude": 112.0
+    },
+    "mapSpan": 20,
+    "tagline": "A sword-snouted river giant lost from the Yangtze",
+    "lede": "The Chinese paddlefish was one of the largest fish ever to live mainly in fresh water, a sword-snouted giant that travelled the length of the Yangtze in its lifetime. It is also one of the most recent large animals to vanish, a casualty of dams and fishing nets.",
+    "home": "This paddlefish was native to the Yangtze River basin and its estuary on the East China Sea. It was also recorded in the Yellow River basin, which connects to the Yangtze through the Grand Canal, and in the Yellow Sea, and spring tides occasionally carried individuals into the lower Qiantang and Yong rivers of Zhejiang province.\n\nIn the Yangtze it lived mostly in the lower and middle reaches, which held more prey than the food-poor upper river, and sometimes entered large lakes.",
+    "anatomy": "The Chinese paddlefish was grey on the back and head and white underneath, with its dorsal and anal fins set far back on the body. Its narrow, pointed rostrum made up between a quarter and a third of its total length. The eyes were small and round, and the tail had a spine running into its upper lobe, like a shark's. Its skeleton was mostly cartilage, and the body had no scales except a few small ones near and on the tail fin. Its small, sharp, inward-curving teeth became fused into the jawbone in adults.\n\nClaims of 7-metre fish may stem from a translation error. The last known specimen, a mature female, measured 3.63 metres and weighed about 200 kg, and growth curves suggest the biggest females could reach about 4.4 metres.",
+    "life": "Unlike its plankton-straining American relative, the Chinese paddlefish was a hunter. It ate mainly small to medium-sized fish, including anchovies, carp relatives, gobies, bagrid catfish and flounders, along with shrimp and crabs. Its jaws could thrust downwards and forwards to seize prey, an ability shared with sturgeons and fossil paddlefish.\n\nThe head and snout were packed with ampullae, tiny sense organs that detect the weak electric fields given off by prey, so the long rostrum was largely a sensor. The fish were solitary and known as strong swimmers.",
+    "family": "In autumn and winter, adults of breeding age gathered in the lower Jinsha River, as the upper Yangtze is called, around the city of Yibin in southern Sichuan. They spawned there from mid-March to early April. One spawning site was about 500 metres long and up to 10 metres deep, with fast-flowing water. Males matured at about 5 years and females at 6, and females probably spawned only every other year or less often.\n\nA female's ovaries held over 100,000 sticky eggs, each about 2.7 mm across, which sank and stuck to pebbles on the riverbed. Young fish grew quickly, reaching 1 metre and about 3.3 kg by their first birthday, and matured at about 25 kg. Lifespan has been estimated at 29 to 38 years, though without human pressure it was probably longer.",
+    "remarkable": "Newly hatched paddlefish made an epic journey. From the spawning grounds in the upper Yangtze, the young travelled 2,750 kilometres downriver, reaching the estuary near Shanghai at just 4 to 5 months old. They lived for a time in salty coastal waters, then returned to the river at 1.5 to 2 years old and spent another 1 to 4 years working their way back upstream towards the stretch between Chongqing and Yibin.",
+    "outlook": "The Chinese paddlefish is listed as Extinct by the IUCN (International Union for Conservation of Nature). It had been rated Critically Endangered since the 1990s. It disappeared from the Yellow River basin by the 1960s, while the Yangtze catch still reached 25 tonnes a year in the 1970s. Around 3,000 adults of spawning age remained in 1980. Then, in 1981, the Gezhouba Dam began operating. It split the population in two: young fish below the dam could not reach the spawning grounds, and adults above it could breed but not replace themselves. Overfishing of every life stage, from fry to adults, made things worse.\n\nFishing was banned in 1983, and young were seen as late as 1995, but attempts at captive breeding failed. The last one seen alive was caught by accident at Yibin on 24 January 2003 by the fisherman Liu Longhua; she was radio-tagged and released, but the tag stopped working after 12 hours. A 2019 study, after surveys in 2017 and 2018 found none, concluded the species had been functionally extinct since 1993 and died out between 2005 and 2010. The IUCN Red List formally changed its status to Extinct in July 2022.",
+    "people": "In Chinese the fish is called baixun, meaning white sturgeon, and some names compare its snout to an elephant's trunk; in English it was also called the Chinese swordfish. It appears to be pictured on a gold belt from the Jinsha site in Sichuan dating to around 1000 BC, and may be among the animals sacrificed in rituals mentioned in the Classic of Poetry.\n\nThe Huainanzi, from the 2nd century BC, claims it was drawn to the sound of musical instruments, and a 9th-century Tang dynasty book suggests that killing one could bring rain. Like sturgeons, it was fished for caviar, though it made up less than 1% of the Yangtze catch by weight in the late 20th century.",
+    "relatives": "The Chinese paddlefish was the only species in its genus, Psephurus, and one of just two paddlefish of recent times, the other being the American paddlefish. Eduard von Martens first named it in 1862 as a species of Polyodon, and Albert Günther gave it its own genus in 1873.\n\nPaddlefish and sturgeons together form the order Acipenseriformes, which dates back over 190 million years to the Early Jurassic. The oldest known paddlefish, Protopsephurus, lived in China about 120 million years ago, and molecular estimates put the split between the Chinese and American species at 68 to 100 million years ago.",
+    "didYouKnow": "The Eastern Jin writer Guo Pu appears to mention the fish in his Ode to the River.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "3.63 m (last specimen)"
+      },
+      {
+        "label": "Weight",
+        "value": "About 200 kg"
+      },
+      {
+        "label": "Diet",
+        "value": "Fish, shrimp and crabs"
+      },
+      {
+        "label": "Last seen",
+        "value": "24 January 2003"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What did the Chinese paddlefish mainly eat?",
+        "choices": [
+          "Fish",
+          "Plankton",
+          "Water plants",
+          "Freshwater mussels prised from the riverbed"
+        ],
+        "explanation": "Unlike the plankton-feeding American paddlefish, it hunted small to medium-sized fish."
+      },
+      {
+        "prompt": "What was the main cause of its extinction?",
+        "choices": [
+          "A dam",
+          "Water pollution",
+          "Invasive carp",
+          "A disease spread by farmed sturgeon released into the river"
+        ],
+        "explanation": "The Gezhouba Dam, operating from 1981, cut young fish off from their upstream spawning grounds."
+      },
+      {
+        "prompt": "Where did young Chinese paddlefish go after hatching?",
+        "choices": [
+          "Down to the sea",
+          "Into mountain lakes",
+          "Up into tributaries",
+          "Nowhere, staying all their lives on the gravel where they hatched"
+        ],
+        "explanation": "They travelled 2,750 kilometres down the Yangtze to coastal waters near Shanghai."
+      }
+    ],
+    "charities": [
+      {
+        "name": "WWF",
+        "url": "https://www.worldwildlife.org",
+        "blurb": "Works to protect rivers and freshwater wildlife around the world, including the Yangtze."
+      },
+      {
+        "name": "IUCN",
+        "url": "https://www.iucn.org",
+        "blurb": "Runs the Red List and specialist groups that assess and protect threatened species such as sturgeons and paddlefish."
+      }
+    ]
+  }
+]
