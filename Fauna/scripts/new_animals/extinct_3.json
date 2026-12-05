@@ -131,9 +131,9 @@
     ],
     "quiz": [
       {
-        "prompt": "What was the eelgrass limpet's only home and food?",
+        "prompt": "What kind of plant was this limpet's only home and food?",
         "choices": [
-          "Eelgrass",
+          "A seagrass",
           "Kelp",
           "Shoreline rocks",
           "Floating mats of seaweed far out in the Sargasso Sea"
