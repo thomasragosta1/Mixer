@@ -53,7 +53,8 @@ struct SizeComparison: Equatable, Identifiable {
 
     static let weightReferences: [Reference] = [
         Reference(name: "a phone", plural: "phones", symbol: "iphone", size: 0.2),
-        Reference(name: "a bag of sugar", plural: "bags of sugar", symbol: "bag.fill", size: 1),
+        // A litre of water is exactly a kilogram, and everyone knows how one feels in the hand.
+        Reference(name: "a 1-litre bottle of water", plural: "1-litre bottles of water", symbol: "waterbottle.fill", size: 1, aspect: 0.5),
         Reference(name: "a house cat", plural: "house cats", symbol: "cat.fill", size: 4.5),
         Reference(name: "a big dog", plural: "big dogs", symbol: "dog.fill", size: 30),
         Reference(name: "an adult person", plural: "adult people", symbol: "figure.stand", size: 70, upright: true),
@@ -89,7 +90,13 @@ struct SizeComparison: Equatable, Identifiable {
             return [Reference(name: c.name, plural: c.plural, symbol: c.symbol, size: c.diameter, measuresAcross: true)]
                 + lengthReferences
         }
-        return [Reference(name: c.name, plural: c.plural, symbol: c.symbol, size: c.mass)] + weightReferences
+        // American spelling where the phone is set up in the US.
+        let weights = region == "US" ? weightReferences.map { r in
+            Reference(name: r.name.replacingOccurrences(of: "litre", with: "liter"),
+                      plural: r.plural.replacingOccurrences(of: "litre", with: "liter"),
+                      symbol: r.symbol, size: r.size, upright: r.upright, aspect: r.aspect, measuresAcross: r.measuresAcross)
+        } : weightReferences
+        return [Reference(name: c.name, plural: c.plural, symbol: c.symbol, size: c.mass)] + weights
     }
 
     private static let lengthLabels: Set<String> = ["length", "body length", "wingspan", "height", "shoulder height",
