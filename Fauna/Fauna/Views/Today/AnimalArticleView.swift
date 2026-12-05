@@ -855,7 +855,6 @@ private struct UnlockCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let animal: Animal
     let start: () -> Void
-    @State private var glow = false
 
     var body: some View {
         let inFocus = store.canUnlockInFocus
@@ -865,19 +864,8 @@ private struct UnlockCard: View {
                 .font(.caption.weight(.bold))
                 .tracking(1.6)
                 .foregroundStyle(Color.faunaGold)
-            ZStack {
-                Circle()
-                    .fill(Color.faunaGold.opacity(0.18))
-                    .frame(width: 96, height: 96)
-                    .scaleEffect(glow ? 1.12 : 0.94)
-                Circle()
-                    .fill(Color.faunaGold)
-                    .frame(width: 72, height: 72)
-                    .shadow(color: Color.faunaGold.opacity(0.6), radius: 16)
-                Image(systemName: anywhere ? "questionmark" : "checkmark.seal.fill")
-                    .font(.system(size: 32, weight: .black))
-                    .foregroundStyle(Color.faunaForest)
-            }
+            // The same gold seal a passed quiz earns in the journal, with a question mark for now.
+            PassedSeal(symbol: anywhere ? "questionmark" : "checkmark", size: 84)
             VStack(spacing: 8) {
                 Text(anywhere ? "Ready for your quiz?" : "You've met them all")
                     .font(FaunaFont.display(30))
@@ -921,10 +909,6 @@ private struct UnlockCard: View {
                 .strokeBorder(Color.faunaGold.opacity(0.35), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { glow = true }
-        }
     }
 
     private func message(inFocus: Bool, anywhere: Bool) -> String {

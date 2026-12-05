@@ -221,26 +221,32 @@ struct PassedSeal: View {
         colors: [Color(red: 1.0, green: 0.90, blue: 0.55), Color.faunaGold, Color(red: 0.80, green: 0.55, blue: 0.12)],
         startPoint: .topLeading, endPoint: .bottomTrailing)
 
+    /// The mark in the middle: a check on the journal, a question mark before a quiz.
+    var symbol = "checkmark"
+    /// The seal's size in points; everything inside scales with it.
+    var size: CGFloat = 34
+
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let k = size / 34
         ZStack {
             Image(systemName: "seal.fill")
-                .font(.system(size: 34))
+                .font(.system(size: size))
                 .foregroundStyle(Self.gold)
-                .shadow(color: Color.faunaGold.opacity(0.8), radius: 6)
+                .shadow(color: Color.faunaGold.opacity(0.8), radius: 6 * k)
             Image(systemName: "seal")
-                .font(.system(size: 34, weight: .light))
+                .font(.system(size: size, weight: .light))
                 .foregroundStyle(.white.opacity(0.7))
-            Image(systemName: "checkmark")
-                .font(.system(size: 13, weight: .black))
+            Image(systemName: symbol)
+                .font(.system(size: 13 * k, weight: .black))
                 .foregroundStyle(.white)
-                .shadow(color: Color(red: 0.55, green: 0.35, blue: 0.0).opacity(0.6), radius: 1, y: 1)
+                .shadow(color: Color(red: 0.55, green: 0.35, blue: 0.0).opacity(0.6), radius: 1 * k, y: 1 * k)
             Image(systemName: "sparkle")
-                .font(.system(size: 10, weight: .bold))
+                .font(.system(size: 10 * k, weight: .bold))
                 .foregroundStyle(.white)
-                .offset(x: 15, y: -15)
+                .offset(x: 15 * k, y: -15 * k)
                 .opacity(shown ? 1 : 0)
         }
         .scaleEffect(shown || reduceMotion ? 1 : 0.4)
