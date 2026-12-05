@@ -113,6 +113,13 @@ final class SizeComparisonTests: XCTestCase {
             }
         }
     }
+    func testHalfAKiloComparesWithABottleOfWater() {
+        let us = SizeComparison.make(for: fact("Weight", "400–540 g"), region: "US")!
+        XCTAssertEqual(us.reference.name, "a 1-liter bottle of water")
+        let gb = SizeComparison.make(for: fact("Weight", "400–540 g"), region: "GB")!
+        XCTAssertEqual(gb.reference.name, "a 1-litre bottle of water")
+        XCTAssertEqual(gb.reference.size, 1)
+    }
 }
 
 final class SilhouetteTests: XCTestCase {
@@ -126,13 +133,5 @@ final class SilhouetteTests: XCTestCase {
             XCTAssertNotNil(Silhouettes.creditLine(for: a.id), a.id)
             XCTAssertFalse(credit?.licenseURL.lowercased().contains("/nc") ?? true, "\(a.id): non-commercial licence")
         }
-    }
-
-    func testHalfAKiloComparesWithABottleOfWater() {
-        let us = SizeComparison.make(for: fact("Weight", "400–540 g"), region: "US")!
-        XCTAssertEqual(us.reference.name, "a 1-liter bottle of water")
-        let gb = SizeComparison.make(for: fact("Weight", "400–540 g"), region: "GB")!
-        XCTAssertEqual(gb.reference.name, "a 1-litre bottle of water")
-        XCTAssertEqual(gb.reference.size, 1)
     }
 }
