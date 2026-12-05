@@ -901,14 +901,14 @@ private struct UnlockCard: View {
         .frame(maxWidth: .infinity)
         .background {
             RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .fill(LinearGradient(colors: [Color.faunaForest, Color.faunaMoss.opacity(0.85)],
-                                     startPoint: .top, endPoint: .bottom))
+                // Flat and dark, so the green quiz button is the one bright thing on it.
+                .fill(Color.faunaForest)
         }
         .overlay(
             RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .strokeBorder(Color.faunaGold.opacity(0.55), lineWidth: 2)
+                .strokeBorder(Color.faunaGold.opacity(0.35), lineWidth: 1)
         )
-        .shadow(color: Color.faunaGold.opacity(0.25), radius: 20, y: 8)
+        .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { glow = true }
