@@ -1,0 +1,362 @@
+[
+  {
+    "id": "thylacine",
+    "name": "Thylacine",
+    "scientificName": "Thylacinus cynocephalus",
+    "wikipediaTitle": "Thylacine",
+    "group": "mammal",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Tasmania, and long before that mainland Australia and New Guinea (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": -42.0,
+      "longitude": 146.5
+    },
+    "mapSpan": 8,
+    "tagline": "Tasmania's striped, pouched wolf",
+    "lede": "Striped like a tiger, shaped like a dog and carrying a pouch like a kangaroo, the thylacine was one of the strangest-looking predators of modern times. Its story ended in a Hobart zoo within living memory, and no lost mammal has been searched for more keenly since.",
+    "home": "Thylacines once lived right across mainland Australia and New Guinea, as Aboriginal rock paintings show. A dried-out carcass found in a cave on the Nullarbor Plain in 1990 proved to be around 3,300 years old, and the northernmost record comes from a rock shelter in the highlands of Papua New Guinea. On the mainland it most likely favoured dry eucalyptus forest, wetlands and grassland.\n\nIt vanished from the mainland and New Guinea roughly 3,200 years ago, at about the time the dingo arrived and human activity intensified. The dingo never reached Tasmania, and there the thylacine held on, probably numbering a few thousand before European settlement.",
+    "anatomy": "An adult stood about 60 centimetres at the shoulder, with a body 1 to 1.3 metres long plus a stiff tail of 50 to 65 centimetres that ran smoothly out from the body, rather like a kangaroo's. A 2020 study of 93 specimens put the average weight at 16.7 kg, males heavier than females. Its short, soft coat was yellow-brown with 15 to 20 dark stripes across the back, rump and base of the tail, bolder in the young and fading with age.\n\nThe jaws could gape to 80 degrees and held 46 teeth. Both sexes had a pouch: the female's opened to the rear and held four teats, while the male used his to shelter his reproductive organs. Its gait was stiff and awkward, so it could not run fast, but it could hop on its hind legs like a kangaroo and stand upright for brief moments.",
+    "life": "The thylacine hunted at night and around dusk and dawn, spending the day in a nest of twigs, bark or fern fronds inside a small cave or hollow trunk. It tended to shelter in the hills and forest and hunt over open heath.\n\nIt was probably a solitary ambush hunter of small to medium prey. Red-necked wallabies were its most recorded mammal prey, alongside pademelons, echidnas and later rabbits, and waterbirds such as black ducks and teals were taken too. Computer modelling suggests its jaws were surprisingly feeble, too weak to kill sheep. Agitated animals growled, hissed and gave a threat-yawn, and while hunting they made rapid, cough-like barks described as 'yip-yap' or 'hop-hop-hop'.",
+    "family": "Breeding peaked in winter and spring, though young were found in pouches at every time of year. A female raised up to four joeys, usually two or three, carrying them in her pouch for up to three months. They began hairless and blind, and left the pouch furred and with open eyes.\n\nAfterwards the young waited in the lair while their mother hunted, and she protected them until they were at least half grown. Thylacines bred successfully in captivity only once, at Melbourne Zoo in 1899. They are thought to have lived 5 to 7 years in the wild and up to 9 in captivity.",
+    "remarkable": "The thylacine is a classic case of convergent evolution. Filling the role that wolves and foxes played on northern continents, it evolved the same sharp teeth, powerful-looking jaws, raised heels and overall body shape, and its skull most closely resembles a red fox's. Yet it was a marsupial, entirely unrelated to dogs. Genome studies have since found stretches of DNA that evolved unusually fast in both thylacine and grey wolf, linked to their matching skull shapes.",
+    "outlook": "European settlers blamed the thylacine for killing sheep, though many losses were probably caused by feral dogs. Bounties began with the Van Diemen's Land Company in 1830, and between 1888 and 1909 the Tasmanian government paid £1 for each dead adult and ten shillings for each pup, more than 2,200 bounties in all. Competing wild dogs, habitat destruction, low genetic diversity, falling prey numbers and a distemper-like disease added to the pressure, and by 1909 perhaps only 700 to 800 remained.\n\nThe last known wild thylacine was shot in 1930 by Wilf Batty, a farmer from Mawbanna. The government granted the species protection on 10 July 1936, just 59 days before the last known animal died in captivity on 7 September. It was declared extinct by the IUCN (International Union for Conservation of Nature) in 1982 and by the Tasmanian government in 1986. Modelling of reliable records points to extinction in the 1930s or 1940s, and countless reported sightings remain unconfirmed.",
+    "people": "Its stripes earned the name Tasmanian tiger and its shape Tasmanian wolf. Aboriginal Tasmanian names include coorinna and lagunta, and in palawa kani it is kaparunina. One Nuenonne story tells of a thylacine pup that saved the spirit boy Palana from a giant kangaroo, and Palana marked its back with ochre for its bravery, giving it its stripes.\n\nToday it appears on Tasmania's coat of arms and, since 1998, on its number plates, and Australia marks National Threatened Species Day on the anniversary of the last one's death. Ted Turner offered a $100,000 reward for proof of a survivor in 1983. In 2022 the University of Melbourne and Colossal Biosciences announced a plan to re-create it from its living relative, the fat-tailed dunnart.",
+    "relatives": "In 1808 George Harris first described it as Didelphis cynocephala, the 'dog-headed opossum', placing it with the American opossums. Temminck gave it its own genus, Thylacinus, in 1824; the name comes from the Greek for 'pouch'.\n\nIt was the only member of the family Thylacinidae to survive into modern times. That family held at least 12 species in eight genera, beginning with the small Badjcinus of Queensland around 25 million years ago. Thylacinids split from other dasyuromorphs about 42 to 36 million years ago, so the thylacine's closest living relatives are the Tasmanian devil, quolls, numbats and dunnarts.",
+    "didYouKnow": "As of 2022, 756 thylacine specimens were held in 115 museum and university collections across 23 countries.",
+    "facts": [
+      {
+        "label": "Body length",
+        "value": "1–1.3 m + tail"
+      },
+      {
+        "label": "Weight",
+        "value": "About 16.7 kg on average"
+      },
+      {
+        "label": "Stripes",
+        "value": "15 to 20"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "1982 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "How many joeys could a female thylacine carry at most?",
+        "choices": [
+          "4",
+          "1",
+          "8",
+          "2, one in each side of a double pouch"
+        ],
+        "explanation": "A female raised up to four joeys, usually two or three, in a rear-opening pouch."
+      },
+      {
+        "prompt": "What does modelling suggest about the thylacine's jaws?",
+        "choices": [
+          "They were surprisingly weak",
+          "They held no teeth",
+          "They were strong enough to crush the bones of sheep",
+          "They could not open wide"
+        ],
+        "explanation": "Despite a gape of 80 degrees, its jaws were too weak to kill sheep."
+      },
+      {
+        "prompt": "Which of these is a close living relative of the thylacine?",
+        "choices": [
+          "Tasmanian devil",
+          "Grey wolf",
+          "Red fox",
+          "Dingo"
+        ],
+        "explanation": "It belonged to the Dasyuromorphia, alongside Tasmanian devils, quolls, numbats and dunnarts."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Australian Wildlife Conservancy",
+        "url": "https://www.australianwildlife.org",
+        "blurb": "Protects threatened Australian mammals in feral-predator-free sanctuaries."
+      },
+      {
+        "name": "WWF-Australia",
+        "url": "https://www.wwf.org.au",
+        "blurb": "Works to protect Australia's native wildlife and the habitats it depends on."
+      }
+    ]
+  },
+  {
+    "id": "bramble-cay-melomys",
+    "name": "Bramble Cay Melomys",
+    "scientificName": "Melomys rubicola",
+    "wikipediaTitle": "Bramble Cay melomys",
+    "group": "mammal",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Bramble Cay, Torres Strait, at the northern tip of the Great Barrier Reef (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": -9.14,
+      "longitude": 143.87
+    },
+    "mapSpan": 5,
+    "tagline": "The little rat that lost its island to the sea",
+    "lede": "On a speck of sand and low herbs at the top of the Great Barrier Reef lived a rodent found nowhere else on Earth. It is thought to be the first mammal wiped out by human-caused climate change.",
+    "home": "Bramble Cay is a low coral cay in the north-eastern Torres Strait, about 50 kilometres from the mouth of the Fly River in Papua New Guinea. It measures roughly 340 by 150 metres and covers 4 to 5 hectares, but the melomys lived only in the vegetated part, about 2 hectares, and the island rises no more than 3 metres above the sea.\n\nIts plants are grasses and herbs, mostly under 0.4 metres tall. Eleven plant species have been recorded there, but only three to five at any one time, such as common purslane and spiny burr grass. The cay is also crowded with seabirds and visited each year by nesting green turtles. The melomys kept to the thickest vegetation and avoided the areas packed with seabirds.",
+    "anatomy": "For a rodent it was fairly large, with a body 14.8 to 16.5 centimetres long and a tail of 14.5 to 18.5 centimetres. It weighed between 78 and 164 grams. Compared with other rats it had a long tail, short ears and big feet.\n\nThe tail was covered in rough scales, which is why it was also called the Bramble Cay mosaic-tailed rat, and its tip could grip. The fur was reddish brown above and greyish brown below, with black guard hairs along the back, and like other melomys it had a gently arched, Roman nose.",
+    "life": "Little was recorded about its habits. On Bramble Cay it was seen eating common purslane and the eggs of green turtles. Its relatives are mostly plant eaters, feeding on leaves, seeds, fruit and flowers, and also take insects and possibly bird eggs.\n\nNumbers always swung widely. Visitors in 1845 described 'hundreds', and a 1978 survey said the same. In 1998 researchers caught 42 animals and estimated a population of about 90, but surveys in 2002 and 2004 caught only 10 and 12.",
+    "family": "Almost nothing is known about how it raised its young. Studies found that it had a long breeding season and that females outnumbered males.\n\nBy 2008 the whole species was thought to number fewer than 100 animals, with fewer than 50 of them mature.",
+    "remarkable": "Nobody knows how the melomys got to its island. It may have rafted from New Guinea on driftwood, or it may have arrived when Australia and New Guinea were joined by a land bridge and the area was still above water, then persisted into recent times. In 2002 it was described as Australia's most isolated mammal, and it was the only mammal endemic to the Great Barrier Reef.",
+    "outlook": "The last known sighting was in 2009. Surveys in 2011 and 2014 found nothing, and when scientists returned in 2015 to catch survivors for a captive breeding programme, after five months spent getting permits, there were none. In June 2016 researchers from Queensland's environment department and the University of Queensland reported it extinct. The IUCN (International Union for Conservation of Nature) listed it as Extinct that year, from a May 2015 assessment, and the Australian government recognised the loss on 18 February 2019.\n\nThe cay was flooded by the sea several times in its final decade, stripping vegetation and possibly drowning animals. Sea level rose by about 0.6 centimetres a year between 1993 and 2010, and storm surges became more frequent; by 2014 the cay was the smallest ever recorded. A 2008 recovery plan had judged climate change unlikely to have any major impact, and ornithologist John Woinarski called the loss foreseeable and preventable. A small chance remains that it survives in the Fly River delta.",
+    "people": "Europeans first found the animal in April 1845, when Charles Bampfield Yule, commander of HMS Bramble, landed on the cay. The rodents were then so plentiful that his crew shot them with bows and arrows for fun. A month later the naturalists John MacGillivray and Joseph Jukes collected the type specimen, now in London's Natural History Museum, and Oldfield Thomas formally named the species in 1924.\n\nIn the Meriam Mir language it is Maizab Kaur Mukeis, and in 2021 artists from Erub Island sculpted it from abandoned fishing nets, a work that became a finalist in the National Aboriginal and Torres Strait Islander Art Awards. The cartoonist First Dog on the Moon also published a tribute to it.",
+    "relatives": "The Bramble Cay melomys belonged to Melomys, a genus of about 20 rodents in the family Muridae that live in wet habitats of Far North Queensland, New Guinea, the Torres Strait Islands and the Indonesian archipelago.\n\nDNA from museum specimens shows that its closest relative is the Cape York melomys, which it closely resembled. The genetic gap between the two is so small that it is barely more than the variation found within a single species.",
+    "didYouKnow": "A specimen from Sassie Island in the Torres Strait was once thought to resemble the Bramble Cay melomys, but that link has been discounted because the island lies too far from Bramble Cay.",
+    "facts": [
+      {
+        "label": "Body length",
+        "value": "14.8–16.5 cm + tail"
+      },
+      {
+        "label": "Weight",
+        "value": "78–164 g"
+      },
+      {
+        "label": "Last seen",
+        "value": "2009"
+      },
+      {
+        "label": "Habitat",
+        "value": "About 2 ha of island"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What was the main cause of the Bramble Cay melomys's extinction?",
+        "choices": [
+          "Rising seas",
+          "Feral cats",
+          "A disease carried to the island by visiting seabirds",
+          "Drought"
+        ],
+        "explanation": "Repeated flooding of its tiny, low island destroyed its habitat."
+      },
+      {
+        "prompt": "Besides plants, what was it seen eating on Bramble Cay?",
+        "choices": [
+          "Turtle eggs",
+          "Crabs",
+          "Fish",
+          "Seabird chicks taken from their nests at night"
+        ],
+        "explanation": "It was observed feeding on common purslane and on green turtle eggs."
+      },
+      {
+        "prompt": "Which animal is its closest living relative?",
+        "choices": [
+          "Cape York melomys",
+          "Black rat",
+          "Brown rat",
+          "Spinifex hopping mouse"
+        ],
+        "explanation": "DNA shows the two were extremely closely related."
+      }
+    ],
+    "charities": [
+      {
+        "name": "WWF-Australia",
+        "url": "https://www.wwf.org.au",
+        "blurb": "Works on climate change and the protection of Australia's wildlife and reefs."
+      },
+      {
+        "name": "Australian Marine Conservation Society",
+        "url": "https://www.marineconservation.org.au",
+        "blurb": "Campaigns to protect the Great Barrier Reef and Australia's oceans."
+      }
+    ]
+  },
+  {
+    "id": "po-ouli",
+    "name": "Poʻouli",
+    "scientificName": "Melamprosops phaeosoma",
+    "wikipediaTitle": "Poʻouli",
+    "group": "bird",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Wet north-eastern slopes of Haleakalā, Maui, Hawaiʻi (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 20.75,
+      "longitude": -156.12
+    },
+    "mapSpan": 5,
+    "tagline": "Maui's masked honeycreeper, found in 1973 and lost",
+    "lede": "A small brown bird with a bold black mask, the poʻouli slipped away almost as soon as the world learned it existed. With it went one of the last living links to the deep past of Hawaii's birds.",
+    "home": "The poʻouli lived only on the island of Maui, on the wetter, easternmost side, where it inhabited native rainforest of ʻōhiʻa lehua trees on the north-eastern slopes of the volcano Haleakalā. In its final years it was found only along the western branch of the Hanawi Stream.\n\nIt had not always lived there. Fossils show that it once inhabited the drier south-western slope of Haleakalā, at heights of 275 to 1,350 metres. When mosquito-borne avian malaria reached Hawaii, low-elevation birds were quickly wiped out, and survivors retreated up into the mountain rainforest, probably to escape the mosquitoes.",
+    "anatomy": "Adults were brown above and greyish-white below, with a broad black mask that extended behind the eye. Above the mask they were silvery-grey, shading into brown on the crown, and a bold pale patch sat just behind it.\n\nJuveniles looked similar but were buffier underneath, with a smaller mask and no grey on the head. Most published pictures of the poʻouli actually show this juvenile plumage.",
+    "life": "The poʻouli ate mostly snails, insects and spiders. It relied more on insects, because finding enough snails took more foraging.\n\nIts move to the mountains changed how it fed. Fossil-era birds in the lowlands probably lived on native tree snails, insects and their larvae, but in the rainforest it came to avoid flying insects and focus on molluscs and other invertebrates. As native tree snails declined across Maui, it lost one of its most important foods.",
+    "family": "It nested in native ʻōhiʻa lehua forest, but very little is known about its breeding. By 1997 only three birds were known, each with its own home range in the Hanawi Natural Area Reserve and neighbouring Haleakalā National Park.\n\nIn 2002 biologists caught a female and carried her to a male's territory, hoping the pair would breed. By the next day she had flown back to her own territory, 2.4 kilometres away.",
+    "remarkable": "DNA shows that the poʻouli was the most ancient Hawaiian honeycreeper lineage to survive to recent times. Its ancestors split from the rest of the group around 5.7 to 5.8 million years ago, when Niʻihau and Kauaʻi were the only large Hawaiian islands in existence. Its line must have begun there and only later spread to the islands of Maui Nui.",
+    "outlook": "At its discovery an estimated 100 to 200 birds remained, at 76 birds per square kilometre. By 1981 there were 15 per square kilometre, and by 1985 just 8, a fall of more than 90 percent in ten years. Avian malaria, habitat loss, damage by introduced axis deer, and predation by feral pigs, rats, cats and especially the small Asian mongoose all played a part.\n\nThe state created the 38 square kilometre Hanawi Natural Area Reserve, fenced it and from 1996 removed pigs, 202 of them from the poʻouli's area over four years. On 9 September 2004 the last captured bird, a male, was taken to the Maui Bird Conservation Center, but he died on 26 November before a mate could be found. No poʻouli has been seen since. A 2018 study recommended declaring it extinct, the IUCN (International Union for Conservation of Nature) did so in 2019, and the U.S. Fish and Wildlife Service followed on 29 September 2021.",
+    "people": "Students from the University of Hawaiʻi discovered the bird in 1973 during the Hana Rainforest Project, at 1,980 metres on Haleakalā. It was the first new Hawaiian honeycreeper found since 1923. It is also called the Hawaiian black-faced honeycreeper.\n\nSaving it brought together the state government, Maui County, the National Park Service, The Nature Conservancy and private companies. Their work also helped other native birds such as the Maui parrotbill and ʻākohekohe. Tissue was taken from the last male for possible future cloning, and San Diego Zoo's Frozen Zoo still holds potentially viable poʻouli genetic material. The species was removed from the U.S. Endangered Species Act list on 16 October 2023.",
+    "relatives": "The poʻouli was the only member of its genus, Melamprosops, and looked unlike any other Hawaiian bird. It belonged to the Hawaiian honeycreepers, a group that diverged from their common ancestor with the rosefinches of the genus Carpodacus around 7.2 million years ago.\n\nOnly one other branch, containing Oreomystis and Paroreomyza, split off soon after it, about a million years later. Most of the other honeycreeper lineages arose much more recently, after about 3.77 million years ago.",
+    "didYouKnow": "No one knows whether the last two wild poʻouli, never seen again after 2004, were a male and a female or two birds of the same sex.",
+    "facts": [
+      {
+        "label": "Discovered",
+        "value": "1973"
+      },
+      {
+        "label": "Diet",
+        "value": "Snails, insects, spiders"
+      },
+      {
+        "label": "Last known bird",
+        "value": "Died 2004"
+      },
+      {
+        "label": "Lineage age",
+        "value": "About 5.8 million years"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Which predator is singled out as especially harmful to the poʻouli?",
+        "choices": [
+          "Small Asian mongoose",
+          "Barn owl",
+          "Hawaiian hawk",
+          "Brown tree snake brought in on cargo"
+        ],
+        "explanation": "Pigs, rats and cats preyed on it too, but the mongoose was especially damaging."
+      },
+      {
+        "prompt": "Why did the poʻouli move from Maui's lowlands into the mountains?",
+        "choices": [
+          "To escape mosquitoes",
+          "To follow fruiting trees",
+          "To nest on cliffs",
+          "To avoid hunters who prized its black feathers"
+        ],
+        "explanation": "Mosquito-borne avian malaria wiped out low-elevation birds, and survivors moved uphill."
+      },
+      {
+        "prompt": "What happened when a female was moved to a male's territory in 2002?",
+        "choices": [
+          "She flew home",
+          "They bred",
+          "She was eaten",
+          "They nested together but the eggs failed"
+        ],
+        "explanation": "By the next day she was back in her own territory, 2.4 kilometres away."
+      }
+    ],
+    "charities": [
+      {
+        "name": "American Bird Conservancy",
+        "url": "https://abcbirds.org",
+        "blurb": "Works to save Hawaii's remaining native birds from disease, predators and habitat loss."
+      },
+      {
+        "name": "The Nature Conservancy",
+        "url": "https://www.nature.org",
+        "blurb": "Protects native forests and wildlife, including in the Hawaiian Islands."
+      }
+    ]
+  },
+  {
+    "id": "pinta-island-tortoise",
+    "name": "Pinta Island Tortoise",
+    "scientificName": "Chelonoidis niger abingdonii",
+    "wikipediaTitle": "Pinta Island tortoise",
+    "group": "reptile",
+    "regions": [
+      "southAmerica"
+    ],
+    "range": "Pinta Island, Galápagos, Ecuador (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 0.58,
+      "longitude": -90.75
+    },
+    "mapSpan": 5,
+    "tagline": "Lonesome George and the lost giants of Pinta",
+    "lede": "For decades a single old male carried the hopes of a whole island. When Lonesome George died, Pinta's giant tortoise was thought to have died with him, yet traces of his kind may still be walking on a volcano far away.",
+    "home": "This tortoise was native only to Pinta Island in Ecuador's Galápagos archipelago, once known to English sailors as Abingdon Island. As the largest plant eaters on Galápagos islands, giant tortoises shape the whole ecosystem: they spread seeds, crop vegetation and recycle nutrients, acting as ecological engineers.\n\nThe loss of Pinta's own tortoises has diminished the functioning of the island's ecosystem.",
+    "anatomy": "Like other Galápagos tortoises, it belonged to the largest living tortoises. Shell structure can hint at where a tortoise came from: in 2006 the tortoise authority Peter Pritchard suggested that a male at Prague Zoo might be from Pinta because of his shell, though DNA later pointed to Pinzón Island instead.\n\nGiant tortoises are among the longest-lived vertebrates, by some estimates passing 100 years. When Lonesome George's genome was compared with that of an Aldabra giant tortoise, researchers found lineage-specific changes in genes for DNA repair that may help explain such long lives.",
+    "life": "Pinta tortoises spent about 16 hours a day resting. They were herbivores, feeding mainly on greens, grasses, native fruit and cactus pads.\n\nThey drank large quantities of water when they could and stored it in their bodies for later, and they could reportedly survive up to six months without food or water.",
+    "family": "Breeding activity peaked in the hot season, from January to May. In the cool season, from June to November, females migrated to nesting zones to lay their eggs.\n\nAt the Charles Darwin Research Station on Santa Cruz Island, Lonesome George was penned with two females of different subspecies. They laid eggs, but none ever hatched, and decades of attempts failed, possibly because his subspecies could not produce fertile young with the others. With that, Pinta's tortoise was pronounced functionally extinct.",
+    "remarkable": "Its closest relative was not a tortoise from a neighbouring island but the Española subspecies, whose home is the most geographically distant from Pinta in the archipelago. Tortoises from Española apparently founded the Pinta population about 250,000 years ago, a long journey probably helped by ocean currents running to the north-west.",
+    "outlook": "The decline began in the 17th century, when buccaneers and whalers took around 200,000 Galápagos tortoises for fresh meat. By the end of the 19th century hunting had wiped out most Pinta tortoises, and by the mid-20th century they were assumed extinct. Goats brought to Pinta in 1958 then stripped much of its vegetation. A long eradication campaign followed, and in 2003 the island was declared goat-free; trees, shrubs and Opuntia cactus are growing back.\n\nLonesome George was found on Pinta on 1 December 1971 by the Hungarian malacologist József Vágvölgyi. On 24 June 2012 Fausto Llerena, his keeper for 40 years, found him dead, probably of heart failure at the natural end of his life. The IUCN (International Union for Conservation of Nature) lists the subspecies as Extinct.\n\nBut whalers and pirates once dumped tortoises on Isabela Island, and in 2007 a male from its Wolf Volcano carrying half of George's lineage was identified. Yale researchers later found 17 first-generation hybrids there, and in 2020 the Galápagos National Park and Galápagos Conservancy reported a young female directly descended from Pinta tortoises. Breeding such animals could one day return Pinta-like tortoises to their island.",
+    "people": "The subspecies was named Testudo abingdonii in 1877 by the German-born British herpetologist Albert Günther, in his book on the giant tortoises in the British Museum. He worked from three males that Commander William Cookson had shipped to London aboard HMS Peterel in 1876. Before that, it was known only from brief notes from the voyages of James Colnett in 1798 and Basil Hall in 1822.\n\nLonesome George, El Solitario Jorge in Spanish, became famous as the rarest creature in the world. He was a powerful symbol for conservation, in the Galápagos and around the globe.",
+    "relatives": "The Pinta Island tortoise was one of 15 subspecies of Galápagos tortoise, Chelonoidis niger, which together descend from an ancestral population that began to split up about 1.27 to 1.79 million years ago. Studies of their mitochondrial DNA suggest the tortoises diverged step by step as they colonised the islands, with the youngest splits on Isabela, farthest from the mainland.\n\nOver the years it has carried many scientific names, including Geochelone elephantopus abingdonii and Geochelone nigra abingdonii, as experts reshuffled the group. Its living relatives on the mainland belong to the South American genus Chelonoidis.",
+    "didYouKnow": "Giant tortoises were once found on every continent except Australia and Antarctica.",
+    "facts": [
+      {
+        "label": "Last known",
+        "value": "Lonesome George, died 2012"
+      },
+      {
+        "label": "Diet",
+        "value": "Grasses, fruit, cactus pads"
+      },
+      {
+        "label": "Rest",
+        "value": "About 16 hours a day"
+      },
+      {
+        "label": "Pinta goat-free",
+        "value": "Since 2003"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Which tortoise population is the Pinta tortoise's closest relative?",
+        "choices": [
+          "Española",
+          "Isabela",
+          "Santa Cruz",
+          "Pinzón, the island right next to Pinta"
+        ],
+        "explanation": "Despite being the farthest away, Española tortoises are its closest kin."
+      },
+      {
+        "prompt": "What animal was introduced to Pinta in 1958 and damaged its vegetation?",
+        "choices": [
+          "Goats",
+          "Pigs",
+          "Rats",
+          "Cattle left behind by early settlers"
+        ],
+        "explanation": "Goats stripped the island until it was declared goat-free in 2003."
+      },
+      {
+        "prompt": "Where have tortoises with Pinta ancestry been found?",
+        "choices": [
+          "Wolf Volcano, Isabela",
+          "Prague Zoo",
+          "Santa Cruz Island",
+          "A private collection in London"
+        ],
+        "explanation": "Hybrids and a young female of Pinta descent were found around Wolf Volcano."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Galápagos Conservancy",
+        "url": "https://www.galapagos.org",
+        "blurb": "Leads giant tortoise restoration across the Galápagos, including the search for Pinta descendants."
+      },
+      {
+        "name": "Galapagos Conservation Trust",
+        "url": "https://galapagosconservation.org.uk",
+        "blurb": "Funds research and conservation to protect Galápagos wildlife."
+      }
+    ]
+  }
+]
