@@ -35209,5 +35209,1165 @@
         "blurb": "Buys and protects threatened tropical forests with local partners."
       }
     ]
+  },
+  {
+    "id": "thylacine",
+    "name": "Thylacine",
+    "scientificName": "Thylacinus cynocephalus",
+    "wikipediaTitle": "Thylacine",
+    "group": "mammal",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Tasmania, and long before that mainland Australia and New Guinea (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": -42.0,
+      "longitude": 146.5
+    },
+    "mapSpan": 8,
+    "tagline": "Tasmania's striped, pouched wolf",
+    "lede": "Striped like a tiger, shaped like a dog and carrying a pouch like a kangaroo, the thylacine was one of the strangest-looking predators of modern times. Its story ended in a Hobart zoo within living memory, and no lost mammal has been searched for more keenly since.",
+    "home": "Thylacines once lived right across mainland Australia and New Guinea, as Aboriginal rock paintings show. A dried-out carcass found in a cave on the Nullarbor Plain in 1990 proved to be around 3,300 years old, and the northernmost record comes from a rock shelter in the highlands of Papua New Guinea.\n\nOn the mainland it most likely favoured dry eucalyptus forest, wetlands and grassland. It vanished from the mainland and New Guinea roughly 3,200 years ago, at about the time the dingo arrived and human activity intensified. The dingo never reached Tasmania, and there the thylacine held on, probably numbering a few thousand before European settlement.",
+    "anatomy": "An adult stood about 60 centimetres at the shoulder, with a body 1 to 1.3 metres long plus a stiff tail of 50 to 65 centimetres that ran smoothly out from the body, rather like a kangaroo's. A 2020 study of 93 specimens put the average weight at 16.7 kg, males heavier than females.\n\nIts short, soft coat was yellow-brown with 15 to 20 dark stripes across the back, rump and base of the tail, bolder in the young and fading with age. The jaws could gape to 80 degrees and held 46 teeth. Both sexes had a pouch: the female's opened to the rear and held four teats, while the male used his to shelter his reproductive organs.\n\nIts gait was stiff and awkward, so it could not run fast, but it could hop on its hind legs like a kangaroo and stand upright for brief moments.",
+    "life": "The thylacine hunted at night and around dusk and dawn, spending the day in a nest of twigs, bark or fern fronds inside a small cave or hollow trunk. It tended to shelter in the hills and forest and hunt over open heath. It was probably a solitary ambush hunter of small to medium prey.\n\nRed-necked wallabies were its most recorded mammal prey, alongside pademelons, echidnas and later rabbits, and waterbirds such as black ducks and teals were taken too. Computer modelling suggests its jaws were surprisingly feeble, too weak to kill sheep. Agitated animals growled, hissed and gave a threat-yawn, and while hunting they made rapid, cough-like barks described as 'yip-yap' or 'hop-hop-hop'.",
+    "family": "Breeding peaked in winter and spring, though young were found in pouches at every time of year. A female raised up to four joeys, usually two or three, carrying them in her pouch for up to three months. They began hairless and blind, and left the pouch furred and with open eyes.\n\nAfterwards the young waited in the lair while their mother hunted, and she protected them until they were at least half grown. Thylacines bred successfully in captivity only once, at Melbourne Zoo in 1899. They are thought to have lived 5 to 7 years in the wild and up to 9 in captivity.",
+    "remarkable": "The thylacine is a classic case of convergent evolution. Filling the role that wolves and foxes played on northern continents, it evolved the same sharp teeth, powerful-looking jaws, raised heels and overall body shape, and its skull most closely resembles a red fox's.\n\nYet it was a marsupial, entirely unrelated to dogs. Genome studies have since found stretches of DNA that evolved unusually fast in both thylacine and grey wolf, linked to their matching skull shapes.",
+    "outlook": "European settlers blamed the thylacine for killing sheep, though many losses were probably caused by feral dogs. Bounties began with the Van Diemen's Land Company in 1830, and between 1888 and 1909 the Tasmanian government paid £1 for each dead adult and ten shillings for each pup, more than 2,200 bounties in all.\n\nCompeting wild dogs, habitat destruction, low genetic diversity, falling prey numbers and a distemper-like disease added to the pressure, and by 1909 perhaps only 700 to 800 remained. The last known wild thylacine was shot in 1930 by Wilf Batty, a farmer from Mawbanna.\n\nThe government granted the species protection on 10 July 1936, just 59 days before the last known animal died in captivity on 7 September. It was declared extinct by the IUCN (International Union for Conservation of Nature) in 1982 and by the Tasmanian government in 1986. Modelling of reliable records points to extinction in the 1930s or 1940s, and countless reported sightings remain unconfirmed.",
+    "people": "Its stripes earned the name Tasmanian tiger and its shape Tasmanian wolf. Aboriginal Tasmanian names include coorinna and lagunta, and in palawa kani it is kaparunina. One Nuenonne story tells of a thylacine pup that saved the spirit boy Palana from a giant kangaroo, and Palana marked its back with ochre for its bravery, giving it its stripes.\n\nToday it appears on Tasmania's coat of arms and, since 1998, on its number plates, and Australia marks National Threatened Species Day on the anniversary of the last one's death. Ted Turner offered a $100,000 reward for proof of a survivor in 1983. In 2022 the University of Melbourne and Colossal Biosciences announced a plan to re-create it from its living relative, the fat-tailed dunnart.",
+    "relatives": "In 1808 George Harris first described it as Didelphis cynocephala, the 'dog-headed opossum', placing it with the American opossums. Temminck gave it its own genus, Thylacinus, in 1824; the name comes from the Greek for 'pouch'. It was the only member of the family Thylacinidae to survive into modern times.\n\nThat family held at least 12 species in eight genera, beginning with the small Badjcinus of Queensland around 25 million years ago. Thylacinids split from other dasyuromorphs about 42 to 36 million years ago, so the thylacine's closest living relatives are the Tasmanian devil, quolls, numbats and dunnarts.",
+    "didYouKnow": "As of 2022, 756 thylacine specimens were held in 115 museum and university collections across 23 countries.",
+    "facts": [
+      {
+        "label": "Body length",
+        "value": "1–1.3 m + tail"
+      },
+      {
+        "label": "Weight",
+        "value": "About 16.7 kg on average"
+      },
+      {
+        "label": "Stripes",
+        "value": "15 to 20"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "1982 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "How many joeys could a female thylacine carry at most?",
+        "choices": [
+          "4",
+          "1",
+          "8",
+          "2, one in each side of a double pouch"
+        ],
+        "explanation": "A female raised up to four joeys, usually two or three, in a rear-opening pouch."
+      },
+      {
+        "prompt": "What does modelling suggest about the thylacine's jaws?",
+        "choices": [
+          "They were surprisingly weak",
+          "They held no teeth",
+          "They were strong enough to crush the bones of sheep",
+          "They could not open wide"
+        ],
+        "explanation": "Despite a gape of 80 degrees, its jaws were too weak to kill sheep."
+      },
+      {
+        "prompt": "Which of these is a close living relative of the thylacine?",
+        "choices": [
+          "Tasmanian devil",
+          "Grey wolf",
+          "Red fox",
+          "Dingo"
+        ],
+        "explanation": "It belonged to the Dasyuromorphia, alongside Tasmanian devils, quolls, numbats and dunnarts."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Australian Wildlife Conservancy",
+        "url": "https://www.australianwildlife.org",
+        "blurb": "Protects threatened Australian mammals in feral-predator-free sanctuaries."
+      },
+      {
+        "name": "WWF-Australia",
+        "url": "https://www.wwf.org.au",
+        "blurb": "Works to protect Australia's native wildlife and the habitats it depends on."
+      }
+    ]
+  },
+  {
+    "id": "bramble-cay-melomys",
+    "name": "Bramble Cay Melomys",
+    "scientificName": "Melomys rubicola",
+    "wikipediaTitle": "Bramble Cay melomys",
+    "group": "mammal",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Bramble Cay, Torres Strait, at the northern tip of the Great Barrier Reef (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": -9.14,
+      "longitude": 143.87
+    },
+    "mapSpan": 5,
+    "tagline": "The little rat that lost its island to the sea",
+    "lede": "On a speck of sand and low herbs at the top of the Great Barrier Reef lived a rodent found nowhere else on Earth. It is thought to be the first mammal wiped out by human-caused climate change.",
+    "home": "Bramble Cay is a low coral cay in the north-eastern Torres Strait, about 50 kilometres from the mouth of the Fly River in Papua New Guinea. It measures roughly 340 by 150 metres and covers 4 to 5 hectares, but the melomys lived only in the vegetated part, about 2 hectares, and the island rises no more than 3 metres above the sea.\n\nIts plants are grasses and herbs, mostly under 0.4 metres tall. Eleven plant species have been recorded there, but only three to five at any one time, such as common purslane and spiny burr grass.\n\nThe cay is also crowded with seabirds and visited each year by nesting green turtles. The melomys kept to the thickest vegetation and avoided the areas packed with seabirds.",
+    "anatomy": "For a rodent it was fairly large, with a body 14.8 to 16.5 centimetres long and a tail of 14.5 to 18.5 centimetres. It weighed between 78 and 164 grams. Compared with other rats it had a long tail, short ears and big feet.\n\nThe tail was covered in rough scales, which is why it was also called the Bramble Cay mosaic-tailed rat, and its tip could grip. The fur was reddish brown above and greyish brown below, with black guard hairs along the back, and like other melomys it had a gently arched, Roman nose.",
+    "life": "Little was recorded about its habits. On Bramble Cay it was seen eating common purslane and the eggs of green turtles. Its relatives are mostly plant eaters, feeding on leaves, seeds, fruit and flowers, and also take insects and possibly bird eggs.\n\nNumbers always swung widely. Visitors in 1845 described 'hundreds', and a 1978 survey said the same. In 1998 researchers caught 42 animals and estimated a population of about 90, but surveys in 2002 and 2004 caught only 10 and 12.",
+    "family": "Almost nothing is known about how it raised its young. Studies found that it had a long breeding season and that females outnumbered males.\n\nBy 2008 the whole species was thought to number fewer than 100 animals, with fewer than 50 of them mature.",
+    "remarkable": "Nobody knows how the melomys got to its island. It may have rafted from New Guinea on driftwood, or it may have arrived when Australia and New Guinea were joined by a land bridge and the area was still above water, then persisted into recent times.\n\nIn 2002 it was described as Australia's most isolated mammal, and it was the only mammal endemic to the Great Barrier Reef.",
+    "outlook": "The last known sighting was in 2009. Surveys in 2011 and 2014 found nothing, and when scientists returned in 2015 to catch survivors for a captive breeding programme, after five months spent getting permits, there were none. In June 2016 researchers from Queensland's environment department and the University of Queensland reported it extinct.\n\nThe IUCN (International Union for Conservation of Nature) listed it as Extinct that year, from a May 2015 assessment, and the Australian government recognised the loss on 18 February 2019. The cay was flooded by the sea several times in its final decade, stripping vegetation and possibly drowning animals.\n\nSea level rose by about 0.6 centimetres a year between 1993 and 2010, and storm surges became more frequent; by 2014 the cay was the smallest ever recorded. A 2008 recovery plan had judged climate change unlikely to have any major impact, and ornithologist John Woinarski called the loss foreseeable and preventable. A small chance remains that it survives in the Fly River delta.",
+    "people": "Europeans first found the animal in April 1845, when Charles Bampfield Yule, commander of HMS Bramble, landed on the cay. The rodents were then so plentiful that his crew shot them with bows and arrows for fun. A month later the naturalists John MacGillivray and Joseph Jukes collected the type specimen, now in London's Natural History Museum, and Oldfield Thomas formally named the species in 1924.\n\nIn the Meriam Mir language it is Maizab Kaur Mukeis, and in 2021 artists from Erub Island sculpted it from abandoned fishing nets, a work that became a finalist in the National Aboriginal and Torres Strait Islander Art Awards. The cartoonist First Dog on the Moon also published a tribute to it.",
+    "relatives": "The Bramble Cay melomys belonged to Melomys, a genus of about 20 rodents in the family Muridae that live in wet habitats of Far North Queensland, New Guinea, the Torres Strait Islands and the Indonesian archipelago.\n\nDNA from museum specimens shows that its closest relative is the Cape York melomys, which it closely resembled. The genetic gap between the two is so small that it is barely more than the variation found within a single species.",
+    "didYouKnow": "A specimen from Sassie Island in the Torres Strait was once thought to resemble the Bramble Cay melomys, but that link has been discounted because the island lies too far from Bramble Cay.",
+    "facts": [
+      {
+        "label": "Body length",
+        "value": "14.8–16.5 cm + tail"
+      },
+      {
+        "label": "Weight",
+        "value": "78–164 g"
+      },
+      {
+        "label": "Last seen",
+        "value": "2009"
+      },
+      {
+        "label": "Habitat",
+        "value": "About 2 ha of island"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What was the main cause of the Bramble Cay melomys's extinction?",
+        "choices": [
+          "Rising seas",
+          "Feral cats",
+          "A disease carried to the island by visiting seabirds",
+          "Drought"
+        ],
+        "explanation": "Repeated flooding of its tiny, low island destroyed its habitat."
+      },
+      {
+        "prompt": "Besides plants, what was it seen eating on Bramble Cay?",
+        "choices": [
+          "Turtle eggs",
+          "Crabs",
+          "Fish",
+          "Seabird chicks taken from their nests at night"
+        ],
+        "explanation": "It was observed feeding on common purslane and on green turtle eggs."
+      },
+      {
+        "prompt": "Which animal is its closest living relative?",
+        "choices": [
+          "Cape York melomys",
+          "Black rat",
+          "Brown rat",
+          "Spinifex hopping mouse"
+        ],
+        "explanation": "DNA shows the two were extremely closely related."
+      }
+    ],
+    "charities": [
+      {
+        "name": "WWF-Australia",
+        "url": "https://www.wwf.org.au",
+        "blurb": "Works on climate change and the protection of Australia's wildlife and reefs."
+      },
+      {
+        "name": "Australian Marine Conservation Society",
+        "url": "https://www.marineconservation.org.au",
+        "blurb": "Campaigns to protect the Great Barrier Reef and Australia's oceans."
+      }
+    ]
+  },
+  {
+    "id": "po-ouli",
+    "name": "Poʻouli",
+    "scientificName": "Melamprosops phaeosoma",
+    "wikipediaTitle": "Poʻouli",
+    "group": "bird",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Wet north-eastern slopes of Haleakalā, Maui, Hawaiʻi (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 20.75,
+      "longitude": -156.12
+    },
+    "mapSpan": 5,
+    "tagline": "Maui's masked honeycreeper, found in 1973 and lost",
+    "lede": "A small brown bird with a bold black mask, the poʻouli slipped away almost as soon as the world learned it existed. With it went one of the last living links to the deep past of Hawaii's birds.",
+    "home": "The poʻouli lived only on the island of Maui, on the wetter, easternmost side, where it inhabited native rainforest of ʻōhiʻa lehua trees on the north-eastern slopes of the volcano Haleakalā. In its final years it was found only along the western branch of the Hanawi Stream. It had not always lived there.\n\nFossils show that it once inhabited the drier south-western slope of Haleakalā, at heights of 275 to 1,350 metres. When mosquito-borne avian malaria reached Hawaii, low-elevation birds were quickly wiped out, and survivors retreated up into the mountain rainforest, probably to escape the mosquitoes.",
+    "anatomy": "Adults were brown above and greyish-white below, with a broad black mask that extended behind the eye. Above the mask they were silvery-grey, shading into brown on the crown, and a bold pale patch sat just behind it.\n\nJuveniles looked similar but were buffier underneath, with a smaller mask and no grey on the head. Most published pictures of the poʻouli actually show this juvenile plumage.",
+    "life": "The poʻouli ate mostly snails, insects and spiders. It relied more on insects, because finding enough snails took more foraging.\n\nIts move to the mountains changed how it fed. Fossil-era birds in the lowlands probably lived on native tree snails, insects and their larvae, but in the rainforest it came to avoid flying insects and focus on molluscs and other invertebrates. As native tree snails declined across Maui, it lost one of its most important foods.",
+    "family": "It nested in native ʻōhiʻa lehua forest, but very little is known about its breeding. By 1997 only three birds were known, each with its own home range in the Hanawi Natural Area Reserve and neighbouring Haleakalā National Park.\n\nIn 2002 biologists caught a female and carried her to a male's territory, hoping the pair would breed. By the next day she had flown back to her own territory, 2.4 kilometres away.",
+    "remarkable": "DNA shows that the poʻouli was the most ancient Hawaiian honeycreeper lineage to survive to recent times.\n\nIts ancestors split from the rest of the group around 5.7 to 5.8 million years ago, when Niʻihau and Kauaʻi were the only large Hawaiian islands in existence. Its line must have begun there and only later spread to the islands of Maui Nui.",
+    "outlook": "At its discovery an estimated 100 to 200 birds remained, at 76 birds per square kilometre. By 1981 there were 15 per square kilometre, and by 1985 just 8, a fall of more than 90 percent in ten years. Avian malaria, habitat loss, damage by introduced axis deer, and predation by feral pigs, rats, cats and especially the small Asian mongoose all played a part.\n\nThe state created the 38 square kilometre Hanawi Natural Area Reserve, fenced it and from 1996 removed pigs, 202 of them from the poʻouli's area over four years. On 9 September 2004 the last captured bird, a male, was taken to the Maui Bird Conservation Center, but he died on 26 November before a mate could be found.\n\nNo poʻouli has been seen since. A 2018 study recommended declaring it extinct, the IUCN (International Union for Conservation of Nature) did so in 2019, and the U.S. Fish and Wildlife Service followed on 29 September 2021.",
+    "people": "Students from the University of Hawaiʻi discovered the bird in 1973 during the Hana Rainforest Project, at 1,980 metres on Haleakalā. It was the first new Hawaiian honeycreeper found since 1923. It is also called the Hawaiian black-faced honeycreeper. Saving it brought together the state government, Maui County, the National Park Service, The Nature Conservancy and private companies.\n\nTheir work also helped other native birds such as the Maui parrotbill and ʻākohekohe. Tissue was taken from the last male for possible future cloning, and San Diego Zoo's Frozen Zoo still holds potentially viable poʻouli genetic material. The species was removed from the U.S. Endangered Species Act list on 16 October 2023.",
+    "relatives": "The poʻouli was the only member of its genus, Melamprosops, and looked unlike any other Hawaiian bird. It belonged to the Hawaiian honeycreepers, a group that diverged from their common ancestor with the rosefinches of the genus Carpodacus around 7.2 million years ago.\n\nOnly one other branch, containing Oreomystis and Paroreomyza, split off soon after it, about a million years later. Most of the other honeycreeper lineages arose much more recently, after about 3.77 million years ago.",
+    "didYouKnow": "No one knows whether the last two wild poʻouli, never seen again after 2004, were a male and a female or two birds of the same sex.",
+    "facts": [
+      {
+        "label": "Discovered",
+        "value": "1973"
+      },
+      {
+        "label": "Diet",
+        "value": "Snails, insects, spiders"
+      },
+      {
+        "label": "Last known bird",
+        "value": "Died 2004"
+      },
+      {
+        "label": "Lineage age",
+        "value": "About 5.8 million years"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Which predator is singled out as especially harmful to the poʻouli?",
+        "choices": [
+          "Small Asian mongoose",
+          "Barn owl",
+          "Hawaiian hawk",
+          "Brown tree snake brought in on cargo"
+        ],
+        "explanation": "Pigs, rats and cats preyed on it too, but the mongoose was especially damaging."
+      },
+      {
+        "prompt": "Why did the poʻouli move from Maui's lowlands into the mountains?",
+        "choices": [
+          "To escape mosquitoes",
+          "To follow fruiting trees",
+          "To nest on cliffs",
+          "To avoid hunters who prized its black feathers"
+        ],
+        "explanation": "Mosquito-borne avian malaria wiped out low-elevation birds, and survivors moved uphill."
+      },
+      {
+        "prompt": "What happened when a female was moved to a male's territory in 2002?",
+        "choices": [
+          "She flew home",
+          "They bred",
+          "She was eaten",
+          "They nested together but the eggs failed"
+        ],
+        "explanation": "By the next day she was back in her own territory, 2.4 kilometres away."
+      }
+    ],
+    "charities": [
+      {
+        "name": "American Bird Conservancy",
+        "url": "https://abcbirds.org",
+        "blurb": "Works to save Hawaii's remaining native birds from disease, predators and habitat loss."
+      },
+      {
+        "name": "The Nature Conservancy",
+        "url": "https://www.nature.org",
+        "blurb": "Protects native forests and wildlife, including in the Hawaiian Islands."
+      }
+    ]
+  },
+  {
+    "id": "pinta-island-tortoise",
+    "name": "Pinta Island Tortoise",
+    "scientificName": "Chelonoidis niger abingdonii",
+    "wikipediaTitle": "Pinta Island tortoise",
+    "group": "reptile",
+    "regions": [
+      "southAmerica"
+    ],
+    "range": "Pinta Island, Galápagos, Ecuador (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 0.58,
+      "longitude": -90.75
+    },
+    "mapSpan": 5,
+    "tagline": "Lonesome George and the lost giants of Pinta",
+    "lede": "For decades a single old male carried the hopes of a whole island. When Lonesome George died, Pinta's giant tortoise was thought to have died with him, yet traces of his kind may still be walking on a volcano far away.",
+    "home": "This tortoise was native only to Pinta Island in Ecuador's Galápagos archipelago, once known to English sailors as Abingdon Island.\n\nAs the largest plant eaters on Galápagos islands, giant tortoises shape the whole ecosystem: they spread seeds, crop vegetation and recycle nutrients, acting as ecological engineers. The loss of Pinta's own tortoises has diminished the functioning of the island's ecosystem.",
+    "anatomy": "Like other Galápagos tortoises, it belonged to the largest living tortoises. Shell structure can hint at where a tortoise came from: in 2006 the tortoise authority Peter Pritchard suggested that a male at Prague Zoo might be from Pinta because of his shell, though DNA later pointed to Pinzón Island instead.\n\nGiant tortoises are among the longest-lived vertebrates, by some estimates passing 100 years. When Lonesome George's genome was compared with that of an Aldabra giant tortoise, researchers found lineage-specific changes in genes for DNA repair that may help explain such long lives.",
+    "life": "Pinta tortoises spent about 16 hours a day resting. They were herbivores, feeding mainly on greens, grasses, native fruit and cactus pads.\n\nThey drank large quantities of water when they could and stored it in their bodies for later, and they could reportedly survive up to six months without food or water.",
+    "family": "Breeding activity peaked in the hot season, from January to May. In the cool season, from June to November, females migrated to nesting zones to lay their eggs.\n\nAt the Charles Darwin Research Station on Santa Cruz Island, Lonesome George was penned with two females of different subspecies. They laid eggs, but none ever hatched, and decades of attempts failed, possibly because his subspecies could not produce fertile young with the others. With that, Pinta's tortoise was pronounced functionally extinct.",
+    "remarkable": "Its closest relative was not a tortoise from a neighbouring island but the Española subspecies, whose home is the most geographically distant from Pinta in the archipelago. Tortoises from Española apparently founded the Pinta population about 250,000 years ago, a long journey probably helped by ocean currents running to the north-west.",
+    "outlook": "The decline began in the 17th century, when buccaneers and whalers took around 200,000 Galápagos tortoises for fresh meat. By the end of the 19th century hunting had wiped out most Pinta tortoises, and by the mid-20th century they were assumed extinct. Goats brought to Pinta in 1958 then stripped much of its vegetation. A long eradication campaign followed, and in 2003 the island was declared goat-free; trees, shrubs and Opuntia cactus are growing back. Lonesome George was found on Pinta on 1 December 1971 by the Hungarian malacologist József Vágvölgyi.\n\nOn 24 June 2012 Fausto Llerena, his keeper for 40 years, found him dead, probably of heart failure at the natural end of his life. The IUCN (International Union for Conservation of Nature) lists the subspecies as Extinct.\n\nBut whalers and pirates once dumped tortoises on Isabela Island, and in 2007 a male from its Wolf Volcano carrying half of George's lineage was identified. Yale researchers later found 17 first-generation hybrids there, and in 2020 the Galápagos National Park and Galápagos Conservancy reported a young female directly descended from Pinta tortoises. Breeding such animals could one day return Pinta-like tortoises to their island.",
+    "people": "The subspecies was named Testudo abingdonii in 1877 by the German-born British herpetologist Albert Günther, in his book on the giant tortoises in the British Museum. He worked from three males that Commander William Cookson had shipped to London aboard HMS Peterel in 1876.\n\nBefore that, it was known only from brief notes from the voyages of James Colnett in 1798 and Basil Hall in 1822. Lonesome George, El Solitario Jorge in Spanish, became famous as the rarest creature in the world. He was a powerful symbol for conservation, in the Galápagos and around the globe.",
+    "relatives": "The Pinta Island tortoise was one of 15 subspecies of Galápagos tortoise, Chelonoidis niger, which together descend from an ancestral population that began to split up about 1.27 to 1.79 million years ago. Studies of their mitochondrial DNA suggest the tortoises diverged step by step as they colonised the islands, with the youngest splits on Isabela, farthest from the mainland.\n\nOver the years it has carried many scientific names, including Geochelone elephantopus abingdonii and Geochelone nigra abingdonii, as experts reshuffled the group. Its living relatives on the mainland belong to the South American genus Chelonoidis.",
+    "didYouKnow": "Giant tortoises were once found on every continent except Australia and Antarctica.",
+    "facts": [
+      {
+        "label": "Last known",
+        "value": "Lonesome George, died 2012"
+      },
+      {
+        "label": "Diet",
+        "value": "Grasses, fruit, cactus pads"
+      },
+      {
+        "label": "Rest",
+        "value": "About 16 hours a day"
+      },
+      {
+        "label": "Pinta goat-free",
+        "value": "Since 2003"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Which tortoise population is the Pinta tortoise's closest relative?",
+        "choices": [
+          "Española",
+          "Isabela",
+          "Santa Cruz",
+          "Pinzón, the island right next to Pinta"
+        ],
+        "explanation": "Despite being the farthest away, Española tortoises are its closest kin."
+      },
+      {
+        "prompt": "What animal was introduced to Pinta in 1958 and damaged its vegetation?",
+        "choices": [
+          "Goats",
+          "Pigs",
+          "Rats",
+          "Cattle left behind by early settlers"
+        ],
+        "explanation": "Goats stripped the island until it was declared goat-free in 2003."
+      },
+      {
+        "prompt": "Where have tortoises with Pinta ancestry been found?",
+        "choices": [
+          "Wolf Volcano, Isabela",
+          "Prague Zoo",
+          "Santa Cruz Island",
+          "A private collection in London"
+        ],
+        "explanation": "Hybrids and a young female of Pinta descent were found around Wolf Volcano."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Galápagos Conservancy",
+        "url": "https://www.galapagos.org",
+        "blurb": "Leads giant tortoise restoration across the Galápagos, including the search for Pinta descendants."
+      },
+      {
+        "name": "Galapagos Conservation Trust",
+        "url": "https://galapagosconservation.org.uk",
+        "blurb": "Funds research and conservation to protect Galápagos wildlife."
+      }
+    ]
+  },
+  {
+    "id": "golden-toad",
+    "name": "Golden Toad",
+    "scientificName": "Incilius periglenes",
+    "wikipediaTitle": "Golden toad",
+    "group": "amphibian",
+    "regions": [
+      "centralAmerica"
+    ],
+    "range": "Elfin cloud forest north of Monteverde, Costa Rica (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 10.33,
+      "longitude": -84.79
+    },
+    "mapSpan": 5,
+    "tagline": "Costa Rica's blazing orange toad, unseen since 1989",
+    "lede": "For a few weeks each spring, crowds of vivid orange toads appeared on a misty Costa Rican ridge, as bright as anything in the rainforest. Then, within two years, they were gone, and the golden toad became the best-known symbol of the worldwide collapse of amphibians.",
+    "home": "The golden toad lived only in elfin cloud forest in what is now the Monteverde Cloud Forest Reserve, north of the town of Monteverde in northern Costa Rica. Its whole range covered no more than 8 square kilometres, and possibly as little as half a square kilometre, at elevations of 1,500 to 1,620 metres. Within that band it seemed to prefer the lower slopes.\n\nIts heartland was a cold, wet ridge called Brillante. Here the toads spent most of their lives hidden in moist burrows underground, especially through the dry season, and came to the surface only briefly to breed.",
+    "anatomy": "Golden toads were small, with smooth skin. Males measured 39 to 48 mm from snout to vent and were a brilliant orange, sometimes slightly mottled on the belly.\n\nFemales were larger, at 42 to 56 mm, and looked like a different animal: mostly dark charcoal outlined with yellow lines, though individuals showed a range of colours including black, yellow, red, green and white. The sexes differed in shape as well as colour. Males had proportionally longer limbs and a longer, sharper nose, while females carried enlarged bony crests above the eye sockets, which in males sat much lower.",
+    "life": "The toads emerged from their burrows in late March and April, once the dry season had ended and the forest grew wetter. When heavy rain fell between March and June they bred explosively, and males gathered in large numbers near puddles on the ground to wait for females.\n\nCourtship was crude. A male grabbed hold of any toad he met and only then worked out whether it was female. Males fought one another for chances to mate throughout the short breeding season, after which everyone vanished back underground.",
+    "family": "Males usually outnumbered females, in some years by as many as ten to one; at the breeding pools in 1977 and 1982 the ratio was more than 8 to 1. Unpaired males often attacked couples already locked in amplexus, the mating embrace, forming what have been called writhing masses of toad balls.\n\nEach pair produced 200 to 400 eggs a week over a six-week mating period. The eggs were black and tan spheres about 3 mm across, laid in rainwater pools among tree roots that were often barely 2.5 centimetres deep.\n\nTadpoles hatched within days but needed another four or five weeks to turn into toadlets, and during that time the weather decided their fate: too much rain washed them down the steep hillsides, too little dried out their pools. Nobody knows how long the toads lived, but related true toads average 10 to 12 years.",
+    "remarkable": "The American ecologist Martha Crump watched what may have been the species' last great gathering. On 15 April 1987 she counted 133 toads mating in a single pool the size of a kitchen sink.\n\nFive days later the pools around her were drying up, leaving eggs shrivelled and covered in mould. The toads tried again in May, but of 43,500 eggs she found, only 29 tadpoles survived.",
+    "outlook": "The golden toad is listed as Extinct by the IUCN (International Union for Conservation of Nature). Its last recorded breeding was in April and May 1987. Only ten or eleven toads were seen in 1988, and on 15 May 1989 Crump saw a lone male, the same one she had found the year before. No toad has been verified since.\n\nFor years researchers hoped survivors were waiting underground, but the IUCN declared the species extinct in 2004 after extensive searches, in an evaluation that included Jay Savage, the scientist who had first found it. The cause is still debated. The disappearance was first blamed on a severe drought, when an El Niño event in 1986 and 1987 brought Monteverde its lowest recorded rainfall and highest temperatures.\n\nThe IUCN lists restricted range, global warming, the fungal disease chytridiomycosis and airborne pollution as possible factors. Chytrid is thought very likely to have played a part, possibly helped by climate shifts, but three preserved specimens tested negative for it, perhaps because they were collected before the fungus reached Monteverde.",
+    "people": "Savage discovered the toad in 1964 and described it in 1966. It has also been called the Monte Verde toad, Alajuela toad and orange toad. Because its known home was so small, a reserve of 4 square kilometres was set up around it, later growing to cover 105 square kilometres.\n\nBetween its discovery and its disappearance, the golden toad was a favourite image on posters promoting the wildlife of Costa Rica. Crump later wrote about it in her book In Search of the Golden Frog, calling the mating gathering one of the most incredible sights she had ever seen and describing the males as statues, dazzling jewels on the forest floor.",
+    "relatives": "The golden toad belonged to the Bufonidae, the true toads, a family of about 500 species, and is now placed in the genus Incilius. Its fate has been shared by many tropical American amphibians.\n\nIn the harlequin toads of the genus Atelopus, an estimated two thirds of roughly 110 species have become extinct or endangered, and chytrid fungus is implicated. There is occasional good news. Holdridge's toad, another species, was declared extinct in 2008 but has since been rediscovered.",
+    "didYouKnow": "In 1999 the UN's Intergovernmental Panel on Climate Change named the golden toad as one of just two species, alongside a rodent from Oceania, whose extinction the climate crisis was implicated in driving.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "39–56 mm"
+      },
+      {
+        "label": "Range",
+        "value": "8 km² at most"
+      },
+      {
+        "label": "Last seen",
+        "value": "15 May 1989"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "2004 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What colour were male golden toads?",
+        "choices": [
+          "Orange",
+          "Charcoal with yellow lines",
+          "Green",
+          "Bright blue with black spots along the back"
+        ],
+        "explanation": "Males were brilliant orange, while females were mostly dark charcoal outlined in yellow."
+      },
+      {
+        "prompt": "Where did golden toads spend most of their lives?",
+        "choices": [
+          "In moist burrows",
+          "High in the forest canopy",
+          "In fast mountain streams",
+          "Inside bromeliad plants growing on the trunks of trees"
+        ],
+        "explanation": "They hid underground for most of the year, especially in the dry season, and surfaced only to breed."
+      },
+      {
+        "prompt": "Who saw the last known golden toad in 1989?",
+        "choices": [
+          "Martha Crump",
+          "Jay Savage",
+          "A park ranger",
+          "A visiting team of British schoolchildren on a field trip"
+        ],
+        "explanation": "Crump saw a lone male on 15 May 1989, the same toad she had seen the year before."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Save The Frogs",
+        "url": "https://www.savethefrogs.com",
+        "blurb": "Works to protect frogs and other amphibians through education, research and habitat projects."
+      },
+      {
+        "name": "Rainforest Trust",
+        "url": "https://www.rainforesttrust.org",
+        "blurb": "Buys and protects threatened tropical forests, including cloud forests in Central America."
+      }
+    ]
+  },
+  {
+    "id": "rabbs-fringe-limbed-treefrog",
+    "name": "Rabbs' Fringe-limbed Treefrog",
+    "scientificName": "Ecnomiohyla rabborum",
+    "wikipediaTitle": "Ecnomiohyla rabborum",
+    "group": "amphibian",
+    "regions": [
+      "centralAmerica"
+    ],
+    "range": "Cloud forest above El Valle de Antón, central Panama (extinct)",
+    "status": "CR",
+    "coordinate": {
+      "latitude": 8.62,
+      "longitude": -80.12
+    },
+    "mapSpan": 5,
+    "tagline": "A gliding frog whose tadpoles fed on their father's skin",
+    "lede": "Leaping from the treetops with its huge webbed hands and feet spread wide, this big frog could sail through the cloud forest of Panama. Its fathers raised their young in a way never seen in any other frog, yet the species slipped away almost as soon as scientists had found it.",
+    "home": "Rabbs' fringe-limbed treefrog was known only from cloud forest on the Pacific-facing slopes of the mountains above the town of El Valle de Antón, between the provinces of Coclé and Panamá in central Panama.\n\nIts entire range covered less than 100 square kilometres, at altitudes of 900 to 1,150 metres. It lived high in the forest canopy, where water-filled holes in tree trunks served as its nurseries.",
+    "anatomy": "This was a large treefrog: males measured 62 to 97 mm from snout to vent and females 61 to 100 mm. The head was wider than the body and flat on top. The arms were short and stout and the legs slender, but the hands and feet were enormous, with fully webbed fingers and toes ending in large, flattened discs.\n\nA scalloped fringe of skin ran from each elbow to the fourth finger and from each heel along the foot, giving the species its name. The granular skin was mottled brown, with pale yellow on the backs of the thighs and a white belly speckled with brown.\n\nGreen flecks dotted the back, eyelids and limbs, and the frog could change their appearance at will, an ability called metachrosis. The eyes were reddish brown. In the breeding season, males developed hugely swollen upper arms carrying a bony ridge and black, horny spines, probably used to grip females while mating.",
+    "life": "The frogs were active at night and ate insects. When threatened, one could leap from its perch, spread its giant webbed hands and feet, and glide away, steering as it dropped; glides of 9 metres were observed. The fringes of skin along its limbs probably evolved to help it move between trees.\n\nMales were fiercely territorial, each defending a tree hole. Their call began with a warm-up of three to five owl-like notes followed by a single rasping grrrrrck, sometimes likened to a bark.\n\nCalling bouts happened only at night and lasted a minute or two, both attracting females and warning off rivals. Mating went on all year, but calling grew more intense around the full moon and during the peak season from mid-March to May.",
+    "family": "Females laid their eggs in the tree holes, stuck to the wood or bark just above the waterline, and then left. The male stayed to guard them. Because males could mate more than once, a single hole might hold a clutch of 60 to 200 eggs.\n\nThe tadpoles were large and pale brown, with flattened bodies, short blunt snouts and robust, finely serrated beaks. They measured roughly 25 to 27 mm from snout to vent by the time their legs appeared, and could be so crowded that a tree hole sometimes seemed to contain more tadpole than water.",
+    "remarkable": "The fathers fed their young with their own bodies. During the day, a male would back into the tadpole-filled water of his tree hole and stay there, half submerged, until night.\n\nThe tadpoles swam around him, rasping off tiny pieces of skin from his back and eating them. It was the first time any frog had been seen doing this, though some female caecilians, legless amphibians, feed their young in a similar way.",
+    "outlook": "The IUCN (International Union for Conservation of Nature) lists the species as Critically Endangered and possibly extinct, from its last assessment in 2009, but it is widely considered extinct. The last wild record was a single male heard calling, but not seen, in 2007. The main cause was an epidemic of chytridiomycosis, a disease caused by the chytrid fungus, which has wiped out amphibians in the Americas, Australia and New Zealand.\n\nIts origin is unknown, though it may have spread around the world with imported African clawed frogs. In 2006, frogs were sent to the El Valle Amphibian Conservation Centre, Zoo Atlanta and the Atlanta Botanical Garden. They thrived there, but never mated. The last female died in 2009.\n\nOn 17 February 2012, one of the two surviving males was euthanised at Zoo Atlanta as its health failed; because amphibians decompose quickly, this was the only way to be sure of saving its genetic material. The last known individual, a male named Toughie, died at the Atlanta Botanical Garden on 26 September 2016.",
+    "people": "The species was discovered in 2005, when Edgardo Griffith and Heidi Ross collected tadpoles near El Valle de Antón on 15 July. The team first took it for a known species, Ecnomiohyla fimbrimembra, until Brian Kubicki recognised it as new.\n\nThe specimens used to define the species were raised from those tadpoles in captivity, and it was formally described in 2008 by a team led by Joseph R. Mendelson III, who later remarked that biologists were becoming forensic taxonomists, naming species just before or after they disappear. Its name honours George B. Rabb and Mary S. Rabb, a husband-and-wife pair of conservationists and herpetologists.",
+    "relatives": "The frog belonged to Ecnomiohyla, a genus of fringe-limbed treefrogs in the subfamily Hylinae of the treefrog family Hylidae. All members of the genus share its ability to glide.\n\nThe genus name combines the Greek ecnomios, meaning marvellous or unusual, with Hylas, the companion of Hercules in Greek myth.",
+    "didYouKnow": "Its tadpoles' eyes sat on top of the head, pointing sideways, so they could not be seen when a tadpole was viewed from below.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "61–100 mm"
+      },
+      {
+        "label": "Glide",
+        "value": "9 m observed"
+      },
+      {
+        "label": "Clutch",
+        "value": "60–200 eggs"
+      },
+      {
+        "label": "Last known",
+        "value": "Toughie, died 2016"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What did the tadpoles of this frog eat?",
+        "choices": [
+          "Their father's skin",
+          "Unfertilised eggs",
+          "Mosquito larvae",
+          "Algae scraped from the inside walls of the tree hole"
+        ],
+        "explanation": "Males sat half submerged in the tree hole while the tadpoles rasped skin from their backs."
+      },
+      {
+        "prompt": "How did the frog escape danger?",
+        "choices": [
+          "By gliding",
+          "By playing dead",
+          "By spraying toxins",
+          "By burrowing deep into the leaf litter on the forest floor"
+        ],
+        "explanation": "It leapt from its perch and spread its huge webbed hands and feet to glide, steering as it went."
+      },
+      {
+        "prompt": "Where did the last known individual live?",
+        "choices": [
+          "In Atlanta",
+          "In Panama City",
+          "In London",
+          "In a protected cloud forest reserve near El Valle de Antón"
+        ],
+        "explanation": "Toughie, the last known survivor, lived at the Atlanta Botanical Garden until 2016."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Amphibian Ark",
+        "url": "https://www.amphibianark.org",
+        "blurb": "Helps zoos and aquariums run conservation breeding for amphibians at risk of extinction."
+      },
+      {
+        "name": "Save The Frogs",
+        "url": "https://www.savethefrogs.com",
+        "blurb": "Works to protect frogs and other amphibians through education, research and habitat projects."
+      }
+    ]
+  },
+  {
+    "id": "chinese-paddlefish",
+    "name": "Chinese Paddlefish",
+    "scientificName": "Psephurus gladius",
+    "wikipediaTitle": "Chinese paddlefish",
+    "group": "fish",
+    "regions": [
+      "asia"
+    ],
+    "range": "Yangtze and Yellow River basins and nearby Chinese seas (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 30.5,
+      "longitude": 112.0
+    },
+    "mapSpan": 20,
+    "tagline": "A sword-snouted river giant lost from the Yangtze",
+    "lede": "The Chinese paddlefish was one of the largest fish ever to live mainly in fresh water, a sword-snouted giant that travelled the length of the Yangtze in its lifetime. It is also one of the most recent large animals to vanish, a casualty of dams and fishing nets.",
+    "home": "This paddlefish was native to the Yangtze River basin and its estuary on the East China Sea. It was also recorded in the Yellow River basin, which connects to the Yangtze through the Grand Canal, and in the Yellow Sea, and spring tides occasionally carried individuals into the lower Qiantang and Yong rivers of Zhejiang province.\n\nIn the Yangtze it lived mostly in the lower and middle reaches, which held more prey than the food-poor upper river, and sometimes entered large lakes.",
+    "anatomy": "The Chinese paddlefish was grey on the back and head and white underneath, with its dorsal and anal fins set far back on the body. Its narrow, pointed rostrum made up between a quarter and a third of its total length. The eyes were small and round, and the tail had a spine running into its upper lobe, like a shark's.\n\nIts skeleton was mostly cartilage, and the body had no scales except a few small ones near and on the tail fin. Its small, sharp, inward-curving teeth became fused into the jawbone in adults.\n\nClaims of 7-metre fish may stem from a translation error. The last known specimen, a mature female, measured 3.63 metres and weighed about 200 kg, and growth curves suggest the biggest females could reach about 4.4 metres.",
+    "life": "Unlike its plankton-straining American relative, the Chinese paddlefish was a hunter. It ate mainly small to medium-sized fish, including anchovies, carp relatives, gobies, bagrid catfish and flounders, along with shrimp and crabs.\n\nIts jaws could thrust downwards and forwards to seize prey, an ability shared with sturgeons and fossil paddlefish. The head and snout were packed with ampullae, tiny sense organs that detect the weak electric fields given off by prey, so the long rostrum was largely a sensor. The fish were solitary and known as strong swimmers.",
+    "family": "In autumn and winter, adults of breeding age gathered in the lower Jinsha River, as the upper Yangtze is called, around the city of Yibin in southern Sichuan. They spawned there from mid-March to early April. One spawning site was about 500 metres long and up to 10 metres deep, with fast-flowing water.\n\nMales matured at about 5 years and females at 6, and females probably spawned only every other year or less often. A female's ovaries held over 100,000 sticky eggs, each about 2.7 mm across, which sank and stuck to pebbles on the riverbed.\n\nYoung fish grew quickly, reaching 1 metre and about 3.3 kg by their first birthday, and matured at about 25 kg. Lifespan has been estimated at 29 to 38 years, though without human pressure it was probably longer.",
+    "remarkable": "Newly hatched paddlefish made an epic journey. From the spawning grounds in the upper Yangtze, the young travelled 2,750 kilometres downriver, reaching the estuary near Shanghai at just 4 to 5 months old.\n\nThey lived for a time in salty coastal waters, then returned to the river at 1.5 to 2 years old and spent another 1 to 4 years working their way back upstream towards the stretch between Chongqing and Yibin.",
+    "outlook": "The Chinese paddlefish is listed as Extinct by the IUCN (International Union for Conservation of Nature). It had been rated Critically Endangered since the 1990s. It disappeared from the Yellow River basin by the 1960s, while the Yangtze catch still reached 25 tonnes a year in the 1970s. Around 3,000 adults of spawning age remained in 1980. Then, in 1981, the Gezhouba Dam began operating.\n\nIt split the population in two: young fish below the dam could not reach the spawning grounds, and adults above it could breed but not replace themselves. Overfishing of every life stage, from fry to adults, made things worse. Fishing was banned in 1983, and young were seen as late as 1995, but attempts at captive breeding failed.\n\nThe last one seen alive was caught by accident at Yibin on 24 January 2003 by the fisherman Liu Longhua; she was radio-tagged and released, but the tag stopped working after 12 hours. A 2019 study, after surveys in 2017 and 2018 found none, concluded the species had been functionally extinct since 1993 and died out between 2005 and 2010. The IUCN Red List formally changed its status to Extinct in July 2022.",
+    "people": "In Chinese the fish is called baixun, meaning white sturgeon, and some names compare its snout to an elephant's trunk; in English it was also called the Chinese swordfish. It appears to be pictured on a gold belt from the Jinsha site in Sichuan dating to around 1000 BC, and may be among the animals sacrificed in rituals mentioned in the Classic of Poetry.\n\nThe Huainanzi, from the 2nd century BC, claims it was drawn to the sound of musical instruments, and a 9th-century Tang dynasty book suggests that killing one could bring rain. Like sturgeons, it was fished for caviar, though it made up less than 1% of the Yangtze catch by weight in the late 20th century.",
+    "relatives": "The Chinese paddlefish was the only species in its genus, Psephurus, and one of just two paddlefish of recent times, the other being the American paddlefish. Eduard von Martens first named it in 1862 as a species of Polyodon, and Albert Günther gave it its own genus in 1873.\n\nPaddlefish and sturgeons together form the order Acipenseriformes, which dates back over 190 million years to the Early Jurassic. The oldest known paddlefish, Protopsephurus, lived in China about 120 million years ago, and molecular estimates put the split between the Chinese and American species at 68 to 100 million years ago.",
+    "didYouKnow": "The Eastern Jin writer Guo Pu appears to mention the fish in his Ode to the River.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "3.63 m (last specimen)"
+      },
+      {
+        "label": "Weight",
+        "value": "About 200 kg"
+      },
+      {
+        "label": "Diet",
+        "value": "Fish, shrimp and crabs"
+      },
+      {
+        "label": "Last seen",
+        "value": "24 January 2003"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What did the Chinese paddlefish mainly eat?",
+        "choices": [
+          "Fish",
+          "Plankton",
+          "Water plants",
+          "Freshwater mussels prised from the riverbed"
+        ],
+        "explanation": "Unlike the plankton-feeding American paddlefish, it hunted small to medium-sized fish."
+      },
+      {
+        "prompt": "What was the main cause of its extinction?",
+        "choices": [
+          "A dam",
+          "Water pollution",
+          "Invasive carp",
+          "A disease spread by farmed sturgeon released into the river"
+        ],
+        "explanation": "The Gezhouba Dam, operating from 1981, cut young fish off from their upstream spawning grounds."
+      },
+      {
+        "prompt": "Where did young Chinese paddlefish go after hatching?",
+        "choices": [
+          "Down to the sea",
+          "Into mountain lakes",
+          "Up into tributaries",
+          "Nowhere, staying all their lives on the gravel where they hatched"
+        ],
+        "explanation": "They travelled 2,750 kilometres down the Yangtze to coastal waters near Shanghai."
+      }
+    ],
+    "charities": [
+      {
+        "name": "WWF",
+        "url": "https://www.worldwildlife.org",
+        "blurb": "Works to protect rivers and freshwater wildlife around the world, including the Yangtze."
+      },
+      {
+        "name": "IUCN",
+        "url": "https://www.iucn.org",
+        "blurb": "Runs the Red List and specialist groups that assess and protect threatened species such as sturgeons and paddlefish."
+      }
+    ]
+  },
+  {
+    "id": "xerces-blue",
+    "name": "Xerces Blue",
+    "scientificName": "Glaucopsyche xerces",
+    "wikipediaTitle": "Xerces blue",
+    "group": "insect",
+    "regions": [
+      "naWest"
+    ],
+    "range": "Coastal sand dunes of San Francisco's Sunset District, California (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 37.75,
+      "longitude": -122.49
+    },
+    "mapSpan": 5,
+    "tagline": "The butterfly San Francisco paved over",
+    "lede": "A little blue butterfly once drifted over the windswept western edge of San Francisco, until the city grew over its home. The Xerces blue is believed to be the first American butterfly driven extinct by habitat lost to urban development, yet its name lives on in one of the best-known groups fighting for the world's small creatures.",
+    "home": "The Xerces blue lived among the coastal sand dunes of the Sunset District, on the San Francisco Peninsula in California. The final sightings came from land that is now part of the Golden Gate National Recreation Area.",
+    "anatomy": "The Xerces blue belonged to the Lycaenidae, the gossamer-winged butterflies. It was characterised by blue wings marked with white spots. Its living relative the silvery blue gives an idea of this kind of butterfly. The silvery blue is a small species with a wingspan of 18 to 28 millimetres.\n\nIts males are light blue above and its females a dull greyish blue, and the grey underside carries a single row of round spots whose size differs from region to region.",
+    "life": "Xerces blues fed on plants from two genera, Lotus and Lupinus, the lupins. The two were not equally useful to the butterfly, and that difference would decide its fate.\n\nThe silvery blue, its relative, is far more adaptable. It occurs in a variety of habitats, including alpine meadows, shale barrens, dunes and wooded areas, and it too feeds on Lupinus plants.",
+    "family": "Like all butterflies, the Xerces blue began life as a caterpillar, and that stage was its weak point. Its larvae depended on Lotus, because Lupinus was not suitable for them, so the butterfly could only breed where Lotus grew.\n\nBreeding is now the test for its relatives in its old haunts. In 2025, silvery blue offspring were documented in the Lobos Creek Valley Dunes, a sign that these butterflies were successfully reproducing within the Presidio.",
+    "remarkable": "The Xerces blue may yet have a stand-in. Efforts are under way to bring related butterflies back to its former habitat. The Palos Verdes blue, considered a Los Angeles cousin of the Xerces, is being reared in labs, and a newly discovered Xerces-like subspecies of the silvery blue has been analysed as a possible way to revive the lost butterfly.\n\nIn 2024 silvery blues were successfully reintroduced in a collaboration between the Presidio Land Trust, the National Park Service and the California Academy of Sciences, among other groups, and releases continued in 2025.",
+    "outlook": "The Xerces blue is extinct. The last one was seen in 1941 or 1943.\n\nThe loss of its Lotus food plant is believed to be one reason it vanished: Lotus could not survive in soils disturbed by human development, and once it was gone there was nothing left for the young to eat.",
+    "people": "The species was first described and documented in 1852, less than a century before it disappeared. Preserved specimens survive in the California Academy of Sciences, the Bohart Museum and the Harvard Museum of Natural History.\n\nIts most lasting legacy is the Xerces Society for Invertebrate Conservation, a non-profit named in its honour and founded by the butterfly scientist Robert Michael Pyle of the Yale School of Forestry & Environmental Studies. The society was reincorporated in Oregon on 14 April 1988. It works with agencies such as the US Department of Agriculture, petitions for endangered status for species such as the monarch butterfly, and restores habitat and watersheds.\n\nIn 2018 it merged with Bee City USA, a programme founded in Asheville, North Carolina, in 2012 by Phyllis Stiles to get communities providing habitat for pollinators, and in 2024 it won a lawsuit, alongside the Center for Biological Diversity, over pesticide spraying against grasshoppers and crickets across 17 western states.",
+    "relatives": "The Xerces blue was once thought to be a subspecies of the silvery blue, Glaucopsyche lygdamus. Genetic analysis of museum specimens, published in 2021, confirmed that it was a distinct species within Glaucopsyche. Its closest relatives proved to be Glaucopsyche australis and Glaucopsyche pseudoxerces, and that small group is most closely related to the silvery blue.\n\nThe silvery blue is a native of North America, found over much of the western United States and most of Canada, except most of Nunavut and the high Arctic islands. Sixteen subspecies are listed, among them the southern silvery blue, the false Xerces silvery blue and the sand dune silvery blue.",
+    "didYouKnow": "The eastern and western tailed-blues look very like the silvery blue, but can be told apart by the small 'tails' on their hindwings.",
+    "facts": [
+      {
+        "label": "Family",
+        "value": "Lycaenidae"
+      },
+      {
+        "label": "First described",
+        "value": "1852"
+      },
+      {
+        "label": "Last seen",
+        "value": "1941 or 1943"
+      },
+      {
+        "label": "Caterpillar food",
+        "value": "Lotus plants"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Where did the Xerces blue live?",
+        "choices": [
+          "Sand dunes in San Francisco",
+          "Salt marshes near Los Angeles",
+          "Sierra Nevada meadows",
+          "Redwood forests stretching from northern California into Oregon"
+        ],
+        "explanation": "It lived on the coastal sand dunes of San Francisco's Sunset District."
+      },
+      {
+        "prompt": "Which food plant could the Xerces blue's caterpillars not do without?",
+        "choices": [
+          "Lotus",
+          "Lupin",
+          "Milkweed",
+          "Coastal sagebrush growing between the dunes"
+        ],
+        "explanation": "Its larvae needed Lotus, which could not survive in soil disturbed by development; lupin was unsuitable for them."
+      },
+      {
+        "prompt": "Which organisation is named after the Xerces blue?",
+        "choices": [
+          "The Xerces Society",
+          "The Presidio Land Trust",
+          "Bee City USA",
+          "The Golden Gate Butterfly Club"
+        ],
+        "explanation": "The Xerces Society for Invertebrate Conservation was named in honour of the extinct butterfly."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Xerces Society",
+        "url": "https://xerces.org",
+        "blurb": "Protects invertebrates and their habitats, and is named after the Xerces blue."
+      }
+    ]
+  },
+  {
+    "id": "eelgrass-limpet",
+    "name": "Eelgrass Limpet",
+    "scientificName": "Lottia alveus",
+    "wikipediaTitle": "Lottia alveus",
+    "group": "marineInvertebrate",
+    "regions": [
+      "naEast"
+    ],
+    "range": "Eelgrass beds from Labrador, Canada, south to New York (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 46.0,
+      "longitude": -63.0
+    },
+    "mapSpan": 25,
+    "tagline": "A sea snail that lived and died with its seagrass",
+    "lede": "The eelgrass limpet staked its whole existence on a single kind of seagrass, and lost. Its disappearance does not seem to have been caused directly by people: a disease struck the plant it lived on, and the limpet slipped quietly out of the ocean.",
+    "home": "The eelgrass limpet lived in the western Atlantic Ocean, along the north-eastern seaboard of North America from Labrador in Canada as far south as New York. Until the late 1920s it was apparently quite common, and was easy to find at low tide in eelgrass beds in many sheltered places along that coast.\n\nIts habitat was the seagrass Zostera marina, the most wide-ranging marine flowering plant in the Northern Hemisphere. Eelgrass grows in calmer waters of the sublittoral zone, where it is rarely exposed to air, on muddy and sandy shores at and below the level of spring tides. It anchors itself with rhizomes, and its leaves catch particles drifting in the water, which collect around the plants and build up the seabed.",
+    "anatomy": "Lottia alveus, also called the bowl limpet, was a small sea snail: a marine gastropod mollusc and one of the true limpets. It was small enough to live on the blades of eelgrass. Those blades are hairlike green leaves up to 1.2 centimetres wide, and can grow more than 1 metre long.\n\nTheir length depends on light. Plants in clear or shallow water may have leaves only a few centimetres long, while those in deeper, darker spots grow longer leaves to reach the sun.",
+    "life": "Eelgrass was not only the limpet's home but also its only food, so it spent its life on this one plant. Across its range, eelgrass supports a great many other animals. It gives the Pacific herring a sheltered place to spawn, juvenile Atlantic cod hide in its beds as they grow, and blue mussels attach themselves to its leaves.\n\nThe isopod Idotea chelipes and the purple sea urchin eat it, and the Atlantic brant, a goose, lives almost entirely on eelgrass. Even dead eelgrass washed up on a beach becomes a new home for insects and other invertebrates, such as the amphipod Talitrus saltator, flies and beetles.",
+    "family": "How the eelgrass limpet bred, and how long it lived, is not recorded in what survives about it. Its fate was bound up with the life of its host plant instead. Eelgrass is a perennial, though it may grow as an annual, and each plant bears both male and female flowers in separate, alternating clusters.\n\nIt also spreads by sprouting again and again from its rhizome into a meadow-like colony called a genet; one cloned meadow was found to be 3,000 years old, genetically. When it reproduces sexually it can produce several thousand seeds per square metre, and stems that break away carry fertile seeds to new places, while waterfowl that eat the plant may spread them too.",
+    "remarkable": "Perhaps the strangest part of the eelgrass limpet's story is how quietly it ended. It may have become extinct as much as 60 years before anyone noticed that it had gone.",
+    "outlook": "The eelgrass limpet now appears to be totally extinct. In the early 1930s the eelgrass beds along that coastline were devastated by 'wasting disease', caused by a slime mould of the genus Labyrinthula, and the plant's populations collapsed.\n\nSome eelgrass colonies grew in brackish water, which the disease did not reach, and these refuges allowed the plant to survive. The limpet, however, could not tolerate anything but seawater of normal salinity, so it did not live through the crisis. The wasting disease still affects local eelgrass populations today.\n\nThe plant is also harmed by murky water, dredging, trawling, aquaculture, coastal development and pollution, and in Nova Scotia by the invasive European green crab, which destroys eelgrass while digging for prey. Conservation and restoration of eelgrass, through transplants and sowing seed, have increased since its rapid decline began several decades ago.",
+    "people": "People have long found uses for the eelgrass the limpet depended on. It has served as roof thatching, and on the Danish island of Læsø that tradition was placed on the Tentative List of World Heritage Sites in 2023.\n\nIn Norway it was used for centuries as fertiliser and cattle fodder, and dried eelgrass has stuffed mattresses and furniture. The Seri hunter-gatherers of Mexico toast its grains and grind them into a paste, and the Spanish chef Ángel León has planted meadows of it in the Bay of Cádiz to harvest 'sea rice', with a texture between rice and quinoa and a saltier flavour. The wasting disease of the 1930s also left its mark on people.\n\nAs Atlantic brant numbers dropped, the remaining geese turned to less-preferred plants and algae, and hunters noticed that their meat began to taste different.",
+    "relatives": "The eelgrass limpet belonged to Lottia, a genus of true limpets in the subfamily Lottiinae of the family Lottiidae. The genus has a tangled history of names, and lists of its accepted species are kept by the World Register of Marine Species.\n\nSeveral limpets once placed in Lottia have since been moved to other genera. Lottia testudinalis is now Testudinalia testudinalis, Lottia depicta is now Tectura depicta, and Lottia variabilis is now Scurria variabilis. The yellow limpet, once called Lottia ochracea, is now treated as the same species as Lottia instabilis.",
+    "didYouKnow": "When the eelgrass genome was sequenced in 2016, it turned out the plant had lost its entire set of stomatal genes.",
+    "facts": [
+      {
+        "label": "Range",
+        "value": "Labrador to New York"
+      },
+      {
+        "label": "Home and food",
+        "value": "Eelgrass blades"
+      },
+      {
+        "label": "Common until",
+        "value": "Late 1920s"
+      },
+      {
+        "label": "Cause of loss",
+        "value": "Eelgrass wasting disease"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What was the eelgrass limpet's only home and food?",
+        "choices": [
+          "Eelgrass",
+          "Kelp",
+          "Shoreline rocks",
+          "Floating mats of seaweed far out in the Sargasso Sea"
+        ],
+        "explanation": "It lived on the blades of the seagrass Zostera marina, which was also its only food."
+      },
+      {
+        "prompt": "How did eelgrass survive the 1930s wasting disease when the limpet did not?",
+        "choices": [
+          "Some grew in brackish water",
+          "Fishermen replanted it",
+          "It was immune in cold water",
+          "It grew deeper than the slime mould could reach along the coast"
+        ],
+        "explanation": "The disease did not spread into brackish water, which the limpet could not tolerate."
+      },
+      {
+        "prompt": "How long might the limpet's extinction have gone unnoticed?",
+        "choices": [
+          "Up to 60 years",
+          "About 5 years",
+          "Around 200 years",
+          "Only a few months, until the next survey"
+        ],
+        "explanation": "It may have become extinct as much as 60 years before anyone noticed."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Oceana",
+        "url": "https://oceana.org",
+        "blurb": "Campaigns to protect and restore the world's oceans and marine habitats."
+      }
+    ]
+  },
+  {
+    "id": "kauai-oo",
+    "name": "Kauaʻi ʻŌʻō",
+    "scientificName": "Moho braccatus",
+    "wikipediaTitle": "Kauaʻi ʻōʻō",
+    "group": "bird",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Forests of the Hawaiian island of Kauaʻi (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 22.07,
+      "longitude": -159.52
+    },
+    "mapSpan": 5,
+    "tagline": "The last voice of a lost Hawaiian bird family",
+    "lede": "The last Kauaʻi ʻōʻō anyone ever saw was a lone male, still singing in the mountain forests of Kauaʻi in the 1980s. When his voice fell silent, it ended a line of birds that had been evolving for millions of years.",
+    "home": "The Kauaʻi ʻōʻō lived only on Kauaʻi, one of the Hawaiian Islands, where it favoured the densely forested canyons. Until the early twentieth century it was a common bird of the island's subtropical forests.\n\nAs mosquito-borne diseases took hold, the species was restricted to higher and higher elevations. In the end it was confined to the montane forests of the Alakaʻi Wilderness Preserve, in the island's uplands.",
+    "anatomy": "At just over 20 centimetres long, it was among the smallest of the ʻōʻōs, and possibly the smallest of all. Its head, wings and tail were black, and the rest of its upperparts slaty brown, turning rufous on the rump and flanks. The throat and breast were black with white barring, which was most striking in females. It had long central tail feathers and a small tuft of grey feathers under the base of each wing.\n\nIts beak and legs were black, but the feathers on its legs were a rich golden yellow. It was also the only ʻōʻō known to have yellow eyes. Like other honeyeaters, it had a sharp, slightly curved bill suited to probing flowers for nectar.",
+    "life": "Nectar was its main food, and its favourite sources were Lobelia flowers and the blossoms of the ʻōhiʻa lehua tree. It was also seen foraging in lapalapa trees, and it added small invertebrates and fruit to its diet.\n\nThis was a very vocal bird. Its calls were hollow, erratic and flute-like, and both males and females sang.",
+    "family": "The Kauaʻi ʻōʻō was a cavity nester, raising its young in hollows inside mature forest trees. Little else is known about its breeding, and relatively little is known about its relatives either.\n\nThat reliance on old, hollow trees mattered greatly at the end. The last known female was probably killed during Hurricane Iwa, one of two storms that tore through the island's forests.",
+    "remarkable": "The Kauaʻi ʻōʻō was the last surviving species of the Hawaiian honeyeaters, a family that had originated 15 to 20 million years ago, during the Miocene. Its disappearance meant that the entire family is now officially extinct, the first time a whole family of birds has been lost in over 500 years.",
+    "outlook": "Introduced predators such as the Polynesian rat, the small Indian mongoose and the domestic pig, mosquito-borne diseases and widespread deforestation all drove its decline. By the early 1960s only about 34 birds were thought to remain. Then the hurricanes Iwa and Iniki struck the island within a decade of each other, destroying many of the mature trees that held nesting cavities. The damage from Iniki also held back the regrowth of suitable trees.\n\nThe last confirmed sighting of a male came in 1985, and the last recording of its voice was made by David Boynton in 1987. Searches in 1989 failed, Iniki hit in 1992, and the IUCN (International Union for Conservation of Nature) declared the species extinct in 2000.\n\nSome hoped it might still hide in remote corners, because it had twice been written off before: in the 1940s, until it was found again in 1960, and from the late 1960s until wildlife biologist John L. Sincock rediscovered it in the early 1970s. But its loud calls would be hard to miss, and intensive surveys between 1989 and 2000 found nothing. In 2021 the US Fish and Wildlife Service proposed removing it from the Endangered Species Act, and in October 2023 it was officially declared extinct.",
+    "people": "Native Hawaiians called the bird ʻōʻō ʻāʻā. The first part imitates the sound of its mating call, and ʻāʻā means 'dwarf'. The name is also written as a single word, ʻōʻōʻāʻā.\n\nSeveral recordings of its songs were made in the 1970s, and Harold Douglas Pratt Jr. was among those who helped document them, preserving the sound of a bird that was already down to a handful of individuals.",
+    "relatives": "The Kauaʻi ʻōʻō belongs to the genus Moho, an extinct genus in the family Mohoidae. Like the rest of its family, it was once classed with the Australo-Pacific honeyeaters, family Meliphagidae.\n\nIts closest relatives were the other ʻōʻōs: the Hawaiʻi ʻōʻō, Bishop's ʻōʻō and the Oʻahu ʻōʻō. All of them are extinct too. As a word, moho is also the Hawaiian name of another vanished bird, the Hawaiian rail, and the Māori name of the extinct North Island takahē.",
+    "didYouKnow": "The only known film of the Kauaʻi ʻōʻō was shot by John L. Sincock on Super 8 in the 1970s.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "Just over 20 cm"
+      },
+      {
+        "label": "Diet",
+        "value": "Nectar, invertebrates, fruit"
+      },
+      {
+        "label": "Last seen",
+        "value": "1985 (last heard 1987)"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "2000 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What colour were the Kauaʻi ʻōʻō's leg feathers?",
+        "choices": [
+          "Golden yellow",
+          "Black",
+          "White",
+          "Bright red, matching the ʻōhiʻa blossoms it fed on"
+        ],
+        "explanation": "Its beak and legs were black, but the feathers on its legs were a rich golden yellow."
+      },
+      {
+        "prompt": "What does ʻāʻā mean in the bird's Hawaiian name?",
+        "choices": [
+          "Dwarf",
+          "Flute",
+          "Forest",
+          "Singer of the high mountain mist"
+        ],
+        "explanation": "ʻŌʻō imitates its mating call, and ʻāʻā means 'dwarf'."
+      },
+      {
+        "prompt": "Which storm probably killed the last known female?",
+        "choices": [
+          "Hurricane Iwa",
+          "Hurricane Iniki",
+          "A tsunami in 1946",
+          "A winter flood in the Alakaʻi"
+        ],
+        "explanation": "The last known female was probably killed during Hurricane Iwa."
+      }
+    ],
+    "charities": [
+      {
+        "name": "American Bird Conservancy",
+        "url": "https://abcbirds.org",
+        "blurb": "Works to save Hawaii's remaining forest birds and other threatened birds of the Americas."
+      },
+      {
+        "name": "BirdLife International",
+        "url": "https://www.birdlife.org",
+        "blurb": "A global partnership of conservation groups protecting birds and their habitats."
+      }
+    ]
+  },
+  {
+    "id": "christmas-island-forest-skink",
+    "name": "Christmas Island Forest Skink",
+    "scientificName": "Emoia nativitatis",
+    "wikipediaTitle": "Christmas Island forest skink",
+    "group": "reptile",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Forests of Christmas Island, an Australian territory in the Indian Ocean (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": -10.49,
+      "longitude": 105.62
+    },
+    "mapSpan": 5,
+    "tagline": "Gump, the last of Christmas Island's forest skinks",
+    "lede": "Within living memory, this sturdy brown lizard was an everyday sight on the forest floor of a small tropical island. Then, in barely two decades, it slipped away almost completely, and the very last one known spent her final years in captivity, the only one of her kind.",
+    "home": "The forest skink lived only on Christmas Island, a small Australian territory in the Indian Ocean. It was found in forest clearings, usually among the leaf litter.\n\nFor most of the twentieth century it was common and widespread across the island, and it was still considered abundant in 1979. As late as 1998, the herpetologist Hal Cogger watched more than 80 of them basking and foraging around a single fallen tree.",
+    "anatomy": "The forest skink was about 20 centimetres long and thickset, a solid, sturdy build for a lizard of its length. Its body was a plain chocolate brown with no pattern at all.",
+    "life": "This was a ground-dwelling lizard that was active during the day, foraging among the fallen leaves and basking in the open spaces of forest clearings. One of its suspected predators, the common wolf snake, is a slender, non-venomous snake named for its enlarged front teeth, which give it a dog-like, muzzled look.\n\nIt feeds mainly on small lizards such as geckos and ranks among the top predators of skinks. It hunts mostly at night, burrows in soft ground and even climbs the walls of buildings.",
+    "family": "Almost nothing was recorded about how the forest skink bred. In the late 2000s, researchers on Christmas Island tried to capture skinks to start a captive breeding programme.\n\nOnly three animals were ever found, and all three were females. The last survivor, nicknamed Gump, died on 31 May 2014.",
+    "remarkable": "The speed of the collapse is what stands out. During the 1990s and 2000s, its populations fell by up to 98%.\n\nBy 2003 it was limited to fragmented pockets in remote parts of the island, and a targeted survey in 2008 found it at just one site. Its loss is believed to be Australia's first reptile extinction since European colonisation.",
+    "outlook": "Nobody knows for certain what killed off the forest skink. The suspects include predation by yellow crazy ants, giant centipedes, wolf snakes and cats, competition with five introduced reptile species, poisoning from insecticides, and disease. The yellow crazy ant, thought to be native to Asia, is on the IUCN's list of 100 of the world's worst invasive species.\n\nOn Christmas Island it has formed supercolonies that spray formic acid, killing up to 20 million of the island's land crabs, and populations of reptiles and other leaf-litter animals there have also fallen. The ants also tend scale insects for their sugary honeydew, and the swelling numbers of these insects have killed mature trees and changed the forest itself. On Christmas Island the ants have been found to spread at an average of 3 metres a day. Parks Australia has fought back with aerial baiting, and in December 2016 it imported a tiny wasp, Tachardiaephagus somervillei, about 2 millimetres long, which attacks only scale insects.\n\nIts target is the yellow lac scale, believed to be one of the ants' largest sources of honeydew on the island. The forest skink was added to Australia's EPBC Act list of threatened fauna on 3 January 2014, only months before the last one died. Afterwards, herpetologists John Woinarski and Hal Cogger wrote that the decline and the 'fruitlessness of dedicated searches' gave reasonable grounds to presume it extinct. In 2017 it was listed as Extinct on the IUCN Red List.",
+    "people": "The species was described by George Albert Boulenger in 1887, from a single specimen that was missing its tail. The naturalist Joseph Jackson Lister later collected eight more. It was also known as the Christmas Island whiptail skink.",
+    "relatives": "The forest skink belonged to Emoia, a large genus of skinks that has spread and diversified across the islands of the Pacific. A 2018 genetic study found that its closest relative within the genus is Emoia boettgeri of Micronesia, more than 4,000 kilometres away.\n\nThe two lineages are thought to have split around 13 million years ago, in the Late Miocene. Together they form a branch that is in turn related to the atrocostata group of Emoia skinks.",
+    "didYouKnow": "In 2009 a helicopter dropped bait on 784 hectares of yellow crazy ant supercolonies on Christmas Island, cutting ant densities there by 99%.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "About 20 cm"
+      },
+      {
+        "label": "Habits",
+        "value": "Ground-dwelling, active by day"
+      },
+      {
+        "label": "Last known",
+        "value": "Gump, died 31 May 2014"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "2017 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What colour was the Christmas Island forest skink?",
+        "choices": [
+          "Chocolate brown",
+          "Bright green",
+          "Black with yellow stripes",
+          "Sandy grey with a bright blue whip-like tail"
+        ],
+        "explanation": "Its thickset body was a plain, unpatterned chocolate brown."
+      },
+      {
+        "prompt": "What was the last known forest skink nicknamed?",
+        "choices": [
+          "Gump",
+          "Lister",
+          "Matilda",
+          "Old Boulenger, after the man who described it"
+        ],
+        "explanation": "The last captive female, nicknamed Gump, died on 31 May 2014."
+      },
+      {
+        "prompt": "Where does the skink's closest known relative live?",
+        "choices": [
+          "Micronesia",
+          "Mainland Australia",
+          "Java",
+          "New Guinea"
+        ],
+        "explanation": "A 2018 study found its closest relative is Emoia boettgeri of Micronesia, over 4,000 km away."
+      }
+    ],
+    "charities": [
+      {
+        "name": "WWF-Australia",
+        "url": "https://www.wwf.org.au",
+        "blurb": "Works to protect Australia's native wildlife and the habitats it depends on."
+      },
+      {
+        "name": "IUCN",
+        "url": "https://www.iucn.org",
+        "blurb": "Assesses the conservation status of species worldwide through the IUCN Red List."
+      }
+    ]
+  },
+  {
+    "id": "tecopa-pupfish",
+    "name": "Tecopa Pupfish",
+    "scientificName": "Cyprinodon nevadensis calidae",
+    "wikipediaTitle": "Tecopa pupfish",
+    "group": "fish",
+    "regions": [
+      "naWest"
+    ],
+    "range": "Outflows of Tecopa Hot Springs, Mojave Desert, California (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 35.88,
+      "longitude": -116.23
+    },
+    "mapSpan": 5,
+    "tagline": "A hot-spring fish lost to the bathhouse boom",
+    "lede": "Few fish could live in water as hot as a steaming bath, but this tiny pupfish made its whole home there. Its world was the runoff from two desert springs, and when people arrived to soak in those same waters, it had nowhere else to go.",
+    "home": "The Tecopa pupfish lived only in the outflows of a pair of hot springs in the Mojave Desert of Inyo County, California. Tecopa Hot Springs lies at an elevation of 430 metres, about 3 kilometres north of the town of Tecopa. The streams running from the two springs fed into the Amargosa River.\n\nIts parent species, the Amargosa pupfish, is a fish of isolated desert waters: all six of its subspecies are or were confined to very isolated spots in the Mojave Desert of California and Nevada, in streams, springs and spring-fed ponds and lakes.",
+    "anatomy": "The Tecopa pupfish was only 2.5 to 4 centimetres long. Its dorsal fin sat closer to the tail than to the head, and its pelvic fin was small, with six fin rays, or sometimes missing altogether. Like some of its relatives, breeding males turned a bright blue, while females carried between six and ten vertical stripes.\n\nAmargosa pupfish in general have deep, broad bodies, a blunt head and a small, slanted mouth at the tip of the snout. Males of the species have a black band along the edge of the tail fin, and females are olive-brown, with metallic blue on the shoulders and upper sides when breeding.",
+    "life": "Cyanobacteria, also called blue-green algae, made up most of its diet. Invertebrates such as mosquito larvae were an occasional extra.\n\nIn the Amargosa pupfish as a whole, males are protective of their breeding territories and aggressively drive off rival males.",
+    "family": "Little was recorded about the Tecopa pupfish's own breeding. In its parent species, the Amargosa pupfish, a female scatters her eggs a few at a time in different places, and the male guards the territory where they are laid.\n\nThe young usually grow to 25 to 30 millimetres within several months and rarely exceed 50 millimetres.",
+    "remarkable": "It was a remarkably tough little fish. The Tecopa pupfish could survive water temperatures of 43 °C or more, heat that would kill most fish.\n\nIt was also the first animal to be removed from the protection of the 1973 Endangered Species Act because it had gone extinct.",
+    "outlook": "The springs grew popular in the 1950s and 1960s, and the pupfish's habitat was heavily altered. Bathhouses were built, the hot pools enlarged and the outflows diverted. In 1965 the northern and southern outflows were re-channelled and merged. The faster currents pushed water temperatures downstream above the range the fish was adapted to, and the changes let the related Amargosa River pupfish swim upstream and interbreed with it.\n\nBy 1966 the population at the springs was nearly gone. Two years later, fish were found in a reservoir at a nearby motel, but their smaller scales suggested they had already hybridised.\n\nIn 1970, worries about the habitat and about non-native fish such as the bluegill and the western mosquitofish led to its listing as endangered by both the federal government and California. The last confirmed specimens were collected on 2 February 1970, and it was probably extinct within a year. Surveys in 1972 and 1977 found none, and in 1981, after an exhaustive search of more than 40 sites, the US Fish and Wildlife Service declared it extinct.",
+    "people": "Robert Rush Miller described the Tecopa pupfish as a subspecies in 1948, after six years of study. In 1966 it was Miller himself who found it close to vanishing.\n\nIn 1978, when the Fish and Wildlife Service announced it was considering delisting the fish, Assistant Secretary of the Interior Robert L. Herbst called the loss 'totally avoidable', adding that the projects which had disrupted its habitat could, if carefully planned, have ensured its survival.",
+    "relatives": "The Tecopa pupfish belongs to Cyprinodon, a genus in the pupfish family Cyprinodontidae, a group of killifish that is most diverse in North America. Most local Cyprinodon species probably diverged in the early to middle Pleistocene, when lakes repeatedly filled the region that is now desert.\n\nAs those lakes dried, small populations were stranded in leftover wetlands, and the Amargosa pupfish evolved. Miller named five other subspecies: the Amargosa River, Ash Meadows, Saratoga Springs, Warm Springs and Shoshone pupfish. The Ash Meadows and Warm Springs pupfish are now listed as endangered. Other pupfish of the area include the Death Valley pupfish, the Devils Hole pupfish, the desert pupfish and the Owens pupfish.",
+    "didYouKnow": "The Saratoga Springs pupfish, another subspecies of the Amargosa pupfish, was introduced to Lake Tuendae at Zzyzx, California, though it may not have survived there.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "2.5–4 cm"
+      },
+      {
+        "label": "Diet",
+        "value": "Mainly cyanobacteria"
+      },
+      {
+        "label": "Heat tolerance",
+        "value": "43 °C or more"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "1981"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What did the Tecopa pupfish mainly eat?",
+        "choices": [
+          "Blue-green algae",
+          "Mosquito larvae",
+          "Seeds",
+          "Smaller fish washed down from the Amargosa River"
+        ],
+        "explanation": "Cyanobacteria, or blue-green algae, were its main food; invertebrates were an occasional extra."
+      },
+      {
+        "prompt": "What colour did breeding males turn?",
+        "choices": [
+          "Bright blue",
+          "Red",
+          "Gold",
+          "Silver with six to ten dark vertical stripes"
+        ],
+        "explanation": "Breeding males turned bright blue, while females had six to ten vertical stripes."
+      },
+      {
+        "prompt": "Which fish interbred with the Tecopa pupfish after its springs were altered?",
+        "choices": [
+          "Amargosa River pupfish",
+          "Bluegill",
+          "Western mosquitofish",
+          "Devils Hole pupfish"
+        ],
+        "explanation": "Re-channelling let the Amargosa River pupfish move upstream and hybridise with it."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Center for Biological Diversity",
+        "url": "https://www.biologicaldiversity.org",
+        "blurb": "Works to protect endangered species in the United States, including desert fishes."
+      },
+      {
+        "name": "The Nature Conservancy",
+        "url": "https://www.nature.org",
+        "blurb": "Protects lands and waters across the United States and around the world."
+      }
+    ]
+  },
+  {
+    "id": "saint-helena-earwig",
+    "name": "Saint Helena Earwig",
+    "scientificName": "Labidura herculeana",
+    "wikipediaTitle": "Saint Helena earwig",
+    "group": "insect",
+    "regions": [
+      "africa"
+    ],
+    "range": "Dry plains and gumwood forest on Saint Helena, South Atlantic (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": -15.96,
+      "longitude": -5.7
+    },
+    "mapSpan": 5,
+    "tagline": "The world's biggest earwig, lost on a remote island",
+    "lede": "On a lonely island in the South Atlantic, an earwig grew bigger than any other earwig known. It kept so well out of sight, coming out only on nights after rain, that for decades science all but forgot it existed.",
+    "home": "The Saint Helena earwig lived only on Saint Helena, an oceanic island in the south Atlantic Ocean. It was found on the Horse Point Plain, the Prosperous Bay Plain and the Eastern Arid Area, in open plains, gumwood forests and seabird colonies in rocky places.\n\nThe link with seabirds came to light in April 1995, when another set of its remains turned up. They showed that before breeding seabirds were wiped out on the island by introduced predators, the earwig had lived among their colonies as well as in the gumwood forest.",
+    "anatomy": "It grew to as much as 84 millimetres long, including its forceps. It was shiny black with reddish legs, had short wing cases and no hind wings at all. For comparison, the largest earwig alive today, the Australian giant earwig, is about 50 millimetres long.\n\nMost earwigs fold thin, fan-like hind wings beneath their short forewings and use their pincers to help tuck them away. In earwigs generally, the pincers are also used to catch prey and for defence, and males tend to have more curved pincers than females.",
+    "life": "The giant earwig lived in deep burrows, and in 1965 live animals were found in burrows under boulders on the Horse Point Plain.\n\nIts diet was never recorded. Earwigs as a group are mostly scavengers, though some are omnivores or predators. The Saint Helena giant hoopoe, a bird known only from subfossil remains, could once have been a predator of the earwig.",
+    "family": "Dave Clark of London Zoo said of this species that 'the females make extremely good mothers'. That fits a habit found across many earwigs, which unusually for insects care for their young.\n\nA female earwig typically lays 20 to 80 pearly white eggs, guards them from predators without leaving even to feed, and keeps cleaning them to protect them from fungi. In earwigs in general, the eggs hatch in about 7 days. The nymphs look like small adults, shelter beneath their mother and stay under her protection until their second moult.",
+    "remarkable": "Its scientific story is one of loss and rediscovery. The Danish entomologist Johan Christian Fabricius named it Labidura herculeana in 1798. It was later confused with the smaller, familiar shore earwig, demoted to a subspecies of it in 1904, and then largely ignored.\n\nIn 1962, two ornithologists, Douglas Dorward and Philip Ashmole, were searching for bird bones when they found some enormous dry tail pincers. The zoologist Arthur Loveridge confirmed they came from a huge earwig, and F. E. Zeuner named it as a new species, Labidura loveridgei. When the 1965 animals were examined, they proved to be Fabricius's species after all, and the old name was restored.",
+    "outlook": "The giant earwig was allegedly last seen alive in 1967. Searches in 1988, 1993, 2003, 2005 and 2023 found nothing. The 1988 attempt, a two-man expedition called Project Hercules, was launched by London Zoo, and in 2005 Howard Mendel of the Natural History Museum searched with Philip and Myrtle Ashmole.\n\nIts loss is blamed on habitat destruction, through the removal of nearly all surface stones for construction, and on predation by introduced rodents, mantids and centipedes, including Scolopendra morsitans. In 2014 the IUCN (International Union for Conservation of Nature) changed its status from Critically Endangered to Extinct.",
+    "people": "On 4 January 1982 the Saint Helena Philatelic Bureau issued a stamp showing the earwig, which drew attention to its plight.\n\nIn 2023 the British arachnologist Danniella Sherwood, working with colleagues from the Saint Helena government and the Saint Helena National Trust, arranged for a giant earwig specimen to be donated by the Royal Museum for Central Africa and returned to the island. It arrived at the Museum of Saint Helena that same year, giving the island an intact example of its lost giant.",
+    "relatives": "Earwigs make up the insect order Dermaptera, a small order of about 2,000 species in 12 families. The name, coined by Charles De Geer in 1773, comes from Greek words meaning 'skin wings'.\n\nThe English word earwig comes from Old English for 'ear' and 'insect', perhaps because the unfolded hind wings look like a human ear. Within its genus, the Saint Helena earwig's best-known relative is the shore earwig, Labidura riparia. Earwig fossils go back to the Late Triassic or Early Jurassic, about 208 million years ago.",
+    "didYouKnow": "In August 1755, earwigs swarmed in such numbers near Stroud in Gloucestershire that they dropped out of old wooden buildings and covered the floors.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "Up to 84 mm with forceps"
+      },
+      {
+        "label": "Colour",
+        "value": "Shiny black, reddish legs"
+      },
+      {
+        "label": "Last seen alive",
+        "value": "1967"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "2014 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Where did the Saint Helena earwig live?",
+        "choices": [
+          "In deep burrows",
+          "Under tree bark",
+          "Inside caves",
+          "High in the gumwood canopy, among the leaves"
+        ],
+        "explanation": "It lived in deep burrows; live animals were found in burrows under boulders in 1965."
+      },
+      {
+        "prompt": "What led to the earwig's rediscovery in 1962?",
+        "choices": [
+          "Dry tail pincers",
+          "A museum drawer",
+          "A live capture",
+          "A photograph sent to London Zoo by an islander"
+        ],
+        "explanation": "Two ornithologists hunting for bird bones found enormous dry tail pincers."
+      },
+      {
+        "prompt": "Which is the largest earwig alive today?",
+        "choices": [
+          "Australian giant earwig",
+          "Common earwig",
+          "Shore earwig",
+          "Spine-tailed earwig"
+        ],
+        "explanation": "The Australian giant earwig reaches about 50 mm, well short of the Saint Helena earwig."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Buglife",
+        "url": "https://www.buglife.org.uk",
+        "blurb": "Works to conserve invertebrates and the habitats they depend on."
+      },
+      {
+        "name": "IUCN",
+        "url": "https://www.iucn.org",
+        "blurb": "Assesses the conservation status of species worldwide through the IUCN Red List."
+      }
+    ]
   }
 ]

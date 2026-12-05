@@ -1,0 +1,362 @@
+[
+  {
+    "id": "kauai-oo",
+    "name": "Kauaʻi ʻŌʻō",
+    "scientificName": "Moho braccatus",
+    "wikipediaTitle": "Kauaʻi ʻōʻō",
+    "group": "bird",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Forests of the Hawaiian island of Kauaʻi (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 22.07,
+      "longitude": -159.52
+    },
+    "mapSpan": 5,
+    "tagline": "The last voice of a lost Hawaiian bird family",
+    "lede": "The last Kauaʻi ʻōʻō anyone ever saw was a lone male, still singing in the mountain forests of Kauaʻi in the 1980s. When his voice fell silent, it ended a line of birds that had been evolving for millions of years.",
+    "home": "The Kauaʻi ʻōʻō lived only on Kauaʻi, one of the Hawaiian Islands, where it favoured the densely forested canyons. Until the early twentieth century it was a common bird of the island's subtropical forests.\n\nAs mosquito-borne diseases took hold, the species was restricted to higher and higher elevations. In the end it was confined to the montane forests of the Alakaʻi Wilderness Preserve, in the island's uplands.",
+    "anatomy": "At just over 20 centimetres long, it was among the smallest of the ʻōʻōs, and possibly the smallest of all. Its head, wings and tail were black, and the rest of its upperparts slaty brown, turning rufous on the rump and flanks. The throat and breast were black with white barring, which was most striking in females. It had long central tail feathers and a small tuft of grey feathers under the base of each wing.\n\nIts beak and legs were black, but the feathers on its legs were a rich golden yellow. It was also the only ʻōʻō known to have yellow eyes. Like other honeyeaters, it had a sharp, slightly curved bill suited to probing flowers for nectar.",
+    "life": "Nectar was its main food, and its favourite sources were Lobelia flowers and the blossoms of the ʻōhiʻa lehua tree. It was also seen foraging in lapalapa trees, and it added small invertebrates and fruit to its diet.\n\nThis was a very vocal bird. Its calls were hollow, erratic and flute-like, and both males and females sang.",
+    "family": "The Kauaʻi ʻōʻō was a cavity nester, raising its young in hollows inside mature forest trees. Little else is known about its breeding, and relatively little is known about its relatives either.\n\nThat reliance on old, hollow trees mattered greatly at the end. The last known female was probably killed during Hurricane Iwa, one of two storms that tore through the island's forests.",
+    "remarkable": "The Kauaʻi ʻōʻō was the last surviving species of the Hawaiian honeyeaters, a family that had originated 15 to 20 million years ago, during the Miocene. Its disappearance meant that the entire family is now officially extinct, the first time a whole family of birds has been lost in over 500 years.",
+    "outlook": "Introduced predators such as the Polynesian rat, the small Indian mongoose and the domestic pig, mosquito-borne diseases and widespread deforestation all drove its decline. By the early 1960s only about 34 birds were thought to remain. Then the hurricanes Iwa and Iniki struck the island within a decade of each other, destroying many of the mature trees that held nesting cavities. The damage from Iniki also held back the regrowth of suitable trees.\n\nThe last confirmed sighting of a male came in 1985, and the last recording of its voice was made by David Boynton in 1987. Searches in 1989 failed, Iniki hit in 1992, and the IUCN (International Union for Conservation of Nature) declared the species extinct in 2000. Some hoped it might still hide in remote corners, because it had twice been written off before: in the 1940s, until it was found again in 1960, and from the late 1960s until wildlife biologist John L. Sincock rediscovered it in the early 1970s. But its loud calls would be hard to miss, and intensive surveys between 1989 and 2000 found nothing. In 2021 the US Fish and Wildlife Service proposed removing it from the Endangered Species Act, and in October 2023 it was officially declared extinct.",
+    "people": "Native Hawaiians called the bird ʻōʻō ʻāʻā. The first part imitates the sound of its mating call, and ʻāʻā means 'dwarf'. The name is also written as a single word, ʻōʻōʻāʻā.\n\nSeveral recordings of its songs were made in the 1970s, and Harold Douglas Pratt Jr. was among those who helped document them, preserving the sound of a bird that was already down to a handful of individuals.",
+    "relatives": "The Kauaʻi ʻōʻō belongs to the genus Moho, an extinct genus in the family Mohoidae. Like the rest of its family, it was once classed with the Australo-Pacific honeyeaters, family Meliphagidae.\n\nIts closest relatives were the other ʻōʻōs: the Hawaiʻi ʻōʻō, Bishop's ʻōʻō and the Oʻahu ʻōʻō. All of them are extinct too. As a word, moho is also the Hawaiian name of another vanished bird, the Hawaiian rail, and the Māori name of the extinct North Island takahē.",
+    "didYouKnow": "The only known film of the Kauaʻi ʻōʻō was shot by John L. Sincock on Super 8 in the 1970s.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "Just over 20 cm"
+      },
+      {
+        "label": "Diet",
+        "value": "Nectar, invertebrates, fruit"
+      },
+      {
+        "label": "Last seen",
+        "value": "1985 (last heard 1987)"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "2000 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What colour were the Kauaʻi ʻōʻō's leg feathers?",
+        "choices": [
+          "Golden yellow",
+          "Black",
+          "White",
+          "Bright red, matching the ʻōhiʻa blossoms it fed on"
+        ],
+        "explanation": "Its beak and legs were black, but the feathers on its legs were a rich golden yellow."
+      },
+      {
+        "prompt": "What does ʻāʻā mean in the bird's Hawaiian name?",
+        "choices": [
+          "Dwarf",
+          "Flute",
+          "Forest",
+          "Singer of the high mountain mist"
+        ],
+        "explanation": "ʻŌʻō imitates its mating call, and ʻāʻā means 'dwarf'."
+      },
+      {
+        "prompt": "Which storm probably killed the last known female?",
+        "choices": [
+          "Hurricane Iwa",
+          "Hurricane Iniki",
+          "A tsunami in 1946",
+          "A winter flood in the Alakaʻi"
+        ],
+        "explanation": "The last known female was probably killed during Hurricane Iwa."
+      }
+    ],
+    "charities": [
+      {
+        "name": "American Bird Conservancy",
+        "url": "https://abcbirds.org",
+        "blurb": "Works to save Hawaii's remaining forest birds and other threatened birds of the Americas."
+      },
+      {
+        "name": "BirdLife International",
+        "url": "https://www.birdlife.org",
+        "blurb": "A global partnership of conservation groups protecting birds and their habitats."
+      }
+    ]
+  },
+  {
+    "id": "christmas-island-forest-skink",
+    "name": "Christmas Island Forest Skink",
+    "scientificName": "Emoia nativitatis",
+    "wikipediaTitle": "Christmas Island forest skink",
+    "group": "reptile",
+    "regions": [
+      "oceania"
+    ],
+    "range": "Forests of Christmas Island, an Australian territory in the Indian Ocean (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": -10.49,
+      "longitude": 105.62
+    },
+    "mapSpan": 5,
+    "tagline": "Gump, the last of Christmas Island's forest skinks",
+    "lede": "Within living memory, this sturdy brown lizard was an everyday sight on the forest floor of a small tropical island. Then, in barely two decades, it slipped away almost completely, and the very last one known spent her final years in captivity, the only one of her kind.",
+    "home": "The forest skink lived only on Christmas Island, a small Australian territory in the Indian Ocean. It was found in forest clearings, usually among the leaf litter.\n\nFor most of the twentieth century it was common and widespread across the island, and it was still considered abundant in 1979. As late as 1998, the herpetologist Hal Cogger watched more than 80 of them basking and foraging around a single fallen tree.",
+    "anatomy": "The forest skink was about 20 centimetres long and thickset, a solid, sturdy build for a lizard of its length. Its body was a plain chocolate brown with no pattern at all.",
+    "life": "This was a ground-dwelling lizard that was active during the day, foraging among the fallen leaves and basking in the open spaces of forest clearings.\n\nOne of its suspected predators, the common wolf snake, is a slender, non-venomous snake named for its enlarged front teeth, which give it a dog-like, muzzled look. It feeds mainly on small lizards such as geckos and ranks among the top predators of skinks. It hunts mostly at night, burrows in soft ground and even climbs the walls of buildings.",
+    "family": "Almost nothing was recorded about how the forest skink bred.\n\nIn the late 2000s, researchers on Christmas Island tried to capture skinks to start a captive breeding programme. Only three animals were ever found, and all three were females. The last survivor, nicknamed Gump, died on 31 May 2014.",
+    "remarkable": "The speed of the collapse is what stands out. During the 1990s and 2000s, its populations fell by up to 98%. By 2003 it was limited to fragmented pockets in remote parts of the island, and a targeted survey in 2008 found it at just one site. Its loss is believed to be Australia's first reptile extinction since European colonisation.",
+    "outlook": "Nobody knows for certain what killed off the forest skink. The suspects include predation by yellow crazy ants, giant centipedes, wolf snakes and cats, competition with five introduced reptile species, poisoning from insecticides, and disease.\n\nThe yellow crazy ant, thought to be native to Asia, is on the IUCN's list of 100 of the world's worst invasive species. On Christmas Island it has formed supercolonies that spray formic acid, killing up to 20 million of the island's land crabs, and populations of reptiles and other leaf-litter animals there have also fallen. The ants also tend scale insects for their sugary honeydew, and the swelling numbers of these insects have killed mature trees and changed the forest itself. On Christmas Island the ants have been found to spread at an average of 3 metres a day.\n\nParks Australia has fought back with aerial baiting, and in December 2016 it imported a tiny wasp, Tachardiaephagus somervillei, about 2 millimetres long, which attacks only scale insects. Its target is the yellow lac scale, believed to be one of the ants' largest sources of honeydew on the island.\n\nThe forest skink was added to Australia's EPBC Act list of threatened fauna on 3 January 2014, only months before the last one died. Afterwards, herpetologists John Woinarski and Hal Cogger wrote that the decline and the 'fruitlessness of dedicated searches' gave reasonable grounds to presume it extinct. In 2017 it was listed as Extinct on the IUCN Red List.",
+    "people": "The species was described by George Albert Boulenger in 1887, from a single specimen that was missing its tail. The naturalist Joseph Jackson Lister later collected eight more. It was also known as the Christmas Island whiptail skink.",
+    "relatives": "The forest skink belonged to Emoia, a large genus of skinks that has spread and diversified across the islands of the Pacific.\n\nA 2018 genetic study found that its closest relative within the genus is Emoia boettgeri of Micronesia, more than 4,000 kilometres away. The two lineages are thought to have split around 13 million years ago, in the Late Miocene. Together they form a branch that is in turn related to the atrocostata group of Emoia skinks.",
+    "didYouKnow": "In 2009 a helicopter dropped bait on 784 hectares of yellow crazy ant supercolonies on Christmas Island, cutting ant densities there by 99%.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "About 20 cm"
+      },
+      {
+        "label": "Habits",
+        "value": "Ground-dwelling, active by day"
+      },
+      {
+        "label": "Last known",
+        "value": "Gump, died 31 May 2014"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "2017 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What colour was the Christmas Island forest skink?",
+        "choices": [
+          "Chocolate brown",
+          "Bright green",
+          "Black with yellow stripes",
+          "Sandy grey with a bright blue whip-like tail"
+        ],
+        "explanation": "Its thickset body was a plain, unpatterned chocolate brown."
+      },
+      {
+        "prompt": "What was the last known forest skink nicknamed?",
+        "choices": [
+          "Gump",
+          "Lister",
+          "Matilda",
+          "Old Boulenger, after the man who described it"
+        ],
+        "explanation": "The last captive female, nicknamed Gump, died on 31 May 2014."
+      },
+      {
+        "prompt": "Where does the skink's closest known relative live?",
+        "choices": [
+          "Micronesia",
+          "Mainland Australia",
+          "Java",
+          "New Guinea"
+        ],
+        "explanation": "A 2018 study found its closest relative is Emoia boettgeri of Micronesia, over 4,000 km away."
+      }
+    ],
+    "charities": [
+      {
+        "name": "WWF-Australia",
+        "url": "https://www.wwf.org.au",
+        "blurb": "Works to protect Australia's native wildlife and the habitats it depends on."
+      },
+      {
+        "name": "IUCN",
+        "url": "https://www.iucn.org",
+        "blurb": "Assesses the conservation status of species worldwide through the IUCN Red List."
+      }
+    ]
+  },
+  {
+    "id": "tecopa-pupfish",
+    "name": "Tecopa Pupfish",
+    "scientificName": "Cyprinodon nevadensis calidae",
+    "wikipediaTitle": "Tecopa pupfish",
+    "group": "fish",
+    "regions": [
+      "naWest"
+    ],
+    "range": "Outflows of Tecopa Hot Springs, Mojave Desert, California (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 35.88,
+      "longitude": -116.23
+    },
+    "mapSpan": 5,
+    "tagline": "A hot-spring fish lost to the bathhouse boom",
+    "lede": "Few fish could live in water as hot as a steaming bath, but this tiny pupfish made its whole home there. Its world was the runoff from two desert springs, and when people arrived to soak in those same waters, it had nowhere else to go.",
+    "home": "The Tecopa pupfish lived only in the outflows of a pair of hot springs in the Mojave Desert of Inyo County, California. Tecopa Hot Springs lies at an elevation of 430 metres, about 3 kilometres north of the town of Tecopa. The streams running from the two springs fed into the Amargosa River.\n\nIts parent species, the Amargosa pupfish, is a fish of isolated desert waters: all six of its subspecies are or were confined to very isolated spots in the Mojave Desert of California and Nevada, in streams, springs and spring-fed ponds and lakes.",
+    "anatomy": "The Tecopa pupfish was only 2.5 to 4 centimetres long. Its dorsal fin sat closer to the tail than to the head, and its pelvic fin was small, with six fin rays, or sometimes missing altogether. Like some of its relatives, breeding males turned a bright blue, while females carried between six and ten vertical stripes.\n\nAmargosa pupfish in general have deep, broad bodies, a blunt head and a small, slanted mouth at the tip of the snout. Males of the species have a black band along the edge of the tail fin, and females are olive-brown, with metallic blue on the shoulders and upper sides when breeding.",
+    "life": "Cyanobacteria, also called blue-green algae, made up most of its diet. Invertebrates such as mosquito larvae were an occasional extra.\n\nIn the Amargosa pupfish as a whole, males are protective of their breeding territories and aggressively drive off rival males.",
+    "family": "Little was recorded about the Tecopa pupfish's own breeding. In its parent species, the Amargosa pupfish, a female scatters her eggs a few at a time in different places, and the male guards the territory where they are laid. The young usually grow to 25 to 30 millimetres within several months and rarely exceed 50 millimetres.",
+    "remarkable": "It was a remarkably tough little fish. The Tecopa pupfish could survive water temperatures of 43 °C or more, heat that would kill most fish. It was also the first animal to be removed from the protection of the 1973 Endangered Species Act because it had gone extinct.",
+    "outlook": "The springs grew popular in the 1950s and 1960s, and the pupfish's habitat was heavily altered. Bathhouses were built, the hot pools enlarged and the outflows diverted. In 1965 the northern and southern outflows were re-channelled and merged. The faster currents pushed water temperatures downstream above the range the fish was adapted to, and the changes let the related Amargosa River pupfish swim upstream and interbreed with it.\n\nBy 1966 the population at the springs was nearly gone. Two years later, fish were found in a reservoir at a nearby motel, but their smaller scales suggested they had already hybridised. In 1970, worries about the habitat and about non-native fish such as the bluegill and the western mosquitofish led to its listing as endangered by both the federal government and California. The last confirmed specimens were collected on 2 February 1970, and it was probably extinct within a year. Surveys in 1972 and 1977 found none, and in 1981, after an exhaustive search of more than 40 sites, the US Fish and Wildlife Service declared it extinct.",
+    "people": "Robert Rush Miller described the Tecopa pupfish as a subspecies in 1948, after six years of study. In 1966 it was Miller himself who found it close to vanishing.\n\nIn 1978, when the Fish and Wildlife Service announced it was considering delisting the fish, Assistant Secretary of the Interior Robert L. Herbst called the loss 'totally avoidable', adding that the projects which had disrupted its habitat could, if carefully planned, have ensured its survival.",
+    "relatives": "The Tecopa pupfish belongs to Cyprinodon, a genus in the pupfish family Cyprinodontidae, a group of killifish that is most diverse in North America. Most local Cyprinodon species probably diverged in the early to middle Pleistocene, when lakes repeatedly filled the region that is now desert. As those lakes dried, small populations were stranded in leftover wetlands, and the Amargosa pupfish evolved.\n\nMiller named five other subspecies: the Amargosa River, Ash Meadows, Saratoga Springs, Warm Springs and Shoshone pupfish. The Ash Meadows and Warm Springs pupfish are now listed as endangered. Other pupfish of the area include the Death Valley pupfish, the Devils Hole pupfish, the desert pupfish and the Owens pupfish.",
+    "didYouKnow": "The Saratoga Springs pupfish, another subspecies of the Amargosa pupfish, was introduced to Lake Tuendae at Zzyzx, California, though it may not have survived there.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "2.5–4 cm"
+      },
+      {
+        "label": "Diet",
+        "value": "Mainly cyanobacteria"
+      },
+      {
+        "label": "Heat tolerance",
+        "value": "43 °C or more"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "1981"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What did the Tecopa pupfish mainly eat?",
+        "choices": [
+          "Blue-green algae",
+          "Mosquito larvae",
+          "Seeds",
+          "Smaller fish washed down from the Amargosa River"
+        ],
+        "explanation": "Cyanobacteria, or blue-green algae, were its main food; invertebrates were an occasional extra."
+      },
+      {
+        "prompt": "What colour did breeding males turn?",
+        "choices": [
+          "Bright blue",
+          "Red",
+          "Gold",
+          "Silver with six to ten dark vertical stripes"
+        ],
+        "explanation": "Breeding males turned bright blue, while females had six to ten vertical stripes."
+      },
+      {
+        "prompt": "Which fish interbred with the Tecopa pupfish after its springs were altered?",
+        "choices": [
+          "Amargosa River pupfish",
+          "Bluegill",
+          "Western mosquitofish",
+          "Devils Hole pupfish"
+        ],
+        "explanation": "Re-channelling let the Amargosa River pupfish move upstream and hybridise with it."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Center for Biological Diversity",
+        "url": "https://www.biologicaldiversity.org",
+        "blurb": "Works to protect endangered species in the United States, including desert fishes."
+      },
+      {
+        "name": "The Nature Conservancy",
+        "url": "https://www.nature.org",
+        "blurb": "Protects lands and waters across the United States and around the world."
+      }
+    ]
+  },
+  {
+    "id": "saint-helena-earwig",
+    "name": "Saint Helena Earwig",
+    "scientificName": "Labidura herculeana",
+    "wikipediaTitle": "Saint Helena earwig",
+    "group": "insect",
+    "regions": [
+      "africa"
+    ],
+    "range": "Dry plains and gumwood forest on Saint Helena, South Atlantic (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": -15.96,
+      "longitude": -5.7
+    },
+    "mapSpan": 5,
+    "tagline": "The world's biggest earwig, lost on a remote island",
+    "lede": "On a lonely island in the South Atlantic, an earwig grew bigger than any other earwig known. It kept so well out of sight, coming out only on nights after rain, that for decades science all but forgot it existed.",
+    "home": "The Saint Helena earwig lived only on Saint Helena, an oceanic island in the south Atlantic Ocean. It was found on the Horse Point Plain, the Prosperous Bay Plain and the Eastern Arid Area, in open plains, gumwood forests and seabird colonies in rocky places.\n\nThe link with seabirds came to light in April 1995, when another set of its remains turned up. They showed that before breeding seabirds were wiped out on the island by introduced predators, the earwig had lived among their colonies as well as in the gumwood forest.",
+    "anatomy": "It grew to as much as 84 millimetres long, including its forceps. It was shiny black with reddish legs, had short wing cases and no hind wings at all. For comparison, the largest earwig alive today, the Australian giant earwig, is about 50 millimetres long.\n\nMost earwigs fold thin, fan-like hind wings beneath their short forewings and use their pincers to help tuck them away. In earwigs generally, the pincers are also used to catch prey and for defence, and males tend to have more curved pincers than females.",
+    "life": "The giant earwig lived in deep burrows, and in 1965 live animals were found in burrows under boulders on the Horse Point Plain.\n\nIts diet was never recorded. Earwigs as a group are mostly scavengers, though some are omnivores or predators. The Saint Helena giant hoopoe, a bird known only from subfossil remains, could once have been a predator of the earwig.",
+    "family": "Dave Clark of London Zoo said of this species that 'the females make extremely good mothers'. That fits a habit found across many earwigs, which unusually for insects care for their young. A female earwig typically lays 20 to 80 pearly white eggs, guards them from predators without leaving even to feed, and keeps cleaning them to protect them from fungi.\n\nIn earwigs in general, the eggs hatch in about 7 days. The nymphs look like small adults, shelter beneath their mother and stay under her protection until their second moult.",
+    "remarkable": "Its scientific story is one of loss and rediscovery. The Danish entomologist Johan Christian Fabricius named it Labidura herculeana in 1798. It was later confused with the smaller, familiar shore earwig, demoted to a subspecies of it in 1904, and then largely ignored.\n\nIn 1962, two ornithologists, Douglas Dorward and Philip Ashmole, were searching for bird bones when they found some enormous dry tail pincers. The zoologist Arthur Loveridge confirmed they came from a huge earwig, and F. E. Zeuner named it as a new species, Labidura loveridgei. When the 1965 animals were examined, they proved to be Fabricius's species after all, and the old name was restored.",
+    "outlook": "The giant earwig was allegedly last seen alive in 1967. Searches in 1988, 1993, 2003, 2005 and 2023 found nothing. The 1988 attempt, a two-man expedition called Project Hercules, was launched by London Zoo, and in 2005 Howard Mendel of the Natural History Museum searched with Philip and Myrtle Ashmole.\n\nIts loss is blamed on habitat destruction, through the removal of nearly all surface stones for construction, and on predation by introduced rodents, mantids and centipedes, including Scolopendra morsitans. In 2014 the IUCN (International Union for Conservation of Nature) changed its status from Critically Endangered to Extinct.",
+    "people": "On 4 January 1982 the Saint Helena Philatelic Bureau issued a stamp showing the earwig, which drew attention to its plight.\n\nIn 2023 the British arachnologist Danniella Sherwood, working with colleagues from the Saint Helena government and the Saint Helena National Trust, arranged for a giant earwig specimen to be donated by the Royal Museum for Central Africa and returned to the island. It arrived at the Museum of Saint Helena that same year, giving the island an intact example of its lost giant.",
+    "relatives": "Earwigs make up the insect order Dermaptera, a small order of about 2,000 species in 12 families. The name, coined by Charles De Geer in 1773, comes from Greek words meaning 'skin wings'. The English word earwig comes from Old English for 'ear' and 'insect', perhaps because the unfolded hind wings look like a human ear.\n\nWithin its genus, the Saint Helena earwig's best-known relative is the shore earwig, Labidura riparia. Earwig fossils go back to the Late Triassic or Early Jurassic, about 208 million years ago.",
+    "didYouKnow": "In August 1755, earwigs swarmed in such numbers near Stroud in Gloucestershire that they dropped out of old wooden buildings and covered the floors.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "Up to 84 mm with forceps"
+      },
+      {
+        "label": "Colour",
+        "value": "Shiny black, reddish legs"
+      },
+      {
+        "label": "Last seen alive",
+        "value": "1967"
+      },
+      {
+        "label": "Declared extinct",
+        "value": "2014 (IUCN)"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Where did the Saint Helena earwig live?",
+        "choices": [
+          "In deep burrows",
+          "Under tree bark",
+          "Inside caves",
+          "High in the gumwood canopy, among the leaves"
+        ],
+        "explanation": "It lived in deep burrows; live animals were found in burrows under boulders in 1965."
+      },
+      {
+        "prompt": "What led to the earwig's rediscovery in 1962?",
+        "choices": [
+          "Dry tail pincers",
+          "A museum drawer",
+          "A live capture",
+          "A photograph sent to London Zoo by an islander"
+        ],
+        "explanation": "Two ornithologists hunting for bird bones found enormous dry tail pincers."
+      },
+      {
+        "prompt": "Which is the largest earwig alive today?",
+        "choices": [
+          "Australian giant earwig",
+          "Common earwig",
+          "Shore earwig",
+          "Spine-tailed earwig"
+        ],
+        "explanation": "The Australian giant earwig reaches about 50 mm, well short of the Saint Helena earwig."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Buglife",
+        "url": "https://www.buglife.org.uk",
+        "blurb": "Works to conserve invertebrates and the habitats they depend on."
+      },
+      {
+        "name": "IUCN",
+        "url": "https://www.iucn.org",
+        "blurb": "Assesses the conservation status of species worldwide through the IUCN Red List."
+      }
+    ]
+  }
+]
