@@ -68,9 +68,13 @@ struct AnimalArticleView: View {
     private var heroHeight: CGFloat {
         let w = viewSize.width
         let ratio = heroImage.map { $0.size.height / max($0.size.width, 1) } ?? 0.75
-        let natural = w * ratio + topInset
-        return min(max(natural, w * 0.62 + topInset), viewSize.height * 0.72)
+        let top = topInset + controlsHeight
+        let natural = w * ratio + top
+        return min(max(natural, w * 0.62 + top), viewSize.height * 0.75)
     }
+    /// The row of toolbar buttons under the status bar. The photo starts below it, so the
+    /// buttons sit on a soft blur of the photo instead of covering the animal.
+    private let controlsHeight: CGFloat = 50
     private var accent: Color { animal.group.color }
 
     var body: some View {
@@ -402,8 +406,16 @@ struct AnimalArticleView: View {
                     Image(uiImage: heroImage)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: geo.size.width, height: heroHeight + stretch - topInset,
+                        .frame(width: geo.size.width, height: heroHeight + stretch - topInset - controlsHeight,
                                alignment: .bottom)
+                        // The top edge melts into the blur behind the buttons rather than cutting off.
+                        .mask {
+                            VStack(spacing: 0) {
+                                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                                    .frame(height: 28)
+                                Color.black
+                            }
+                        }
                         .transition(.opacity)
                 }
                 LinearGradient(colors: [.black.opacity(0.35), .clear], startPoint: .top, endPoint: .center)
