@@ -1,0 +1,172 @@
+[
+  {
+    "id": "xerces-blue",
+    "name": "Xerces Blue",
+    "scientificName": "Glaucopsyche xerces",
+    "wikipediaTitle": "Xerces blue",
+    "group": "insect",
+    "regions": [
+      "naWest"
+    ],
+    "range": "Coastal sand dunes of San Francisco's Sunset District, California (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 37.75,
+      "longitude": -122.49
+    },
+    "mapSpan": 5,
+    "tagline": "The butterfly San Francisco paved over",
+    "lede": "A little blue butterfly once drifted over the windswept western edge of San Francisco, until the city grew over its home. The Xerces blue is believed to be the first American butterfly driven extinct by habitat lost to urban development, yet its name lives on in one of the best-known groups fighting for the world's small creatures.",
+    "home": "The Xerces blue lived among the coastal sand dunes of the Sunset District, on the San Francisco Peninsula in California.\n\nThe final sightings came from land that is now part of the Golden Gate National Recreation Area.",
+    "anatomy": "The Xerces blue belonged to the Lycaenidae, the gossamer-winged butterflies. It was characterised by blue wings marked with white spots.\n\nIts living relative the silvery blue gives an idea of this kind of butterfly. The silvery blue is a small species with a wingspan of 18 to 28 millimetres. Its males are light blue above and its females a dull greyish blue, and the grey underside carries a single row of round spots whose size differs from region to region.",
+    "life": "Xerces blues fed on plants from two genera, Lotus and Lupinus, the lupins. The two were not equally useful to the butterfly, and that difference would decide its fate.\n\nThe silvery blue, its relative, is far more adaptable. It occurs in a variety of habitats, including alpine meadows, shale barrens, dunes and wooded areas, and it too feeds on Lupinus plants.",
+    "family": "Like all butterflies, the Xerces blue began life as a caterpillar, and that stage was its weak point. Its larvae depended on Lotus, because Lupinus was not suitable for them, so the butterfly could only breed where Lotus grew.\n\nBreeding is now the test for its relatives in its old haunts. In 2025, silvery blue offspring were documented in the Lobos Creek Valley Dunes, a sign that these butterflies were successfully reproducing within the Presidio.",
+    "remarkable": "The Xerces blue may yet have a stand-in. Efforts are under way to bring related butterflies back to its former habitat. The Palos Verdes blue, considered a Los Angeles cousin of the Xerces, is being reared in labs, and a newly discovered Xerces-like subspecies of the silvery blue has been analysed as a possible way to revive the lost butterfly.\n\nIn 2024 silvery blues were successfully reintroduced in a collaboration between the Presidio Land Trust, the National Park Service and the California Academy of Sciences, among other groups, and releases continued in 2025.",
+    "outlook": "The Xerces blue is extinct. The last one was seen in 1941 or 1943. The loss of its Lotus food plant is believed to be one reason it vanished: Lotus could not survive in soils disturbed by human development, and once it was gone there was nothing left for the young to eat.",
+    "people": "The species was first described and documented in 1852, less than a century before it disappeared. Preserved specimens survive in the California Academy of Sciences, the Bohart Museum and the Harvard Museum of Natural History.\n\nIts most lasting legacy is the Xerces Society for Invertebrate Conservation, a non-profit named in its honour and founded by the butterfly scientist Robert Michael Pyle of the Yale School of Forestry & Environmental Studies. The society was reincorporated in Oregon on 14 April 1988. It works with agencies such as the US Department of Agriculture, petitions for endangered status for species such as the monarch butterfly, and restores habitat and watersheds. In 2018 it merged with Bee City USA, a programme founded in Asheville, North Carolina, in 2012 by Phyllis Stiles to get communities providing habitat for pollinators, and in 2024 it won a lawsuit, alongside the Center for Biological Diversity, over pesticide spraying against grasshoppers and crickets across 17 western states.",
+    "relatives": "The Xerces blue was once thought to be a subspecies of the silvery blue, Glaucopsyche lygdamus. Genetic analysis of museum specimens, published in 2021, confirmed that it was a distinct species within Glaucopsyche. Its closest relatives proved to be Glaucopsyche australis and Glaucopsyche pseudoxerces, and that small group is most closely related to the silvery blue.\n\nThe silvery blue is a native of North America, found over much of the western United States and most of Canada, except most of Nunavut and the high Arctic islands. Sixteen subspecies are listed, among them the southern silvery blue, the false Xerces silvery blue and the sand dune silvery blue.",
+    "didYouKnow": "The eastern and western tailed-blues look very like the silvery blue, but can be told apart by the small 'tails' on their hindwings.",
+    "facts": [
+      {
+        "label": "Family",
+        "value": "Lycaenidae"
+      },
+      {
+        "label": "First described",
+        "value": "1852"
+      },
+      {
+        "label": "Last seen",
+        "value": "1941 or 1943"
+      },
+      {
+        "label": "Caterpillar food",
+        "value": "Lotus plants"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Where did the Xerces blue live?",
+        "choices": [
+          "Sand dunes in San Francisco",
+          "Salt marshes near Los Angeles",
+          "Sierra Nevada meadows",
+          "Redwood forests stretching from northern California into Oregon"
+        ],
+        "explanation": "It lived on the coastal sand dunes of San Francisco's Sunset District."
+      },
+      {
+        "prompt": "Which food plant could the Xerces blue's caterpillars not do without?",
+        "choices": [
+          "Lotus",
+          "Lupin",
+          "Milkweed",
+          "Coastal sagebrush growing between the dunes"
+        ],
+        "explanation": "Its larvae needed Lotus, which could not survive in soil disturbed by development; lupin was unsuitable for them."
+      },
+      {
+        "prompt": "Which organisation is named after the Xerces blue?",
+        "choices": [
+          "The Xerces Society",
+          "The Presidio Land Trust",
+          "Bee City USA",
+          "The Golden Gate Butterfly Club"
+        ],
+        "explanation": "The Xerces Society for Invertebrate Conservation was named in honour of the extinct butterfly."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Xerces Society",
+        "url": "https://xerces.org",
+        "blurb": "Protects invertebrates and their habitats, and is named after the Xerces blue."
+      }
+    ]
+  },
+  {
+    "id": "eelgrass-limpet",
+    "name": "Eelgrass Limpet",
+    "scientificName": "Lottia alveus",
+    "wikipediaTitle": "Lottia alveus",
+    "group": "marineInvertebrate",
+    "regions": [
+      "naEast"
+    ],
+    "range": "Eelgrass beds from Labrador, Canada, south to New York (extinct)",
+    "status": "EX",
+    "coordinate": {
+      "latitude": 46.0,
+      "longitude": -63.0
+    },
+    "mapSpan": 25,
+    "tagline": "A sea snail that lived and died with its seagrass",
+    "lede": "The eelgrass limpet staked its whole existence on a single kind of seagrass, and lost. Its disappearance does not seem to have been caused directly by people: a disease struck the plant it lived on, and the limpet slipped quietly out of the ocean.",
+    "home": "The eelgrass limpet lived in the western Atlantic Ocean, along the north-eastern seaboard of North America from Labrador in Canada as far south as New York. Until the late 1920s it was apparently quite common, and was easy to find at low tide in eelgrass beds in many sheltered places along that coast.\n\nIts habitat was the seagrass Zostera marina, the most wide-ranging marine flowering plant in the Northern Hemisphere. Eelgrass grows in calmer waters of the sublittoral zone, where it is rarely exposed to air, on muddy and sandy shores at and below the level of spring tides. It anchors itself with rhizomes, and its leaves catch particles drifting in the water, which collect around the plants and build up the seabed.",
+    "anatomy": "Lottia alveus, also called the bowl limpet, was a small sea snail: a marine gastropod mollusc and one of the true limpets. It was small enough to live on the blades of eelgrass.\n\nThose blades are hairlike green leaves up to 1.2 centimetres wide, and can grow more than 1 metre long. Their length depends on light. Plants in clear or shallow water may have leaves only a few centimetres long, while those in deeper, darker spots grow longer leaves to reach the sun.",
+    "life": "Eelgrass was not only the limpet's home but also its only food, so it spent its life on this one plant.\n\nAcross its range, eelgrass supports a great many other animals. It gives the Pacific herring a sheltered place to spawn, juvenile Atlantic cod hide in its beds as they grow, and blue mussels attach themselves to its leaves. The isopod Idotea chelipes and the purple sea urchin eat it, and the Atlantic brant, a goose, lives almost entirely on eelgrass. Even dead eelgrass washed up on a beach becomes a new home for insects and other invertebrates, such as the amphipod Talitrus saltator, flies and beetles.",
+    "family": "How the eelgrass limpet bred, and how long it lived, is not recorded in what survives about it. Its fate was bound up with the life of its host plant instead.\n\nEelgrass is a perennial, though it may grow as an annual, and each plant bears both male and female flowers in separate, alternating clusters. It also spreads by sprouting again and again from its rhizome into a meadow-like colony called a genet; one cloned meadow was found to be 3,000 years old, genetically. When it reproduces sexually it can produce several thousand seeds per square metre, and stems that break away carry fertile seeds to new places, while waterfowl that eat the plant may spread them too.",
+    "remarkable": "Perhaps the strangest part of the eelgrass limpet's story is how quietly it ended. It may have become extinct as much as 60 years before anyone noticed that it had gone.",
+    "outlook": "The eelgrass limpet now appears to be totally extinct. In the early 1930s the eelgrass beds along that coastline were devastated by 'wasting disease', caused by a slime mould of the genus Labyrinthula, and the plant's populations collapsed. Some eelgrass colonies grew in brackish water, which the disease did not reach, and these refuges allowed the plant to survive. The limpet, however, could not tolerate anything but seawater of normal salinity, so it did not live through the crisis.\n\nThe wasting disease still affects local eelgrass populations today. The plant is also harmed by murky water, dredging, trawling, aquaculture, coastal development and pollution, and in Nova Scotia by the invasive European green crab, which destroys eelgrass while digging for prey. Conservation and restoration of eelgrass, through transplants and sowing seed, have increased since its rapid decline began several decades ago.",
+    "people": "People have long found uses for the eelgrass the limpet depended on. It has served as roof thatching, and on the Danish island of Læsø that tradition was placed on the Tentative List of World Heritage Sites in 2023. In Norway it was used for centuries as fertiliser and cattle fodder, and dried eelgrass has stuffed mattresses and furniture. The Seri hunter-gatherers of Mexico toast its grains and grind them into a paste, and the Spanish chef Ángel León has planted meadows of it in the Bay of Cádiz to harvest 'sea rice', with a texture between rice and quinoa and a saltier flavour.\n\nThe wasting disease of the 1930s also left its mark on people. As Atlantic brant numbers dropped, the remaining geese turned to less-preferred plants and algae, and hunters noticed that their meat began to taste different.",
+    "relatives": "The eelgrass limpet belonged to Lottia, a genus of true limpets in the subfamily Lottiinae of the family Lottiidae. The genus has a tangled history of names, and lists of its accepted species are kept by the World Register of Marine Species.\n\nSeveral limpets once placed in Lottia have since been moved to other genera. Lottia testudinalis is now Testudinalia testudinalis, Lottia depicta is now Tectura depicta, and Lottia variabilis is now Scurria variabilis. The yellow limpet, once called Lottia ochracea, is now treated as the same species as Lottia instabilis.",
+    "didYouKnow": "When the eelgrass genome was sequenced in 2016, it turned out the plant had lost its entire set of stomatal genes.",
+    "facts": [
+      {
+        "label": "Range",
+        "value": "Labrador to New York"
+      },
+      {
+        "label": "Home and food",
+        "value": "Eelgrass blades"
+      },
+      {
+        "label": "Common until",
+        "value": "Late 1920s"
+      },
+      {
+        "label": "Cause of loss",
+        "value": "Eelgrass wasting disease"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "What was the eelgrass limpet's only home and food?",
+        "choices": [
+          "Eelgrass",
+          "Kelp",
+          "Shoreline rocks",
+          "Floating mats of seaweed far out in the Sargasso Sea"
+        ],
+        "explanation": "It lived on the blades of the seagrass Zostera marina, which was also its only food."
+      },
+      {
+        "prompt": "How did eelgrass survive the 1930s wasting disease when the limpet did not?",
+        "choices": [
+          "Some grew in brackish water",
+          "Fishermen replanted it",
+          "It was immune in cold water",
+          "It grew deeper than the slime mould could reach along the coast"
+        ],
+        "explanation": "The disease did not spread into brackish water, which the limpet could not tolerate."
+      },
+      {
+        "prompt": "How long might the limpet's extinction have gone unnoticed?",
+        "choices": [
+          "Up to 60 years",
+          "About 5 years",
+          "Around 200 years",
+          "Only a few months, until the next survey"
+        ],
+        "explanation": "It may have become extinct as much as 60 years before anyone noticed."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Oceana",
+        "url": "https://oceana.org",
+        "blurb": "Campaigns to protect and restore the world's oceans and marine habitats."
+      }
+    ]
+  }
+]
