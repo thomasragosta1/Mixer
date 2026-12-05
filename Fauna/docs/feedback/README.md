@@ -1,5 +1,11 @@
 # Fauna TestFlight feedback
 
+## 2026-12-05T20:06:47.67Z (build 80, iPhone18_4, iOS 26.6.1)
+
+I feel like the image gets so blocked. What can we do about this while still keeping it looking nice and professional
+
+![screenshot](AGaDpYpzKrZW2wAfAYZyUkw-0.jpg)
+
 ## 2026-12-02T21:39:23.725Z (build 70, iPhone18_4, iOS 26.6.1)
 
 Are nurses mentioned earlier in the article? If not this is a little unclear
