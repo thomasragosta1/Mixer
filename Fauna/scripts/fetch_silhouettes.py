@@ -2,6 +2,8 @@
 """Finds a side-view silhouette for each animal on PhyloPic (phylopic.org), by scientific name:
 the species, else its genus, else the nearest ancestor a few steps up that has one. Only
 licences that allow use in a free app are kept (public domain, CC0, CC BY, CC BY-SA; never NC).
+After adding one, look at it and record its pose in Fauna/Resources/silhouette-poses.json if its
+length doesn't run straight across the picture (see SizeComparison.Measure).
 Writes Fauna/Resources/Silhouettes/sil-<id>.png and Fauna/Resources/silhouettes.json (credits).
 Usage: fetch_silhouettes.py [--refresh]"""
 import json, sys, time, urllib.error, urllib.parse, urllib.request
@@ -11,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "Fauna/Resources"
 OUT = RES / "Silhouettes"
 API = "https://api.phylopic.org"
-UA = {"User-Agent": "FaunaSilhouettes/1.0 (educational app; contact via GitHub)"}
+UA = {"User-Agent": "silhouette-fetcher/1.0"}
 MAX_STEPS_UP = 3   # genus, then up to two more ranks; beyond that the shape may be misleading
 
 def get(url, raw=False):
@@ -50,7 +52,32 @@ STAND_INS = {
     "bogong-moth": "Agrotis ipsilon", "blackfin-icefish": "Champsocephalus gunnari", "common-basilisk": "Basiliscus plumifrons",
     "jerusalem-cricket": "Gryllus campestris", "parsons-chameleon": "Chamaeleo calyptratus", "plainfin-midshipman": "Opsanus tau",
     "honduran-white-bat": "Artibeus jamaicensis", "kereru": "Columba palumbus", "red-billed-quelea": "Passer domesticus",
+    "andean-cock-of-the-rock": "Cotingidae", "sea-angel": "Gymnosomata", "plain-tiger": "Danaus plexippus",
+    "great-bustard": "Chlamydotis undulata",
 }
+
+# Animals whose node's main picture is the wrong life stage or pose: use this PhyloPic image instead.
+PINNED = {
+    "green-darner": ("2ef6d810-dc60-4dd2-aaba-bc0313c66ff6", "genus"),
+    "wandering-glider": ("68d2529c-c53f-46b2-b38c-0ff5ead23227", "relative (Libellulidae)"),
+}
+
+# Drawn as an outline with a hollow body, which reads as loose scraps once tinted one colour:
+# filled in solid after download (both are CC0, so they may be altered). Needs Pillow and numpy.
+SOLID = {"american-white-pelican", "sooty-shearwater"}
+
+def fill_outline(path):
+    import numpy as np
+    from PIL import Image, ImageDraw
+    pixels = np.array(Image.open(path).convert("LA"))
+    opaque = pixels[:, :, 1] > 40
+    # Flood the transparent area from outside the picture; whatever it can't reach is inside.
+    padded = Image.fromarray((np.pad(opaque, 1) * 255).astype(np.uint8)).convert("L").copy()
+    ImageDraw.floodfill(padded, (0, 0), 128, thresh=0)
+    inside = np.array(padded)[1:-1, 1:-1] != 128
+    pixels[:, :, 0][inside & ~opaque] = 0
+    pixels[:, :, 1][inside] = 255
+    Image.fromarray(pixels, "LA").save(path, optimize=True)
 
 def licence_ok(href):
     h = (href or "").lower()
@@ -68,7 +95,18 @@ def node_by_name(build, name):
                                 "embed_primaryImage": "true", "page": 0})
     d = get(f"{API}/nodes?{q}")
     items = ((d or {}).get("_embedded") or {}).get("items") or []
-    return items[0] if items else None
+    # The search also matches old synonyms. For a species that's right ("Bison bison" finds
+    # Bos bison), but genus names get reused: "Rupicola" (a bird) finds a snail genus that once
+    # shared the name. So a one-word name must be the node's own current name.
+    def scientific(n): return " ".join(part["text"] for part in n if part.get("class") == "scientific").lower()
+    species = " " in name.strip()
+    for item in items:
+        names = item.get("names") or []
+        if names and scientific(names[0]) == name.lower(): return item
+    if species:
+        for item in items:
+            if any(scientific(n) == name.lower() for n in item.get("names") or []): return item
+    return None
 
 def usable(image):
     if not image: return None
@@ -114,7 +152,11 @@ def main():
     todo = [a for a in animals if not (a["id"] in credits and (OUT / f"sil-{a['id']}.png").exists())]
 
     def one(a):
-        hit, how = find(build, a["scientificName"])
+        hit, how = None, ""
+        if a["id"] in PINNED:
+            uuid, how = PINNED[a["id"]]
+            hit = usable(get(f"{API}/images/{uuid}?build={build}"))
+        if not hit: hit, how = find(build, a["scientificName"])
         if not hit and a["id"] in STAND_INS:
             hit, how2 = find(build, STAND_INS[a["id"]])
             how = f"stand-in ({STAND_INS[a['id']]})" if hit else how
@@ -122,6 +164,7 @@ def main():
         png = get(hit.pop("url"), raw=True)
         if not png: return a["id"], None, "download failed"
         (OUT / f"sil-{a['id']}.png").write_bytes(png)
+        if a["id"] in SOLID: fill_outline(OUT / f"sil-{a['id']}.png")
         hit["match"] = how
         return a["id"], hit, None
 
@@ -140,4 +183,5 @@ def main():
     print(f"{len(credits)}/{len(animals)} silhouettes")
     for m in missing: print("MISSING", m)
 
-main()
+if __name__ == "__main__":
+    main()

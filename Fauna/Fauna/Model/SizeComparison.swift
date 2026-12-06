@@ -198,6 +198,120 @@ struct SizeComparison: Equatable, Identifiable {
         }
     }
 
+    // MARK: Drawing the animal to scale
+
+    /// Which way a measurement runs across a silhouette.
+    enum Measure: Equatable, Decodable {
+        /// Side to side: the picture's width is the measurement (a side view, wings spread level).
+        case across
+        /// Top to bottom, drawn as it is: a perched bird, a penguin, a tube worm.
+        case upright
+        /// Top to bottom, but drawn turned on its side: an animal seen from above, nose up.
+        case turned
+        /// The picture's width is only this share of the measurement: a coiled snake, an animal
+        /// seen head-on, wings half open. Drawn beside the arrow rather than fitted to it.
+        case loose(Double)
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            if let share = try? container.decode(Double.self) {
+                guard share > 0 else {
+                    throw DecodingError.dataCorruptedError(in: container, debugDescription: "share must be positive")
+                }
+                self = .loose(share)
+                return
+            }
+            switch try container.decode(String.self) {
+            case "h": self = .across
+            case "v": self = .upright
+            case "turn": self = .turned
+            case let other:
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "unknown measure \(other)")
+            }
+        }
+    }
+
+    /// The animal's silhouette laid against its measuring arrow, in metres.
+    struct Figure: Equatable {
+        /// The silhouette's drawn size.
+        var width: Double
+        var height: Double
+        /// What the arrow covers.
+        var span: Double
+        /// The arrow runs up the side instead of underneath.
+        var vertical = false
+        /// The silhouette is drawn turned a quarter turn (its top to the right).
+        var turned = false
+        /// The silhouette's two ends are the arrow's two ends.
+        var guides = true
+    }
+
+    /// How to draw the animal for this (length) comparison so the arrow measures what the fact
+    /// says, whatever pose the silhouette is in.
+    /// - aspect: width over height of the silhouette as bundled.
+    /// - bodyLength, wingspan: the animal's other facts in metres, where it has them. They keep a
+    ///   bird at its true size when the picture's pose doesn't match the fact (a perched bird's
+    ///   wingspan, a soaring bird's length).
+    func figure(aspect: Double, pose: Silhouettes.Pose = .init(), bodyLength: Double? = nil, wingspan: Double? = nil) -> Figure {
+        let a = aspect > 0 ? aspect : 1
+        let v = value
+        /// The drawn size when `size` runs along the silhouette as `measure` says.
+        func drawn(_ measure: Measure, _ size: Double) -> (width: Double, height: Double) {
+            switch measure {
+            case .across: return (size, size / a)
+            case .upright: return (size * a, size)
+            case .turned: return (size, size * a)
+            case .loose(let share): return (size * share, size * share / a)
+            }
+        }
+        func isLoose(_ measure: Measure) -> Bool {
+            if case .loose = measure { return true }
+            return false
+        }
+
+        switch dimension {
+        case .tall:
+            return Figure(width: v * a, height: v, span: v, vertical: true)
+        case .long:
+            var measure = pose.length
+            if measure == nil, let wings = pose.wingspan, let wingspan, wingspan > 0, v > 0 {
+                // Drawn with its wings open: keep it at its true size and let the arrow show the body.
+                switch wings {
+                case .across: measure = .loose(min(wingspan / v, 3))
+                case .loose(let share): measure = .loose(min(share * wingspan / v, 3))
+                case .upright, .turned: break
+                }
+            }
+            // With no pose recorded, a picture much taller than it is wide is an animal standing
+            // up or seen nose-up, so its length runs up the picture rather than across it.
+            let m = measure ?? (a < 0.7 ? .upright : .across)
+            let size = drawn(m, v)
+            return Figure(width: size.width, height: size.height, span: v, vertical: m == .upright,
+                          turned: m == .turned, guides: !isLoose(m))
+        case .wingspan:
+            if let m = pose.wingspan {
+                let size = drawn(m, v)
+                return Figure(width: size.width, height: size.height, span: v, vertical: m == .upright,
+                              turned: m == .turned, guides: !isLoose(m))
+            }
+            // Wings folded: the bird at its true size (from its length) beside the arrow.
+            var size: (width: Double, height: Double)
+            if let bodyLength, bodyLength > 0 {
+                let posed = pose.length ?? .across
+                // Not turned here: its length runs up the picture.
+                size = drawn(posed == .turned ? .upright : posed, bodyLength)
+            } else {
+                // No length to go on: a bird at rest is a little under half its wingspan.
+                size = drawn(a >= 1 ? .across : .upright, v * 0.45)
+            }
+            let longest = max(size.width, size.height)
+            if longest > v {
+                size = (width: size.width * v / longest, height: size.height * v / longest)
+            }
+            return Figure(width: size.width, height: size.height, span: v, guides: false)
+        }
+    }
+
     /// The animal's size as metric text ("6 m", "35 g"), for the reader's units to convert.
     var valueText: String { Self.text(value, kind: kind) }
     var referenceText: String { Self.text(reference.size, kind: kind) }

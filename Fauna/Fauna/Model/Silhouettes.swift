@@ -1,7 +1,7 @@
 import UIKit
 
-/// Side-view silhouettes from PhyloPic (phylopic.org), bundled as `sil-<id>.png` with their
-/// credits in `silhouettes.json`. Some animals use a close relative's silhouette.
+/// Silhouettes from PhyloPic (phylopic.org), bundled as `sil-<id>.png` with their credits in
+/// `silhouettes.json`. Some animals use a close relative's silhouette.
 enum Silhouettes {
     struct Credit: Decodable, Hashable {
         let author: String
@@ -17,6 +17,22 @@ enum Silhouettes {
               let data = try? Data(contentsOf: url) else { return [:] }
         return (try? JSONDecoder().decode([String: Credit].self, from: data)) ?? [:]
     }()
+
+    /// How a silhouette is posed, where it isn't a plain side view (`silhouette-poses.json`).
+    /// PhyloPic's drawings come nose-up, perched, coiled or in flight, so which way an animal's
+    /// length or wingspan runs across its picture has to be recorded for each.
+    struct Pose: Decodable, Equatable {
+        var length: SizeComparison.Measure?
+        var wingspan: SizeComparison.Measure?
+    }
+
+    static let poses: [String: Pose] = {
+        guard let url = Bundle.main.url(forResource: "silhouette-poses", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: Pose].self, from: data)) ?? [:]
+    }()
+
+    static func pose(for id: String) -> Pose { poses[id] ?? Pose() }
 
     static func image(for id: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: "sil-\(id)", withExtension: "png"),

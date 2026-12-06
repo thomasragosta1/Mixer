@@ -184,12 +184,12 @@
   "taxon": "Neofelis nebulosa"
  },
  "andean-cock-of-the-rock": {
-  "author": "Gargominy O.",
+  "author": "Edwin Price",
   "license": "CC BY 4.0",
   "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "genus",
-  "page": "https://www.phylopic.org/images/1dffb5d5-f9ee-4b01-bb8a-ad1feff0f4fb",
-  "taxon": "Clausilia cruciata"
+  "match": "relative (Cotingidae)",
+  "page": "https://www.phylopic.org/images/9d2392d6-4975-4f53-b579-59a9aecc47f3",
+  "taxon": "Phytotoma rara"
  },
  "andean-condor": {
   "author": "Mark P. Witton & Darren Naish",
@@ -999,6 +999,14 @@
   "page": "https://www.phylopic.org/images/1b856960-aeb5-41fb-a70c-294884f1bb44",
   "taxon": "Onthophagus taurus"
  },
+ "eelgrass-limpet": {
+  "author": "Taro Maeda",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/20ab4f5b-a0ab-401b-812e-718e303f7fc3",
+  "taxon": "Lottia"
+ },
  "electric-eel": {
   "author": "Neil Kelley",
   "license": "CC0",
@@ -1327,6 +1335,14 @@
   "page": "https://www.phylopic.org/images/648ed122-6b72-4c69-91f5-bf6c2bf75c78",
   "taxon": "Rhinopithecus roxellana"
  },
+ "golden-toad": {
+  "author": "Jose Carlos Arenas-Monroy",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/ec29cbcc-8a65-41fd-adb0-80f52554e242",
+  "taxon": "Incilius valliceps"
+ },
  "goliath-frog": {
   "author": "Jose Carlos Arenas-Monroy",
   "license": "CC0",
@@ -1339,7 +1355,7 @@
   "author": "Kai Caspar",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "genus",
+  "match": "relative (Otididae)",
   "page": "https://www.phylopic.org/images/4291fa38-2fbd-4b3e-970c-ee8a937e4f4d",
   "taxon": "Chlamydotis undulata"
  },
@@ -1352,12 +1368,12 @@
   "taxon": "Fregata magnificens"
  },
  "great-grey-owl": {
-  "author": "Sharon Wegner-Larsen",
+  "author": "Matías Muñoz",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/088bc660-44e4-4717-b5fc-13ee15ade62b",
-  "taxon": "Tyto alba"
+  "page": "https://www.phylopic.org/images/dac289ee-c272-421d-8c5a-cf513e60e477",
+  "taxon": "Strix woodfordii"
  },
  "great-hammerhead": {
   "author": "Andy Wilson",
@@ -1416,11 +1432,11 @@
   "taxon": "Eunectes murinus"
  },
  "green-darner": {
-  "author": "Marie Russell",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "author": "Guillaume Dera",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/7ba461ab-1eb4-4fa9-8852-806006fba558",
+  "page": "https://www.phylopic.org/images/2ef6d810-dc60-4dd2-aaba-bc0313c66ff6",
   "taxon": "Anax imperator"
  },
  "green-iguana": {
@@ -1686,6 +1702,14 @@
   "match": "genus",
   "page": "https://www.phylopic.org/images/68367902-fd43-4a9d-9e07-4a64ac73cfac",
   "taxon": "Strigops habroptila"
+ },
+ "kauai-oo": {
+  "author": "Ivan Iofrida",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/66d3bd76-b546-488a-9440-d227d3f7e0bb",
+  "taxon": "Moho braccatus"
  },
  "kea": {
   "author": "Ferran Sayol",
@@ -2263,13 +2287,21 @@
   "page": "https://www.phylopic.org/images/06719808-32ca-4258-b2ec-9c7e1b1c24bb",
   "taxon": "Chlamyphorus truncatus"
  },
+ "pinta-island-tortoise": {
+  "author": "Kai Caspar",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Geochelona)",
+  "page": "https://www.phylopic.org/images/760cced8-4303-49b4-bc4c-bf74ec652304",
+  "taxon": "Chelonoidis carbonarius"
+ },
  "plain-tiger": {
   "author": "Andy Wilson",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "genus",
-  "page": "https://www.phylopic.org/images/fbe94261-7748-47f3-8ee3-a4eebdefd132",
-  "taxon": "Pieris rapae"
+  "match": "relative (Danaus)",
+  "page": "https://www.phylopic.org/images/e6705593-91ba-4b6e-9dfd-515005e35fc6",
+  "taxon": "Danaus plexippus"
  },
  "plains-zebra": {
   "author": "Mercedes Yrayzoz (vectorized by T. Michael Keesey)",
@@ -2316,8 +2348,8 @@
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/ac9f4e10-ea4c-4956-bfe8-2bc3e86ba3c9",
-  "taxon": "Ramaria subbotrytis"
+  "page": "https://www.phylopic.org/images/04a489bd-d65f-4f13-88f1-065e5bbf2c82",
+  "taxon": "Corallium rubrum"
  },
  "proboscis-monkey": {
   "author": "T. Michael Keesey",
@@ -2511,6 +2543,14 @@
   "page": "https://www.phylopic.org/images/fcb4f3e0-4bd8-416d-9466-edf91aafc77e",
   "taxon": "Saiga tatarica"
  },
+ "saint-helena-earwig": {
+  "author": "Guillaume Dera",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/a0d31f72-3884-466c-8b18-32ce41daf610",
+  "taxon": "Labidura riparia"
+ },
  "saltwater-crocodile": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -2544,12 +2584,12 @@
   "taxon": "Ara macao"
  },
  "sea-angel": {
-  "author": "Madeline Eppley",
-  "license": "CC BY 4.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "genus",
-  "page": "https://www.phylopic.org/images/3dda4fde-0f70-4eb1-bf50-8ab5dcbd0c6b",
-  "taxon": "Cliona celata"
+  "author": "Kurtis Wothe and Giovanna Sainz",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Gymnosomata)",
+  "page": "https://www.phylopic.org/images/6e8650ea-ec2b-4b74-919d-35a24959dd05",
+  "taxon": "Clionidae"
  },
  "sea-butterflies": {
   "author": "Elodie Jacob",
@@ -2911,6 +2951,14 @@
   "page": "https://www.phylopic.org/images/e9b3a10b-531a-4782-9a4d-c653ecb181a2",
   "taxon": "Procnias tricarunculatus"
  },
+ "thylacine": {
+  "author": "Steven Traver",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/55e1c3e9-940c-486a-90d7-4b8e5663d248",
+  "taxon": "Thylacinus cynocephalus"
+ },
  "tiger-shark": {
   "author": "Jimmy Bernot",
   "license": "CC0",
@@ -2992,12 +3040,12 @@
   "taxon": "Diomedea exulans"
  },
  "wandering-glider": {
-  "author": "Marie Russell",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
-  "match": "stand-in (Anax imperator)",
-  "page": "https://www.phylopic.org/images/7ba461ab-1eb4-4fa9-8852-806006fba558",
-  "taxon": "Anax imperator"
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Libellulidae)",
+  "page": "https://www.phylopic.org/images/68d2529c-c53f-46b2-b38c-0ff5ead23227",
+  "taxon": "Ladona julia"
  },
  "weddell-seal": {
   "author": "Gabriela Palomo-Munoz",

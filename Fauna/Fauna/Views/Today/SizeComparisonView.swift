@@ -30,7 +30,7 @@ struct SizeComparisonView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(comparison.sentence(animal: animal.name))
                     VStack(spacing: 6) {
-                        Text("Sizes are approximate, using the largest figure given.")
+                        Text("Sizes are approximate, using the top of the usual range.")
                         if let credit = Silhouettes.creditLine(for: animal.id) { Text(credit) }
                     }
                     .font(.footnote)
@@ -58,31 +58,40 @@ struct SizeComparisonView: View {
         }
     }
 
+    /// The animal's silhouette against its measuring arrow: which way it's posed decides the axis.
+    private var figure: SizeComparison.Figure {
+        func metres(_ labels: Set<String>) -> Double? {
+            animal.facts.first { labels.contains($0.label.lowercased()) }
+                .flatMap { SizeComparison.parse($0.value, kind: .length) }
+        }
+        return comparison.figure(aspect: Double(animalAspect), pose: Silhouettes.pose(for: animal.id),
+                                 bodyLength: metres(["length", "body length", "total length", "head-body length"]),
+                                 wingspan: metres(["wingspan"]))
+    }
+
     /// The animal above the familiar object, both starting from the same edge at the same scale,
     /// each with a measuring arrow and its measurement on the right.
     private var lengthPicture: some View {
         GeometryReader { geo in
             let ref = comparison.reference
-            let v = CGFloat(comparison.value), rs = CGFloat(ref.size)
-            let aspect = animalAspect
-            // The fact decides the axis for both: heights are measured upright, lengths end to end
-            // (bill to tail, nose to tail), whatever pose the silhouette is in.
-            let animalVertical = comparison.dimension == .tall
-            // A wingspan is wider than a bird at rest, so the bird is drawn smaller than its arrow.
-            let restShare: CGFloat = comparison.dimension == .wingspan ? 0.5 : 1
+            let rs = CGFloat(ref.size)
+            // Heights are measured upright and lengths end to end (bill to tail, nose to tail),
+            // along whichever way the silhouette is posed.
+            let figure = self.figure
+            let animalVertical = figure.vertical
             // Drawn sizes in metres, and the span each measuring arrow covers.
-            let aw = animalVertical ? v * aspect : v * restShare
-            let ah = animalVertical ? v : v * restShare / aspect
-            let animalSpan = animalVertical ? aw : v
+            let aw = CGFloat(figure.width), ah = CGFloat(figure.height)
+            let animalSpan = animalVertical ? aw : CGFloat(figure.span)
             let rw = ref.upright ? rs * CGFloat(ref.aspect) : rs
             let rh = ref.upright ? rs : rs / CGFloat(ref.aspect)
-            // Heights compare side by side on one ground line; lengths stacked from one edge.
+            // Upright animals stand side by side with the object on one ground line; the rest are
+            // stacked from one edge.
             if animalVertical {
                 let gap: CGFloat = 32
                 let sideScale = min((geo.size.width - gap - 70) / (max(aw, animalSpan) + rw), 170 / max(ah, rh))
                 return AnyView(HStack(alignment: .top, spacing: gap) {
                     standing(drawW: aw * sideScale, drawH: ah * sideScale, span: animalSpan * sideScale,
-                             vertical: animalVertical, guides: comparison.dimension != .wingspan,
+                             vertical: animalVertical, guides: figure.guides,
                              value: "\(store.measured(comparison.valueText)) \(animalMeasure)", name: animal.name) {
                         animalShape
                     }
@@ -100,14 +109,14 @@ struct SizeComparisonView: View {
             let labelWidth: CGFloat = 112
             let drawWidth = geo.size.width - labelWidth - 12
             let scale = min(drawWidth / max(aw, animalSpan, rw), 120 / max(ah, rh))
-            let shorter = min(max(aw, animalSpan), rw) * scale
+            let shorter = min(animalSpan, rw) * scale
             // Only meaningful when both are measured end to end.
-            let showDash = !animalVertical && !ref.upright
+            let showDash = !ref.upright
             return AnyView(VStack(alignment: .leading, spacing: 22) {
-                row(drawW: aw * scale, drawH: ah * scale, span: animalSpan * scale, vertical: animalVertical,
-                    guides: comparison.dimension != .wingspan, drawWidth: drawWidth, labelWidth: labelWidth,
+                row(drawW: aw * scale, drawH: ah * scale, span: animalSpan * scale, vertical: false,
+                    guides: figure.guides, drawWidth: drawWidth, labelWidth: labelWidth,
                     value: "\(store.measured(comparison.valueText)) \(animalMeasure)", name: animal.name) {
-                    animalShape
+                    if figure.turned { turnedAnimalShape } else { animalShape }
                 }
                 row(drawW: rw * scale, drawH: rh * scale, span: rw * scale, vertical: ref.upright,
                     guides: true, drawWidth: drawWidth, labelWidth: labelWidth,
@@ -249,7 +258,7 @@ struct SizeComparisonView: View {
         let heaviest = max(comparison.value, ref.size)
         return VStack(alignment: .leading, spacing: 18) {
             weightRow(name: animal.name, value: comparison.valueText, fraction: comparison.value / heaviest, color: tint) {
-                animalShape
+                if Silhouettes.pose(for: animal.id).length == .turned { turnedAnimalShape } else { animalShape }
             }
             weightRow(name: capitalised(ref.name), value: comparison.referenceText, fraction: ref.size / heaviest,
                       color: Color(.systemGray)) {
@@ -307,10 +316,22 @@ struct SizeComparisonView: View {
         }
     }
 
-    /// Width over height of the animal's silhouette.
+    /// The silhouette turned a quarter turn, its top to the right: an animal drawn nose-up
+    /// (seen from above) laid out nose to tail like the thing it's compared with.
+    private var turnedAnimalShape: some View {
+        GeometryReader { geo in
+            animalShape
+                .frame(width: geo.size.height, height: geo.size.width)
+                .rotationEffect(.degrees(90))
+                .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+
+    /// Width over height of the animal's silhouette as bundled. Very long or thin ones are drawn
+    /// in a slightly roomier frame so they stay visible.
     private var animalAspect: CGFloat {
         guard let s = silhouette, s.size.height > 0 else { return 1.6 }
-        return min(max(s.size.width / s.size.height, 0.3), 8)
+        return min(max(s.size.width / s.size.height, 0.125), 8)
     }
 
     private func capitalised(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }

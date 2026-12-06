@@ -1,0 +1,270 @@
+{
+ "aardwolf": {
+  "length": 0.65
+ },
+ "adder": {
+  "length": 0.4
+ },
+ "adelie-penguin": {
+  "length": "v"
+ },
+ "american-bullfrog": {
+  "length": "turn"
+ },
+ "american-lobster": {
+  "length": "turn"
+ },
+ "american-white-pelican": {
+  "length": "turn",
+  "wingspan": "h"
+ },
+ "andean-condor": {
+  "wingspan": "h"
+ },
+ "asian-giant-hornet": {
+  "length": "turn",
+  "wingspan": "h"
+ },
+ "atlantic-puffin": {
+  "length": "v"
+ },
+ "atlas-moth": {
+  "wingspan": "h"
+ },
+ "bearded-vulture": {
+  "wingspan": "h"
+ },
+ "black-mamba": {
+  "length": 0.35
+ },
+ "blue-dragon": {
+  "length": "turn"
+ },
+ "blue-footed-booby": {
+  "length": "v"
+ },
+ "blue-wildebeest": {
+  "length": 0.55
+ },
+ "boomslang": {
+  "length": 0.45
+ },
+ "bullet-ant": {
+  "length": "turn"
+ },
+ "burrowing-owl": {
+  "length": "v"
+ },
+ "burying-beetle": {
+  "length": "turn"
+ },
+ "coastal-tailed-frog": {
+  "length": "turn"
+ },
+ "common-eastern-firefly": {
+  "length": "turn"
+ },
+ "common-hoopoe": {
+  "length": "v"
+ },
+ "common-raven": {
+  "length": "v"
+ },
+ "common-slow-worm": {
+  "length": 0.5
+ },
+ "common-surinam-toad": {
+  "length": "turn"
+ },
+ "common-swift": {
+  "wingspan": 0.75
+ },
+ "common-vampire-bat": {
+  "wingspan": "h"
+ },
+ "cone-snail": {
+  "length": "turn"
+ },
+ "deaths-head-hawkmoth": {
+  "wingspan": "h"
+ },
+ "dhole": {
+  "length": 0.65
+ },
+ "dingo": {
+  "length": 0.4
+ },
+ "domestic-silk-moth": {
+  "wingspan": "h"
+ },
+ "eurasian-eagle-owl": {
+  "wingspan": 0.6
+ },
+ "eurasian-lynx": {
+  "length": 0.75
+ },
+ "european-mantis": {
+  "length": "turn"
+ },
+ "gaboon-viper": {
+  "length": 0.45
+ },
+ "giant-tube-worm": {
+  "length": "v"
+ },
+ "great-frigatebird": {
+  "length": "h",
+  "wingspan": "turn"
+ },
+ "great-grey-owl": {
+  "length": "v"
+ },
+ "great-white-pelican": {
+  "wingspan": 0.7
+ },
+ "greater-roadrunner": {
+  "length": "v"
+ },
+ "green-darner": {
+  "length": "turn",
+  "wingspan": "h"
+ },
+ "grey-parrot": {
+  "length": "v"
+ },
+ "hyacinth-macaw": {
+  "length": "v"
+ },
+ "inland-taipan": {
+  "length": 0.35
+ },
+ "japanese-giant-salamander": {
+  "length": 0.6
+ },
+ "jerusalem-cricket": {
+  "length": "turn"
+ },
+ "king-cobra": {
+  "length": 0.35
+ },
+ "little-barrier-giant-weta": {
+  "length": "turn"
+ },
+ "little-brown-bat": {
+  "wingspan": 0.7
+ },
+ "lord-howe-island-stick-insect": {
+  "length": "turn"
+ },
+ "luna-moth": {
+  "wingspan": "h"
+ },
+ "madagascan-sunset-moth": {
+  "wingspan": "h"
+ },
+ "meerkat": {
+  "length": "v"
+ },
+ "menelaus-blue-morpho": {
+  "wingspan": "h"
+ },
+ "mourning-cloak": {
+  "wingspan": "h"
+ },
+ "nile-crocodile": {
+  "length": "turn"
+ },
+ "northern-gannet": {
+  "length": "turn",
+  "wingspan": 0.6
+ },
+ "orange-oakleaf": {
+  "wingspan": "h"
+ },
+ "orchid-mantis": {
+  "length": "turn"
+ },
+ "peacock-mantis-shrimp": {
+  "length": "turn"
+ },
+ "peregrine-falcon": {
+  "wingspan": 0.6
+ },
+ "periodical-cicada": {
+  "length": "turn"
+ },
+ "philippine-eagle": {
+  "length": "v"
+ },
+ "polyphemus-moth": {
+  "wingspan": "h"
+ },
+ "red-fox": {
+  "length": 0.6
+ },
+ "resplendent-quetzal": {
+  "length": "v"
+ },
+ "rusty-patched-bumble-bee": {
+  "length": "turn"
+ },
+ "saint-helena-earwig": {
+  "length": "turn"
+ },
+ "scarlet-macaw": {
+  "length": "v"
+ },
+ "sea-angel": {
+  "length": "v"
+ },
+ "seven-spot-ladybird": {
+  "length": "turn"
+ },
+ "shoebill": {
+  "wingspan": 0.7
+ },
+ "sidewinder": {
+  "length": 0.35
+ },
+ "snow-petrel": {
+  "wingspan": "h"
+ },
+ "snowy-owl": {
+  "wingspan": 0.6
+ },
+ "sooty-shearwater": {
+  "length": "h",
+  "wingspan": "turn"
+ },
+ "sugar-glider": {
+  "length": "v"
+ },
+ "superb-fairywren": {
+  "length": "v"
+ },
+ "superb-lyrebird": {
+  "length": "v"
+ },
+ "swordfish": {
+  "length": "turn"
+ },
+ "viviparous-lizard": {
+  "length": "turn"
+ },
+ "wandering-albatross": {
+  "wingspan": "turn"
+ },
+ "wandering-glider": {
+  "length": "turn",
+  "wingspan": "h"
+ },
+ "western-barn-owl": {
+  "wingspan": 0.6
+ },
+ "wood-frog": {
+  "length": "turn"
+ },
+ "yellow-bellied-sea-snake": {
+  "length": 0.55
+ }
+}

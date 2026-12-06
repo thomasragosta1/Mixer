@@ -134,4 +134,137 @@ final class SilhouetteTests: XCTestCase {
             XCTAssertFalse(credit?.licenseURL.lowercased().contains("/nc") ?? true, "\(a.id): non-commercial licence")
         }
     }
+
+    // MARK: Drawing to scale
+
+    private func pose(length: SizeComparison.Measure? = nil, wingspan: SizeComparison.Measure? = nil) -> Silhouettes.Pose {
+        Silhouettes.Pose(length: length, wingspan: wingspan)
+    }
+
+    func testASideViewIsMeasuredAcross() {
+        let cheetah = SizeComparison.make(for: fact("Length", "1.5 m"))!
+        let figure = cheetah.figure(aspect: 2)
+        XCTAssertEqual(figure.width, 1.5, accuracy: 0.001, "nose to tail is the picture's width")
+        XCTAssertEqual(figure.height, 0.75, accuracy: 0.001)
+        XCTAssertEqual(figure.span, 1.5, accuracy: 0.001)
+        XCTAssertFalse(figure.vertical)
+        XCTAssertFalse(figure.turned)
+        XCTAssertTrue(figure.guides)
+    }
+
+    func testAnAnimalDrawnNoseUpIsTurnedOnItsSide() {
+        // The crocodile's silhouette is seen from above, nose at the top: 0.41 wide for 1 tall.
+        let croc = SizeComparison.make(for: fact("Length", "3.5–5 m (males)"))!
+        let figure = croc.figure(aspect: 0.41, pose: pose(length: .turned))
+        XCTAssertTrue(figure.turned)
+        XCTAssertFalse(figure.vertical, "it lies along the same axis as the car")
+        XCTAssertEqual(figure.width, 5, accuracy: 0.001, "its length runs across once turned")
+        XCTAssertEqual(figure.height, 5 * 0.41, accuracy: 0.001, "and it is as thin as the picture")
+        XCTAssertTrue(figure.guides)
+    }
+
+    func testAPerchedBirdIsMeasuredTopToBottom() {
+        let puffin = SizeComparison.make(for: fact("Length", "28–30 cm"))!
+        let figure = puffin.figure(aspect: 0.69, pose: pose(length: .upright))
+        XCTAssertTrue(figure.vertical)
+        XCTAssertFalse(figure.turned)
+        XCTAssertEqual(figure.height, 0.30, accuracy: 0.001)
+        XCTAssertEqual(figure.width, 0.30 * 0.69, accuracy: 0.001)
+    }
+
+    func testATallPictureWithNoPoseIsMeasuredTopToBottom() {
+        let unknown = SizeComparison.make(for: fact("Length", "1 m"))!
+        XCTAssertTrue(unknown.figure(aspect: 0.4).vertical, "never stretched across by its narrow side")
+        XCTAssertFalse(unknown.figure(aspect: 0.9).vertical)
+    }
+
+    func testACoiledSnakeIsDrawnSmallerThanItsLength() {
+        let cobra = SizeComparison.make(for: fact("Length", "3.2–4 m (record 5.85 m)"))!
+        let figure = cobra.figure(aspect: 0.86, pose: pose(length: .loose(0.35)))
+        XCTAssertEqual(figure.span, 4, accuracy: 0.001, "the arrow still shows the full length")
+        XCTAssertEqual(figure.width, 1.4, accuracy: 0.001)
+        XCTAssertFalse(figure.guides, "the coil's ends aren't the snake's ends")
+    }
+
+    func testSpreadWingsSpanTheWholeArrow() {
+        let condor = SizeComparison.make(for: fact("Wingspan", "Up to 3.3 m"))!
+        let figure = condor.figure(aspect: 2.6, pose: pose(wingspan: .across))
+        XCTAssertEqual(figure.width, 3.3, accuracy: 0.001)
+        XCTAssertTrue(figure.guides)
+        let albatross = SizeComparison.make(for: fact("Wingspan", "2.5–3.5 m"))!
+        let turned = albatross.figure(aspect: 0.84, pose: pose(wingspan: .turned))
+        XCTAssertTrue(turned.turned, "wings drawn up and down are laid level")
+        XCTAssertEqual(turned.width, 3.5, accuracy: 0.001)
+    }
+
+    func testAPerchedBirdsWingspanKeepsTheBirdAtItsTrueSize() {
+        let wingspan = SizeComparison.make(for: fact("Wingspan", "2 m"))!
+        // With its length known, the bird is drawn that long beside the wingspan arrow.
+        let known = wingspan.figure(aspect: 2, bodyLength: 0.9)
+        XCTAssertEqual(known.width, 0.9, accuracy: 0.001)
+        XCTAssertEqual(known.span, 2, accuracy: 0.001)
+        XCTAssertFalse(known.guides)
+        // An upright bird's length runs up the picture.
+        let upright = wingspan.figure(aspect: 0.5, pose: pose(length: .upright), bodyLength: 1)
+        XCTAssertEqual(upright.height, 1, accuracy: 0.001)
+        XCTAssertEqual(upright.width, 0.5, accuracy: 0.001)
+        // With no length, a little under half the span, along the picture's longer side.
+        let unknown = wingspan.figure(aspect: 0.5)
+        XCTAssertEqual(unknown.height, 0.9, accuracy: 0.001)
+        XCTAssertFalse(unknown.vertical, "the arrow is still the wingspan, lying flat")
+        // Never drawn bigger than the wingspan itself.
+        let long = wingspan.figure(aspect: 4, bodyLength: 3)
+        XCTAssertEqual(long.width, 2, accuracy: 0.001)
+    }
+
+    func testASoaringBirdsLengthKeepsTheBirdAtItsTrueSize() {
+        // Wings open across the picture: the bird stays as wide as its wingspan, and the arrow
+        // shows the shorter body length.
+        let length = SizeComparison.make(for: fact("Length", "40 cm"))!
+        let figure = length.figure(aspect: 1.6, pose: pose(wingspan: .across), wingspan: 0.9)
+        XCTAssertEqual(figure.width, 0.9, accuracy: 0.001)
+        XCTAssertEqual(figure.span, 0.4, accuracy: 0.001)
+        XCTAssertFalse(figure.guides)
+    }
+
+    func testHeightsAreAlwaysUpright() {
+        let giraffe = SizeComparison.make(for: fact("Height", "5.5 m"))!
+        let figure = giraffe.figure(aspect: 0.6, pose: pose(length: .turned))
+        XCTAssertTrue(figure.vertical)
+        XCTAssertFalse(figure.turned)
+        XCTAssertEqual(figure.height, 5.5, accuracy: 0.001)
+    }
+
+    func testEveryPoseBelongsToAnAnimalWithASilhouette() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "silhouette-poses", withExtension: "json"))
+        let poses = try JSONDecoder().decode([String: Silhouettes.Pose].self, from: Data(contentsOf: url))
+        XCTAssertFalse(poses.isEmpty)
+        XCTAssertEqual(Silhouettes.poses.count, poses.count, "the app reads the same table")
+        let ids = Set(AnimalLibrary.load().map(\.id))
+        for (id, pose) in poses {
+            XCTAssertTrue(ids.contains(id), "\(id) isn't an animal")
+            XCTAssertNotNil(Silhouettes.image(for: id), "\(id) has a pose but no silhouette")
+            XCTAssertTrue(pose.length != nil || pose.wingspan != nil, "\(id) has an empty pose")
+        }
+        // The one a tester caught: the Nile crocodile is drawn nose-up and has to be laid flat.
+        XCTAssertEqual(Silhouettes.pose(for: "nile-crocodile").length, .turned)
+    }
+
+    func testNoLengthIsStretchedAcrossATallSilhouette() {
+        // A silhouette with no pose recorded must never have a length drawn along its narrow
+        // side: that made the Nile crocodile a third of its real size, standing on its tail.
+        for animal in AnimalLibrary.load() where Silhouettes.pose(for: animal.id).length == nil {
+            guard let image = Silhouettes.image(for: animal.id), image.size.height > 0 else { continue }
+            let aspect = Double(image.size.width / image.size.height)
+            for item in animal.facts {
+                guard let comparison = SizeComparison.make(for: item), comparison.kind == .length,
+                      comparison.dimension == .long else { continue }
+                let figure = comparison.figure(aspect: aspect, pose: Silhouettes.pose(for: animal.id))
+                if figure.guides && !figure.vertical {
+                    XCTAssertLessThanOrEqual(figure.height, figure.width * 1.45,
+                                             "\(animal.name) is drawn across its narrow side")
+                }
+            }
+        }
+    }
 }
