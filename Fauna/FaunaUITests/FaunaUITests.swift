@@ -35,6 +35,13 @@ final class FaunaUITests: XCTestCase {
         button.tap()
     }
 
+    /// Articles have no back arrow; going back is a drag from the left edge.
+    private func swipeBack(_ app: XCUIApplication) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: end)
+    }
+
     /// Scrolls the frontmost scroll view until `element` is on screen.
     @discardableResult
     private func scroll(_ app: XCUIApplication, to element: XCUIElement, maxSwipes: Int = 25) -> Bool {
@@ -116,7 +123,7 @@ final class FaunaUITests: XCTestCase {
         // The newest animal met but not yet quizzed opens, and its quiz is at the end.
         XCTAssertTrue(app.staticTexts["Jaguar"].waitForExistence(timeout: 10), "the picked animal opens")
         XCTAssertTrue(scroll(app, to: button(app, containing: "Take the quiz"), maxSwipes: 40))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        swipeBack(app)
         XCTAssertTrue(app.staticTexts[before].waitForExistence(timeout: 10), "back to today")
     }
 
@@ -436,7 +443,7 @@ final class FaunaUITests: XCTestCase {
         let inside = app.buttons["article.bookmark"]
         XCTAssertTrue(inside.waitForExistence(timeout: 10))
         inside.tap()
-        app.navigationBars.buttons["Bookmarks"].tap()
+        swipeBack(app)
         XCTAssertTrue(app.staticTexts["No bookmarks yet"].waitForExistence(timeout: 10), "removing it empties the tab")
     }
 

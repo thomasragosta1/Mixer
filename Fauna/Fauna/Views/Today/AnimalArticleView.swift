@@ -123,6 +123,8 @@ struct AnimalArticleView: View {
             if mode == .today, store.hasPassedQuiz(animal), store.reservedNext == nil { store.reserveNext() }
         }
         .scrollIndicators(.hidden)
+        // No back arrow: swipe from the left edge (or tap the tab again) to go back.
+        .navigationBarBackButtonHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(pastHero ? nil : .dark, for: .navigationBar)
         .toolbar {

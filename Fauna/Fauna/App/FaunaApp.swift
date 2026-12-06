@@ -108,3 +108,16 @@ struct MainTabs: View {
     OnboardingView()
         .environment(AppStore(fileURL: nil))
 }
+
+/// Articles hide the back arrow, which also switches off UIKit's edge swipe. Keep the swipe,
+/// so a pushed article can still be closed by dragging from the left edge.
+extension UINavigationController: UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        viewControllers.count > 1
+    }
+}
