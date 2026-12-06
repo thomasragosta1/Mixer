@@ -71,6 +71,31 @@ enum FaunaFont {
     static let lede = Font.system(.title3, design: .serif)
 }
 
+/// The display face at an exact size that still follows the reader's text size: it is `size`
+/// points at the default setting and grows or shrinks from there along with `style`.
+private struct ScaledDisplayFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    private let weight: Font.Weight
+
+    init(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.weight = weight
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: size, weight: weight, design: .serif))
+    }
+}
+
+extension View {
+    /// Use in place of `.font(FaunaFont.display(size))` for text that carries content, so the
+    /// design is unchanged at the default text size but larger settings are respected.
+    func displayFont(_ size: CGFloat, weight: Font.Weight = .bold,
+                     relativeTo style: Font.TextStyle = .title) -> some View {
+        modifier(ScaledDisplayFont(size: size, weight: weight, relativeTo: style))
+    }
+}
+
 /// Uppercase, tracked label used above headings.
 struct Eyebrow: View {
     let text: String
