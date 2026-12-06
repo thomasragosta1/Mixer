@@ -225,17 +225,24 @@ struct PassedSeal: View {
     var symbol = "checkmark"
     /// The seal's size in points; everything inside scales with it.
     var size: CGFloat = 34
+    /// Slowly swells and settles, its glow rising and falling with it, like something breathing:
+    /// for the seal that's still waiting on its quiz. Still when Reduce Motion is on.
+    var breathing = false
 
     @State private var shown = false
+    @State private var inhaled = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let k = size / 34
+        // The glow at rest, and at the bottom and top of a breath.
+        let glowOpacity: Double = !breathing ? 0.8 : (inhaled ? 1 : 0.55)
+        let glowRadius: CGFloat = !breathing ? 6 : (inhaled ? 12 : 5)
         ZStack {
             Image(systemName: "seal.fill")
                 .font(.system(size: size))
                 .foregroundStyle(Self.gold)
-                .shadow(color: Color.faunaGold.opacity(0.8), radius: 6 * k)
+                .shadow(color: Color.faunaGold.opacity(glowOpacity), radius: glowRadius * k)
             Image(systemName: "seal")
                 .font(.system(size: size, weight: .light))
                 .foregroundStyle(.white.opacity(0.7))
@@ -250,8 +257,19 @@ struct PassedSeal: View {
                 .opacity(shown ? 1 : 0)
         }
         .scaleEffect(shown || reduceMotion ? 1 : 0.4)
+        .scaleEffect(inhaled ? 1.07 : 1)
         .onAppear {
             withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.5)) { shown = true }
+        }
+        .task(id: breathing && !reduceMotion) {
+            guard breathing, !reduceMotion else {
+                inhaled = false
+                return
+            }
+            // Let the pop-in settle, then breathe: about five seconds in and out, a resting pace.
+            try? await Task.sleep(for: .seconds(0.7))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { inhaled = true }
         }
         .accessibilityHidden(true)
     }

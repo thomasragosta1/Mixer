@@ -866,8 +866,9 @@ private struct UnlockCard: View {
                 .font(.caption.weight(.bold))
                 .tracking(1.6)
                 .foregroundStyle(Color.faunaGold)
-            // The same gold seal a passed quiz earns in the journal, with a question mark for now.
-            PassedSeal(symbol: anywhere ? "questionmark" : "checkmark", size: 84)
+            // The same gold seal a passed quiz earns in the journal, with a question mark for now:
+            // it breathes while the quiz is waiting.
+            PassedSeal(symbol: anywhere ? "questionmark" : "checkmark", size: 84, breathing: anywhere)
             VStack(spacing: 8) {
                 Text(anywhere ? "Ready for your quiz?" : "You've met them all")
                     .font(FaunaFont.display(30))

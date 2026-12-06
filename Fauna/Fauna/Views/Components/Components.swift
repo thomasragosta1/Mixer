@@ -376,3 +376,17 @@ struct PhotoCreditLine: View {
         }
     }
 }
+
+/// Lays content out to fill the space it's given, but scrolls when it can't fit, as with the
+/// largest accessibility text sizes; otherwise buttons end up off screen and unreachable.
+struct ScrollIfNeeded<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+                .scrollIndicators(.hidden)
+        }
+    }
+}

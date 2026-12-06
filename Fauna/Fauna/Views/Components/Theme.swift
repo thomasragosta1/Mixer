@@ -57,8 +57,14 @@ extension Color {
 }
 
 enum FaunaFont {
+    /// A fixed size: for decoration (the logo, big numerals), which shouldn't grow with text.
     static func display(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
         .system(size: size, weight: weight, design: .serif)
+    }
+    /// The same face following the reader's text size: for anything that carries content.
+    /// At the default setting .largeTitle is 34 pt, .title 28, .title2 22, .title3 20.
+    static func display(_ style: Font.TextStyle, weight: Font.Weight = .bold) -> Font {
+        .system(style, design: .serif, weight: weight)
     }
     static let eyebrow = Font.system(.caption, design: .rounded).weight(.bold)
     static let body = Font.system(.body, design: .serif)
