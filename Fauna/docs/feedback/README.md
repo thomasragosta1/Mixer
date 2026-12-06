@@ -1,5 +1,17 @@
 # Fauna TestFlight feedback
 
+## 2026-12-06T14:43:23.981Z (build 85, iPhone18_4, iOS 26.6.1)
+
+One of which measured.. that’s the wrong tense
+
+![screenshot](ADmGWkDJBAdzfLsc-PHcSGU-0.jpg)
+
+## 2026-12-06T14:27:45.129Z (build 85, iPhone18_4, iOS 26.6.1)
+
+Obviously the wrong way….
+
+![screenshot](AD7pbUesVzQtwdgbrW2gDmI-0.jpg)
+
 ## 2026-12-05T20:06:47.67Z (build 80, iPhone18_4, iOS 26.6.1)
 
 I feel like the image gets so blocked. What can we do about this while still keeping it looking nice and professional
