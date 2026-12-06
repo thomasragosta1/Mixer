@@ -114,6 +114,13 @@ final class AppStore {
     var selectedTab: Tab = .today
 
     enum Tab: Hashable { case today, journal, bookmarks }
+    /// Bumped to send Today back to today's animal, closing anything opened on top of it.
+    var todayRootRequest = 0
+    /// Switches to Today showing today's animal itself.
+    func showToday() {
+        todayRootRequest += 1
+        selectedTab = .today
+    }
     /// Settings (focus, reminders, units) open as a sheet from the Journal.
     var showSettings = false
 
@@ -351,11 +358,13 @@ final class AppStore {
         return reservedNext != nil
     }
 
-    /// Unlocks the reserved animal now instead of tomorrow.
+    /// Unlocks the reserved animal now instead of tomorrow. `passed` is the animal whose quiz
+    /// earned it: naming it (rather than taking whatever is on Today) means a quiz left open
+    /// over midnight can't mark the new day's animal as passed.
     @discardableResult
-    func unlockReservedNow() -> Animal? {
-        guard let current = currentAnimal else { return nil }
-        return unlockNext(for: current, allowOutsideFocus: !canUnlockInFocus)
+    func unlockReservedNow(after passed: Animal) -> Animal? {
+        guard hasPassedQuiz(passed) else { return nil }
+        return unlockNext(for: passed, allowOutsideFocus: !canUnlockInFocus)
     }
 
     func markQuizPassed(_ animal: Animal) {

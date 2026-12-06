@@ -137,6 +137,8 @@ final class SilhouetteTests: XCTestCase {
 
     // MARK: Drawing to scale
 
+    private func fact(_ label: String, _ value: String) -> Fact { Fact(label: label, value: value) }
+
     private func pose(length: SizeComparison.Measure? = nil, wingspan: SizeComparison.Measure? = nil) -> Silhouettes.Pose {
         Silhouettes.Pose(length: length, wingspan: wingspan)
     }

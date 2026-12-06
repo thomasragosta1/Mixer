@@ -253,7 +253,9 @@ struct QuizView: View {
                 if let upcoming, !practice {
                     HiddenAnimalTile(animal: upcoming, caption: "Your next animal is ready")
                     Button {
-                        store.unlockReservedNow()
+                        // If the day rolled over while this was open, the hidden animal has already
+                        // arrived as today's: closing shows it, and nothing more unlocks.
+                        if !store.metIDs.contains(upcoming.id) { store.unlockReservedNow(after: animal) }
                         Task { await Reminders.reschedule(store) }
                         dismiss()
                     } label: {

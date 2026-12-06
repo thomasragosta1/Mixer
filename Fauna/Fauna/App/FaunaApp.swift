@@ -118,6 +118,9 @@ extension UINavigationController: UIGestureRecognizerDelegate {
     }
 
     public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        viewControllers.count > 1
+        guard gestureRecognizer === interactivePopGestureRecognizer else { return true }
+        // Never mid-transition: a swipe that starts while a page is still sliding in can leave
+        // the stack frozen.
+        return viewControllers.count > 1 && transitionCoordinator == nil
     }
 }

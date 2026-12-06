@@ -312,9 +312,22 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(store.isWaitingForTomorrow)
         XCTAssertEqual(store.currentAnimal?.id, today.id, "nothing unlocks until asked")
         XCTAssertFalse(store.metIDs.contains(next!.id), "the hidden animal isn't in the journal yet")
-        XCTAssertEqual(store.unlockReservedNow()?.id, next?.id, "unlocking now brings the blurred one")
+        XCTAssertEqual(store.unlockReservedNow(after: today)?.id, next?.id, "unlocking now brings the blurred one")
         XCTAssertFalse(store.isWaitingForTomorrow)
         assertConsistent(store)
+    }
+
+    func testOnlyAPassedQuizUnlocksTheReservedAnimal() {
+        let store = onboarded()
+        store.markQuizPassed(store.currentAnimal!)
+        let reserved = store.reserveNext()!
+        // The day rolls over with the quiz results still on screen: the hidden animal arrives.
+        store.refreshDay(now: Date().addingTimeInterval(86_400))
+        XCTAssertEqual(store.currentAnimal?.id, reserved.id)
+        let met = store.metIDs
+        XCTAssertNil(store.unlockReservedNow(after: reserved), "its own quiz hasn't been taken")
+        XCTAssertFalse(store.hasPassedQuiz(reserved), "arriving doesn't count as passing")
+        XCTAssertEqual(store.metIDs, met, "and nothing else was unlocked")
     }
 
     func testTheReservedNextAnimalArrivesTomorrow() {

@@ -32,7 +32,7 @@ struct JournalView: View {
                                     if item.animal.id == store.currentAnimal?.id {
                                         // Today's animal lives on Today, where its quiz unlocks the next one.
                                         Button {
-                                            store.selectedTab = .today
+                                            store.showToday()
                                         } label: {
                                             JournalCard(animal: item.animal, date: item.entry.date,
                                                         passed: store.hasPassedQuiz(item.animal), isToday: true)
@@ -60,7 +60,7 @@ struct JournalView: View {
                         LazyVGrid(columns: columns, spacing: 14) {
                             ForEach(store.undiscovered) { animal in
                                 Button {
-                                    store.selectedTab = .today
+                                    store.showToday()
                                 } label: {
                                     LockedCard(animal: animal)
                                 }

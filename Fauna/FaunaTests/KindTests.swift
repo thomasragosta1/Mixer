@@ -30,7 +30,7 @@ final class KindTests: XCTestCase {
             order.append(contentsOf: store.todayAnimals.suffix(1))
             if day % 3 == 0, let current = store.currentAnimal {
                 store.markQuizPassed(current)
-                if store.reserveNext() != nil, let next = store.unlockReservedNow() { order.append(next) }
+                if store.reserveNext() != nil, let next = store.unlockReservedNow(after: current) { order.append(next) }
             }
         }
         XCTAssertGreaterThan(order.count, 150)

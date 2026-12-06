@@ -49,7 +49,7 @@ struct AnimalArticleView: View {
         if unlockArmed {
             unlockArmed = false
             Haptics.success()
-            withAnimation(.smooth) { _ = store.unlockReservedNow() }
+            withAnimation(.smooth) { _ = store.unlockReservedNow(after: animal) }
             Task { await Reminders.reschedule(store) }
         } else {
             Haptics.tap()
