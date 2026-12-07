@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Splits long article sections into short paragraphs (separated by a blank line) at the
-sentence boundaries that best balance length and start a new thought. Re-running re-flows and re-splits, so it is safe to tune and run again."""
+sentence boundaries that best balance length and start a new thought.
+
+Run on its own it re-flows EVERY section of the library and the long reads, discarding the
+paragraph breaks already there, so only do that to retune the whole library and review the diff.
+add_animals.py uses split_new() instead, which leaves sections that already have breaks alone."""
 import json, re, sys
 from pathlib import Path
 
@@ -11,10 +15,19 @@ CUES = ("Today", "Unlike", "Despite", "Since", "Because", "But", "However", "Sci
         "Surprisingly", "Even ", "Once", "By ", "As ", "At ", "On ", "Most ", "Many ", "Some ", "Another",
         "Females", "Males", "Adults", "The young", "Each ", "Every ", "This ")
 
+# A full stop after one of these is not the end of a sentence: "the St. Lawrence", "Edward H. Taylor".
+ABBREVIATION = re.compile(r"(?:\b(?:St|Mt|Dr|Mr|Mrs|Ms|Prof|Jr|Sr|Capt|Col|Gen|Lt|Sgt|Rev|vs|cf|ca|c)|(?<![\w°])(?<!° )[A-Z])\.$")
+
 def sentences(text):
     # split after . ! ? followed by space and a capital letter or quote (keeps "e.g." style intact)
-    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z‘'\"“])", text.strip())
-    return [p for p in parts if p]
+    parts = [p for p in re.split(r"(?<=[.!?])\s+(?=[A-Z‘'\"“])", text.strip()) if p]
+    joined = []
+    for part in parts:
+        if joined and ABBREVIATION.search(joined[-1]):
+            joined[-1] += " " + part
+        else:
+            joined.append(part)
+    return joined
 
 def split(text):
     text = " ".join(text.split("\n\n"))  # re-flow, so thresholds can be tuned
@@ -49,6 +62,14 @@ def split(text):
         paras.append(" ".join(sents[start:c]))
         start = c
     return "\n\n".join(paras)
+
+def split_new(entry):
+    """For an entry being added: split only the sections written as one block, so paragraph
+    breaks an author (or a review) put in by hand are kept."""
+    for f in FIELDS:
+        if isinstance(entry.get(f), str) and "\n\n" not in entry[f]:
+            entry[f] = split(entry[f])
+    return entry
 
 def apply(path):
     data = json.loads(path.read_text())

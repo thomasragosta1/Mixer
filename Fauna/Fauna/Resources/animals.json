@@ -36367,5 +36367,98 @@
         "blurb": "Assesses the conservation status of species worldwide through the IUCN Red List."
       }
     ]
+  },
+  {
+    "id": "ambush-bug",
+    "name": "Ambush Bug",
+    "scientificName": "Phymatinae",
+    "wikipediaTitle": "Phymatinae",
+    "group": "insect",
+    "regions": [
+      "naEast",
+      "centralAmerica",
+      "europe",
+      "asia"
+    ],
+    "range": "Warm and temperate regions worldwide, except Australia and New Zealand",
+    "status": "NE",
+    "coordinate": {
+      "latitude": 39.0,
+      "longitude": -89.0
+    },
+    "mapSpan": 80,
+    "tagline": "A flower-top hunter that takes prey ten times its size",
+    "lede": "A bee settles on a flower and never leaves. Something small has been sitting among the petals all along, unnoticed, and now it has the bee in its grip. Ambush bugs are hunters that barely move: they choose a bloom, hold still and let the meal come to them.",
+    "home": "Ambush bugs live in tropical, subtropical and temperate regions all over the world, with two notable gaps: there are none in Australia or New Zealand. The genus Phymata alone spans the Americas and the northern Old World, and two of its species show the kind of places ambush bugs use.\n\nIn North and Central America, Phymata americana lives in open fields of flowering plants beside woodland edges, farms and towns. Phymata crassipes ranges from the Mediterranean and North Africa through Central Europe to Siberia, northern China and Korea, although it is missing from north-western Europe and the British Isles. It keeps to dry, sun-baked places such as chalky grassland, rocky heaths, south-facing slopes and the edges of forests.",
+    "anatomy": "An ambush bug is 5 to 12 millimetres long. Set beside the assassin bugs it is related to, it looks shorter, stouter and more colourful, with a bigger head for its body. Its most obvious feature is the front pair of legs. Each has a large femur, or thigh, and together they resemble the forelegs of a praying mantis, catching and holding prey in much the same way.\n\nThe antennae end in a club, and the rear half of the abdomen flares out beyond the edges of the wings. The shield on the back, the scutellum, differs from one genus to another: in Phymata it is a short triangle, while in Macrocephalus it is narrow, rounded and long enough to reach the tip of the abdomen.\n\nThe colours are thought to be camouflage, evolved to blend in with the flowers of the plants the bugs sit on. Phymata crassipes comes in two shades: males are dark reddish-brown and females a lighter yellow-brown.",
+    "life": "Ambush bugs fill much the same role as crab spiders, taking pollinators and other invertebrates that come within reach. Phymata americana most often catches small bees, moths and flies, and another North American species, the Pennsylvania ambush bug, is known to prey on a common hoverfly.\n\nPhymata americana does not choose its perch at random. It tends to prefer yellow or blue flowers to red or white ones, individuals tend to settle on blooms that match their own body colour, and they can change colour a little, which may add to the camouflage.\n\nThe two sexes of this species hunt in different ways. Females, which can be larger and often have proportionally longer forelegs, strike from beneath the flower head and take bigger prey. Males either feed on what a female has caught or pick off smaller insects on the stems while they search for mates. The split may reduce competition for food between them.",
+    "family": "Once a male Phymata americana has found and mounted a female, he courts her with touches and with sounds, a display she is thought to assess when choosing a mate. He may then guard her from rivals.\n\nThe males of this species are darker than females once they are adult, and the darkness has a use. Dark males absorb more of the sun's heat, warm up faster and reach higher temperatures, which may help them find mates sooner. That is an advantage in cooler climates, but in hot conditions a dark body can add to heat stress. Well-fed bugs of both sexes also turn out darker.\n\nPhymata crassipes passes the winter either as an adult or while still immature. Adults mate in early spring and the female lays her eggs on plant stems; young are found in early June and new adults in July.",
+    "remarkable": "Ambush bugs routinely capture prey ten or more times their own size. They subdue these outsized victims with an immobilising venom, and as in other assassin bugs the saliva injected through the beak turns the prey's tissues to liquid.",
+    "outlook": "With about 300 species, ambush bugs have no single conservation status. They are also poorly known: the relationships between the different groups have been little studied, and there are probably species still waiting to be discovered.",
+    "people": "The common name comes from the way these insects lie in wait. The scientific one, Phymatinae, comes from the Greek phymata, meaning 'swollen', presumably a nod to the enlarged abdomen and femora. Members of the genus Phymata are known as jagged ambush bugs.\n\nPhymata crassipes, the species on which the genus Phymata is based, was first described in 1775 under the name Acanthia crassipes; the genus itself was set up in 1802.",
+    "relatives": "Ambush bugs are true bugs, members of the order Hemiptera. They were often given a family of their own, an arrangement that still appears in some textbooks, but studies of their family tree place them inside the assassin bugs, the Reduviidae, a large family of about 7,000 species in more than 20 subfamilies. Their closest relatives there are the Holoptilinae, the feather-legged bugs, several of which specialise in hunting ants.\n\nThe subfamily is divided into 4 smaller groups, called tribes, a division that rests on what the insects look like rather than on molecular evidence. A single genus, Lophoscutus, has more than 60 described species, and one extinct genus, Koenigsbergia, is also known.",
+    "didYouKnow": "When disturbed, adult and young Phymata crassipes alike make low-frequency sounds that humans cannot hear.",
+    "facts": [
+      {
+        "label": "Length",
+        "value": "5–12 mm"
+      },
+      {
+        "label": "Species",
+        "value": "About 300"
+      },
+      {
+        "label": "Diet",
+        "value": "Pollinators, other invertebrates"
+      },
+      {
+        "label": "Family",
+        "value": "Assassin bugs"
+      }
+    ],
+    "quiz": [
+      {
+        "prompt": "Which other hunter fills much the same role as an ambush bug?",
+        "choices": [
+          "Crab spiders",
+          "Dragonflies",
+          "Ground beetles",
+          "Wolf spiders, which run down insects on the ground"
+        ],
+        "explanation": "Like crab spiders, ambush bugs wait on a plant for pollinators to come within reach."
+      },
+      {
+        "prompt": "Which flower colours does Phymata americana tend to prefer?",
+        "choices": [
+          "Yellow or blue",
+          "Red or white",
+          "Pink or purple",
+          "None in particular, as long as the plant is in shade"
+        ],
+        "explanation": "It tends to prefer yellow or blue flowers to red or white ones, and to pick blooms that match its own colour."
+      },
+      {
+        "prompt": "Where in the world are there no ambush bugs?",
+        "choices": [
+          "Australia and New Zealand",
+          "North and Central America",
+          "Africa and the Mediterranean",
+          "Europe and northern Asia"
+        ],
+        "explanation": "They live in warm and temperate regions worldwide, apart from Australia and New Zealand."
+      }
+    ],
+    "charities": [
+      {
+        "name": "Buglife",
+        "url": "https://www.buglife.org.uk",
+        "blurb": "Works to save invertebrates and the habitats they depend on."
+      },
+      {
+        "name": "Xerces Society",
+        "url": "https://xerces.org",
+        "blurb": "Protects insects and other invertebrates through science and advocacy."
+      }
+    ]
   }
 ]

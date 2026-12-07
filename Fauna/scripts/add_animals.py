@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Appends animals from scripts/new_animals/*.json (lists of full entries) to animals.json,
-skipping ids that already exist, then re-runs paragraph splitting."""
-import json, subprocess, sys
+skipping ids that already exist. Sections of the added entries that were written as one block
+are split into paragraphs; entries already in the library are left exactly as they are."""
+import json, sys
 from pathlib import Path
 root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paragraphs import split_new
 path = root / "Fauna/Resources/animals.json"
 animals = json.loads(path.read_text())
 have = {a["id"] for a in animals}
@@ -18,9 +21,9 @@ for f in files:
         continue
     for a in entries:
         if a["id"] not in have:
-            animals.append(a); have.add(a["id"]); added += 1
+            animals.append(split_new(a)); have.add(a["id"]); added += 1
         elif replace:
-            animals[[x["id"] for x in animals].index(a["id"])] = a; added += 1
+            animals[[x["id"] for x in animals].index(a["id"])] = split_new(a); added += 1
 # Extensions: {id: {field: "paragraph to append"}}. They have all been merged already, and the
 # repeat clean-up (scripts/dedupe) edited some of them afterwards, so re-applying them would
 # bring the repeats back. Only apply them with --extensions.
@@ -38,4 +41,3 @@ for f in (sorted((root / "scripts/extensions").glob("*.json")) if _apply_extensi
                 extended += 1
 path.write_text(json.dumps(animals, ensure_ascii=False, indent=2) + "\n")
 print(f"added {added}, extended {extended} sections; library now {len(animals)} animals")
-subprocess.run([sys.executable, str(root / "scripts/paragraphs.py")], check=True)
