@@ -914,14 +914,14 @@
  },
  "Brown-throated sloth": {
   "credit": {
-   "author": "amantedarmanin",
-   "file": "Bradypus_variegatus_-_amantedarmanin_-_41347109.jpeg",
-   "license": "CC BY 4.0",
-   "licenseURL": "https://creativecommons.org/licenses/by/4.0",
-   "pageURL": "https://commons.wikimedia.org/wiki/File:Bradypus_variegatus_-_amantedarmanin_-_41347109.jpeg"
+   "author": "Daniella Maraschiello",
+   "file": "Bicho-preguiça_3.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Bicho-pregui%C3%A7a_3.jpg"
   },
-  "original": "https://upload.wikimedia.org/wikipedia/commons/4/45/Bradypus_variegatus_-_amantedarmanin_-_41347109.jpeg",
-  "width": 2048
+  "original": "https://upload.wikimedia.org/wikipedia/commons/b/be/Bicho-pregui%C3%A7a_3.jpg",
+  "width": 3000
  },
  "Bull shark": {
   "credit": {
@@ -3309,6 +3309,17 @@
   },
   "original": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Photinus_pyralis_Firefly_3.jpg",
   "width": 1024
+ },
+ "Phymatinae": {
+  "credit": {
+   "author": "Coveredinsevindust",
+   "file": "Ambushiki.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0",
+   "pageURL": "https://commons.wikimedia.org/wiki/File:Ambushiki.JPG"
+  },
+  "original": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Ambushiki.JPG",
+  "width": 4288
  },
  "Pink fairy armadillo": {
   "credit": {
