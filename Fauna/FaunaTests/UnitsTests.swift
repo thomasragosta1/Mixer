@@ -35,6 +35,35 @@ final class UnitsTests: XCTestCase {
     func testRangeWithTo() { XCTAssertEqual(imperial("2 to 4 m"), "6.6 to 13 ft") }
     func testDecimals() { XCTAssertEqual(imperial("About 1.5 m"), "About 4.9 ft") }
 
+    func testTonneSymbol() {
+        XCTAssertEqual(imperial("About 4.65 t"), "About 5.1 tons")
+        XCTAssertEqual(imperial("Up to about 57 t"), "Up to about 63 tons")
+        XCTAssertEqual(imperial("10 to 15 t"), "11 to 17 tons")
+        XCTAssertEqual(imperial("3 teeth and 5 toes"), "3 teeth and 5 toes", "a word that starts with t isn't a unit")
+    }
+
+    /// "a 9-metre squid": a measurement hyphenated to its unit stays hyphenated and singular.
+    func testHyphenatedMeasurements() {
+        XCTAssertEqual(imperial("a 9-metre squid"), "a 30-foot squid")
+        XCTAssertEqual(imperial("the whole 4,800-kilometre length"), "the whole 3,000-mile length")
+        XCTAssertEqual(imperial("a 3-kilogram sifaka"), "a 6.6-pound sifaka")
+        XCTAssertEqual(imperial("a 14-kg Philippine deer"), "a 31-lb Philippine deer")
+        XCTAssertEqual(imperial("a 5-metre-high crab bridge"), "a 16-foot-high crab bridge")
+        XCTAssertEqual(imperial("a 205-centimetre record"), "a 6.7-foot record", "promoted to feet, still singular")
+        XCTAssertEqual(imperial("a seven-metre wave"), "a seven-metre wave", "number words are still left alone")
+    }
+
+    /// Singular or plural follows the number that is shown, not the exact value behind it.
+    func testSingularWhenTheShownNumberIsOne() {
+        XCTAssertEqual(imperial("just 2.6 centimetres across"), "just 1 inch across")
+        XCTAssertEqual(imperial("around 2 to 2.6 centimetres long"), "around 0.79 to 1 inch long")
+        XCTAssertEqual(imperial("28.35 grams"), "1 ounce")
+        XCTAssertEqual(imperial("0.305 metres"), "1 foot")
+        XCTAssertEqual(imperial("0.91 tonnes"), "1 ton")
+        XCTAssertEqual(imperial("2.59 square kilometres"), "1 square mile")
+        XCTAssertEqual(imperial("1 metre"), "3.3 feet")
+    }
+
     func testUnitLettersInsideWordsAreIgnored() {
         XCTAssertEqual(imperial("5 mice and 3 geese"), "5 mice and 3 geese")
         XCTAssertEqual(imperial("in 1980 many died"), "in 1980 many died")
@@ -60,11 +89,13 @@ final class UnitsTests: XCTestCase {
         XCTAssertEqual(UnitPreference.allCases.map(\.title), ["Automatic", "Metric", "Imperial"])
     }
 
-    /// Every sentence in the library converts without leaving a metric unit behind next to a number.
+    /// Every sentence in the library converts without leaving a metric unit behind next to a
+    /// number, whether it follows a space, a hyphen ("9-metre") or nothing at all.
     func testWholeLibraryConvertsCleanly() throws {
-        let leftover = try NSRegularExpression(pattern: #"\d\s?(km/h|km|kg|cm|mm|kilometres?|metres?|grams?|tonnes?)(?![A-Za-z])"#)
+        let leftover = try NSRegularExpression(
+            pattern: #"\d[\s\-]?(km/h|km|kg|cm|mm|m|g|t|kilometres?|metres?|centimetres?|millimetres?|grams?|kilograms?|tonnes?)(?![A-Za-z])"#)
         for a in AnimalLibrary.load() {
-            var texts = [a.lede, a.home, a.life, a.remarkable, a.outlook, a.didYouKnow, a.range,
+            var texts = [a.tagline, a.lede, a.home, a.life, a.remarkable, a.outlook, a.didYouKnow, a.range,
                          a.anatomy ?? "", a.family ?? "", a.people ?? "", a.relatives ?? ""]
             texts += a.facts.map(\.value)
             texts += a.quiz.flatMap { [$0.prompt, $0.explanation] + $0.choices }
@@ -79,7 +110,7 @@ final class UnitsTests: XCTestCase {
 
     /// Hammer the converter with random measurement strings: it must never crash or emit NaN.
     func testRandomMeasurementsStress() {
-        let units = ["mm", "cm", "m", "km", "g", "kg", "tonnes", "km/h", "m/s", "metres", "kilometres", "grams",
+        let units = ["mm", "cm", "m", "km", "g", "kg", "t", "tonnes", "km/h", "m/s", "metres", "kilometres", "grams",
                      "kilograms", "centimetres", "millimetres", "square kilometres", "km²"]
         var rng = SystemRandomNumberGenerator()
         for _ in 0..<2_000 {

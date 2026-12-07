@@ -13,7 +13,7 @@ struct FocusPicker: View {
                 Eyebrow("Kinds of animals", color: onDark ? .white.opacity(0.7) : .secondary)
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(AnimalGroup.allCases) { group in
-                        SelectChip(title: group.title, symbol: group.symbol, tint: group.color,
+                        SelectChip(title: group.title, symbol: group.symbol, tint: group.color, onTint: group.onColor,
                                    isOn: groups.contains(group)) { toggle(group, in: &groups) }
                     }
                 }

@@ -32,6 +32,10 @@ struct AppState: Codable, Equatable {
     var showHighlights = true
     /// The highlighting tip has been shown. It only ever appears once.
     var seenHighlightTip = false
+    /// Days Fauna was opened, as day keys, for the streak. Journal dates alone aren't enough:
+    /// once every animal has been met, a revisit moves an old entry to today. Older saves have
+    /// none, so the streak reads the journal's own dates as well.
+    var visitedDays: [String] = []
 
     init() {}
 
@@ -79,6 +83,7 @@ struct AppState: Codable, Equatable {
         highlights = (try? c.decodeIfPresent([String: [String]].self, forKey: .highlights)) ?? d.highlights
         showHighlights = (try? c.decodeIfPresent(Bool.self, forKey: .showHighlights)) ?? d.showHighlights
         seenHighlightTip = (try? c.decodeIfPresent(Bool.self, forKey: .seenHighlightTip)) ?? d.seenHighlightTip
+        visitedDays = (try? c.decodeIfPresent([String].self, forKey: .visitedDays)) ?? d.visitedDays
     }
 }
 
@@ -207,10 +212,14 @@ final class AppStore {
     func toggleHighlight(_ animal: Animal, section: String, sentence: String) {
         let key = Self.highlightKey(section: section, sentence: sentence)
         var list = state.highlights[animal.id] ?? []
+        if !state.showHighlights {
+            // A new highlight should be seen, so hidden highlights come back first. A sentence
+            // that turns out to be highlighted already is kept: the reader couldn't see it.
+            state.showHighlights = true
+            if list.contains(key) { return }
+        }
         if let i = list.firstIndex(of: key) { list.remove(at: i) } else { list.append(key) }
         state.highlights[animal.id] = list.isEmpty ? nil : list
-        // A new highlight should be seen.
-        if !list.isEmpty && !state.showHighlights { state.showHighlights = true }
     }
 
     func hasHighlights(_ animal: Animal) -> Bool { !(state.highlights[animal.id] ?? []).isEmpty }
@@ -237,7 +246,7 @@ final class AppStore {
     }
 
     var streak: Int {
-        let days = Set(state.journal.map { Self.dayKey(for: $0.date) })
+        let days = Set(state.journal.map { Self.dayKey(for: $0.date) }).union(state.visitedDays)
         let cal = Calendar.current
         var day = cal.startOfDay(for: .now)
         if !days.contains(Self.dayKey(for: day)) {
@@ -283,9 +292,18 @@ final class AppStore {
     }
 
     func setFocus(groups: Set<AnimalGroup>, regions: Set<Region>) {
+        // An animal already promised for tomorrow (shown blurred on Today) stays the next one;
+        // the new focus starts after it.
+        let reserved = isWaitingForTomorrow ? reservedNext?.id : nil
         state.focusGroups = AnimalGroup.allCases.filter(groups.contains)
         state.focusRegions = Region.allCases.filter(regions.contains)
         rebuildQueue()
+        if let reserved {
+            var next = state
+            next.queue.removeAll { $0 == reserved }
+            next.queue.insert(reserved, at: 0)
+            state = next
+        }
     }
 
     // MARK: - Daily flow
@@ -310,6 +328,7 @@ final class AppStore {
         if let id = picked {
             next.todayChain = [id]
             record(id, source: .daily, date: now, in: &next)
+            if !next.visitedDays.contains(key) { next.visitedDays.append(key) }
         }
         state = next
     }
@@ -431,7 +450,8 @@ final class AppStore {
         return ids.filter { seen.insert($0).inserted }.compactMap { byID[$0] }.prefix(count).map { $0 }
     }
 
-    /// Animals the next few daily reminders will introduce, in order (tomorrow first).
+    /// The animals at the head of the queue, in order. The first is tomorrow's, and the only one
+    /// a reminder can name: the queue moves on one animal per day Fauna is opened, not per day.
     func upcomingDailyAnimals(count: Int) -> [Animal] {
         state.queue.prefix(count).compactMap { byID[$0] }
     }
@@ -496,6 +516,9 @@ final class AppStore {
 
     private func record(_ id: String, source: JournalEntry.Source, date: Date, in s: inout AppState) {
         if let i = s.journal.firstIndex(where: { $0.animalID == id }) {
+            // A revisit moves the entry to today. The day it leaves still counts for the streak.
+            let old = Self.dayKey(for: s.journal[i].date)
+            if !s.visitedDays.contains(old) { s.visitedDays.append(old) }
             s.journal[i] = JournalEntry(animalID: id, date: date, source: s.journal[i].source)
         } else {
             s.journal.append(JournalEntry(animalID: id, date: date, source: source))

@@ -322,7 +322,7 @@ final class StoreTests: XCTestCase {
         store.markQuizPassed(store.currentAnimal!)
         let reserved = store.reserveNext()!
         // The day rolls over with the quiz results still on screen: the hidden animal arrives.
-        store.refreshDay(now: Date().addingTimeInterval(86_400))
+        store.refreshDay(now: day(1))
         XCTAssertEqual(store.currentAnimal?.id, reserved.id)
         let met = store.metIDs
         XCTAssertNil(store.unlockReservedNow(after: reserved), "its own quiz hasn't been taken")
@@ -334,7 +334,7 @@ final class StoreTests: XCTestCase {
         let store = onboarded()
         store.markQuizPassed(store.currentAnimal!)
         let next = store.reserveNext()
-        store.refreshDay(now: Date().addingTimeInterval(86_400))
+        store.refreshDay(now: day(1))
         XCTAssertEqual(store.currentAnimal?.id, next?.id, "tomorrow's animal is the one shown blurred")
         XCTAssertFalse(store.isWaitingForTomorrow)
     }

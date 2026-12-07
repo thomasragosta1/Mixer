@@ -6,6 +6,8 @@ struct AnimalPhoto: View {
     let animal: Animal
     var size: WikiImages.Size = .card
     @State private var image: UIImage?
+    /// The animal and size `image` was loaded for.
+    @State private var loadedKey: String?
 
     var body: some View {
         Rectangle()
@@ -15,6 +17,8 @@ struct AnimalPhoto: View {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
+                        // A photo keeps its true colours under Smart Invert.
+                        .accessibilityIgnoresInvertColors()
                         // A photo scaled to fill spills past its frame; it must never take taps,
                         // or a wide photo steals them from the card beside it.
                         .allowsHitTesting(false)
@@ -30,8 +34,16 @@ struct AnimalPhoto: View {
             // beyond the frame, stealing them from neighbouring cards. Limit taps to the frame.
             .contentShape(Rectangle())
             .task(id: animal.id + "\(size.rawValue)") {
-                image = nil
+                // This runs again every time the view comes back on screen (a tab switch, a
+                // swipe back), not only for a new animal: keep the photo that's already there
+                // rather than flashing the placeholder.
+                let key = animal.id + "\(size.rawValue)"
+                if loadedKey == key, image != nil { return }
+                if loadedKey != key { image = nil }
                 let loaded = await WikiImages.shared.image(for: animal.wikipediaTitle, size: size)
+                // Moved on to another animal while this one loaded: its photo isn't wanted.
+                guard !Task.isCancelled else { return }
+                loadedKey = key
                 withAnimation(.easeOut(duration: 0.45)) { image = loaded }
             }
             .accessibilityHidden(true)
@@ -55,7 +67,7 @@ struct FlowLayout: Layout {
         for row in arrange(width: bounds.width, subviews: subviews) {
             var x = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = measure(subviews[index], within: bounds.width)
                 subviews[index].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2),
                                       proposal: ProposedViewSize(size))
                 x += size.width + spacing
@@ -66,10 +78,19 @@ struct FlowLayout: Layout {
 
     private struct Row { var indices: [Int] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
 
+    /// A child's natural, one-line size, unless that is wider than a whole row (as a long chip
+    /// is at large text sizes): then it is offered the row's width, so its text wraps instead
+    /// of running off the edge.
+    private func measure(_ view: LayoutSubview, within width: CGFloat) -> CGSize {
+        let ideal = view.sizeThatFits(.unspecified)
+        guard width.isFinite, width > 0, ideal.width > width else { return ideal }
+        return view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
+
     private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
         var rows: [Row] = [Row()]
         for (i, view) in subviews.enumerated() {
-            let size = view.sizeThatFits(.unspecified)
+            let size = measure(view, within: width)
             let extra = rows[rows.count - 1].indices.isEmpty ? size.width : size.width + spacing
             if rows[rows.count - 1].width + extra > width, !rows[rows.count - 1].indices.isEmpty {
                 rows.append(Row())
@@ -88,10 +109,15 @@ struct SelectChip: View {
     let title: String
     let symbol: String
     let tint: Color
+    /// The label's colour on the tint once selected. White reads on every fill but yellow.
+    var onTint: Color = .white
     let isOn: Bool
     let action: () -> Void
 
     var body: some View {
+        // A capsule for a one-line label, as ever. A label that large text has wrapped onto
+        // more lines gets corners that stop at 26 pt, so they don't cut into the words.
+        let shape = RoundedRectangle(cornerRadius: 26, style: .circular)
         Button {
             Haptics.select()
             action()
@@ -102,17 +128,18 @@ struct SelectChip: View {
                     .contentTransition(.symbolEffect(.replace))
                 Text(title)
                     .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.leading)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .foregroundStyle(isOn ? .white : .primary)
+            .foregroundStyle(isOn ? onTint : .primary)
             .background {
-                Capsule()
+                shape
                     .fill(isOn ? AnyShapeStyle(tint) : AnyShapeStyle(Material.thinMaterial))
-                Capsule()
+                shape
                     .strokeBorder(isOn ? .clear : Color.primary.opacity(0.08))
             }
-            .contentShape(Capsule())
+            .contentShape(shape)
         }
         .buttonStyle(PressableStyle())
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -168,7 +195,9 @@ struct GroupPill: View {
 struct ConservationScale: View {
     let status: ConservationStatus
     /// The step being held down: its name shows in place of this animal's until it's let go.
-    @State private var held: ConservationStatus?
+    /// Gesture state, so it also clears when the system takes the touch away mid-hold (a call,
+    /// a swipe to another app), which never reports the drag as ended.
+    @GestureState private var held: ConservationStatus? = nil
     @State private var rowWidth: CGFloat = 1
 
     /// The step being held, else this animal's own category (on the scale or not).
@@ -213,13 +242,12 @@ struct ConservationScale: View {
             // drifts below the row, and the row never scrolls the page.
             .highPriorityGesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .local)
-                    .onChanged { value in
+                    .updating($held) { value, state, _ in
                         let steps = ConservationStatus.scale
                         let i = Int((value.location.x / max(rowWidth, 1)) * CGFloat(steps.count))
                         let step = steps[min(max(i, 0), steps.count - 1)]
-                        if step != held { Haptics.select(); held = step }
+                        if step != state { Haptics.select(); state = step }
                     }
-                    .onEnded { _ in held = nil }
             )
             HStack {
                 Text("Least concern")
@@ -256,6 +284,8 @@ struct RangeMap: View {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
+                        // Satellite imagery is a photo too: no negative under Smart Invert.
+                        .accessibilityIgnoresInvertColors()
                         .frame(width: geo.size.width, height: geo.size.height)
                         .transition(.opacity)
                 } else if unavailable {
@@ -299,7 +329,7 @@ struct RangeMap: View {
                 .overlay(Circle().strokeBorder(.white, lineWidth: 2))
             Image(systemName: animal.group.symbol)
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(animal.group.onColor)
         }
         .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
     }
@@ -309,10 +339,22 @@ struct RangeMap: View {
 actor RangeSnapshots {
     static let shared = RangeSnapshots()
     private let memory = NSCache<NSString, UIImage>()
+    /// Like the photos, maps are kept in Application Support (not Caches, which iOS may empty,
+    /// taking the offline maps with it) and left out of backups, since they can be drawn again.
     private let dir: URL? = {
-        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let d = caches.appendingPathComponent("RangeMaps", isDirectory: true)
-        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        let files = FileManager.default
+        guard let support = try? files.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                           appropriateFor: nil, create: true) else { return nil }
+        var d = support.appendingPathComponent("RangeMaps", isDirectory: true)
+        // Maps drawn by earlier versions sat in Caches: bring them along rather than lose them.
+        // (Fails, harmlessly, once there's nothing left to move.)
+        if let caches = files.urls(for: .cachesDirectory, in: .userDomainMask).first {
+            try? files.moveItem(at: caches.appendingPathComponent("RangeMaps", isDirectory: true), to: d)
+        }
+        try? files.createDirectory(at: d, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? d.setResourceValues(values)
         return d
     }()
 
@@ -345,7 +387,8 @@ actor RangeSnapshots {
         guard let snapshot = try? await MKMapSnapshotter(options: options).start() else { return nil }
         let img = snapshot.image
         memory.setObject(img, forKey: key as NSString)
-        if let file, let data = img.jpegData(compressionQuality: 0.8) { try? data.write(to: file) }
+        // Atomic, so a map cut short by the app closing is never left behind to be shown forever.
+        if let file, let data = img.jpegData(compressionQuality: 0.8) { try? data.write(to: file, options: .atomic) }
         return img
     }
 }
@@ -354,6 +397,10 @@ actor RangeSnapshots {
 struct PhotoCreditLine: View {
     let animal: Animal
     var onDark = false
+    /// The most lines the credit may take: nil for as many as it needs. The licence comes last,
+    /// so a credit cut short loses it; only the small pill over the article's photo, which must
+    /// not cover more of the picture, keeps to one line.
+    var lineLimit: Int? = nil
     @Environment(\.openURL) private var openURL
     @State private var credit: PhotoCredit?
 
@@ -365,7 +412,9 @@ struct PhotoCreditLine: View {
         } label: {
             Text(credit?.line ?? "Photo: Wikimedia Commons")
                 .font(.caption2)
-                .lineLimit(1)
+                .lineLimit(lineLimit)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(onDark ? Color.white.opacity(0.85) : Color.secondary)
         }
         .buttonStyle(.plain)

@@ -35,7 +35,11 @@ final class ReaderTests: XCTestCase {
 
         store.state.showHighlights = false
         store.toggleHighlight(animal, section: "life", sentence: sentence)
+        XCTAssertTrue(store.state.showHighlights, "a tap while highlights are hidden shows them again")
+        XCTAssertTrue(store.hasHighlights(animal), "and doesn't remove one the reader couldn't see")
+        store.toggleHighlight(animal, section: "life", sentence: sentence)
         XCTAssertFalse(store.hasHighlights(animal), "a second tap removes it")
+        store.state.showHighlights = false
         store.toggleHighlight(animal, section: "life", sentence: sentence)
         XCTAssertTrue(store.state.showHighlights, "a new highlight turns highlights back on")
         store.clearHighlights(animal)

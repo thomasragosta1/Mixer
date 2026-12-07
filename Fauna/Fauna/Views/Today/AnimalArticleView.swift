@@ -423,7 +423,7 @@ struct AnimalArticleView: View {
                 LinearGradient(colors: [.black.opacity(0.35), .clear], startPoint: .top, endPoint: .center)
                     .frame(height: topInset * 2)
                     .frame(maxHeight: .infinity, alignment: .top)
-                PhotoCreditLine(animal: animal, onDark: true)
+                PhotoCreditLine(animal: animal, onDark: true, lineLimit: 1)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(.black.opacity(0.35), in: Capsule())

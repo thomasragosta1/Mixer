@@ -10,9 +10,14 @@ struct PhotoViewer: View {
     @State private var scale: CGFloat = 1
     @State private var lastScale: CGFloat = 1
     @State private var offset: CGSize = .zero
-    @State private var lastOffset: CGSize = .zero
+    /// The drag being followed (known by where it began) and how much of its travel has
+    /// already gone into `offset`.
+    @State private var panStart: CGPoint?
+    @State private var panned: CGSize = .zero
     @State private var dismissDrag: CGFloat = 0
     @State private var chromeVisible = true
+    /// The whole screen, which the photo is fitted into.
+    @State private var screen: CGSize = .zero
 
     var body: some View {
         ZStack {
@@ -20,20 +25,30 @@ struct PhotoViewer: View {
                 .opacity(Double(1 - min(0.6, abs(dismissDrag) / 400)))
                 .ignoresSafeArea()
 
-            if let shown = image ?? preview {
-                Image(uiImage: shown)
-                    .resizable()
-                    .scaledToFit()
-                    .scaleEffect(scale)
-                    .offset(x: offset.width, y: offset.height + dismissDrag)
-                    .gesture(zoom.simultaneously(with: pan))
-                    .onTapGesture(count: 2) { toggleZoom() }
-                    .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { chromeVisible.toggle() } }
-                    .accessibilityLabel("Photo of the \(animal.name)")
-                    .ignoresSafeArea()
-            } else {
-                ProgressView().tint(.white)
+            // The gestures belong to the whole screen, not just the photo: a landscape photo
+            // leaves black bands above and below it, and swiping down has to work while the
+            // photo is still loading.
+            ZStack {
+                if let shown = image ?? preview {
+                    Image(uiImage: shown)
+                        .resizable()
+                        .scaledToFit()
+                        // A photo keeps its true colours under Smart Invert.
+                        .accessibilityIgnoresInvertColors()
+                        .scaleEffect(scale)
+                        .offset(x: offset.width, y: offset.height + dismissDrag)
+                        .accessibilityLabel("Photo of the \(animal.name)")
+                } else {
+                    ProgressView().tint(.white)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { screen = $0 }
+            .gesture(zoom.simultaneously(with: pan))
+            .onTapGesture(count: 2) { toggleZoom() }
+            .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { chromeVisible.toggle() } }
+            .ignoresSafeArea()
 
             if chromeVisible {
                 VStack {
@@ -47,8 +62,13 @@ struct PhotoViewer: View {
                                 .foregroundStyle(.white)
                                 .frame(width: 36, height: 36)
                                 .background(.ultraThinMaterial, in: Circle())
+                                // The circle stays 36 pt; a finger gets the full 44.
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Close")
+                        // Hand back the extra 4 pt a side, so the button sits where it always has.
+                        .padding(-4)
                     }
                     Spacer()
                     VStack(alignment: .leading, spacing: 4) {
@@ -57,7 +77,7 @@ struct PhotoViewer: View {
                         Text(animal.scientificName)
                             .font(.subheadline.italic())
                             .foregroundStyle(.white.opacity(0.7))
-                        PhotoCreditLine(animal: animal, onDark: true)
+                        PhotoCreditLine(animal: animal, onDark: true, lineLimit: 3)
                             .padding(.top, 2)
                     }
                     .foregroundStyle(.white)
@@ -79,7 +99,11 @@ struct PhotoViewer: View {
 
     private var zoom: some Gesture {
         MagnifyGesture()
-            .onChanged { value in scale = min(5, max(1, lastScale * value.magnification)) }
+            .onChanged { value in
+                scale = min(5, max(1, lastScale * value.magnification))
+                // Zooming out brings the photo's edges in: don't let it be left off screen.
+                offset = clamped(offset, scale: scale)
+            }
             .onEnded { _ in
                 lastScale = scale
                 if scale <= 1.01 { withAnimation(.spring) { resetZoom() } }
@@ -89,16 +113,30 @@ struct PhotoViewer: View {
     private var pan: some Gesture {
         DragGesture()
             .onChanged { value in
+                if value.startLocation != panStart {
+                    // A new drag. (The last may have been taken by the system without ending.)
+                    panStart = value.startLocation
+                    panned = .zero
+                }
                 if scale > 1 {
-                    offset = CGSize(width: lastOffset.width + value.translation.width,
-                                    height: lastOffset.height + value.translation.height)
+                    // A pinch usually starts out as a drag at 1x: undo the swipe-to-close
+                    // travel it picked up, or the photo stays shifted and the backdrop dimmed.
+                    dismissDrag = 0
+                    // Move by what the finger has travelled since the last update, not since
+                    // the drag began: a pinch changing the zoom mid-drag then can't make the
+                    // photo jump.
+                    offset = clamped(CGSize(width: offset.width + value.translation.width - panned.width,
+                                            height: offset.height + value.translation.height - panned.height),
+                                     scale: scale)
                 } else {
                     dismissDrag = value.translation.height
                 }
+                panned = value.translation
             }
             .onEnded { value in
+                panStart = nil
                 if scale > 1 {
-                    lastOffset = offset
+                    if dismissDrag != 0 { withAnimation(.spring) { dismissDrag = 0 } }
                 } else if abs(value.translation.height) > 120 || abs(value.predictedEndTranslation.height) > 300 {
                     dismiss()
                 } else {
@@ -107,9 +145,21 @@ struct PhotoViewer: View {
             }
     }
 
+    /// `offset` held to where the photo, zoomed by `scale`, still covers the screen: an edge
+    /// never comes further in than the screen's, and a side that fits whole stays centred.
+    private func clamped(_ offset: CGSize, scale: CGFloat) -> CGSize {
+        guard let photo = (image ?? preview)?.size, photo.width > 0, photo.height > 0,
+              screen.width > 0, screen.height > 0 else { return offset }
+        let fit = min(screen.width / photo.width, screen.height / photo.height)
+        let x = max(0, (photo.width * fit * scale - screen.width) / 2)
+        let y = max(0, (photo.height * fit * scale - screen.height) / 2)
+        return CGSize(width: min(x, max(-x, offset.width)), height: min(y, max(-y, offset.height)))
+    }
+
     private func toggleZoom() {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
             if scale > 1 { resetZoom() } else { scale = 2.5; lastScale = 2.5 }
+            dismissDrag = 0
         }
     }
 
@@ -117,6 +167,5 @@ struct PhotoViewer: View {
         scale = 1
         lastScale = 1
         offset = .zero
-        lastOffset = .zero
     }
 }

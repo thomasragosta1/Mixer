@@ -110,8 +110,14 @@ struct SizeComparison: Equatable, Identifiable {
         if label == "weight" { kind = .weight } else if lengthLabels.contains(label) { kind = .length } else { return nil }
         guard let value = parse(fact.value, kind: kind), value > 0 else { return nil }
         let dimension: Dimension = label.contains("height") ? .tall : label == "wingspan" ? .wingspan : .long
+        // American spelling where the phone is set up in the US, as for the weights.
+        let heights = region == "US" ? heightReferences.map { r in
+            Reference(name: r.name.replacingOccurrences(of: "storey", with: "story"),
+                      plural: r.plural.replacingOccurrences(of: "storey", with: "story"),
+                      symbol: r.symbol, size: r.size, upright: r.upright, aspect: r.aspect, measuresAcross: r.measuresAcross)
+        } : heightReferences
         // Like with like: a height against heights, a length against lengths.
-        let refs = kind == .length && dimension == .tall ? heightReferences : references(kind, region: region)
+        let refs = kind == .length && dimension == .tall ? heights : references(kind, region: region)
         // The familiar object closest in size, so the picture stays readable.
         let reference = refs.min { abs(log($0.size / value)) < abs(log($1.size / value)) }!
         return SizeComparison(kind: kind, dimension: dimension, value: value, reference: reference)

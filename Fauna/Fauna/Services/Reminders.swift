@@ -3,9 +3,10 @@ import UserNotifications
 
 /// Schedules the daily "meet today's animal" notification for the next few weeks.
 ///
-/// Each notification names the animal that day will bring (the head of the queue), so the
-/// schedule is rebuilt whenever the queue changes: on launch, after an unlock, and after a
-/// focus change. Without that, the generic text is used.
+/// Only tomorrow's notification names its animal (the head of the queue). The queue moves on
+/// one animal per day Fauna is opened, not per day, so a name promised any further ahead would
+/// be wrong after a missed day; those days get the generic text. The schedule is rebuilt
+/// whenever the queue changes: on launch, after an unlock, and after a focus change.
 @MainActor
 enum Reminders {
     private static let prefix = "fauna.daily."
@@ -20,16 +21,21 @@ enum Reminders {
     }
 
     static func reschedule(_ store: AppStore) async {
+        let status = await authorizationStatus()
+        // Nothing waits after this point, so overlapping calls can't interleave: whichever gets
+        // here last replaces the whole schedule, using the settings as they are now.
+        replaceSchedule(store, allowed: status == .authorized || status == .provisional || status == .ephemeral)
+    }
+
+    /// Clears the schedule and builds it again in one step. Deliberately not `async`.
+    private static func replaceSchedule(_ store: AppStore, allowed: Bool) {
         let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
+        // Fauna schedules nothing but these reminders.
+        center.removeAllPendingNotificationRequests()
 
         let state = store.state
-        guard state.hasOnboarded, state.reminderEnabled else { return }
-        let status = await authorizationStatus()
-        guard status == .authorized || status == .provisional || status == .ephemeral else { return }
+        guard allowed, state.hasOnboarded, state.reminderEnabled else { return }
 
-        let upcoming = store.upcomingDailyAnimals(count: days)
         let cal = Calendar.current
         let today = cal.startOfDay(for: .now)
         for offset in 1...days {
@@ -38,15 +44,10 @@ enum Reminders {
             parts.hour = state.reminderHour
             parts.minute = state.reminderMinute
 
+            let message = text(daysAhead: offset, store: store)
             let content = UNMutableNotificationContent()
-            if offset - 1 < upcoming.count {
-                let animal = upcoming[offset - 1]
-                content.title = "Meet the \(animal.name)"
-                content.body = "\(animal.tagline). \(animal.readingMinutes)-minute read."
-            } else {
-                content.title = "A new animal is waiting"
-                content.body = "Today's creature is ready for you."
-            }
+            content.title = message.title
+            content.body = message.body
             content.sound = .default
             content.threadIdentifier = "daily-animal"
 
@@ -54,7 +55,15 @@ enum Reminders {
                 identifier: prefix + AppStore.dayKey(for: day),
                 content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
-            try? await center.add(request)
+            center.add(request, withCompletionHandler: nil)
         }
+    }
+
+    /// What the notification `offset` days from today says. Only tomorrow's can name its animal.
+    static func text(daysAhead offset: Int, store: AppStore) -> (title: String, body: String) {
+        if offset == 1, let animal = store.upcomingDailyAnimals(count: 1).first {
+            return ("Meet the \(animal.name)", "\(store.measured(animal.tagline)). \(animal.readingMinutes)-minute read.")
+        }
+        return ("A new animal is waiting", "Today's creature is ready for you.")
     }
 }

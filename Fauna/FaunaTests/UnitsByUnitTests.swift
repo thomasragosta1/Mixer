@@ -18,6 +18,7 @@ final class UnitsByUnitTests: XCTestCase {
     func testKilogramsSymbol() { XCTAssertEqual(imperial("70 kg"), "155 lb") }
     func testOneTonne() { XCTAssertEqual(imperial("1 tonne"), "1.1 tons") }
     func testTonnesPlural() { XCTAssertEqual(imperial("5 tonnes"), "5.5 tons") }
+    func testTonnesSymbol() { XCTAssertEqual(imperial("6 t"), "6.6 tons") }
     func testMillimetresWord() { XCTAssertEqual(imperial("6 millimetres"), "0.24 in") }
     func testCentimetresWordSmall() { XCTAssertEqual(imperial("2 centimetres"), "0.79 inches") }
     func testCentimetresWordMedium() { XCTAssertEqual(imperial("40 centimetres"), "16 inches") }
@@ -30,6 +31,8 @@ final class UnitsByUnitTests: XCTestCase {
     func testSquareKilometreSymbol() { XCTAssertEqual(imperial("45 km²"), "17 sq mi") }
     func testAmericanSquareKilometers() { XCTAssertEqual(imperial("3 square kilometers"), "1.2 square miles") }
     func testNoSpaceBeforeUnit() { XCTAssertEqual(imperial("30m"), "98 ft") }
+    func testHyphenBeforeUnit() { XCTAssertEqual(imperial("a 2-metre fish"), "a 6.6-foot fish") }
+    func testHyphenBeforeUnitSymbol() { XCTAssertEqual(imperial("a 30-m drop"), "a 98-ft drop") }
     func testHyphenRange() { XCTAssertEqual(imperial("2-3 m"), "6.6-9.8 ft") }
     func testAndRange() { XCTAssertEqual(imperial("10 and 20 kg"), "22 and 44 lb") }
     func testTenThousandsRoundToHundreds() { XCTAssertEqual(imperial("12,000 km"), "7,450 mi") }

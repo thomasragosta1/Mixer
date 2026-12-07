@@ -14,6 +14,10 @@ extension AnimalGroup {
         }
     }
 
+    /// For a label or symbol drawn on top of `color`: white, except on yellow, where white
+    /// can hardly be read.
+    var onColor: Color { self == .insect ? .black : .white }
+
     /// Two tones used for placeholder art while a photo loads.
     var gradient: [Color] {
         [color.blended(with: .black, by: 0.25), color.blended(with: .black, by: 0.5)]

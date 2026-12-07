@@ -194,7 +194,7 @@ private struct JournalCard: View {
             .overlay(alignment: .topLeading) {
                 Image(systemName: animal.group.symbol)
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(animal.group.onColor)
                     .frame(width: 26, height: 26)
                     .background(animal.group.color, in: Circle())
                     .padding(10)

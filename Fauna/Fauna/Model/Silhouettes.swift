@@ -46,4 +46,21 @@ enum Silhouettes {
         let relative = c.match.hasPrefix("species") ? "" : " (\(c.taxon))"
         return "Silhouette\(relative): \(c.author), \(c.license), via PhyloPic."
     }
+
+    /// The same credit, with the licence's name linking to its terms and "PhyloPic" to the
+    /// silhouette's own page there: the CC BY licences ask for both.
+    static func credit(for id: String) -> AttributedString? {
+        guard let c = credits[id] else { return nil }
+        let relative = c.match.hasPrefix("species") ? "" : " (\(c.taxon))"
+        var license = AttributedString(c.license)
+        license.link = URL(string: c.licenseURL)
+        var source = AttributedString("PhyloPic")
+        source.link = URL(string: c.page)
+        var line = AttributedString("Silhouette\(relative): \(c.author), ")
+        line += license
+        line += AttributedString(", via ")
+        line += source
+        line += AttributedString(".")
+        return line
+    }
 }

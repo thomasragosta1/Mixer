@@ -85,7 +85,12 @@ final class SizeComparisonTests: XCTestCase {
                 XCTAssertTrue(c.sentence(animal: "Giraffe").contains("tall"))
             }
         }
-        XCTAssertEqual(SizeComparison.make(for: fact("Height", "Up to 5.5 m"))?.reference.name, "a two-storey house")
+        XCTAssertEqual(SizeComparison.make(for: fact("Height", "Up to 5.5 m"), region: "GB")?.reference.name, "a two-storey house")
+        // American spelling where the phone is set up in the US, as for "liter".
+        let us = SizeComparison.make(for: fact("Height", "Up to 5.5 m"), region: "US")
+        XCTAssertEqual(us?.reference.name, "a two-story house")
+        XCTAssertEqual(us?.reference.plural, "two-story houses")
+        XCTAssertEqual(us?.sentence(animal: "Giraffe"), "The Giraffe is about two-thirds as tall as a two-story house.")
         XCTAssertEqual(SizeComparison.make(for: fact("Length", "29–33 cm"), region: "US")?.sentence(animal: "Atlantic Puffin"),
                        "The Atlantic Puffin is about two-thirds as long as a house cat.")
     }
@@ -133,6 +138,17 @@ final class SilhouetteTests: XCTestCase {
             XCTAssertNotNil(Silhouettes.creditLine(for: a.id), a.id)
             XCTAssertFalse(credit?.licenseURL.lowercased().contains("/nc") ?? true, "\(a.id): non-commercial licence")
         }
+    }
+
+    /// The credit shown under the picture reads the same as the plain one, with the licence's
+    /// name and "PhyloPic" as links.
+    func testSilhouetteCreditLinksItsLicenceAndPage() throws {
+        let id = try XCTUnwrap(Silhouettes.credits.keys.sorted().first)
+        let c = try XCTUnwrap(Silhouettes.credits[id])
+        let credit = try XCTUnwrap(Silhouettes.credit(for: id))
+        XCTAssertEqual(String(credit.characters), Silhouettes.creditLine(for: id))
+        XCTAssertEqual(credit.runs.compactMap { $0.link },
+                       [URL(string: c.licenseURL), URL(string: c.page)].compactMap { $0 })
     }
 
     // MARK: Drawing to scale

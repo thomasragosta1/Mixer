@@ -17,7 +17,7 @@ struct SizeComparisonView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     Text(comparison.sentence(animal: animal.name))
-                        .font(FaunaFont.display(26))
+                        .displayFont(26)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("size.sentence")
@@ -28,10 +28,10 @@ struct SizeComparisonView: View {
                     .frame(maxWidth: .infinity)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(comparison.sentence(animal: animal.name))
+                    .accessibilityLabel(pictureLabel)
                     VStack(spacing: 6) {
                         Text("Sizes are approximate, using the top of the usual range.")
-                        if let credit = Silhouettes.creditLine(for: animal.id) { Text(credit) }
+                        if let credit = Silhouettes.credit(for: animal.id) { Text(credit) }
                     }
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -39,12 +39,30 @@ struct SizeComparisonView: View {
                 }
                 .padding(22)
             }
-            .navigationTitle(comparison.kind == .length ? "How long?" : "How heavy?")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+    }
+
+    /// The question the sheet answers. Heights are worded "as tall as", so they ask "How tall?".
+    private var title: String {
+        if comparison.kind == .weight { return "How heavy?" }
+        return comparison.dimension == .tall ? "How tall?" : "How long?"
+    }
+
+    /// What the picture shows, for VoiceOver: the two measurements. (The sentence above it has
+    /// only just been read out, so it isn't said again.)
+    private var pictureLabel: String {
+        let ref = comparison.reference
+        let own = store.measured(comparison.valueText)
+        let other = store.measured(comparison.referenceText)
+        if comparison.kind == .weight {
+            return "\(animal.name): \(own). \(capitalised(ref.name)): \(other)."
+        }
+        return "\(animal.name): \(own) \(animalMeasure). \(capitalised(ref.name)): \(other) \(ref.measure)."
     }
 
     // MARK: Length
@@ -139,6 +157,9 @@ struct SizeComparisonView: View {
             })
         }
         .frame(height: 300)
+        // The drawing is a fixed size, so its labels stop growing at the largest ordinary text
+        // size; any bigger and they would spill out of the card and over the note beneath it.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// An item standing on the shared ground line (side-by-side layout): the drawing with its

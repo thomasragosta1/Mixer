@@ -88,7 +88,7 @@ enum UnitText {
         return [
             "km/h": mph, "m/s": mps,
             "mm": mm, "cm": inch, "m": ft, "km": mi, "g": oz, "kg": lb,
-            "tonne": tons, "tonnes": tons,
+            "t": tons, "tonne": tons, "tonnes": tons,
             "millimetre": mm, "millimetres": mm,
             "centimetre": inWord, "centimetres": inWord,
             "metre": feetWord, "metres": feetWord, "meter": feetWord, "meters": feetWord,
@@ -106,7 +106,9 @@ enum UnitText {
         let units = rules.keys.sorted { $0.count > $1.count }
             .map { NSRegularExpression.escapedPattern(for: $0) }
             .joined(separator: "|")
-        let pattern = "(\(number))(?:(\\s?(?:–|-|to|and)\\s?)(\(number)))?\\s?(\(units))(?![A-Za-z])"
+        // Number, an optional second number for a range, then a space or a hyphen ("9-metre"),
+        // or nothing ("30m"), before the unit.
+        let pattern = "(\(number))(?:(\\s?(?:–|-|to|and)\\s?)(\(number)))?(\\s|-)?(\(units))(?![A-Za-z])"
         return try! NSRegularExpression(pattern: pattern)
     }()
 
@@ -121,22 +123,26 @@ enum UnitText {
         var result = ""
         var cursor = 0
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
-            let unitKey = ns.substring(with: match.range(at: 4))
+            let unitKey = ns.substring(with: match.range(at: 5))
             guard let rule = rules[unitKey], kinds.contains(rule.kind),
                   let a = value(ns.substring(with: match.range(at: 1))) else { continue }
             let b = match.range(at: 3).location != NSNotFound ? value(ns.substring(with: match.range(at: 3))) : nil
             let joiner = match.range(at: 2).location != NSNotFound ? ns.substring(with: match.range(at: 2)) : nil
+            // "a 9-metre squid": hyphenated to its unit, the measurement describes what follows,
+            // and stays hyphenated and singular ("a 30-foot squid").
+            let hyphenated = match.range(at: 4).location != NSNotFound && ns.substring(with: match.range(at: 4)) == "-"
 
             var factor = rule.factor
-            var unit = (b ?? a) * factor == 1 ? rule.unit : rule.unitPlural
+            // Singular when the number shown is 1, not the exact value: 2.6 cm reads "1 inch".
+            var unit = (hyphenated || format((b ?? a) * factor) == "1") ? rule.unit : rule.unitPlural
             // Promote on the value as it will be shown, so 31.7 oz (shown as 32) becomes 2 lb.
             if let p = rule.promote, rounded(max(a, b ?? a) * factor) >= p.limit {
                 factor *= p.factor
-                unit = p.plural
+                unit = hyphenated ? p.unit : p.plural
             }
             var out = format(a * factor)
             if let b, let joiner { out += joiner + format(b * factor) }
-            out += " " + unit
+            out += (hyphenated ? "-" : " ") + unit
 
             result += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
             result += out
@@ -154,9 +160,13 @@ enum UnitText {
     /// hundreds for big ones, so converted numbers don't look falsely precise.
     private static func format(_ v: Double) -> String {
         // Below 1, keep two significant figures so tiny weights don't round to "0 oz".
-        if v > 0, v < 1 { return v.formatted(.number.precision(.significantDigits(1...2))) }
-        return rounded(v).formatted(.number.precision(.fractionLength(0...2)))
+        if v > 0, v < 1 { return v.formatted(.number.precision(.significantDigits(1...2)).locale(contentLocale)) }
+        return rounded(v).formatted(.number.precision(.fractionLength(0...2)).locale(contentLocale))
     }
+
+    /// The articles are written in English ("4,500 kilometres"), so converted numbers are written
+    /// the same way whatever the device's region: "2,800 miles", never "2.800 miles".
+    private static let contentLocale = Locale(identifier: "en_US")
 
     private static func rounded(_ v: Double) -> Double {
         switch v {
