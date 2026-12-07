@@ -4,7 +4,8 @@
   python3 scripts/validate_content.py           # structure only
   python3 scripts/validate_content.py --online  # also check every Wikipedia title has a photo
 """
-import json, sys, urllib.error, urllib.parse, urllib.request
+import json, re, sys, urllib.error, urllib.parse, urllib.request
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,12 +20,17 @@ def fail(msg):
     print("ERROR:", msg); fail.count += 1
 fail.count = 0
 
+def has_text(d, keys):
+    """The app decodes these as required strings: one missing key stops the whole library loading."""
+    return isinstance(d, dict) and all(isinstance(d.get(k), str) and d[k].strip() for k in keys)
+
 animals = json.loads((ROOT / "Fauna/Resources/animals.json").read_text())
 ids = set()
 for a in animals:
     aid = a.get("id", "?")
     if aid in ids: fail(f"{aid}: duplicate id")
     ids.add(aid)
+    if not isinstance(aid, str) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", aid): fail(f"{aid}: id must be lower-case words joined by hyphens")
     for k in TEXT:
         if not isinstance(a.get(k), str) or not a[k].strip(): fail(f"{aid}: missing {k}")
     if a.get("group") not in GROUPS: fail(f"{aid}: bad group {a.get('group')}")
@@ -33,25 +39,38 @@ for a in animals:
     c = a.get("coordinate", {})
     if not (-90 <= c.get("latitude", 999) <= 90 and -180 <= c.get("longitude", 999) <= 180): fail(f"{aid}: bad coordinate")
     if not (0 < a.get("mapSpan", 0) <= 180): fail(f"{aid}: bad mapSpan")
-    if len(a.get("facts", [])) != 4: fail(f"{aid}: needs 4 facts")
+    facts = a.get("facts", [])
+    if len(facts) != 4: fail(f"{aid}: needs 4 facts")
+    for f in facts:
+        if not has_text(f, ("label", "value")): fail(f"{aid}: every fact needs a label and a value")
     q = a.get("quiz", [])
-    if not 1 <= len(q) <= 3: fail(f"{aid}: needs 1-3 quiz questions")
+    # Exactly three, as the tests require (ContentTests.testEveryAnimalHasThreeQuestions).
+    if len(q) != 3: fail(f"{aid}: needs 3 quiz questions")
     for i, qq in enumerate(q):
-        ch = qq.get("choices", [])
-        if len(ch) != 4 or len(set(ch)) != 4: fail(f"{aid}: quiz {i} needs 4 distinct choices")
-        if not qq.get("prompt") or not qq.get("explanation"): fail(f"{aid}: quiz {i} incomplete")
+        ch = qq.get("choices", []) if isinstance(qq, dict) else []
+        # Distinct whatever the capitals, and none of them blank: the tests compare them that way.
+        if (len(ch) != 4 or any(not isinstance(x, str) or not x.strip() for x in ch)
+                or len({x.strip().lower() for x in ch}) != 4):
+            fail(f"{aid}: quiz {i} needs 4 distinct choices")
+        if not has_text(qq, ("prompt", "explanation")): fail(f"{aid}: quiz {i} incomplete")
     ch = a.get("charities", [])
     if not ch: fail(f"{aid}: needs a charity")
     for c in ch:
-        if not c.get("url", "").startswith("https://"): fail(f"{aid}: charity url must be https")
+        if not has_text(c, ("name", "url", "blurb")): fail(f"{aid}: every charity needs a name, a url and a blurb")
+        elif not c["url"].startswith("https://"): fail(f"{aid}: charity url must be https")
     words = sum(len(a.get(k, "").split()) for k in
                 ["lede", "home", "anatomy", "life", "family", "remarkable", "outlook", "people", "relatives"])
     if not 600 <= words <= 1200: fail(f"{aid}: article is {words} words; aim for 4-5 minutes (650-1100)")
 
+# Names and Wikipedia titles are keys elsewhere (photos.json is keyed by title), so two animals
+# can't share one, whatever the capitals.
+for k in ("name", "wikipediaTitle"):
+    seen = Counter(a[k].strip().lower() for a in animals if isinstance(a.get(k), str))
+    for v in sorted(v for v, n in seen.items() if n > 1): fail(f"duplicate {k}: {v}")
+
 # Repeated facts: a sentence whose key words mostly reappear in another sentence of the same
 # article usually says the same thing twice. Warnings only, since some overlap is natural
 # (an opening line that previews a fact, say); look at each one.
-import re
 STOP = set("the a an and or of to in on at for with by from as is are was were be been its it their they "
            "this that these those which who can may also than then into over about up out only more most "
            "some many much very such not no but if so all each other one two three has have had do does "
@@ -73,7 +92,6 @@ for a in animals:
                 print(f"WARNING: {a['id']}: possible repeat\n  [{sents[i][0]}] {sents[i][1]}\n  [{sents[j][0]}] {sents[j][1]}")
 
 print(f"{len(animals)} animals, {sum(len(a['quiz']) for a in animals)} questions, {repeats} possible repeated facts")
-from collections import Counter
 print("groups:", dict(Counter(a["group"] for a in animals)))
 print("regions:", dict(Counter(r for a in animals for r in a["regions"])))
 

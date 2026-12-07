@@ -60,6 +60,28 @@ final class FaunaUITests: XCTestCase {
         element.tap()
     }
 
+    /// Waits until an element is on screen where a finger can reach it; false if it never is.
+    private func becomesHittable(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+        guard element.waitForExistence(timeout: timeout) else { return false }
+        let deadline = Date().addingTimeInterval(timeout)
+        while !element.isHittable && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+        return element.isHittable
+    }
+
+    /// Waits for an element to go away; false if it's still there when the time runs out.
+    private func goesAway(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while element.exists && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+        return !element.exists
+    }
+
+    /// Waits for the highlighter to say what a tap on it does next: "Stop highlighting" while
+    /// highlighting is on, "Highlight" while it's off.
+    private func highlighterReads(_ app: XCUIApplication, _ label: String) -> Bool {
+        app.buttons.matching(identifier: "article.highlight")
+            .matching(NSPredicate(format: "label == %@", label)).firstMatch.waitForExistence(timeout: 5)
+    }
+
     private func openQuiz(_ app: XCUIApplication) {
         let pill = unlockPill(app)
         XCTAssertTrue(pill.waitForExistence(timeout: 15), "no quiz button on Today")
@@ -144,20 +166,31 @@ final class FaunaUITests: XCTestCase {
 
     func testHighlighting() {
         let app = launch("-FaunaDemo")
-        tapWhenReady(app.buttons["article.highlight"])
-        XCTAssertTrue(app.links.firstMatch.waitForExistence(timeout: 5), "highlighting starts")
+        let highlighter = app.buttons["article.highlight"]
+        // While highlighting is on, every sentence is a link. The licence link at the end of the
+        // article is always there, whatever the highlighter does, so it must not count as one.
+        let sentences = app.links.matching(NSPredicate(format: "NOT (label CONTAINS[c] %@)", "license"))
+        XCTAssertTrue(highlighter.waitForExistence(timeout: 15), "no highlighter on the article")
+        XCTAssertTrue(highlighterReads(app, "Highlight"), "highlighting starts off")
+        XCTAssertFalse(sentences.firstMatch.exists, "sentences are plain text until it's turned on")
+        tapWhenReady(highlighter)
+        XCTAssertTrue(highlighterReads(app, "Stop highlighting"), "highlighting starts")
+        XCTAssertTrue(sentences.firstMatch.waitForExistence(timeout: 5), "sentences can be tapped")
         XCTAssertTrue(element(app, containing: "Tap a sentence to highlight").waitForExistence(timeout: 5), "the tip shows the first time")
         // Closing the tip keeps highlighting on.
         app.buttons["highlight.close"].tap()
         XCTAssertFalse(app.buttons["highlight.close"].waitForExistence(timeout: 2), "the tip closes")
-        let sentence = app.links.firstMatch
+        XCTAssertTrue(highlighterReads(app, "Stop highlighting"), "closing the tip leaves highlighting on")
+        let sentence = sentences.firstMatch
         XCTAssertTrue(sentence.waitForExistence(timeout: 5), "sentences can still be tapped")
         sentence.tap()
         // The highlighter turns it off, and on again.
-        tapWhenReady(app.buttons["article.highlight"])
-        XCTAssertFalse(app.links.firstMatch.waitForExistence(timeout: 2), "highlighting is off")
-        tapWhenReady(app.buttons["article.highlight"])
-        XCTAssertTrue(app.links.firstMatch.waitForExistence(timeout: 5), "and back on")
+        tapWhenReady(highlighter)
+        XCTAssertTrue(highlighterReads(app, "Highlight"), "highlighting is off")
+        XCTAssertTrue(goesAway(sentences.firstMatch), "and sentences are plain text again")
+        tapWhenReady(highlighter)
+        XCTAssertTrue(highlighterReads(app, "Stop highlighting"), "and back on")
+        XCTAssertTrue(sentences.firstMatch.waitForExistence(timeout: 5), "with sentences to tap again")
         XCTAssertFalse(element(app, containing: "Tap a sentence to highlight").exists, "the tip only ever shows once")
         // Touch and hold offers hiding them all.
         app.buttons["article.highlight"].press(forDuration: 1.2)
@@ -192,11 +225,20 @@ final class FaunaUITests: XCTestCase {
         sleep(4)
         XCTAssertTrue(button(app, containing: "Unlock it now").exists, "without a second tap it resets")
         XCTAssertEqual(title(app), before)
-        unlock.tap()
-        XCTAssertTrue(button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3))
-        unlock.tap()
+        // The second tap has three seconds to follow the first. Two separate taps can take a
+        // busy simulator longer than that (each waits for the app to settle and looks the bar up
+        // again), and a late second tap only asks again. A double tap sends both at once: the
+        // first asks for the second, as checked above, and the second unlocks.
+        unlock.doubleTap()
         var now = title(app)
-        for _ in 0..<20 where now == before || now.isEmpty { usleep(500_000); now = title(app) }
+        for _ in 0..<10 where now == before || now.isEmpty { usleep(500_000); now = title(app) }
+        // Should the simulator have passed that on as a single tap, the bar has reset by now, and
+        // two separate taps do the same job (twice over, in case the first pair came too far apart).
+        for _ in 0..<2 where now == before || now.isEmpty {
+            unlock.tap()
+            if button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3) { unlock.tap() }
+            for _ in 0..<10 where now == before || now.isEmpty { usleep(500_000); now = title(app) }
+        }
         XCTAssertNotEqual(now, before, "confirming unlocks it")
         XCTAssertTrue(unlockPill(app).waitForExistence(timeout: 10), "and its quiz is next")
     }
@@ -246,6 +288,18 @@ final class FaunaUITests: XCTestCase {
         XCTAssertTrue(unlockPill(app).waitForExistence(timeout: 10))
         let bugs = LibraryFacts.names(group: "insect", region: "naEast")
         XCTAssertTrue(bugs.contains { app.staticTexts[$0].exists }, "today's animal isn't an eastern bug")
+    }
+
+    /// However large the text, each step's button stays on screen (what's above it scrolls), so
+    /// there is always a way through to the app.
+    func testOnboardingCanBeFinishedAtTheLargestTextSize() {
+        let app = launch("-FaunaOnboarding", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+        for name in ["Get started", "Surprise me", "Not now"] {
+            let step = app.buttons[name]
+            XCTAssertTrue(becomesHittable(step), "\(name) can't be reached at the largest text size")
+            step.tap()
+        }
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10), "onboarding ends on Today")
     }
 
     // MARK: Today and the quiz

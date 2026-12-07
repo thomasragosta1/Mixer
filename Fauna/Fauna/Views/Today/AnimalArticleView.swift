@@ -7,6 +7,10 @@ struct AnimalArticleView: View {
 
     @Environment(AppStore.self) private var store
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     let animal: Animal
     var mode: Mode = .today
     /// Starts the unlock quiz; Today supplies it so the quiz outlives this view when the next animal arrives.
@@ -22,6 +26,8 @@ struct AnimalArticleView: View {
     @State private var showPhoto = false
     /// First tap on "Unlock it now" arms it; a second tap within a few seconds unlocks.
     @State private var unlockArmed = false
+    /// How tall the floating "unlocks tomorrow" bar is, so the page can leave room for it.
+    @State private var pillHeight: CGFloat = 60
     /// A length or weight tapped in the facts: shown against something familiar.
     @State private var comparison: SizeComparison?
     /// Highlighting and find in page.
@@ -47,14 +53,20 @@ struct AnimalArticleView: View {
     /// Tap twice to unlock early: the first tap asks for the second.
     private func tapUnlock() {
         if unlockArmed {
-            unlockArmed = false
-            Haptics.success()
-            withAnimation(.smooth) { _ = store.unlockReservedNow(after: animal) }
-            Task { await Reminders.reschedule(store) }
+            unlockNow()
         } else {
             Haptics.tap()
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { unlockArmed = true }
         }
+    }
+
+    /// Unlocks straight away: the second tap, or the one-step action offered to VoiceOver,
+    /// Switch Control and Voice Control, where two quick taps are hard to do.
+    private func unlockNow() {
+        unlockArmed = false
+        Haptics.success()
+        withAnimation(.smooth) { _ = store.unlockReservedNow(after: animal) }
+        Task { await Reminders.reschedule(store) }
     }
 
     /// On Today, once this animal's quiz is passed and the reader chose to wait: the next animal.
@@ -97,7 +109,9 @@ struct AnimalArticleView: View {
                     .padding(.bottom, 10)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let next = waitingNext {
-                TomorrowPill(animal: next, armed: unlockArmed, tap: tapUnlock)
+                TomorrowPill(animal: next, armed: unlockArmed, tap: tapUnlock, unlockNow: unlockNow)
+                    // The bar grows with the text size; the page leaves room for it as it is.
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pillHeight = $0 }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 10)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -111,10 +125,15 @@ struct AnimalArticleView: View {
         .environment(reader)
         .navigationDestination(item: $readNext) { AnimalArticleView(animal: $0, mode: .journal) }
         .onChange(of: reader.query) { reader.index = 0; reader.refresh(measured: store.measured) }
+        // A content update can correct this animal's text while its page is open: find follows it.
+        .onChange(of: animal) { _, new in reader.animal = new; reader.refresh(measured: store.measured) }
+        // Matches are counted in the units on screen, so a change of units means a recount.
+        .onChange(of: store.imperialKinds) { reader.refresh(measured: store.measured) }
         .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }
         .task(id: unlockArmed) {
-            // An armed button quietly resets if the second tap doesn't come.
-            guard unlockArmed else { return }
+            // An armed button quietly resets if the second tap doesn't come. Not with VoiceOver
+            // or Switch Control, where getting back to the button can take longer than that.
+            guard unlockArmed, !voiceOver, !switchControl else { return }
             try? await Task.sleep(for: .seconds(3))
             withAnimation(.smooth) { unlockArmed = false }
         }
@@ -144,7 +163,7 @@ struct AnimalArticleView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 ShareLink(item: animal.wikipediaURL,
                           subject: Text(animal.name),
-                          message: Text("I met the \(animal.name) on Fauna today. \(animal.tagline).")) {
+                          message: Text("I met the \(animal.name) on Fauna today. \(store.measured(animal.tagline)).")) {
                     toolbarIcon("square.and.arrow.up")
                 }
                 .accessibilityLabel("Share")
@@ -300,9 +319,14 @@ struct AnimalArticleView: View {
                     .foregroundStyle(.white.opacity(0.8))
                     .frame(width: 30, height: 30)
                     .background(.white.opacity(0.15), in: Circle())
+                    // A full-size touch target around the small circle...
+                    .padding(7)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel("Close tip")
             .accessibilityIdentifier("highlight.close")
+            // ...which takes no more room in the tip than the circle did.
+            .padding(-7)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -313,7 +337,12 @@ struct AnimalArticleView: View {
     private var findBar: some View {
         @Bindable var bindable = reader
         let term = reader.query.trimmingCharacters(in: .whitespaces)
-        return HStack(spacing: 8) {
+        // At the largest text sizes the buttons drop to a row of their own, so the field keeps
+        // its width and Done stays on screen.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 0))
+        return layout {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Find in article", text: $bindable.query)
@@ -327,27 +356,48 @@ struct AnimalArticleView: View {
                     Text(reader.matches.isEmpty ? "None" : "\(reader.index + 1) of \(reader.matches.count)")
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(.secondary)
-                        .fixedSize()
+                        // Gives way before the field does when there's little room.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .accessibilityIdentifier("find.count")
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .background(Color(.tertiarySystemFill), in: Capsule())
-            Button { Haptics.tap(); reader.previous() } label: { Image(systemName: "chevron.up") }
+            // Each button is a full-size touch target, not just its glyph.
+            HStack(spacing: 0) {
+                Button { Haptics.tap(); reader.previous() } label: {
+                    Image(systemName: "chevron.up")
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
                 .disabled(reader.matches.isEmpty)
                 .accessibilityLabel("Previous match")
                 .accessibilityIdentifier("find.previous")
-            Button { Haptics.tap(); reader.next() } label: { Image(systemName: "chevron.down") }
+                Button { Haptics.tap(); reader.next() } label: {
+                    Image(systemName: "chevron.down")
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
                 .disabled(reader.matches.isEmpty)
                 .accessibilityLabel("Next match")
                 .accessibilityIdentifier("find.next")
-            Button("Done") {
-                findFocused = false
-                reader.endFind()
+                Button {
+                    findFocused = false
+                    reader.endFind()
+                } label: {
+                    Text("Done")
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .font(.body.weight(.semibold))
+                .accessibilityIdentifier("find.done")
             }
-            .font(.body.weight(.semibold))
-            .accessibilityIdentifier("find.done")
+            // The targets are a little taller than the field: the bar keeps the field's height.
+            .padding(.vertical, -1)
         }
         .font(.body.weight(.semibold))
         .padding(8)
@@ -364,12 +414,19 @@ struct AnimalArticleView: View {
                 }
             }
             .task { await scrollForScreenshot(proxy) }
-            .onChange(of: reader.current) { _, match in
-                guard let match else { return }
+            // Every step and every recount asks for the scroll, even when the match itself is
+            // the one that was already current: the reader may have scrolled away from it.
+            .onChange(of: reader.scrollRequest) {
+                guard let match = reader.current else { return }
                 withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(match.paragraphID, anchor: .center) }
             }
         }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { viewSize = $0 }
+        // Measured as if the keyboard weren't there, so the photo keeps its height while find is open.
+        .background {
+            Color.clear
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { viewSize = $0 }
+                .ignoresSafeArea(.keyboard)
+        }
         .background {
             GeometryReader { geo in
                 Color.clear.onAppear { topInset = max(geo.safeAreaInsets.top, 20) }
@@ -397,7 +454,8 @@ struct AnimalArticleView: View {
         GeometryReader { geo in
             let minY = geo.frame(in: .scrollView).minY
             let stretch = max(0, minY)
-            let parallax = minY < 0 ? -minY * 0.3 : 0
+            // The photo drifts a little slower than the page, unless Reduce Motion is on.
+            let parallax = (minY < 0 && !reduceMotion) ? -minY * 0.3 : 0
             ZStack(alignment: .bottom) {
                 // Backdrop: the same photo, blurred, filling whatever the photo doesn't.
                 AnimalPhoto(animal: animal, size: .card)
@@ -408,6 +466,8 @@ struct AnimalArticleView: View {
                     Image(uiImage: heroImage)
                         .resizable()
                         .scaledToFit()
+                        // A photo keeps its true colours under Smart Invert.
+                        .accessibilityIgnoresInvertColors()
                         .frame(width: geo.size.width, height: heroHeight + stretch - topInset - controlsHeight,
                                alignment: .bottom)
                         // The top edge melts into the blur behind the buttons rather than cutting off.
@@ -471,6 +531,8 @@ struct AnimalArticleView: View {
             Eyebrow(eyebrowText, color: accent)
             Text(animal.name)
                 .accessibilityIdentifier("article.title")
+                // The page's main heading, so VoiceOver's headings rotor can jump back to the top.
+                .accessibilityAddTraits(.isHeader)
                 .font(FaunaFont.display(titleSize))
                 .lineLimit(3)
                 .minimumScaleFactor(0.7)
@@ -519,8 +581,8 @@ struct AnimalArticleView: View {
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
 
-                Text("“\(animal.tagline)”")
-                    .font(FaunaFont.display(27, weight: .semibold))
+                Text("“\(store.measured(animal.tagline))”")
+                    .displayFont(27, weight: .semibold)
                     .foregroundStyle(accent)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -540,18 +602,22 @@ struct AnimalArticleView: View {
                             Label(store.measured(animal.range), systemImage: "location.fill")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.white)
-                                .lineLimit(2)
+                                .lineLimit(4)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
                                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 .environment(\.colorScheme, .dark)
                                 .padding(10)
                         }
+                        // One element for VoiceOver: the range is read once, in the reader's units.
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Map of the \(animal.name)'s range: \(store.measured(animal.range))")
                     ReaderText(section: "home", text: animal.home)
                     FlowLayout(spacing: 6) {
                         ForEach(animal.regions) { region in
                             Label(region.title, systemImage: region.symbol)
                                 .font(.caption.weight(.semibold))
+                                .multilineTextAlignment(.leading)
                                 .foregroundStyle(accent)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
@@ -612,7 +678,7 @@ struct AnimalArticleView: View {
             if mode == .today, let onStartQuiz {
                 Group {
                     if let next = waitingNext {
-                        TomorrowCard(animal: next, armed: unlockArmed, tap: tapUnlock)
+                        TomorrowCard(animal: next, armed: unlockArmed, tap: tapUnlock, unlockNow: unlockNow)
                     } else {
                         UnlockCard(animal: animal, start: onStartQuiz)
                     }
@@ -626,8 +692,9 @@ struct AnimalArticleView: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 24)
-        // Room for the floating "unlocks tomorrow" bar when it's showing.
-        .padding(.bottom, waitingNext == nil ? 48 : 110)
+        // Room for the floating "unlocks tomorrow" bar when it's showing, however tall large
+        // text makes it.
+        .padding(.bottom, waitingNext == nil ? 48 : max(110, pillHeight + 50))
     }
 
     private var sourceFooter: some View {
@@ -655,7 +722,8 @@ struct AnimalArticleView: View {
                 .foregroundStyle(.primary)
             }
             .buttonStyle(PressableStyle())
-            HStack(spacing: 14) {
+            // One under the other: side by side, a long photo credit had too little room.
+            VStack(alignment: .leading, spacing: 6) {
                 Link("CC BY-SA 4.0 license", destination: URL(string: "https://creativecommons.org/licenses/by-sa/4.0/")!)
                 PhotoCreditLine(animal: animal)
             }
@@ -681,8 +749,10 @@ private struct ArticleSection<Content: View>: View {
                     .foregroundStyle(.white)
                     .frame(width: 28, height: 28)
                     .background(tint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    // Decoration: the heading is its words, not "Map, Where it lives".
+                    .accessibilityHidden(true)
                 Text(title)
-                    .font(FaunaFont.display(22))
+                    .displayFont(22, relativeTo: .title2)
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
@@ -697,20 +767,37 @@ struct FactGrid: View {
     /// For each fact, a size comparison when it's a length or weight; those tiles can be tapped.
     var comparisons: [SizeComparison?] = []
     var onCompare: ((SizeComparison) -> Void)? = nil
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            ForEach(Array(facts.enumerated()), id: \.offset) { i, fact in
-                if let c = comparisons.indices.contains(i) ? comparisons[i] : nil, let onCompare {
-                    Button { onCompare(c) } label: { tile(fact, comparable: true) }
-                        .buttonStyle(PressableStyle())
-                        .accessibilityHint(c.kind == .length ? "Compares its length with something familiar"
-                                                             : "Compares its weight with something familiar")
-                        .accessibilityIdentifier("fact.compare.\(fact.label.lowercased())")
-                } else {
-                    tile(fact, comparable: false)
+        // Two to a row, or one at the largest text sizes, so every value has the full width to
+        // itself. A row stands as tall as its taller tile: a value that needs a third line makes
+        // both tiles of its row grow, and the grid stays even.
+        let perRow = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        let rows = stride(from: 0, to: facts.count, by: perRow).map { Array($0..<min($0 + perRow, facts.count)) }
+        VStack(spacing: 12) {
+            ForEach(rows, id: \.first) { row in
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(row, id: \.self) { i in cell(i) }
+                    // An odd tile out keeps to its own half.
+                    if row.count < perRow { Color.clear.frame(maxWidth: .infinity).frame(height: 0) }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func cell(_ i: Int) -> some View {
+        let fact = facts[i]
+        if let c = comparisons.indices.contains(i) ? comparisons[i] : nil, let onCompare {
+            Button { onCompare(c) } label: { tile(fact, comparable: true) }
+                .buttonStyle(PressableStyle())
+                .accessibilityHint(c.kind == .length ? "Compares its length with something familiar"
+                                                     : "Compares its weight with something familiar")
+                .accessibilityIdentifier("fact.compare.\(fact.label.lowercased())")
+        } else {
+            tile(fact, comparable: false)
         }
     }
 
@@ -735,8 +822,7 @@ struct FactGrid: View {
                 Text(fact.value)
                     .font(.system(.headline, design: .rounded))
                     .foregroundStyle(.primary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    // As many lines as the value needs: a fact cut short isn't a fact.
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
                 Text(fact.label.uppercased())
@@ -745,7 +831,7 @@ struct FactGrid: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 96, maxHeight: .infinity, alignment: .topLeading)
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -763,13 +849,15 @@ struct FactGrid: View {
 private struct DidYouKnowCard: View {
     let text: String
     let tint: Color
+    /// 20 points at the default text size, growing with the reader's setting like the rest of the article.
+    @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 20
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Did you know?", systemImage: "lightbulb.max.fill")
                 .font(.system(.subheadline, design: .rounded).weight(.bold))
                 .foregroundStyle(.white.opacity(0.9))
-            ReaderText(section: "didYouKnow", text: text, font: FaunaFont.display(20, weight: .medium),
+            ReaderText(section: "didYouKnow", text: text, font: FaunaFont.display(textSize, weight: .medium),
                        color: .white, lineSpacing: 4, highlight: Color.white.opacity(0.3))
         }
         .padding(22)
@@ -801,9 +889,12 @@ private struct HelpSection: View {
                     .foregroundStyle(.white)
                     .frame(width: 28, height: 28)
                     .background(Color.pink, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .accessibilityHidden(true)
                 Text("Help the \(animal.name)")
-                    .font(FaunaFont.display(22))
+                    .displayFont(22, relativeTo: .title2)
             }
+            // One heading, not the icon and the words as a heading each.
+            .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
 
             Text("These groups work to protect the \(animal.name) and its home. Fauna takes no cut; donations go straight to them.")
@@ -871,7 +962,7 @@ private struct UnlockCard: View {
             PassedSeal(symbol: anywhere ? "questionmark" : "checkmark", size: 84, breathing: anywhere)
             VStack(spacing: 8) {
                 Text(anywhere ? "Ready for your quiz?" : "You've met them all")
-                    .font(FaunaFont.display(30))
+                    .displayFont(30)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                 Text(message(inFocus: inFocus, anywhere: anywhere))
@@ -889,9 +980,16 @@ private struct UnlockCard: View {
                 .accessibilityHint("Answer three questions about this animal to unlock another")
             }
             if !inFocus && store.hasFocus {
-                Button("Widen my focus") { store.showSettings = true }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.faunaGold)
+                Button { store.showSettings = true } label: {
+                    Text("Widen my focus")
+                        // A taller touch target than the words alone...
+                        .padding(.vertical, 13)
+                        .contentShape(Rectangle())
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.faunaGold)
+                // ...which takes no more room on the card than they did.
+                .padding(.vertical, -13)
             }
             if store.streak > 1 {
                 Label("\(store.streak)-day streak", systemImage: "flame.fill")
@@ -933,6 +1031,9 @@ private struct UnlockCard: View {
 private struct QuizButtonLabel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sheen: CGFloat = -0.4
+    /// The label and its arrow: 19 and 15 points at the default text size, growing with larger settings.
+    @ScaledMetric(relativeTo: .title3) private var labelSize: CGFloat = 19
+    @ScaledMetric(relativeTo: .title3) private var arrowSize: CGFloat = 15
     private let top = Color(red: 0.17, green: 0.66, blue: 0.38)
     private let bottom = Color(red: 0.11, green: 0.53, blue: 0.29)
     private let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -940,14 +1041,18 @@ private struct QuizButtonLabel: View {
     var body: some View {
         HStack(spacing: 10) {
             Text("Take the quiz")
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: labelSize, weight: .semibold))
+                .multilineTextAlignment(.center)
             Image(systemName: "arrow.right")
-                .font(.system(size: 15, weight: .bold))
+                .font(.system(size: arrowSize, weight: .bold))
                 .accessibilityHidden(true)
         }
         .foregroundStyle(.white)
+        // 58 points tall as before, and taller when large text needs the room.
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
-        .frame(height: 58)
+        .frame(minHeight: 58)
         .background(shape.fill(LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)))
         .overlay {
             // One faint band of light, passing every few seconds.
@@ -1028,26 +1133,30 @@ struct HiddenAnimalTile: View {
     var height: CGFloat = 150
 
     var body: some View {
-        AnimalPhoto(animal: animal, size: .card)
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .blur(radius: 22, opaque: true)
-            .overlay(Color.black.opacity(0.25))
-            .overlay {
-                VStack(spacing: 8) {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 48, height: 48)
-                        .background(.ultraThinMaterial, in: Circle())
-                    Text(caption)
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(caption). It stays hidden until you meet it.")
+        VStack(spacing: 8) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 48)
+                .background(.ultraThinMaterial, in: Circle())
+            Text(caption)
+                .font(.headline)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        // `height` is the least it stands: large text makes the tile taller rather than clipping
+        // the lock and the caption. The photo sits behind, filling whatever shape that gives.
+        .frame(maxWidth: .infinity, minHeight: height)
+        .background {
+            AnimalPhoto(animal: animal, size: .card)
+                .blur(radius: 22, opaque: true)
+                .overlay(Color.black.opacity(0.25))
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(caption). It stays hidden until you meet it.")
     }
 }
 
@@ -1057,14 +1166,17 @@ private struct TomorrowCard: View {
     let animal: Animal
     let armed: Bool
     let tap: () -> Void
+    /// Unlocks in one step, for anyone who can't tap twice in a few seconds.
+    let unlockNow: () -> Void
 
     var body: some View {
         VStack(spacing: 18) {
             HiddenAnimalTile(animal: animal, caption: "Unlocks tomorrow", height: 190)
             VStack(spacing: 8) {
                 Text("Quiz passed")
-                    .font(FaunaFont.display(26))
+                    .displayFont(26)
                     .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
                 Text("Your next animal arrives tomorrow. Can't wait? Tap twice to unlock it now.")
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.78))
@@ -1079,6 +1191,10 @@ private struct TomorrowCard: View {
             .buttonStyle(ProminentPillStyle(tint: armed ? .faunaGold : .faunaMoss))
             .accessibilityIdentifier("tomorrow.unlock")
             .accessibilityHint(armed ? "Unlocks your next animal" : "Tap twice to unlock your next animal now")
+            // The same in one step, from VoiceOver's actions or Switch Control's menu.
+            .accessibilityAction(named: "Unlock now") { unlockNow() }
+            // One name for Voice Control, whichever of its two labels the button is showing.
+            .accessibilityInputLabels([Text("Unlock"), Text("Unlock it now")])
         }
         .padding(22)
         .frame(maxWidth: .infinity)
@@ -1093,6 +1209,8 @@ private struct TomorrowPill: View {
     let animal: Animal
     let armed: Bool
     let tap: () -> Void
+    /// Unlocks in one step, for anyone who can't tap twice in a few seconds.
+    let unlockNow: () -> Void
 
     var body: some View {
         Button(action: tap) {
@@ -1127,5 +1245,9 @@ private struct TomorrowPill: View {
         .accessibilityHint(armed ? "Unlocks your next animal" : "Tap twice to unlock it now")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("tomorrow.pill")
+        // The same in one step, from VoiceOver's actions or Switch Control's menu.
+        .accessibilityAction(named: "Unlock now") { unlockNow() }
+        // One name for Voice Control, whichever of its two labels the bar is showing.
+        .accessibilityInputLabels([Text("Unlock"), Text("Unlock it now")])
     }
 }

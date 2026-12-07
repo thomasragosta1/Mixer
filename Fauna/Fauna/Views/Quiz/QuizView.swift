@@ -5,6 +5,7 @@ import SwiftUI
 struct QuizView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let animal: Animal
     /// Practice quizzes (from the Journal) test you without unlocking a new animal.
     var practice = false
@@ -35,6 +36,22 @@ struct QuizView: View {
 
     private var passed: Bool { correctCount == items.count && !items.isEmpty }
 
+    /// Names the question on screen, so it can be scrolled to its end.
+    private static let questionID = "quiz.question"
+
+    /// How one question gives way to the next: a slide across, or a plain fade when Reduce
+    /// Motion is on.
+    private var questionTransition: AnyTransition {
+        reduceMotion ? .opacity
+                     : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                   removal: .move(edge: .leading).combined(with: .opacity))
+    }
+
+    /// How the explanation arrives: up from below, or a plain fade when Reduce Motion is on.
+    private var feedbackTransition: AnyTransition {
+        reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity)
+    }
+
     var body: some View {
         ZStack {
             backdrop
@@ -45,10 +62,12 @@ struct QuizView: View {
                 switch phase {
                 case .asking:
                     if items.indices.contains(index) {
-                        ScrollIfNeeded { question(items[index]) }
-                            .id(items[index].id)
-                            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                                    removal: .move(edge: .leading).combined(with: .opacity)))
+                        ScrollViewReader { proxy in
+                            ScrollIfNeeded { question(items[index]).id(Self.questionID) }
+                                .task(id: picked) { await showFeedback(proxy) }
+                        }
+                        .id(items[index].id)
+                        .transition(questionTransition)
                     }
                 case .results:
                     ScrollIfNeeded { results }
@@ -82,7 +101,12 @@ struct QuizView: View {
                     .foregroundStyle(.white.opacity(0.9))
                     .frame(width: 36, height: 36)
                     .background(.ultraThinMaterial, in: Circle())
+                    // A 44-point touch target around the 36-point circle...
+                    .padding(4)
+                    .contentShape(Rectangle())
             }
+            // ...which takes no more room in the bar than the circle did.
+            .padding(-4)
             .accessibilityLabel("Close")
 
             HStack(spacing: 6) {
@@ -111,7 +135,7 @@ struct QuizView: View {
             Eyebrow("About the \(animal.name)", color: .faunaGold)
                 .padding(.bottom, 12)
             Text(item.prompt)
-                .font(FaunaFont.display(30))
+                .displayFont(30)
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 28)
@@ -126,7 +150,7 @@ struct QuizView: View {
             if let picked {
                 feedback(item, wasRight: picked == item.correct)
                     .padding(.top, 20)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(feedbackTransition)
             }
             Spacer(minLength: 20)
         }
@@ -228,7 +252,8 @@ struct QuizView: View {
                     Circle()
                         .strokeBorder(Color.faunaGold.opacity(0.35 - Double(ring) * 0.1), lineWidth: 1.5)
                         .frame(width: 120 + CGFloat(ring) * 44, height: 120 + CGFloat(ring) * 44)
-                        .scaleEffect(revealed ? 1 : 0.6)
+                        // With Reduce Motion on the rings fade in where they stand.
+                        .scaleEffect(revealed || reduceMotion ? 1 : 0.6)
                         .opacity(revealed ? 1 : 0)
                         .animation(.spring(response: 0.7, dampingFraction: 0.6).delay(Double(ring) * 0.08), value: revealed)
                 }
@@ -241,7 +266,7 @@ struct QuizView: View {
 
             VStack(spacing: 8) {
                 Text("\(items.count) for \(items.count). You really read it.")
-                    .font(FaunaFont.display(28))
+                    .displayFont(28)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                 Text(successMessage)
@@ -267,14 +292,23 @@ struct QuizView: View {
                 if showsCards {
                     unquizzedCards
                 }
-                Button((upcoming != nil && !practice) || showsCards ? "Not now" : (practice ? "Done" : "Back to today")) { dismiss() }
-                    .font(.headline)
-                    .foregroundStyle(.white.opacity(0.85))
-                    .padding(.vertical, 6)
-                    .accessibilityIdentifier("quiz.notNow")
+                Button {
+                    dismiss()
+                } label: {
+                    Text((upcoming != nil && !practice) || showsCards ? "Not now" : (practice ? "Done" : "Back to today"))
+                        // A touch target at least 44 points each way...
+                        .padding(.vertical, 11)
+                        .frame(minWidth: 44)
+                        .contentShape(Rectangle())
+                }
+                .font(.headline)
+                .foregroundStyle(.white.opacity(0.85))
+                // ...in the room the words had before, with 6 points above and below them.
+                .padding(.vertical, -5)
+                .accessibilityIdentifier("quiz.notNow")
             }
             .opacity(revealed ? 1 : 0)
-            .offset(y: revealed ? 0 : 30)
+            .offset(y: revealed || reduceMotion ? 0 : 30)
             .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.35), value: revealed)
             Spacer()
         }
@@ -308,6 +342,9 @@ struct QuizView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.white)
                                     .lineLimit(2, reservesSpace: true)
+                                    // A long name ("Christmas Island Forest Skink") draws a
+                                    // little smaller rather than being cut short.
+                                    .minimumScaleFactor(0.85)
                                     .multilineTextAlignment(.leading)
                                     .padding(10)
                                     .frame(width: 132, alignment: .leading)
@@ -337,9 +374,12 @@ struct QuizView: View {
                 .symbolEffect(.bounce, value: phase)
             VStack(spacing: 10) {
                 Text("\(correctCount) of \(items.count). So close.")
-                    .font(FaunaFont.display(30))
+                    .displayFont(30)
                     .foregroundStyle(.white)
-                Text("Every answer needs to be right to unlock the next animal. Everything you need is in the article.")
+                    .multilineTextAlignment(.center)
+                // A practice quiz unlocks nothing, so it doesn't say that it does.
+                Text(practice ? "Every answer needs to be right to pass. Everything you need is in the article."
+                              : "Every answer needs to be right to unlock the next animal. Everything you need is in the article.")
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.75))
                     .multilineTextAlignment(.center)
@@ -348,12 +388,18 @@ struct QuizView: View {
             VStack(spacing: 12) {
                 Button("Read it again") { dismiss() }
                     .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
-                Button("Try the questions again") {
+                Button {
                     withAnimation(.smooth) { start() }
+                } label: {
+                    Text("Try the questions again")
+                        // A touch target 44 points tall...
+                        .padding(.vertical, 11)
+                        .contentShape(Rectangle())
                 }
                 .font(.headline)
                 .foregroundStyle(.white.opacity(0.85))
-                .padding(.vertical, 8)
+                // ...in the room the words had before, with 8 points above and below them.
+                .padding(.vertical, -3)
             }
             Spacer()
         }
@@ -387,7 +433,21 @@ struct QuizView: View {
             Haptics.success()
         } else {
             Haptics.error()
-            withAnimation(.linear(duration: 0.4)) { shake += 1 }
+            // The wobble is only for show: the colours and the explanation already say it.
+            if !reduceMotion { withAnimation(.linear(duration: 0.4)) { shake += 1 } }
+        }
+    }
+
+    /// On a small screen the explanation makes a question too tall to fit, so it starts to
+    /// scroll from the top with "Next question" out of sight below. Brings the end into view.
+    private func showFeedback(_ proxy: ScrollViewProxy) async {
+        guard picked != nil else { return }
+        // A moment for the layout to catch up: the scrolling version of the question only
+        // exists once the answer has made it too tall.
+        try? await Task.sleep(for: .milliseconds(100))
+        guard !Task.isCancelled else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+            proxy.scrollTo(Self.questionID, anchor: .bottom)
         }
     }
 

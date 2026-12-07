@@ -24,6 +24,15 @@ def plain(s):
     s = re.sub(r"<[^>]+>", "", s or "")
     return " ".join(html.unescape(s).split())
 
+def short(s, limit=80):
+    """A long author line is cut at a word and marked as cut (as WikiImages.shortened does)."""
+    if len(s) <= limit:
+        return s
+    head = s[:limit]
+    if " " in head:
+        head = head.rsplit(" ", 1)[0]
+    return head.rstrip(" ,;:") + "…"
+
 def file_from_upload(url):
     parts = urllib.parse.urlparse(url).path.split("/")
     parts = [urllib.parse.unquote(p) for p in parts]
@@ -34,7 +43,9 @@ def file_from_upload(url):
 
 def thumb(original, width, orig_width):
     original = original.split("?")[0]
-    if orig_width and orig_width <= width:
+    # An SVG is never loaded as it is, however small: the app can't read one. Commons draws it
+    # as a PNG at any width (the ".png" below).
+    if orig_width and orig_width <= width and not original.lower().endswith(".svg"):
         return original
     s = original.replace("/wikipedia/commons/", "/wikipedia/commons/thumb/", 1)
     name = urllib.parse.unquote(original.rsplit("/", 1)[1])
@@ -72,11 +83,17 @@ titles = list(files.items())
 for i in range(0, len(titles), 40):
     chunk = titles[i:i + 40]
     q = "|".join("File:" + f for _, f in chunk)
-    data = get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
-        "action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo",
-        "iiprop": "url|size|extmetadata", "titles": q}))
-    norm = {n["from"]: n["to"] for n in data["query"].get("normalized", [])}
-    pages = {p["title"]: p for p in data["query"]["pages"]}
+    try:
+        data = get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "query", "format": "json", "formatversion": "2", "prop": "imageinfo",
+            "iiprop": "url|size|extmetadata", "titles": q}))
+        norm = {n["from"]: n["to"] for n in data["query"].get("normalized", [])}
+        pages = {p["title"]: p for p in data["query"]["pages"]}
+    except Exception as e:
+        # One batch that Commons didn't answer mustn't fail the build: these animals keep the
+        # entries they had (see the end).
+        print(f"WARN batch {i // 40}: {e}")
+        time.sleep(0.5); continue
     for t, f in chunk:
         key = norm.get("File:" + f, "File:" + f)
         p = pages.get(key)
@@ -87,11 +104,15 @@ for i in range(0, len(titles), 40):
         lic = plain(meta.get("LicenseShortName", {}).get("value"))
         if "fair use" in lic.lower() or "non-free" in lic.lower():
             print(f"WARN {t}: {f} is not free ({lic})"); continue
+        # Some files name their author only in the attribution line their license asks for.
+        author = plain(meta.get("Artist", {}).get("value")) or plain(meta.get("Attribution", {}).get("value"))
+        if not author and not re.match(r"public domain|cc0|pd\b", lic, re.I):
+            print(f"WARN {t}: {f} names no author, and its license ({lic}) asks for one")
         result[t] = {
             "original": ii["url"].split("?")[0], "width": ii.get("width", 0),
             "credit": {
                 "file": f,
-                "author": plain(meta.get("Artist", {}).get("value"))[:80],
+                "author": short(author),
                 "license": lic,
                 "licenseURL": plain(meta.get("LicenseUrl", {}).get("value")) or None,
                 "pageURL": ii.get("descriptionurl") or "https://commons.wikimedia.org/wiki/File:" + urllib.parse.quote(f),
@@ -115,9 +136,12 @@ for t, src in result.items():
             bad += 1; print(f"WARN {t}: thumbnail failed {e}: {u}"); break
     time.sleep(1.0)
 
-# Keep earlier entries for anything that failed this time.
+# Keep earlier entries for anything that failed this time, but not for an animal that has been
+# renamed or removed since: its old entry would stay in the file for good.
+wanted = {a["wikipediaTitle"] for a in animals}
 for t, v in existing.items():
-    result.setdefault(t, v)
+    if t in wanted:
+        result.setdefault(t, v)
 out_path.write_text(json.dumps(result, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 print(f"{len(result)}/{len(animals)} photos resolved, {bad} thumbnail problems")
 for t, v in sorted(result.items())[:5]:

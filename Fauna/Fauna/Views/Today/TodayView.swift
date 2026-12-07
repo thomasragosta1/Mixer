@@ -2,10 +2,17 @@ import SwiftUI
 
 struct TodayView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var quizAnimal: Animal?
     @State private var path = NavigationPath()
     /// An animal picked from the quiz results, opened once the quiz has closed.
     @State private var pendingRead: Animal?
+
+    /// How a new animal arrives: a gentle zoom, or a plain fade when Reduce Motion is on.
+    private var arrival: AnyTransition {
+        reduceMotion ? .opacity
+                     : .asymmetric(insertion: .opacity.combined(with: .scale(scale: 1.04)), removal: .opacity)
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -13,8 +20,7 @@ struct TodayView: View {
                 if let animal = store.currentAnimal {
                     AnimalArticleView(animal: animal, mode: .today) { quizAnimal = animal }
                         .id(animal.id)
-                        .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 1.04)),
-                                                removal: .opacity))
+                        .transition(arrival)
                 } else {
                     ContentUnavailableView("No animal yet",
                                            systemImage: "pawprint",

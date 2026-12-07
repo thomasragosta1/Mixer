@@ -338,7 +338,12 @@ struct RangeMap: View {
 /// Renders and caches range map snapshots.
 actor RangeSnapshots {
     static let shared = RangeSnapshots()
-    private let memory = NSCache<NSString, UIImage>()
+    /// A reader looks at one map at a time; a few are kept for going back and forth.
+    private let memory: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 12
+        return cache
+    }()
     /// Like the photos, maps are kept in Application Support (not Caches, which iOS may empty,
     /// taking the offline maps with it) and left out of backups, since they can be drawn again.
     private let dir: URL? = {
@@ -358,22 +363,37 @@ actor RangeSnapshots {
         return d
     }()
 
-    /// Renders maps ahead of time so they're there offline.
+    /// Renders maps ahead of time so they're there offline. They go to disk only: keeping each
+    /// one in memory as well would hold dozens of bitmaps nobody is looking at.
     func prefetch(_ animals: [Animal], size: CGSize) async {
         for animal in animals {
             if Task.isCancelled { return }
-            _ = await image(for: animal, size: size)
+            let key = Self.key(animal, size)
+            if let file = file(key), FileManager.default.fileExists(atPath: file.path) { continue }
+            _ = await render(animal, size: size, key: key)
         }
     }
 
     func image(for animal: Animal, size: CGSize) async -> UIImage? {
-        let key = "\(animal.id)-\(Int(size.width))x\(Int(size.height))-v1"
+        let key = Self.key(animal, size)
         if let hit = memory.object(forKey: key as NSString) { return hit }
-        let file = dir?.appendingPathComponent(key + ".jpg")
-        if let file, let data = try? Data(contentsOf: file), let img = UIImage(data: data) {
+        if let file = file(key), let data = try? Data(contentsOf: file), let img = UIImage(data: data) {
             memory.setObject(img, forKey: key as NSString)
             return img
         }
+        guard let img = await render(animal, size: size, key: key) else { return nil }
+        memory.setObject(img, forKey: key as NSString)
+        return img
+    }
+
+    private static func key(_ animal: Animal, _ size: CGSize) -> String {
+        "\(animal.id)-\(Int(size.width))x\(Int(size.height))-v1"
+    }
+
+    private func file(_ key: String) -> URL? { dir?.appendingPathComponent(key + ".jpg") }
+
+    /// Draws the map and saves it to disk. Nil when it can't be drawn, as when offline.
+    private func render(_ animal: Animal, size: CGSize, key: String) async -> UIImage? {
         let options = MKMapSnapshotter.Options()
         let lat = animal.coordinate.latitude
         // Keep the region inside the valid latitude range so wide ocean views still render.
@@ -386,9 +406,10 @@ actor RangeSnapshots {
         options.pointOfInterestFilter = .excludingAll
         guard let snapshot = try? await MKMapSnapshotter(options: options).start() else { return nil }
         let img = snapshot.image
-        memory.setObject(img, forKey: key as NSString)
         // Atomic, so a map cut short by the app closing is never left behind to be shown forever.
-        if let file, let data = img.jpegData(compressionQuality: 0.8) { try? data.write(to: file, options: .atomic) }
+        if let file = file(key), let data = img.jpegData(compressionQuality: 0.8) {
+            try? data.write(to: file, options: .atomic)
+        }
         return img
     }
 }

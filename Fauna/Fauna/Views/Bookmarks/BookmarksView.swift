@@ -58,7 +58,10 @@ private struct BookmarkCard: View {
                     Text(animal.name)
                         .font(FaunaFont.display(19))
                         .foregroundStyle(.white)
-                        .lineLimit(2)
+                        // Room for the longest names ("Christmas Island Forest Skink"), and a
+                        // long word draws a little smaller rather than being cut short.
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.85)
                         .multilineTextAlignment(.leading)
                     Text(animal.group.title)
                         .font(.caption.weight(.medium))

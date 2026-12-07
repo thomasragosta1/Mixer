@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// Chips for choosing kinds of animals and places. Empty selections mean "everything".
@@ -38,12 +39,16 @@ struct FocusPicker: View {
 
 struct FocusView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var groups: Set<AnimalGroup> = []
     @State private var regions: Set<Region> = []
     @State private var reminderTime = Date()
     @State private var notificationsDenied = false
     @State private var confirmReset = false
     @State private var offlineReady: Int?
+    /// The room kept for "Length", "Weight" and "Distance", so their controls line up: 76 points
+    /// at the default text size, and more as the text grows.
+    @ScaledMetric(relativeTo: .subheadline) private var unitLabelWidth: CGFloat = 76
 
     var body: some View {
         NavigationStack {
@@ -66,15 +71,29 @@ struct FocusView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { store.showSettings = false }
+                    Button("Done") {
+                        saveFocus()
+                        store.showSettings = false
+                    }
                 }
             }
             .onAppear(perform: load)
-            .task { offlineReady = OfflineLibrary.readyCount(store) }
-            .onChange(of: groups) { _, _ in saveFocus() }
-            .onChange(of: regions) { _, _ in saveFocus() }
+            .task { offlineReady = await OfflineLibrary.readyCountInBackground(store) }
+            // The focus is saved on the way out, not chip by chip: every save reshuffles the
+            // animals still to come, so a chip tapped on and off again would change them for
+            // nothing. Leaving the app counts too, in case it never comes back to this screen.
+            .onDisappear(perform: saveFocus)
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                saveFocus()
+            }
+            // Back from iOS Settings, perhaps with notifications switched on there.
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                Task { await checkNotifications() }
+            }
             .confirmationDialog("Start your journal over?", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("Reset journal", role: .destructive) {
+                    // Chips changed just now count: the fresh start is picked from them.
+                    saveFocus()
                     store.resetProgress()
                     Task { await Reminders.reschedule(store) }
                 }
@@ -154,7 +173,11 @@ struct FocusView: View {
     }
 
     private var unitsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        // At the largest text sizes a kind's name sits above its control: side by side there
+        // isn't the room, and one of the two would be squeezed until it couldn't be read.
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let row = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout())
+        return VStack(alignment: .leading, spacing: 12) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Units").font(.headline)
@@ -174,10 +197,10 @@ struct FocusView: View {
             .pickerStyle(.segmented)
             // Each kind can be switched on its own, e.g. kilograms but miles.
             ForEach(MeasureKind.allCases) { kind in
-                HStack {
+                row {
                     Text(kind.title)
                         .font(.subheadline)
-                        .frame(width: 76, alignment: .leading)
+                        .frame(width: stacked ? nil : unitLabelWidth, alignment: .leading)
                     Picker(kind.title, selection: Binding(
                         get: { store.usesImperial(kind) },
                         set: { store.state.setUnitOverride(kind, $0 ? .imperial : .metric) }
@@ -249,8 +272,21 @@ struct FocusView: View {
         regions = store.focusRegions
         reminderTime = Calendar.current.date(bySettingHour: store.state.reminderHour,
                                              minute: store.state.reminderMinute, second: 0, of: .now) ?? .now
-        Task {
-            let status = await Reminders.authorizationStatus()
+        Task { await checkNotifications(askingIfNeeded: true) }
+    }
+
+    /// Shows or hides the note that notifications are switched off for Fauna in iOS Settings.
+    private func checkNotifications(askingIfNeeded: Bool = false) async {
+        let status = await Reminders.authorizationStatus()
+        // Reminders can be on without iOS ever having been asked (a backup restored to a new
+        // iPhone): nothing is scheduled and nothing says so. Opening Settings asks. Demo
+        // launches (screenshots, UI tests) never do.
+        if askingIfNeeded, store.state.reminderEnabled, status == .notDetermined,
+           !ProcessInfo.processInfo.arguments.contains("-FaunaDemo") {
+            let granted = await Reminders.requestAuthorization()
+            notificationsDenied = !granted
+            await Reminders.reschedule(store)
+        } else {
             notificationsDenied = store.state.reminderEnabled && status == .denied
         }
     }

@@ -21,10 +21,7 @@ struct SourcesView: View {
                 Text("Photos come from Wikimedia Commons. Each has its own author and license, shown on the photo and listed here. Fauna only uses freely licensed photos; images that Wikipedia uses under 'fair use' are skipped. Tap a credit to see the photo's page.")
                     .font(.subheadline)
                 ForEach(photoAnimals) { animal in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(animal.name).font(.subheadline.weight(.semibold))
-                        PhotoCreditLine(animal: animal)
-                    }
+                    PhotoSource(animal: animal)
                 }
             } header: {
                 Text("Photos")
@@ -65,5 +62,37 @@ struct SourcesView: View {
 
     private var photoAnimals: [Animal] {
         store.journalAnimals.map(\.animal).sorted { $0.name < $1.name }
+    }
+}
+
+/// One animal's photo credit. Where Commons gives a link to the licence itself, the row links
+/// to it as well: a licence asks to be named together with where its terms can be read.
+private struct PhotoSource: View {
+    let animal: Animal
+    @Environment(\.openURL) private var openURL
+    @State private var credit: PhotoCredit?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(animal.name).font(.subheadline.weight(.semibold))
+            PhotoCreditLine(animal: animal)
+            // Public-domain photos have no licence to link to; the credit above still says so.
+            if let credit, let terms = credit.licenseURL, !credit.license.isEmpty {
+                Button {
+                    openURL(terms)
+                } label: {
+                    Text("Read the \(credit.license) license")
+                        .font(.caption2)
+                        .multilineTextAlignment(.leading)
+                        .foregroundStyle(.tint)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isLink)
+                .accessibilityHint("Opens the license in your browser")
+            }
+        }
+        .task(id: animal.id) {
+            credit = await WikiImages.shared.credit(for: animal.wikipediaTitle)
+        }
     }
 }

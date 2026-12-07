@@ -65,6 +65,9 @@ struct RootView: View {
         .task { await refreshContent() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
             store.refreshDay()
+            // A new day moves the queue on, so the reminder that names tomorrow's animal is
+            // rebuilt as well.
+            Task { await Reminders.reschedule(store) }
         }
     }
 }

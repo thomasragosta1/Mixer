@@ -88,4 +88,106 @@ final class LibraryUpdateTests: XCTestCase {
         XCTAssertEqual(ContentSync.baseURL.host(), "raw.githubusercontent.com")
         XCTAssertTrue(ContentSync.baseURL.absoluteString.hasSuffix("/Fauna/Fauna/Resources/"))
     }
+
+    // MARK: Which library wins (see ContentSync)
+
+    private func temporaryFolder() throws -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    func testTheServersAnswerToThisBuildIsUsedAsItIs() throws {
+        let all = AnimalLibrary.load()
+        // Fewer animals than the bundle, and one it doesn't have: the server's word is final.
+        let published = try Array(all.prefix(40)) + [renamed(all[0], "extra")]
+        let downloaded = try JSONEncoder().encode(published)
+        let chosen = ContentSync.library(bundled: all, downloaded: downloaded, sameBuild: true)
+        XCTAssertEqual(chosen.map(\.id), published.map(\.id))
+    }
+
+    func testAfterAnAppUpdateTheBundleIsJoinedByTheDownloadedAnimalsItLacks() throws {
+        let all = AnimalLibrary.load()
+        let extra = try renamed(all[0], "extra")
+        // What the build before left behind: an older wording of one bundled animal, an animal
+        // the new bundle doesn't have, and none of the animals this build added.
+        let older = try renamed(all[1], all[1].id)
+        let left: [Animal] = [older] + Array(all[2..<30]) + [extra]
+        let downloaded = try JSONEncoder().encode(left)
+        let chosen = ContentSync.library(bundled: all, downloaded: downloaded, sameBuild: false)
+        XCTAssertEqual(chosen.map(\.id), all.map(\.id) + ["extra"], "the bundle first, then what only the download has")
+        XCTAssertEqual(chosen.first(where: { $0.id == older.id })?.name, all[1].name, "the bundle's wording wins")
+        XCTAssertEqual(Set(chosen.map(\.id)).count, chosen.count, "no animal twice")
+    }
+
+    func testAnAnimalFromADownloadIsStillThereAfterAnAppUpdate() throws {
+        let all = AnimalLibrary.load()
+        let downloaded = try JSONEncoder().encode(all + [renamed(all[0], "extra")])
+        let store = onboarded(ContentSync.library(bundled: all, downloaded: downloaded, sameBuild: false))
+        XCTAssertTrue(store.library.contains { $0.id == "extra" })
+        XCTAssertEqual(store.library.count, all.count + 1)
+    }
+
+    func testADownloadThatIsNotAWholeLibraryIsNeverUsed() throws {
+        let all = AnimalLibrary.load()
+        let good = try JSONEncoder().encode(all)
+        let unusable: [Data?] = [nil, Data(), Data("<html>404</html>".utf8), good.prefix(good.count / 2)]
+        for downloaded in unusable {
+            for sameBuild in [true, false] {
+                let chosen = ContentSync.library(bundled: all, downloaded: downloaded, sameBuild: sameBuild)
+                XCTAssertEqual(chosen.map(\.id), all.map(\.id), "the bundled library is used instead")
+            }
+        }
+    }
+
+    func testANewerLibraryFromTheServerIsSavedAndUsed() throws {
+        let all = AnimalLibrary.load()
+        let dir = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let newer = try all + [renamed(all[0], "extra")]
+        let data = try JSONEncoder().encode(newer)
+        guard case .taken(let animals) = ContentSync.take(library: data, into: dir) else {
+            return XCTFail("a complete library is taken")
+        }
+        XCTAssertEqual(animals?.map(\.id), newer.map(\.id))
+        XCTAssertEqual(try Data(contentsOf: dir.appendingPathComponent("animals.json")), data, "and kept for the next launch")
+    }
+
+    func testTheBundledLibraryComingBackFromTheServerDropsAnOlderDownload() throws {
+        let all = AnimalLibrary.load()
+        let dir = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("animals.json")
+        // A bad publish that has since been rolled back: the phone still holds it.
+        try JSONEncoder().encode(Array(all.prefix(30))).write(to: file)
+        let bundled = try Data(contentsOf: XCTUnwrap(Bundle.main.url(forResource: "animals", withExtension: "json")))
+        guard case .taken(let animals) = ContentSync.take(library: bundled, into: dir) else {
+            return XCTFail("the app's own library is taken")
+        }
+        XCTAssertEqual(animals?.map(\.id), all.map(\.id), "the app goes back to its own library")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "and the download is gone")
+        XCTAssertEqual(ContentSync.take(library: bundled, into: dir), .taken(nil), "with no download left, nothing changes")
+    }
+
+    func testABadLibraryFromTheServerNeverReplacesAGoodOne() throws {
+        let all = AnimalLibrary.load()
+        let dir = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("animals.json")
+        let good = try JSONEncoder().encode(all + [renamed(all[0], "extra")])
+        try good.write(to: file)
+        let nearEmpty = try JSONEncoder().encode(Array(all.prefix(3)))
+        let unusable: [Data] = [Data("<html>404</html>".utf8), good.prefix(good.count / 2), nearEmpty]
+        for bad in unusable {
+            XCTAssertEqual(ContentSync.take(library: bad, into: dir), .refused)
+            XCTAssertEqual(try Data(contentsOf: file), good, "the library already saved is left alone")
+        }
+    }
+
+    func testALibraryThatCannotBeSavedChangesNothing() throws {
+        let all = AnimalLibrary.load()
+        let nowhere = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let data = try JSONEncoder().encode(all + [renamed(all[0], "extra")])
+        XCTAssertEqual(ContentSync.take(library: data, into: nowhere), .unsaved)
+    }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 /// Every animal you've met, plus blurred teasers of the ones still waiting.
 struct JournalView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
     @State private var filter = JournalFilter.all
 
@@ -103,8 +104,15 @@ struct JournalView: View {
     }
 
     private var stats: some View {
-        let met = store.metIDs.count
+        // The animals shown below, not every entry ever made: an update can take an animal out
+        // of the library, and counting it here would disagree with the cards and the filters.
+        let met = store.journalAnimals.count
         let total = store.library.count
+        // Side by side, or one under the other at the largest text sizes, where a third of the
+        // width is too narrow for a number and its label.
+        let tiles = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(met)")
@@ -116,11 +124,11 @@ struct JournalView: View {
             }
             ProgressView(value: Double(met), total: Double(max(total, 1)))
                 .tint(Color.faunaMoss)
-            HStack(spacing: 12) {
+            tiles {
                 StatTile(value: "\(store.streak)", label: "day streak",
                          symbol: "flame.fill", tint: .orange)
                 // Out of the animals met, since those are the quizzes there are to take.
-                StatTile(value: "\(store.state.quizPassedIDs.filter(store.metIDs.contains).count)/\(met)", label: "quizzes passed",
+                StatTile(value: "\(store.quizzesCompleted.count)/\(met)", label: "quizzes passed",
                          symbol: "checkmark.seal.fill", tint: .faunaMoss)
                 // The seven groups Focus filters by (mammals, birds, fish, insects...), so say so.
                 StatTile(value: "\(Set(store.journalAnimals.map { $0.animal.group }).count)/\(AnimalGroup.allCases.count)",
@@ -148,10 +156,14 @@ private struct StatTile: View {
                 .foregroundStyle(tint)
             Text(value)
                 .font(.system(.title2, design: .rounded).weight(.bold))
+                // A long count ("123/410") draws a little smaller rather than breaking in two.
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(label)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                // As many lines as the label needs: it's never cut short.
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
@@ -177,7 +189,10 @@ private struct JournalCard: View {
                     Text(animal.name)
                         .font(FaunaFont.display(19))
                         .foregroundStyle(.white)
-                        .lineLimit(2)
+                        // Room for the longest names ("Christmas Island Forest Skink"), and a
+                        // long word draws a little smaller rather than being cut short.
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.85)
                         .multilineTextAlignment(.leading)
                     Text(isToday ? "Today · tap to read" : date.formatted(.dateTime.month(.abbreviated).day()))
                         .font(.caption.weight(isToday ? .bold : .medium))

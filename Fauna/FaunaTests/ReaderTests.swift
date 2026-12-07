@@ -77,6 +77,54 @@ final class ReaderTests: XCTestCase {
         XCTAssertFalse(reader.finding)
     }
 
+    /// The same animal with its opening paragraph rewritten, as a content update would deliver it.
+    private func corrected(_ a: Animal, lede: String) throws -> Animal {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(a)) as? [String: Any])
+        json["lede"] = lede
+        return try JSONDecoder().decode(Animal.self, from: JSONSerialization.data(withJSONObject: json))
+    }
+
+    func testEveryStepAndRecountAsksForAScroll() throws {
+        // One match only, so stepping can't change which match is current.
+        let once = try corrected(animal, lede: "A zzqqxx walks in.")
+        let reader = ArticleReader(animal: once)
+        XCTAssertEqual(reader.scrollRequest, 0)
+        reader.query = "zzqq"
+        reader.refresh(measured: { $0 })
+        XCTAssertEqual(reader.matches.count, 1)
+        XCTAssertEqual(reader.scrollRequest, 1, "finding something scrolls to it")
+        let only = reader.current
+        reader.next()
+        XCTAssertEqual(reader.current, only)
+        XCTAssertEqual(reader.scrollRequest, 2, "the same match again still asks for the scroll")
+        reader.previous()
+        XCTAssertEqual(reader.scrollRequest, 3)
+        reader.query = "zzqqxx"
+        reader.refresh(measured: { $0 })
+        XCTAssertEqual(reader.current, only, "typing on keeps the match")
+        XCTAssertEqual(reader.scrollRequest, 4, "and scrolls back to it")
+
+        reader.query = "zzqqxxzz"
+        reader.refresh(measured: { $0 })
+        reader.next()
+        reader.previous()
+        XCTAssertTrue(reader.matches.isEmpty)
+        XCTAssertEqual(reader.scrollRequest, 4, "nothing found, nowhere to scroll")
+    }
+
+    func testFindFollowsACorrectedArticle() throws {
+        let reader = ArticleReader(animal: animal)
+        reader.query = "zzqqxx"
+        reader.refresh(measured: { $0 })
+        XCTAssertTrue(reader.matches.isEmpty)
+
+        // A content update swaps in the same animal with new text: find searches what's on screen.
+        reader.animal = try corrected(animal, lede: "Zzqqxx first. Then zzqqxx again.")
+        reader.refresh(measured: { $0 })
+        XCTAssertEqual(reader.matches.count, 2)
+        XCTAssertEqual(reader.current, FindMatch(section: "lede", paragraph: 0, occurrence: 0))
+    }
+
     func testUnquizzedLeavesOutPassedAndExcludedAnimals() {
         let store = AppStore.demo()
         let ids = store.unquizzed(excluding: ["jaguar"]).map(\.id)

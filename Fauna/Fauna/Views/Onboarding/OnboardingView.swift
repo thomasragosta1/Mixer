@@ -3,11 +3,19 @@ import SwiftUI
 /// Three quiet steps: what Fauna is, what you'd like to learn about, and when to say hello.
 struct OnboardingView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step = 0
     @State private var groups: Set<AnimalGroup> = []
     @State private var regions: Set<Region> = []
     @State private var reminderTime = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: .now) ?? .now
     @State private var appeared = false
+
+    /// How a step arrives: sliding in from the side, or a plain fade when Reduce Motion is on.
+    private var stepTransition: AnyTransition {
+        reduceMotion ? .opacity
+                     : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                   removal: .move(edge: .leading).combined(with: .opacity))
+    }
 
     var body: some View {
         ZStack {
@@ -22,8 +30,7 @@ struct OnboardingView: View {
                     default: reminder
                     }
                 }
-                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                        removal: .move(edge: .leading).combined(with: .opacity)))
+                .transition(stepTransition)
                 .id(step)
             }
         }
@@ -47,34 +54,47 @@ struct OnboardingView: View {
 
     private var welcome: some View {
         VStack(spacing: 0) {
-            Spacer()
-            Image("Logo")
-                .resizable()
-                .frame(width: 112, height: 112)
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                .shadow(color: .black.opacity(0.4), radius: 20, y: 10)
-                .scaleEffect(appeared ? 1 : 0.85)
-                .opacity(appeared ? 1 : 0)
-                .padding(.bottom, 20)
-                .accessibilityHidden(true)
-            Text("Fauna")
-                .font(FaunaFont.display(64))
-                .foregroundStyle(.white)
-            Text("One remarkable animal, every day.")
-                .font(.system(.title3, design: .serif).italic())
-                .foregroundStyle(.white.opacity(0.8))
-                .padding(.top, 4)
-            VStack(alignment: .leading, spacing: 18) {
-                PromiseRow(symbol: "book.pages.fill", title: "A four-minute read",
-                        text: "Wikipedia, condensed into something you'll actually finish.")
-                PromiseRow(symbol: "checkmark.seal.fill", title: "Earn the next one",
-                        text: "Want another? Answer three quick questions to prove you read it.")
-                PromiseRow(symbol: "heart.fill", title: "Help if you're moved",
-                        text: "Every animal links to the people working to protect it.")
+            // Everything above the button scrolls when large text makes it too tall to fit, so
+            // the button stays on screen: it's the only way into the app.
+            ScrollIfNeeded {
+                VStack(spacing: 0) {
+                    Spacer()
+                    Image("Logo")
+                        .resizable()
+                        .frame(width: 112, height: 112)
+                        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .shadow(color: .black.opacity(0.4), radius: 20, y: 10)
+                        // With Reduce Motion on the logo fades in where it stands.
+                        .scaleEffect(appeared || reduceMotion ? 1 : 0.85)
+                        .opacity(appeared ? 1 : 0)
+                        .padding(.bottom, 20)
+                        .accessibilityHidden(true)
+                    Text("Fauna")
+                        .font(FaunaFont.display(64))
+                        .foregroundStyle(.white)
+                    Text("One remarkable animal, every day.")
+                        .font(.system(.title3, design: .serif).italic())
+                        .foregroundStyle(.white.opacity(0.8))
+                        // One line as a rule, on the narrowest screen too; larger text wraps,
+                        // centred and clear of the edges.
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 4)
+                        .padding(.horizontal, 8)
+                    VStack(alignment: .leading, spacing: 18) {
+                        PromiseRow(symbol: "book.pages.fill", title: "A four-minute read",
+                                text: "Wikipedia, condensed into something you'll actually finish.")
+                        PromiseRow(symbol: "checkmark.seal.fill", title: "Earn the next one",
+                                text: "Want another? Answer three quick questions to prove you read it.")
+                        PromiseRow(symbol: "heart.fill", title: "Help if you're moved",
+                                text: "Every animal links to the people working to protect it.")
+                    }
+                    .padding(.top, 36)
+                    .padding(.horizontal, 32)
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity)
             }
-            .padding(.top, 36)
-            .padding(.horizontal, 32)
-            Spacer()
             Button("Get started") { go(to: 1) }
                 .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
                 .padding(.horizontal, 24)
@@ -119,57 +139,76 @@ struct OnboardingView: View {
 
     private var reminder: some View {
         VStack(spacing: 0) {
-            Spacer()
-            ZStack {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .frame(height: 78)
-                HStack(spacing: 12) {
-                    Image("Logo")
-                        .resizable()
-                        .frame(width: 38, height: 38)
-                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text("FAUNA").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
-                            Spacer()
-                            Text("now").font(.caption2).foregroundStyle(.white.opacity(0.6))
+            // As on the welcome step: what's above the buttons scrolls when it can't fit, and
+            // the two buttons stay on screen.
+            ScrollIfNeeded {
+                VStack(spacing: 0) {
+                    Spacer()
+                    // A pretend notification. Its card is 78 points tall as a rule and taller
+                    // when larger text needs the room; being only a picture, its text stops
+                    // growing before it crowds out the rest of the step.
+                    HStack(spacing: 12) {
+                        Image("Logo")
+                            .resizable()
+                            .frame(width: 38, height: 38)
+                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text("FAUNA").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                                Spacer()
+                                Text("now").font(.caption2).foregroundStyle(.white.opacity(0.6))
+                            }
+                            Text("Meet the Okapi").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                            Text("The forest giraffe with zebra legs. 4-minute read.")
+                                .font(.footnote).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
                         }
-                        Text("Meet the Okapi").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                        Text("The forest giraffe with zebra legs. 4-minute read.")
-                            .font(.footnote).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
                     }
-                }
-                .padding(.horizontal, 14)
-            }
-            .padding(.horizontal, 28)
-            .shadow(color: .black.opacity(0.3), radius: 20, y: 10)
-            .accessibilityHidden(true)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, minHeight: 78)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    .padding(.horizontal, 28)
+                    .shadow(color: .black.opacity(0.3), radius: 20, y: 10)
+                    .accessibilityHidden(true)
 
-            Text("A daily hello")
-                .font(FaunaFont.display(36))
-                .foregroundStyle(.white)
-                .padding(.top, 40)
-            Text("We'll tell you which animal is waiting each morning. One notification a day, never more.")
-                .font(.callout)
-                .foregroundStyle(.white.opacity(0.7))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 36)
-                .padding(.top, 8)
-            DatePicker("Reminder time", selection: $reminderTime, displayedComponents: .hourAndMinute)
-                .datePickerStyle(.wheel)
-                .labelsHidden()
-                .frame(height: 150)
-                .clipped()
-                .padding(.top, 12)
-            Spacer()
+                    Text("A daily hello")
+                        .font(FaunaFont.display(36))
+                        .foregroundStyle(.white)
+                        .padding(.top, 40)
+                    Text("We'll tell you which animal is waiting each morning. One notification a day, never more.")
+                        .font(.callout)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                        // Wraps onto as many lines as it needs rather than being cut short.
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 36)
+                        .padding(.top, 8)
+                    DatePicker("Reminder time", selection: $reminderTime, displayedComponents: .hourAndMinute)
+                        .datePickerStyle(.wheel)
+                        .labelsHidden()
+                        .frame(height: 150)
+                        .clipped()
+                        .padding(.top, 12)
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity)
+            }
             VStack(spacing: 12) {
                 Button("Remind me daily") { finish(withReminder: true) }
                     .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
-                Button("Not now") { finish(withReminder: false) }
-                    .font(.headline)
-                    .foregroundStyle(.white.opacity(0.7))
-                    .padding(.vertical, 6)
+                Button {
+                    finish(withReminder: false)
+                } label: {
+                    Text("Not now")
+                        // A touch target 44 points tall...
+                        .padding(.vertical, 11)
+                        .contentShape(Rectangle())
+                }
+                .font(.headline)
+                .foregroundStyle(.white.opacity(0.7))
+                // ...in the room the words had before, with 6 points above and below them.
+                .padding(.vertical, -5)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
@@ -229,7 +268,9 @@ struct DriftingBackdrop: View {
         let x: Double, speed: Double, size: Double, phase: Double, spin: Double
     }
 
-    private let motes: [Mote] = {
+    /// Scattered once and kept. As a property of each view they were scattered afresh every
+    /// time the screen in front redrew, so the silhouettes jumped on every tap and step.
+    private static let motes: [Mote] = {
         var rng = SystemRandomNumberGenerator()
         let symbols = AnimalGroup.allCases.map(\.symbol) + ["leaf.fill", "tortoise.fill", "hare.fill", "ant.fill"]
         return (0..<22).map { i in
@@ -250,8 +291,8 @@ struct DriftingBackdrop: View {
             TimelineView(.animation(paused: reduceMotion)) { timeline in
                 let t = timeline.date.timeIntervalSinceReferenceDate
                 GeometryReader { geo in
-                    ForEach(motes.indices, id: \.self) { i in
-                        let m = motes[i]
+                    ForEach(Self.motes.indices, id: \.self) { i in
+                        let m = Self.motes[i]
                         let progress = (m.phase + t * m.speed).truncatingRemainder(dividingBy: 1)
                         Image(systemName: m.symbol)
                             .font(.system(size: m.size))

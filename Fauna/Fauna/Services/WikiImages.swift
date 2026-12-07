@@ -37,7 +37,6 @@ actor WikiImages {
     /// For the sizes that are saved in the photo folder: this one keeps no URL cache, or the
     /// same bytes would be stored twice.
     private let uncached: URLSession
-    private let urlCache: URLCache
     private let memory = NSCache<NSString, UIImage>()
     private var sources: [String: Source]
     /// The Commons file each saved photo is a copy of, by cache key ("Okapi#500"). When an
@@ -57,19 +56,17 @@ actor WikiImages {
         let config = URLSessionConfiguration.default
         // The URL cache is for full-size photos and Wikipedia lookups. Card and hero photos
         // have the photo folder instead (see `download`).
-        let cache = URLCache(memoryCapacity: 32 << 20, diskCapacity: 200 << 20)
-        config.urlCache = cache
+        config.urlCache = URLCache(memoryCapacity: 32 << 20, diskCapacity: 200 << 20)
         config.requestCachePolicy = .returnCacheDataElseLoad
         config.httpAdditionalHeaders = ["User-Agent": "Fauna/1.0 (iOS; daily animal reader)"]
         config.timeoutIntervalForRequest = 20
         session = URLSession(configuration: config)
-        urlCache = cache
         // A session copies its configuration, so this only changes the second one.
         config.urlCache = nil
         uncached = URLSession(configuration: config)
         memory.countLimit = 80
         // A decoded hero is several megabytes: limit the total as well as the count.
-        memory.totalCostLimit = 192 << 20
+        memory.totalCostLimit = 128 << 20
         // Photo files and credits are resolved at build time (scripts/fetch_photos.py) and
         // bundled, so the app doesn't need to look them up. Runtime lookup is the fallback.
         var known: [String: Source] = [:]
@@ -97,7 +94,8 @@ actor WikiImages {
             }
         }
         // A photo replaced since its copies were saved (by an app update, say): the copies go.
-        for key in Self.outdatedCopies(savedFrom: copies, current: known.mapValues(\.credit.file)) {
+        let current = known.mapValues { $0.credit.file }
+        for key in Self.outdatedCopies(savedFrom: copies, current: current) {
             if let file = Self.diskURL(for: key) { try? FileManager.default.removeItem(at: file) }
             copies[key] = nil
         }
@@ -154,7 +152,9 @@ actor WikiImages {
         for title in titles {
             if Task.isCancelled { break }
             if !isAvailableOffline(title) {
-                for size in [Size.card, .hero] { _ = await image(for: title, size: size) }
+                // Only the bytes are saved: decoding photos nobody is looking at yet would fill
+                // memory for nothing.
+                for size in [Size.card, .hero] { await save(title, size: size) }
             }
             if isAvailableOffline(title) { ready += 1 }
         }
@@ -165,6 +165,16 @@ actor WikiImages {
     func updateSources(from data: Data) {
         guard let published = try? JSONDecoder().decode([String: Source].self, from: data) else { return }
         sources.merge(published) { _, published in published }
+        // Copies of a photo that has just been replaced go, so the old photo is never shown
+        // under the new one's credit. Memory is simply emptied: it fills again from the folder.
+        let outdated = Self.outdatedCopies(savedFrom: savedFrom, current: sources.mapValues { $0.credit.file })
+        guard !outdated.isEmpty else { return }
+        memory.removeAllObjects()
+        for key in outdated {
+            if let file = Self.diskURL(for: key) { try? FileManager.default.removeItem(at: file) }
+            savedFrom[key] = nil
+        }
+        UserDefaults.standard.set(savedFrom, forKey: Self.savedFromKey)
     }
 
     /// Warms the cache for animals the reader is about to see.
@@ -172,6 +182,64 @@ actor WikiImages {
         for title in titles {
             Task { _ = await image(for: title, size: size) }
         }
+    }
+
+    // MARK: Loading
+
+    /// Whether the saved copy under `key`, if there is one, is of the file that is the article's
+    /// photo now.
+    private func savedCopyIsCurrent(_ key: String, title: String) -> Bool {
+        guard let from = savedFrom[key], let now = sources[title]?.credit.file else { return true }
+        return from == now
+    }
+
+    /// Saves one photo for reading offline, without decoding it or keeping it in memory.
+    private func save(_ title: String, size: Size) async {
+        let key = "\(title)#\(size.rawValue)"
+        // Already being loaded for the screen: that saves it too.
+        if let running = inflight[key] {
+            _ = await running.value
+            return
+        }
+        if savedCopyIsCurrent(key, title: title), let file = Self.diskURL(for: key),
+           FileManager.default.fileExists(atPath: file.path) { return }
+        _ = await download(title, size: size)
+    }
+
+    /// Fetches a photo's bytes. Card and hero sizes are saved in the photo folder, with a note
+    /// of the file they are a copy of.
+    private func download(_ title: String, size: Size) async -> Data? {
+        guard let source = await self.source(for: title) else { return nil }
+        let url = Self.url(for: source, width: size.rawValue)
+        if size == .full {
+            let answer = try? await session.data(from: url)
+            return Self.photo(answer)
+        }
+        // An earlier build may have left this photo in the URL cache. That copy is used before
+        // anything is downloaded, so what loaded without a connection still does.
+        var kept = URLRequest(url: url)
+        kept.cachePolicy = .returnCacheDataDontLoad
+        let cached = try? await session.data(for: kept)
+        var bytes = Self.photo(cached)
+        if bytes == nil {
+            let fresh = try? await uncached.data(from: url)
+            bytes = Self.photo(fresh)
+        }
+        guard let data = bytes else { return nil }
+        let key = "\(title)#\(size.rawValue)"
+        if let file = Self.diskURL(for: key), (try? data.write(to: file, options: .atomic)) != nil {
+            savedFrom[key] = source.credit.file
+            UserDefaults.standard.set(savedFrom, forKey: Self.savedFromKey)
+        }
+        return data
+    }
+
+    /// The body of an answer from Wikimedia, if it is a photo.
+    private static func photo(_ answer: (Data, URLResponse)?) -> Data? {
+        guard let (data, response) = answer,
+              (response as? HTTPURLResponse)?.statusCode ?? 200 < 400,
+              UIImage(data: data) != nil else { return nil }
+        return data
     }
 
     // MARK: Resolving
@@ -221,9 +289,12 @@ actor WikiImages {
         let meta = ii.extmetadata ?? [:]
         let license = Self.plain(meta["LicenseShortName"]?.value)
         guard !license.lowercased().contains("fair use"), !license.lowercased().contains("non-free") else { return nil }
+        // Some files name their author only in the attribution line their license asks for.
+        var author = Self.plain(meta["Artist"]?.value)
+        if author.isEmpty { author = Self.plain(meta["Attribution"]?.value) }
         let credit = PhotoCredit(
             file: file,
-            author: String(Self.plain(meta["Artist"]?.value).prefix(80)),
+            author: Self.shortened(author),
             license: license,
             licenseURL: meta["LicenseUrl"]?.value.flatMap { URL(string: Self.plain($0)) },
             pageURL: URL(string: ii.descriptionurl ?? "") ?? URL(string: "https://commons.wikimedia.org/wiki/\(Self.pathComponent(fileTitle))")!)
@@ -298,14 +369,21 @@ actor WikiImages {
         return parts.last
     }
 
-    /// Original when it's already small enough; otherwise a standard-width Commons thumbnail.
     private static func url(for source: Source, width: Int) -> URL {
+        photoURL(original: source.original, originalWidth: source.width, width: width)
+    }
+
+    /// Original when it's already small enough; otherwise a standard-width Commons thumbnail.
+    static func photoURL(original address: URL, originalWidth: Int, width: Int) -> URL {
         // Wikimedia now appends tracking parameters (?utm_source=...) to file URLs; a thumbnail
         // path built on top of them is rejected, so drop the query first.
-        var bare = URLComponents(url: source.original, resolvingAgainstBaseURL: false)
+        var bare = URLComponents(url: address, resolvingAgainstBaseURL: false)
         bare?.query = nil
-        let original = bare?.url ?? source.original
-        if source.width > 0, source.width <= width { return original }
+        let original = bare?.url ?? address
+        // An SVG is never loaded as it is, however small: UIImage can't read one. Commons draws
+        // it as a PNG at any width (the ".png" below).
+        let isSVG = original.pathExtension.lowercased() == "svg"
+        if originalWidth > 0, originalWidth <= width, !isSVG { return original }
         var s = original.absoluteString
         guard let range = s.range(of: "/wikipedia/commons/") else { return original }
         s.replaceSubrange(range, with: "/wikipedia/commons/thumb/")
@@ -324,6 +402,27 @@ actor WikiImages {
             s = s.replacingOccurrences(of: entity, with: char)
         }
         return s.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// A long author line is cut at a word and marked as cut, not stopped mid-name.
+    static func shortened(_ s: String, to limit: Int = 80) -> String {
+        guard s.count > limit else { return s }
+        var head = s.prefix(limit)
+        if let space = head.lastIndex(of: " ") { head = head[..<space] }
+        while let last = head.last, " ,;:".contains(last) { head.removeLast() }
+        return String(head) + "…"
+    }
+
+    /// The saved copies (by cache key, "Okapi#500") that are of a different file from the one
+    /// that is now their article's photo (`current`, by article title).
+    static func outdatedCopies(savedFrom: [String: String], current: [String: String]) -> [String] {
+        var outdated: [String] = []
+        for (key, from) in savedFrom {
+            guard let mark = key.lastIndex(of: "#"), let now = current[String(key[..<mark])],
+                  now != from else { continue }
+            outdated.append(key)
+        }
+        return outdated
     }
 
     // MARK: API shapes
