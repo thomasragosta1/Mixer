@@ -34,8 +34,16 @@ actor WikiImages {
     }
 
     private let session: URLSession
+    /// For the sizes that are saved in the photo folder: this one keeps no URL cache, or the
+    /// same bytes would be stored twice.
+    private let uncached: URLSession
+    private let urlCache: URLCache
     private let memory = NSCache<NSString, UIImage>()
     private var sources: [String: Source]
+    /// The Commons file each saved photo is a copy of, by cache key ("Okapi#500"). When an
+    /// article's photo is replaced, the copies of the old file are dropped, so a photo is never
+    /// shown under another photo's credit.
+    private var savedFrom: [String: String]
     private var inflight: [String: Task<UIImage?, Never>] = [:]
     private var resolving: [String: Task<Source?, Never>] = [:]
     /// Wikipedia rate-limits bursts, so at most a few lookups run at once.
@@ -43,15 +51,25 @@ actor WikiImages {
     private var waiting: [CheckedContinuation<Void, Never>] = []
     private let maxLookups = 3
     private static let defaultsKey = "WikiImages.sources.v2"
+    private static let savedFromKey = "WikiImages.savedFrom.v1"
 
     init() {
         let config = URLSessionConfiguration.default
-        config.urlCache = URLCache(memoryCapacity: 32 << 20, diskCapacity: 400 << 20)
+        // The URL cache is for full-size photos and Wikipedia lookups. Card and hero photos
+        // have the photo folder instead (see `download`).
+        let cache = URLCache(memoryCapacity: 32 << 20, diskCapacity: 200 << 20)
+        config.urlCache = cache
         config.requestCachePolicy = .returnCacheDataElseLoad
         config.httpAdditionalHeaders = ["User-Agent": "Fauna/1.0 (iOS; daily animal reader)"]
         config.timeoutIntervalForRequest = 20
         session = URLSession(configuration: config)
+        urlCache = cache
+        // A session copies its configuration, so this only changes the second one.
+        config.urlCache = nil
+        uncached = URLSession(configuration: config)
         memory.countLimit = 80
+        // A decoded hero is several megabytes: limit the total as well as the count.
+        memory.totalCostLimit = 192 << 20
         // Photo files and credits are resolved at build time (scripts/fetch_photos.py) and
         // bundled, so the app doesn't need to look them up. Runtime lookup is the fallback.
         var known: [String: Source] = [:]
@@ -69,6 +87,22 @@ actor WikiImages {
            let saved = try? JSONDecoder().decode([String: Source].self, from: data) {
             known.merge(saved) { bundled, _ in bundled }
         }
+        // Earlier versions kept no note of which file a saved photo came from. Theirs are taken
+        // to be copies of the photos known now, so nothing is downloaded a second time.
+        let noted = UserDefaults.standard.dictionary(forKey: Self.savedFromKey) as? [String: String]
+        var copies = noted ?? [:]
+        if noted == nil {
+            for (title, source) in known {
+                for size in [Size.card, .hero] { copies["\(title)#\(size.rawValue)"] = source.credit.file }
+            }
+        }
+        // A photo replaced since its copies were saved (by an app update, say): the copies go.
+        for key in Self.outdatedCopies(savedFrom: copies, current: known.mapValues(\.credit.file)) {
+            if let file = Self.diskURL(for: key) { try? FileManager.default.removeItem(at: file) }
+            copies[key] = nil
+        }
+        if copies != noted { UserDefaults.standard.set(copies, forKey: Self.savedFromKey) }
+        savedFrom = copies
         sources = known
     }
 
@@ -78,25 +112,25 @@ actor WikiImages {
         let key = "\(title)#\(size.rawValue)"
         if let hit = memory.object(forKey: key as NSString) { return hit }
         if let running = inflight[key] { return await running.value }
-        let file = Self.diskURL(for: key)
-        let task = Task<UIImage?, Never> { [session] in
+        // A saved copy of a file that is no longer this article's photo is passed over.
+        let file = savedCopyIsCurrent(key, title: title) ? Self.diskURL(for: key) : nil
+        let task = Task<UIImage?, Never> {
             // Card and hero photos are kept on disk, so animals already prepared show their
             // photos without a connection.
             if let file, let data = try? Data(contentsOf: file), let image = UIImage(data: data) {
                 return await image.byPreparingForDisplay() ?? image
             }
-            guard let source = await self.source(for: title) else { return nil }
-            let url = Self.url(for: source, width: size.rawValue)
-            guard let (data, response) = try? await session.data(from: url),
-                  (response as? HTTPURLResponse)?.statusCode ?? 200 < 400,
+            guard let data = await self.download(title, size: size),
                   let image = UIImage(data: data) else { return nil }
-            if let file, size != .full { try? data.write(to: file, options: .atomic) }
             return await image.byPreparingForDisplay() ?? image
         }
         inflight[key] = task
         let image = await task.value
         inflight[key] = nil
-        if let image { memory.setObject(image, forKey: key as NSString) }
+        if let image {
+            let cost = image.cgImage.map { $0.bytesPerRow * $0.height } ?? 0
+            memory.setObject(image, forKey: key as NSString, cost: cost)
+        }
         return image
     }
 

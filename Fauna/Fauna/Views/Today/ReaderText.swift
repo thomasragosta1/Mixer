@@ -15,7 +15,8 @@ struct FindMatch: Equatable {
 @MainActor
 @Observable
 final class ArticleReader {
-    let animal: Animal
+    /// The article being read. A content update can swap in the same animal with corrected text.
+    var animal: Animal
     var highlighting = false { didSet { if !highlighting { showingTip = false } } }
     /// The one-time highlighting tip is on screen. Closing it leaves highlighting on.
     var showingTip = false
@@ -24,6 +25,9 @@ final class ArticleReader {
     private(set) var matches: [FindMatch] = []
     var index = 0
     var current: FindMatch? { matches.indices.contains(index) ? matches[index] : nil }
+    /// Goes up each time the page should scroll to the current match: on every step and every
+    /// recount that finds something, even when the match itself is the same one as before.
+    private(set) var scrollRequest = 0
 
     init(animal: Animal) { self.animal = animal }
 
@@ -50,10 +54,20 @@ final class ArticleReader {
         let keep = current
         matches = found
         index = keep.flatMap { found.firstIndex(of: $0) } ?? 0
+        if !found.isEmpty { scrollRequest += 1 }
     }
 
-    func next() { if !matches.isEmpty { index = (index + 1) % matches.count } }
-    func previous() { if !matches.isEmpty { index = (index - 1 + matches.count) % matches.count } }
+    func next() {
+        guard !matches.isEmpty else { return }
+        index = (index + 1) % matches.count
+        scrollRequest += 1
+    }
+
+    func previous() {
+        guard !matches.isEmpty else { return }
+        index = (index - 1 + matches.count) % matches.count
+        scrollRequest += 1
+    }
 
     func endFind() {
         finding = false

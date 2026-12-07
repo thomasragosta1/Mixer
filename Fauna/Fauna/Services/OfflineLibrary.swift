@@ -14,9 +14,15 @@ enum OfflineLibrary {
     static let target = 40
 
     private static var running: Task<Void, Never>?
+    private static var refreshing = false
 
     /// Checks for newly published animals (at most every few hours), then tops up the offline set.
     static func refresh(_ store: AppStore, force: Bool = false) async {
+        // A launch asks twice (as the first screen appears, and as the app becomes active):
+        // one check at a time, or everything is downloaded twice.
+        guard !refreshing else { return }
+        refreshing = true
+        defer { refreshing = false }
         if let update = await ContentSync.check(force: force) {
             if let photos = update.photos { await WikiImages.shared.updateSources(from: photos) }
             if let animals = update.animals {
@@ -44,5 +50,15 @@ enum OfflineLibrary {
     static func readyCount(_ store: AppStore) -> Int {
         let met = store.metIDs
         return store.library.filter { !met.contains($0.id) && WikiImages.shared.isAvailableOffline($0.wikipediaTitle) }.count
+    }
+
+    /// The same count, worked out off the main thread: it looks for two files per unmet animal,
+    /// which is enough to make a screen stutter as it opens.
+    static func readyCountInBackground(_ store: AppStore) async -> Int {
+        let met = store.metIDs
+        let titles = store.library.filter { !met.contains($0.id) }.map(\.wikipediaTitle)
+        return await Task.detached(priority: .userInitiated) {
+            titles.filter { WikiImages.shared.isAvailableOffline($0) }.count
+        }.value
     }
 }
