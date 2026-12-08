@@ -36,7 +36,9 @@ enum OfflineLibrary {
     /// Downloads photos and maps for the upcoming animals that don't have them yet. Runs in the
     /// background, one animal at a time; calling it again while it runs does nothing.
     static func prepare(_ store: AppStore) {
-        guard running == nil else { return }
+        // Not before onboarding has built the queue: until then the upcoming animals are just
+        // the first ones in the library. Today starts the run once the first animal is picked.
+        guard running == nil, store.state.hasOnboarded else { return }
         let animals = store.upcomingForOffline(count: target)
         let mapSize = CGSize(width: UIScreen.main.bounds.width - 44, height: 210)
         running = Task(priority: .utility) {

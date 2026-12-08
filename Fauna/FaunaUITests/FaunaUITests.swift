@@ -75,26 +75,36 @@ final class FaunaUITests: XCTestCase {
         return !element.exists
     }
 
+    /// Waits for an element's label to read `label`; false if it never does.
+    private func reads(_ element: XCUIElement, _ label: String, timeout: TimeInterval = 8) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !(element.exists && element.label == label) && Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return element.exists && element.label == label
+    }
+
     /// The article's actions (highlight, find, share, bookmark) hang under the one "more" button
-    /// at the top right. Opens them if they're put away.
+    /// at the top right, which reads "More" while they're put away and "Close actions" while
+    /// they show. Opens them if they're put away.
     private func openActions(_ app: XCUIApplication) {
         let more = app.buttons["article.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no more button on the article")
-        let find = app.buttons["article.find"]
-        // The page may still be settling: wait, and retry a missed tap. The wait is long, because
-        // a second tap on a button that did hear the first would put the actions away again.
-        for _ in 0..<2 where !find.exists {
+        // The page may still be settling: retry a tap that didn't land.
+        for _ in 0..<2 where more.label != "Close actions" {
             tapWhenReady(more)
-            if find.waitForExistence(timeout: 8) { break }
+            _ = reads(more, "Close actions")
         }
-        XCTAssertTrue(find.exists, "the more button didn't show the article's actions")
+        XCTAssertEqual(more.label, "Close actions", "the more button didn't open")
+        XCTAssertTrue(app.buttons["article.find"].waitForExistence(timeout: 3), "the article's actions didn't show")
     }
 
     /// Puts the article's actions away again, if they're showing.
     private func closeActions(_ app: XCUIApplication) {
-        let find = app.buttons["article.find"]
-        if find.exists { tapWhenReady(app.buttons["article.more"]) }
-        XCTAssertTrue(goesAway(find), "the more button didn't put the article's actions away")
+        let more = app.buttons["article.more"]
+        if more.label == "Close actions" { tapWhenReady(more) }
+        XCTAssertTrue(reads(more, "More"), "the more button didn't close")
+        XCTAssertTrue(goesAway(app.buttons["article.find"]), "the article's actions are still there once put away")
     }
 
     /// Waits for the highlighter to say what a tap on it does next: "Stop highlighting" while

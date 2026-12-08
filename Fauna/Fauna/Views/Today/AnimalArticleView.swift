@@ -143,7 +143,8 @@ struct AnimalArticleView: View {
             // An armed button quietly resets if the second tap doesn't come. Not with VoiceOver
             // or Switch Control, where getting back to the button can take longer than that.
             guard unlockArmed, !voiceOver, !switchControl else { return }
-            try? await Task.sleep(for: .seconds(3))
+            // Cancelled (VoiceOver coming on, say): the bar stays as it is.
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
             withAnimation(.smooth) { unlockArmed = false }
         }
         .task(id: animal.id) {
@@ -221,8 +222,11 @@ struct AnimalArticleView: View {
                     .gesture(DragGesture(minimumDistance: 0).onChanged { _ in closeMore() })
                     .accessibilityHidden(true)
             }
+            // Each action is hidden from VoiceOver (and UI tests) on its own while the column is
+            // put away: hiding the column as a whole leaves its buttons reachable.
             VStack(spacing: 0) {
                 highlightButton
+                    .accessibilityHidden(!moreOpen)
                 Button {
                     Haptics.tap()
                     reader.highlighting = false
@@ -236,6 +240,7 @@ struct AnimalArticleView: View {
                 }
                 .accessibilityLabel("Find in article")
                 .accessibilityIdentifier("article.find")
+                .accessibilityHidden(!moreOpen)
                 ShareLink(item: animal.wikipediaURL,
                           subject: Text(animal.name),
                           message: Text("I met the \(animal.name) on Fauna today. \(store.measured(animal.tagline)).")) {
@@ -245,6 +250,7 @@ struct AnimalArticleView: View {
                 }
                 .simultaneousGesture(TapGesture().onEnded { closeMore() })
                 .accessibilityLabel("Share")
+                .accessibilityHidden(!moreOpen)
                 // A bookmark shows what it did on its own button, so the actions stay down for it.
                 Button {
                     Haptics.tap()
@@ -257,6 +263,7 @@ struct AnimalArticleView: View {
                 }
                 .accessibilityLabel(saved ? "Remove bookmark" : "Bookmark")
                 .accessibilityIdentifier("article.bookmark")
+                .accessibilityHidden(!moreOpen)
             }
             .buttonStyle(.plain)
             .padding(2)
