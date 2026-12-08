@@ -236,6 +236,104 @@ final class FaunaUITests: XCTestCase {
         XCTAssertTrue(pill.label.contains("See all highlights"), "hidden highlights can be shown again")
     }
 
+    func testSavingTheNextAnimalForTomorrowKeepsItHidden() {
+        let app = launch("-FaunaDemo")
+        let before = title(app)
+        openQuiz(app)
+        answer(app)
+        let save = app.buttons["quiz.notNow"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        save.tap()
+        XCTAssertEqual(title(app), before, "today's animal stays")
+        XCTAssertTrue(app.buttons["tomorrow.unlock"].waitForExistence(timeout: 10), "the next one waits, blurred, at the end")
+        XCTAssertFalse(unlockPill(app).exists, "no quiz to take again")
+        // Once the quiz is passed, the waiting animal floats over the article.
+        let unlock = app.buttons["tomorrow.pill"]
+        XCTAssertTrue(unlock.waitForExistence(timeout: 5), "the unlocks-tomorrow bar floats")
+        unlock.tap()
+        XCTAssertTrue(button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3), "one tap only asks for a second")
+        XCTAssertEqual(title(app), before, "a single tap doesn't unlock")
+        XCTAssertFalse(app.sheets.firstMatch.exists, "no popup")
+        sleep(4)
+        XCTAssertTrue(button(app, containing: "Unlock it now").exists, "without a second tap it resets")
+        XCTAssertEqual(title(app), before)
+        // The second tap has three seconds to follow the first. Two separate taps can take a
+        // busy simulator longer than that (each waits for the app to settle and looks the bar up
+        // again), and a late second tap only asks again. A double tap sends both at once: the
+        // first asks for the second, as checked above, and the second unlocks.
+        unlock.doubleTap()
+        var now = title(app)
+        for _ in 0..<10 where now == before || now.isEmpty { usleep(500_000); now = title(app) }
+        // Should the simulator have passed that on as a single tap, the bar has reset by now, and
+        // two separate taps do the same job (twice over, in case the first pair came too far apart).
+        for _ in 0..<2 where now == before || now.isEmpty {
+            unlock.tap()
+            if button(app, containing: "Tap again to unlock").waitForExistence(timeout: 3) { unlock.tap() }
+            for _ in 0..<10 where now == before || now.isEmpty { usleep(500_000); now = title(app) }
+        }
+        XCTAssertNotEqual(now, before, "confirming unlocks it")
+        XCTAssertTrue(unlockPill(app).waitForExistence(timeout: 10), "and its quiz is next")
+    }
+
+    // MARK: Onboarding
+
+    func testOnboardingWelcome() {
+        let app = launch("-FaunaOnboarding")
+        XCTAssertTrue(app.staticTexts["Fauna"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["One remarkable animal, every day."].exists)
+        XCTAssertTrue(app.buttons["Get started"].exists)
+    }
+
+    func testOnboardingSurpriseMeLandsOnToday() {
+        let app = launch("-FaunaOnboarding")
+        app.buttons["Get started"].tap()
+        XCTAssertTrue(app.staticTexts["\(LibraryFacts.total) animals to discover"].waitForExistence(timeout: 5))
+        app.buttons["Surprise me"].tap()
+        XCTAssertTrue(app.buttons["Not now"].waitForExistence(timeout: 5))
+        app.buttons["Not now"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10))
+        XCTAssertTrue(unlockPill(app).waitForExistence(timeout: 10))
+    }
+
+    func testOnboardingChoosingAKindChangesTheButton() {
+        let app = launch("-FaunaOnboarding")
+        app.buttons["Get started"].tap()
+        let birds = button(app, containing: "Birds")
+        XCTAssertTrue(birds.waitForExistence(timeout: 5))
+        birds.tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["\(LibraryFacts.count(group: "bird")) animals to discover"].exists)
+        XCTAssertFalse(app.buttons["Surprise me"].exists)
+    }
+
+    func testOnboardingBugsInEasternNorthAmerica() {
+        let app = launch("-FaunaOnboarding")
+        app.buttons["Get started"].tap()
+        tapWhenReady(button(app, containing: "Insects & Bugs"))
+        XCTAssertTrue(app.staticTexts["\(LibraryFacts.count(group: "insect")) animals to discover"].waitForExistence(timeout: 5))
+        let east = button(app, containing: "Eastern North America")
+        scroll(app, to: east)
+        tapWhenReady(east)
+        XCTAssertTrue(app.staticTexts["\(LibraryFacts.count(group: "insect", region: "naEast")) animals to discover"].waitForExistence(timeout: 5))
+        tapWhenReady(app.buttons["Continue"])
+        tapWhenReady(app.buttons["Not now"])
+        XCTAssertTrue(unlockPill(app).waitForExistence(timeout: 10))
+        let bugs = LibraryFacts.names(group: "insect", region: "naEast")
+        XCTAssertTrue(bugs.contains { app.staticTexts[$0].exists }, "today's animal isn't an eastern bug")
+    }
+
+    /// However large the text, each step's button stays on screen (what's above it scrolls), so
+    /// there is always a way through to the app.
+    func testOnboardingCanBeFinishedAtTheLargestTextSize() {
+        let app = launch("-FaunaOnboarding", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+        for name in ["Get started", "Surprise me", "Not now"] {
+            let step = app.buttons[name]
+            XCTAssertTrue(becomesHittable(step), "\(name) can't be reached at the largest text size")
+            step.tap()
+        }
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 10), "onboarding ends on Today")
+    }
+
     // MARK: Today and the quiz
 
     func testTodayShowsTheDailyAnimal() {

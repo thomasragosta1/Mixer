@@ -42,6 +42,8 @@ enum OfflineLibrary {
         running = Task(priority: .utility) {
             await WikiImages.shared.makeAvailableOffline(animals.map(\.wikipediaTitle))
             await RangeSnapshots.shared.prefetch(animals, size: mapSize)
+            // Last, so neither of those waits: saved photos that need fetching again.
+            await WikiImages.shared.refetchCopies()
             running = nil
         }
     }

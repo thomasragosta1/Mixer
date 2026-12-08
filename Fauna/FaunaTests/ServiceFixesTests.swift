@@ -63,4 +63,14 @@ final class ServiceFixesTests: XCTestCase {
         XCTAssertTrue(WikiImages.outdatedCopies(savedFrom: saved, current: [:]).isEmpty)
         XCTAssertTrue(WikiImages.outdatedCopies(savedFrom: [:], current: ["Okapi": "Okapi.jpg"]).isEmpty)
     }
+
+    func testASavedCopysKeyGivesItsArticleAndSize() {
+        XCTAssertEqual(WikiImages.copy(named: "Okapi#500")?.title, "Okapi")
+        XCTAssertEqual(WikiImages.copy(named: "Okapi#500")?.size, .card)
+        XCTAssertEqual(WikiImages.copy(named: "Brown-throated sloth#1280")?.title, "Brown-throated sloth")
+        XCTAssertEqual(WikiImages.copy(named: "Brown-throated sloth#1280")?.size, .hero)
+        XCTAssertEqual(WikiImages.copy(named: "C#-sharp#500")?.title, "C#-sharp", "the last # marks the size")
+        XCTAssertNil(WikiImages.copy(named: "Okapi"), "no size")
+        XCTAssertNil(WikiImages.copy(named: "Okapi#640"), "not a width photos are kept at")
+    }
 }

@@ -153,4 +153,34 @@ final class MoreContentTests: XCTestCase {
             XCTAssertLessThanOrEqual("\(a.tagline). \(a.readingMinutes)-minute read.".count, 110, a.id)
         }
     }
+
+    // MARK: Fact tiles
+
+    /// The text column of a fact tile on a 393-point iPhone: two tiles across the article's
+    /// 349 points, 12 apart, with 14 points of padding either side.
+    private let factTile: CGFloat = (393 - 44 - 12) / 2 - 28
+
+    func testAShortFactKeepsToTwoLines() {
+        XCTAssertTrue(FactGrid.fitsTwoLines("8–10 years wild", width: factTile))
+        XCTAssertTrue(FactGrid.fitsTwoLines("Worms, larvae, small fish", width: factTile))
+    }
+
+    func testAFactTooLongForTwoLinesIsNotHeldToThem() {
+        let long = "Almost anything it can catch or dig up: rodents, snakes, scorpions, larvae and honey"
+        XCTAssertFalse(FactGrid.fitsTwoLines(long, width: factTile), "it takes the lines it needs instead of being cut")
+        XCTAssertFalse(FactGrid.fitsTwoLines("Insects, molluscs, worms, tadpoles", width: 60), "a narrower tile holds less")
+    }
+
+    /// On an ordinary iPhone at the default text size every fact fits its tile on two lines,
+    /// in metric and imperial, so the tiles all stand the same height and none is cut.
+    func testEveryFactFitsItsTileOnTwoLines() {
+        for a in animals {
+            for f in a.facts {
+                for imperial in [false, true] {
+                    let value = UnitText.localize(f.value, imperial: imperial)
+                    XCTAssertTrue(FactGrid.fitsTwoLines(value, width: factTile), "\(a.id), \(f.label): \(value)")
+                }
+            }
+        }
+    }
 }

@@ -137,7 +137,9 @@ struct AnimalArticleView: View {
         // Matches are counted in the units on screen, so a change of units means a recount.
         .onChange(of: store.imperialKinds) { reader.refresh(measured: store.measured) }
         .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }
-        .task(id: unlockArmed) {
+        // Restarted when VoiceOver or Switch Control goes on or off too, so a bar armed with one
+        // of them on starts its countdown as soon as neither is.
+        .task(id: [unlockArmed, voiceOver, switchControl]) {
             // An armed button quietly resets if the second tap doesn't come. Not with VoiceOver
             // or Switch Control, where getting back to the button can take longer than that.
             guard unlockArmed, !voiceOver, !switchControl else { return }
@@ -887,6 +889,9 @@ struct FactGrid: View {
     var comparisons: [SizeComparison?] = []
     var onCompare: ((SizeComparison) -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    /// How wide the grid is, to tell which values fit their tile on two lines.
+    @State private var gridWidth: CGFloat = 349
 
     var body: some View {
         // Two to a row, or one at the largest text sizes, so every value has the full width to
@@ -904,6 +909,30 @@ struct FactGrid: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
+    }
+
+    /// At ordinary text sizes a value keeps to two lines, drawn up to a fifth smaller to fit.
+    /// Only a value that does fit that way is held to two lines; a longer one, and every value
+    /// at larger text sizes or in bold text, takes the lines it needs.
+    private func keepsToTwoLines(_ value: String) -> Bool {
+        guard dynamicTypeSize <= .large, legibilityWeight != .bold else { return false }
+        let headline = UIFont.preferredFont(forTextStyle: .headline, compatibleWith:
+            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize)))
+        // Two tiles to a row, 12 points apart, each with 14 points of padding either side.
+        return Self.fitsTwoLines(value, width: (gridWidth - 12) / 2 - 28, headline: headline.pointSize)
+    }
+
+    /// Whether a value fits on two lines of the given width, drawn in the tiles' font at four
+    /// fifths of the headline size (17 points at the default text size).
+    static func fitsTwoLines(_ value: String, width: CGFloat, headline: CGFloat = 17) -> Bool {
+        let size = headline * 0.8
+        let plain = UIFont.systemFont(ofSize: size, weight: .semibold)
+        let font = plain.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? plain
+        // A point narrower than the tile, so a value that only just fits here is sure to fit on screen.
+        let box = (value as NSString).boundingRect(with: CGSize(width: width - 1, height: .greatestFiniteMagnitude),
+                                                   options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil)
+        return box.height < font.lineHeight * 2.5
     }
 
     @ViewBuilder
@@ -921,7 +950,8 @@ struct FactGrid: View {
     }
 
     private func tile(_ fact: Fact, comparable: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let twoLines = keepsToTwoLines(fact.value)
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Image(systemName: fact.symbol)
                     .font(.system(size: 15, weight: .semibold))
@@ -941,7 +971,10 @@ struct FactGrid: View {
                 Text(fact.value)
                     .font(.system(.headline, design: .rounded))
                     .foregroundStyle(.primary)
-                    // As many lines as the value needs: a fact cut short isn't a fact.
+                    // Two lines, a touch smaller if need be, where the whole value fits that way;
+                    // otherwise as many lines as it needs: a fact cut short isn't a fact.
+                    .lineLimit(twoLines ? 2 : nil)
+                    .minimumScaleFactor(twoLines ? 0.8 : 1)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
                 Text(fact.label.uppercased())

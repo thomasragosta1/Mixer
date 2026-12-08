@@ -43,6 +43,11 @@ actor WikiImages {
     /// article's photo is replaced, the copies of the old file are dropped, so a photo is never
     /// shown under another photo's credit.
     private var savedFrom: [String: String]
+    /// Saved copies to fetch again from their article's photo as it is now, by cache key: ones an
+    /// earlier version saved without noting their file, and ones deleted because their photo was
+    /// replaced. Kept until a fetch works, so being offline loses nothing.
+    private var refetch: Set<String>
+    private var refetching = false
     private var inflight: [String: Task<UIImage?, Never>] = [:]
     private var resolving: [String: Task<Source?, Never>] = [:]
     /// Wikipedia rate-limits bursts, so at most a few lookups run at once.
@@ -51,6 +56,7 @@ actor WikiImages {
     private let maxLookups = 3
     private static let defaultsKey = "WikiImages.sources.v2"
     private static let savedFromKey = "WikiImages.savedFrom.v1"
+    private static let refetchKey = "WikiImages.refetch.v1"
 
     init() {
         let config = URLSessionConfiguration.default
@@ -93,14 +99,28 @@ actor WikiImages {
                 for size in [Size.card, .hero] { copies["\(title)#\(size.rawValue)"] = source.credit.file }
             }
         }
-        // A photo replaced since its copies were saved (by an app update, say): the copies go.
+        let listed = UserDefaults.standard.stringArray(forKey: Self.refetchKey)
+        var again = Set(listed ?? [])
+        // The first time this list is kept, no copy on disk has had its file checked: versions
+        // before it went on showing a photo's old copy after the photo was replaced. Each is
+        // shown as it is until a copy of the photo known now has been fetched.
+        if listed == nil {
+            again.formUnion(copies.keys.filter(Self.isSaved))
+        }
+        // A photo replaced since its copies were saved (by an app update, say): the copies go,
+        // and are fetched again from the new photo.
         let current = known.mapValues { $0.credit.file }
         for key in Self.outdatedCopies(savedFrom: copies, current: current) {
-            if let file = Self.diskURL(for: key) { try? FileManager.default.removeItem(at: file) }
+            if Self.isSaved(key), let file = Self.diskURL(for: key) {
+                try? FileManager.default.removeItem(at: file)
+                again.insert(key)
+            }
             copies[key] = nil
         }
         if copies != noted { UserDefaults.standard.set(copies, forKey: Self.savedFromKey) }
+        if listed.map({ Set($0) }) != again { UserDefaults.standard.set(again.sorted(), forKey: Self.refetchKey) }
         savedFrom = copies
+        refetch = again
         sources = known
     }
 
@@ -139,9 +159,7 @@ actor WikiImages {
 
     /// Whether an animal's card and hero photos are already saved on the device.
     nonisolated func isAvailableOffline(_ title: String) -> Bool {
-        [Size.card, .hero].allSatisfy { size in
-            Self.diskURL(for: "\(title)#\(size.rawValue)").map { FileManager.default.fileExists(atPath: $0.path) } ?? false
-        }
+        [Size.card, .hero].allSatisfy { Self.isSaved("\(title)#\($0.rawValue)") }
     }
 
     /// Downloads card and hero photos for these animals, one at a time so Wikimedia isn't
@@ -161,6 +179,26 @@ actor WikiImages {
         return ready
     }
 
+    /// Fetches again, one at a time, the saved copies on the `refetch` list, whichever animals
+    /// they belong to (met and bookmarked ones too, which the offline list doesn't cover). A copy
+    /// is only replaced by a fetch that worked; one an earlier build left in the URL cache costs
+    /// no download.
+    func refetchCopies() async {
+        guard !refetching else { return }
+        refetching = true
+        defer { refetching = false }
+        var tried: Set<String> = []
+        while let key = refetch.subtracting(tried).min(), !Task.isCancelled {
+            tried.insert(key)
+            guard let copy = Self.copy(named: key), copy.size != .full else {
+                refetch.remove(key)
+                continue
+            }
+            await save(copy.title, size: copy.size)
+        }
+        UserDefaults.standard.set(refetch.sorted(), forKey: Self.refetchKey)
+    }
+
     /// Adopts newly published photo files and credits (see ContentSync).
     func updateSources(from data: Data) {
         guard let published = try? JSONDecoder().decode([String: Source].self, from: data) else { return }
@@ -170,11 +208,20 @@ actor WikiImages {
         let outdated = Self.outdatedCopies(savedFrom: savedFrom, current: sources.mapValues { $0.credit.file })
         guard !outdated.isEmpty else { return }
         memory.removeAllObjects()
+        var dropped = false
         for key in outdated {
-            if let file = Self.diskURL(for: key) { try? FileManager.default.removeItem(at: file) }
+            if Self.isSaved(key), let file = Self.diskURL(for: key) {
+                try? FileManager.default.removeItem(at: file)
+                // Saved again from the new photo straight away: this list has just been
+                // downloaded, so there is a connection.
+                refetch.insert(key)
+                dropped = true
+            }
             savedFrom[key] = nil
         }
         UserDefaults.standard.set(savedFrom, forKey: Self.savedFromKey)
+        UserDefaults.standard.set(refetch.sorted(), forKey: Self.refetchKey)
+        if dropped { Task(priority: .utility) { await self.refetchCopies() } }
     }
 
     /// Warms the cache for animals the reader is about to see.
@@ -201,8 +248,7 @@ actor WikiImages {
             _ = await running.value
             return
         }
-        if savedCopyIsCurrent(key, title: title), let file = Self.diskURL(for: key),
-           FileManager.default.fileExists(atPath: file.path) { return }
+        if savedCopyIsCurrent(key, title: title), !refetch.contains(key), Self.isSaved(key) { return }
         _ = await download(title, size: size)
     }
 
@@ -226,10 +272,21 @@ actor WikiImages {
             bytes = Self.photo(fresh)
         }
         guard let data = bytes else { return nil }
+        // The article's photo was replaced while this one was on its way (see `updateSources`):
+        // the new one is fetched instead, so the old photo is neither saved nor shown under the
+        // new credit.
+        if let now = sources[title], now.credit.file != source.credit.file {
+            return await download(title, size: size)
+        }
         let key = "\(title)#\(size.rawValue)"
         if let file = Self.diskURL(for: key), (try? data.write(to: file, options: .atomic)) != nil {
             savedFrom[key] = source.credit.file
             UserDefaults.standard.set(savedFrom, forKey: Self.savedFromKey)
+            if refetch.remove(key) != nil {
+                UserDefaults.standard.set(refetch.sorted(), forKey: Self.refetchKey)
+                // Anything drawn from the old copy is loaded again from this one.
+                memory.removeObject(forKey: key as NSString)
+            }
         }
         return data
     }
@@ -350,6 +407,11 @@ actor WikiImages {
         photoDirectory?.appendingPathComponent(ContentSync.hash(Data(key.utf8)) + ".img")
     }
 
+    /// Whether a copy is saved in the photo folder under this cache key.
+    private static func isSaved(_ key: String) -> Bool {
+        diskURL(for: key).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+    }
+
     private static let pathSafe = CharacterSet(charactersIn:
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.()'")
 
@@ -411,6 +473,13 @@ actor WikiImages {
         if let space = head.lastIndex(of: " ") { head = head[..<space] }
         while let last = head.last, " ,;:".contains(last) { head.removeLast() }
         return String(head) + "…"
+    }
+
+    /// The article and size a cache key names: "Okapi#500" -> ("Okapi", .card).
+    static func copy(named key: String) -> (title: String, size: Size)? {
+        guard let mark = key.lastIndex(of: "#"), let width = Int(key[key.index(after: mark)...]),
+              let size = Size(rawValue: width) else { return nil }
+        return (String(key[..<mark]), size)
     }
 
     /// The saved copies (by cache key, "Okapi#500") that are of a different file from the one

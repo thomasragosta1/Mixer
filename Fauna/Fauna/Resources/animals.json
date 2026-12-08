@@ -6383,7 +6383,7 @@
       },
       {
         "label": "Diet",
-        "value": "Almost anything: insects, eggs, berries"
+        "value": "Omnivore: insects, eggs, berries"
       }
     ],
     "quiz": [
@@ -6731,7 +6731,7 @@
       },
       {
         "label": "Diet",
-        "value": "Mostly voles and other small mammals"
+        "value": "Mostly voles, other small mammals"
       }
     ],
     "quiz": [
@@ -7767,7 +7767,7 @@
       },
       {
         "label": "Diet",
-        "value": "Almost anything: rodents, snakes, larvae"
+        "value": "Omnivore: rodents, snakes, larvae"
       }
     ],
     "quiz": [
