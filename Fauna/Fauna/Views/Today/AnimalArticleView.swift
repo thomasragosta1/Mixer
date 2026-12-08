@@ -11,6 +11,7 @@ struct AnimalArticleView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    @Environment(\.colorScheme) private var colorScheme
     let animal: Animal
     var mode: Mode = .today
     /// Starts the unlock quiz; Today supplies it so the quiz outlives this view when the next animal arrives.
@@ -35,13 +36,16 @@ struct AnimalArticleView: View {
     /// An unquizzed animal picked at the end of a quiz, opened once the quiz closes.
     @State private var readNext: Animal?
     @FocusState private var findFocused: Bool
+    /// The article's actions (highlight, find, share, bookmark) dropped down from the "more"
+    /// button at the top right.
+    @State private var moreOpen = false
+    /// Where the "more" button sits on screen, so its actions drop from right under it.
+    @State private var moreFrame = CGRect(x: 341, y: 60, width: 36, height: 36)
     /// The hide/show pill under the highlighter, opened by touching and holding it.
     @State private var highlightMenu = false
     /// The finger, still down after the hold, has slid onto the pill.
     @State private var menuHover = false
     @State private var holdOpenedMenu = false
-    /// Where the highlighter sits on screen, so the pill drops from right under it.
-    @State private var highlighterFrame = CGRect(x: 16, y: 60, width: 36, height: 36)
 
     init(animal: Animal, mode: Mode = .today, onStartQuiz: (() -> Void)? = nil) {
         self.animal = animal
@@ -90,8 +94,8 @@ struct AnimalArticleView: View {
     private var accent: Color { animal.group.color }
 
     var body: some View {
-        // No bar across the top: the photo runs up under the status bar, and the toolbar
-        // buttons carry their own frosted circles so they read over photo and text alike.
+        // No bar across the top: the photo runs up under the status bar, and the one button
+        // over it carries its own frosted circle so it reads over photo and text alike.
         article
             .background(Color(.systemBackground))
             .ignoresSafeArea(edges: .top)
@@ -121,7 +125,10 @@ struct AnimalArticleView: View {
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.finding)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.highlighting)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: reader.showingTip)
-        .overlay(alignment: .topLeading) { highlightMenuPill }
+        .overlay(alignment: .topLeading) { moreMenu }
+        .overlay(alignment: .topTrailing) { highlightMenuPill }
+        // Coming back to the page (from another tab, say) finds the actions put away.
+        .onDisappear { moreOpen = false; highlightMenu = false }
         .environment(reader)
         .navigationDestination(item: $readNext) { AnimalArticleView(animal: $0, mode: .journal) }
         .onChange(of: reader.query) { reader.index = 0; reader.refresh(measured: store.measured) }
@@ -147,53 +154,151 @@ struct AnimalArticleView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(pastHero ? nil : .dark, for: .navigationBar)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarLeading) {
+            // One button, so the photo keeps the top of the screen to itself.
+            ToolbarItem(placement: .topBarTrailing) { moreButton }
+        }
+    }
+
+    // MARK: The "more" button and its actions
+
+    private var menuSpring: Animation { .spring(response: 0.3, dampingFraction: 0.8) }
+    /// The actions hang this far under the "more" button.
+    private let menuDrop: CGFloat = 10
+    /// Where the highlighter sits on screen, so its pill drops from right under it: it is the
+    /// first of the actions, each a 36-point circle in a 44-point square, 2 points inside the column.
+    private var highlighterFrame: CGRect {
+        CGRect(x: moreFrame.midX - 18, y: moreFrame.maxY + menuDrop + 6, width: 36, height: 36)
+    }
+    /// Whether the actions are drawn light on dark, as the bar's buttons are over the photo.
+    /// From iOS 26 the bar's glass keeps the app's own light or dark look there too, so the
+    /// actions under it do the same.
+    private var actionsOnPhoto: Bool {
+        if #available(iOS 26.0, *) { return false }
+        return !pastHero
+    }
+
+    /// The one button over the article. A tap drops the four actions down from it.
+    private var moreButton: some View {
+        // Highlighting is a mode, and its own button is put away while it's on: the dots turn
+        // highlighter-yellow to say so.
+        let on = reader.highlighting
+        return Button {
+            Haptics.tap()
+            withAnimation(menuSpring) {
+                highlightMenu = false
+                moreOpen.toggle()
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(on ? Color.black : (pastHero ? Color.primary : .white))
+                .frame(width: 36, height: 36)
+                .background {
+                    if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
+                }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { moreFrame = $0 }
+        }
+        .accessibilityLabel(moreOpen ? "Close actions" : "More")
+        .accessibilityValue(on ? "Highlighting is on" : "")
+        .accessibilityHint(moreOpen ? "" : "Shows highlight, find, share and bookmark")
+        .accessibilityIdentifier("article.more")
+    }
+
+    /// The four actions, in a column under the "more" button. Always part of the page (hidden
+    /// and out of reach while closed) so the share sheet isn't taken away with its button.
+    private var moreMenu: some View {
+        let saved = store.isBookmarked(animal)
+        return ZStack(alignment: .topLeading) {
+            // Fills the screen, so the column below is placed from the screen's own corner.
+            Color.clear.allowsHitTesting(false)
+            if moreOpen {
+                // A touch anywhere else puts the actions away. The left edge is left alone, so
+                // the swipe back still starts there.
+                Color.black.opacity(0.001)
+                    .padding(.leading, 28)
+                    .gesture(DragGesture(minimumDistance: 0).onChanged { _ in closeMore() })
+                    .accessibilityHidden(true)
+            }
+            VStack(spacing: 0) {
                 highlightButton
                 Button {
                     Haptics.tap()
                     reader.highlighting = false
+                    closeMore()
                     reader.finding = true
                     findFocused = true
                 } label: {
                     toolbarIcon("magnifyingglass", active: reader.finding)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Find in article")
                 .accessibilityIdentifier("article.find")
-            }
-            ToolbarItemGroup(placement: .topBarTrailing) {
                 ShareLink(item: animal.wikipediaURL,
                           subject: Text(animal.name),
                           message: Text("I met the \(animal.name) on Fauna today. \(store.measured(animal.tagline)).")) {
                     toolbarIcon("square.and.arrow.up")
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .simultaneousGesture(TapGesture().onEnded { closeMore() })
                 .accessibilityLabel("Share")
-                let saved = store.isBookmarked(animal)
+                // A bookmark shows what it did on its own button, so the actions stay down for it.
                 Button {
                     Haptics.tap()
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { store.toggleBookmark(animal) }
                 } label: {
                     toolbarIcon(saved ? "bookmark.fill" : "bookmark", active: saved)
                         .symbolEffect(.bounce, value: saved)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(saved ? "Remove bookmark" : "Bookmark")
                 .accessibilityIdentifier("article.bookmark")
             }
+            .buttonStyle(.plain)
+            .padding(2)
+            .background(.ultraThinMaterial, in: Capsule())
+            .shadow(color: .black.opacity(0.22), radius: 12, y: 6)
+            // The same look as the bar's own button above them.
+            .environment(\.colorScheme, actionsOnPhoto ? .dark : colorScheme)
+            // Round buttons of a fixed size: their symbols stop growing before they outgrow them.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .scaleEffect(moreOpen || reduceMotion ? 1 : 0.6, anchor: .top)
+            .opacity(moreOpen ? 1 : 0)
+            .allowsHitTesting(moreOpen)
+            // One group for VoiceOver, read straight after the "more" button and ahead of the
+            // article, and closed with the escape gesture.
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Article actions")
+            .accessibilitySortPriority(1)
+            .accessibilityAction(.escape) { closeMore() }
+            .accessibilityHidden(!moreOpen)
+            .padding(.top, moreFrame.maxY + menuDrop)
+            .padding(.leading, moreFrame.midX - 24)
         }
+        .ignoresSafeArea()
     }
 
-    /// A toolbar symbol in its own frosted circle, so it reads over the photo and the text alike.
+    private func closeMore() {
+        guard moreOpen else { return }
+        withAnimation(menuSpring) { moreOpen = false }
+    }
+
+    /// One of the actions' symbols in its own frosted circle, so it reads over the photo and the text alike.
     private func toolbarIcon(_ name: String, active: Bool = false) -> some View {
         Image(systemName: name)
             .font(.body.weight(.semibold))
-            .foregroundStyle(active ? Color.faunaGold : (pastHero ? Color.primary : .white))
+            .foregroundStyle(active ? Color.faunaGold : (actionsOnPhoto ? .white : Color.primary))
             .frame(width: 36, height: 36)
             .background(.ultraThinMaterial, in: Circle())
     }
 
     // MARK: Highlights and find
 
-    /// The highlighter. A tap turns highlighting on or off. Touching and holding drops a pill
-    /// under it to hide or show every highlight: slide onto it and let go, or let go and tap it.
+    /// The highlighter, first of the actions under the "more" button. A tap turns highlighting on
+    /// or off. Touching and holding drops a pill under it to hide or show every highlight: slide
+    /// down onto it and let go, or let go and tap it.
     private var highlightButton: some View {
         let on = reader.highlighting
         let hold = LongPressGesture(minimumDuration: 0.35)
@@ -203,7 +308,7 @@ struct AnimalArticleView: View {
                 if !highlightMenu {
                     holdOpenedMenu = true
                     Haptics.tap()
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { highlightMenu = true }
+                    withAnimation(menuSpring) { highlightMenu = true }
                 }
                 let over = (drag?.translation.height ?? 0) > 26
                 if over != menuHover {
@@ -226,15 +331,16 @@ struct AnimalArticleView: View {
         } label: {
             Image(systemName: "highlighter")
                 .font(.body.weight(.semibold))
-                // Amber over the white page, bright yellow over the photo, so it always reads.
-                .foregroundStyle(on ? Color.black : (pastHero ? Color(red: 0.85, green: 0.6, blue: 0) : Color.yellow))
+                // Amber on light glass, bright yellow on dark, so it always reads.
+                .foregroundStyle(on ? Color.black : (actionsOnPhoto ? Color.yellow : Color(red: 0.85, green: 0.6, blue: 0)))
                 .frame(width: 36, height: 36)
                 .background {
                     if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
                 }
                 .scaleEffect(highlightMenu ? 1.12 : 1)
                 .symbolEffect(.bounce, value: on)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { highlighterFrame = $0 }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .simultaneousGesture(hold)
         .accessibilityLabel(on ? "Stop highlighting" : "Highlight")
@@ -247,6 +353,8 @@ struct AnimalArticleView: View {
         reader.endFind()
         withAnimation(.easeOut(duration: 0.2)) {
             highlightMenu = false
+            // Put away, so the sentences can be reached.
+            moreOpen = false
             reader.highlighting.toggle()
             if reader.highlighting {
                 // Highlighting shows what's already highlighted.
@@ -266,6 +374,7 @@ struct AnimalArticleView: View {
             store.state.showHighlights.toggle()
             highlightMenu = false
             menuHover = false
+            moreOpen = false
         }
     }
 
@@ -274,25 +383,30 @@ struct AnimalArticleView: View {
     private var highlightMenuPill: some View {
         if highlightMenu {
             let shown = store.state.showHighlights
-            ZStack(alignment: .topLeading) {
+            ZStack(alignment: .topTrailing) {
                 Color.black.opacity(0.001)
                     .ignoresSafeArea()
                     .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { highlightMenu = false } }
                 Button { toggleShowHighlights() } label: {
                     Label(shown ? "Hide all highlights" : "See all highlights", systemImage: shown ? "eye.slash.fill" : "eye.fill")
                         .font(.body.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .foregroundStyle(menuHover ? Color.black : .white)
                         .padding(.horizontal, 20)
                         .frame(height: 50)
                         .background(menuHover ? Color.yellow : Color.faunaForest, in: Capsule())
                         .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
-                        .scaleEffect(menuHover ? 1.06 : 1, anchor: .topLeading)
+                        .scaleEffect(menuHover ? 1.06 : 1, anchor: .topTrailing)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("highlight.toggleShown")
+                // Its right edge under the actions' own, so it stays on the screen.
                 .padding(.top, highlighterFrame.maxY + 10)
-                .padding(.leading, max(12, highlighterFrame.minX - 4))
-                .transition(.scale(scale: 0.6, anchor: .topLeading).combined(with: .opacity))
+                .padding(.trailing, max(12, viewSize.width - highlighterFrame.maxX - 6))
+                .padding(.leading, 12)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .transition(.scale(scale: 0.6, anchor: .topTrailing).combined(with: .opacity))
             }
             .ignoresSafeArea()
         }
@@ -440,9 +554,14 @@ struct AnimalArticleView: View {
         }
     }
 
-    /// `-FaunaScrollTo <section>` scrolls on launch, for App Store screenshots.
+    /// `-FaunaScrollTo <section>` scrolls on launch and `-FaunaActions` opens the actions under
+    /// the "more" button, for App Store screenshots.
     private func scrollForScreenshot(_ proxy: ScrollViewProxy) async {
         let args = ProcessInfo.processInfo.arguments
+        if mode == .today, args.contains("-FaunaDemo"), args.contains("-FaunaActions") {
+            try? await Task.sleep(for: .seconds(1.5))
+            moreOpen = true
+        }
         guard mode == .today, let i = args.firstIndex(of: "-FaunaScrollTo"), i + 1 < args.count else { return }
         try? await Task.sleep(for: .seconds(1.5))
         proxy.scrollTo(args[i + 1], anchor: .top)

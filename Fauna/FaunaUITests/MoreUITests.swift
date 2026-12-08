@@ -200,7 +200,7 @@ final class MoreUITests: XCTestCase {
         let card = button(app, "Atlantic Puffin,")
         XCTAssertTrue(scroll(app, to: card))
         card.tap()
-        XCTAssertTrue(app.buttons["article.highlight"].waitForExistence(timeout: 10), "the article didn't open")
+        XCTAssertTrue(app.buttons["article.more"].waitForExistence(timeout: 10), "the article didn't open")
         let take = button(app, "Take the quiz")
         XCTAssertTrue(scroll(app, to: take, maxSwipes: 40), "every journal article ends with its quiz")
         XCTAssertFalse(button(app, "Unlock the next animal").exists, "no floating button outside Today")

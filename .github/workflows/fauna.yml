@@ -93,6 +93,8 @@ jobs:
           shot 7-quiz -FaunaDemo -FaunaQuiz
           shot 8-journal -FaunaDemo -FaunaTab journal
           shot 9-focus -FaunaDemo -FaunaTab focus
+          shot 12-actions -FaunaDemo -FaunaActions
+          shot 13-actions-text -FaunaDemo -FaunaActions -FaunaScrollTo facts
           xcrun simctl ui "$UDID" appearance dark
           shot 10-today-dark -FaunaDemo -FaunaScrollTo facts
           shot 11-journal-dark -FaunaDemo -FaunaTab journal
