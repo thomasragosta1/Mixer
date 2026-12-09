@@ -472,6 +472,8 @@ final class AppStore {
         state = fresh
         rebuildQueue()
         refreshDay()
+        // Anything opened on top of Today belonged to the old journal.
+        todayRootRequest += 1
     }
 
     // MARK: - Library updates and offline use
@@ -566,7 +568,11 @@ final class AppStore {
         if !s.queue.isEmpty { return s.queue.removeFirst() }
         guard allowOutsideFocus else { return nil }
         let unmet = library.filter { !met.contains($0.id) }
-        if let any = unmet.filter({ a in previous.map { !a.isSameKind(as: $0) } ?? true }).randomElement() ?? unmet.randomElement() {
+        // With the queue empty, the animals kept ready offline are the first unmet ones in
+        // library order (upcomingForOffline): pick from those, so an offline day still has photos.
+        let ready = Array(unmet.prefix(OfflineLibrary.target - 1))
+        let fits = { (a: Animal) in previous.map { !a.isSameKind(as: $0) } ?? true }
+        if let any = ready.filter(fits).randomElement() ?? unmet.filter(fits).randomElement() ?? unmet.randomElement() {
             return any.id
         }
         guard !unmetOnly else { return nil }

@@ -251,6 +251,7 @@ private struct PromiseRow: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Color.faunaGold)
                 .frame(width: 26)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).foregroundStyle(.white)
                 Text(text).font(.subheadline).foregroundStyle(.white.opacity(0.7))

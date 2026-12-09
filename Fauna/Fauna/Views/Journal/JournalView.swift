@@ -4,7 +4,12 @@ import SwiftUI
 struct JournalView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    /// Two cards across; one at accessibility text sizes, where two leave the captions a few letters wide.
+    private var columns: [GridItem] {
+        dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    }
     @State private var filter = JournalFilter.all
 
     var body: some View {
@@ -15,6 +20,7 @@ struct JournalView: View {
                     if !store.journalAnimals.isEmpty {
                         VStack(alignment: .leading, spacing: 14) {
                             Eyebrow("Animals you've met")
+                                .accessibilityAddTraits(.isHeader)
                             Picker("Show", selection: $filter) {
                                 Text("All").tag(JournalFilter.all)
                                 Text("Quiz needed (\(store.quizzesToTake.count))").tag(JournalFilter.quizToTake)
@@ -54,6 +60,7 @@ struct JournalView: View {
                     if !store.undiscovered.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             Eyebrow("Still out there")
+                                .accessibilityAddTraits(.isHeader)
                             Text("Read today's animal and pass its quiz to meet another.")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -154,6 +161,7 @@ private struct StatTile: View {
             Image(systemName: symbol)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(tint)
+                .accessibilityHidden(true)
             Text(value)
                 .font(.system(.title2, design: .rounded).weight(.bold))
                 // A long count ("123/410") draws a little smaller rather than breaking in two.

@@ -71,7 +71,7 @@ struct QuizView: View {
                     }
                 case .results:
                     ScrollIfNeeded { results }
-                        .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
                 }
             }
         }
@@ -178,6 +178,8 @@ struct QuizView: View {
                             .transition(.scale.combined(with: .opacity))
                     } else {
                         Text(letter).font(.system(.subheadline, design: .rounded).weight(.bold))
+                            // The letter only labels the circle, which stays 34 points.
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     }
                 }
                 .foregroundStyle(.white)
@@ -216,6 +218,7 @@ struct QuizView: View {
                 Image(systemName: wasRight ? "checkmark.circle.fill" : "info.circle.fill")
                     .font(.title3)
                     .foregroundStyle(wasRight ? .green : .orange)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(wasRight ? "Exactly right." : "Not quite.")
                         .font(.headline)
@@ -453,6 +456,14 @@ struct QuizView: View {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
             proxy.scrollTo(Self.questionID, anchor: .bottom)
         }
+        // VoiceOver can't see the colours, and loses its place when the question starts to
+        // scroll, so say how it went.
+        guard let choice = picked, items.indices.contains(index) else { return }
+        let item = items[index]
+        let said = choice == item.correct
+            ? "Exactly right. " + item.explanation
+            : "Not quite. The answer is " + item.choices[item.correct] + ". " + item.explanation
+        AccessibilityNotification.Announcement(said).post()
     }
 
     private var successMessage: String {
@@ -462,6 +473,9 @@ struct QuizView: View {
     }
 
     private func advance() {
+        // Only once per answer: the outgoing question's button still takes taps while it
+        // slides (or fades) away, and a second call would skip the next question.
+        guard picked != nil, phase == .asking else { return }
         Haptics.tap()
         if index + 1 < items.count {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {

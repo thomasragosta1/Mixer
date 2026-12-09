@@ -213,4 +213,24 @@ final class MoreStoreTests: XCTestCase {
         XCTAssertNotNil(store.currentAnimal, "after the last fish, Fauna picks from anywhere")
         XCTAssertNotEqual(store.currentAnimal?.group, .fish)
     }
+
+    func testPicksOutsideTheFocusComeFromTheAnimalsKeptReadyOffline() throws {
+        let empty = try XCTUnwrap(emptyFocus(), "every kind lives in every place")
+        let store = onboarded(groups: [empty.0], regions: [empty.1])
+        for offset in 1...10 {
+            let ready = Set(store.upcomingForOffline(count: OfflineLibrary.target).map(\.id))
+            store.refreshDay(now: day(offset))
+            let picked = try XCTUnwrap(store.currentAnimal)
+            XCTAssertTrue(ready.contains(picked.id), "day \(offset): \(picked.id) was not prepared for offline reading")
+        }
+        let reserved = try XCTUnwrap(store.reserveNext())
+        XCTAssertTrue(store.upcomingForOffline(count: OfflineLibrary.target).contains { $0.id == reserved.id })
+    }
+
+    func testResettingTheJournalSendsTodayBackToItsAnimal() {
+        let store = onboarded()
+        let before = store.todayRootRequest
+        store.resetProgress()
+        XCTAssertGreaterThan(store.todayRootRequest, before)
+    }
 }

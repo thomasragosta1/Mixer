@@ -377,6 +377,17 @@ final class FaunaUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Next question"].exists)
     }
 
+    func testDoubleTappingNextQuestionAdvancesOnce() {
+        let app = launch("-FaunaDemo")
+        openQuiz(app)
+        app.buttons["quiz.choice.correct"].tap()
+        let next = app.buttons["Next question"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        next.doubleTap()
+        XCTAssertTrue(app.staticTexts["2 of 3"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["3 of 3"].exists, "a double tap must not skip a question")
+    }
+
     func testWrongAnswerRevealsTheRightOne() {
         let app = launch("-FaunaDemo")
         openQuiz(app)

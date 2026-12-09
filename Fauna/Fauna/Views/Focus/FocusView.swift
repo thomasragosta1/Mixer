@@ -12,6 +12,7 @@ struct FocusPicker: View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 10) {
                 Eyebrow("Kinds of animals", color: onDark ? .white.opacity(0.7) : .secondary)
+                    .accessibilityAddTraits(.isHeader)
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(AnimalGroup.allCases) { group in
                         SelectChip(title: group.title, symbol: group.symbol, tint: group.color, onTint: group.onColor,
@@ -21,6 +22,7 @@ struct FocusPicker: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 Eyebrow("Places", color: onDark ? .white.opacity(0.7) : .secondary)
+                    .accessibilityAddTraits(.isHeader)
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(Region.allCases) { region in
                         SelectChip(title: region.title, symbol: region.symbol, tint: .faunaMoss,
@@ -109,6 +111,7 @@ struct FocusView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Focus", systemImage: "scope")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text("Narrow your daily animal to the creatures and places you care about. Want bugs in eastern Canada? Pick Insects & Bugs and Eastern North America.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -123,6 +126,7 @@ struct FocusView: View {
         return HStack(spacing: 10) {
             Image(systemName: pool.isEmpty ? "exclamationmark.triangle.fill" : "scope")
                 .foregroundStyle(pool.isEmpty ? .orange : Color.faunaMoss)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(pool.isEmpty ? "No animals match yet" : pool.count == 1 ? "1 animal matches" : "\(pool.count) animals match")
                     .font(.subheadline.weight(.semibold))
@@ -239,7 +243,8 @@ struct FocusView: View {
                 Image(systemName: "leaf.fill").foregroundStyle(Color.faunaMoss)
             }
             if let offlineReady {
-                Label("\(offlineReady) new animals ready to read offline, photos included.",
+                Label(offlineReady == 1 ? "1 new animal ready to read offline, photos included."
+                                        : "\(offlineReady) new animals ready to read offline, photos included.",
                       systemImage: "arrow.down.circle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

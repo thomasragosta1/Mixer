@@ -66,6 +66,19 @@ final class MoreContentTests: XCTestCase {
         }
     }
 
+    /// A question whose choices convert to imperial mustn't leave one in metric words beside them.
+    func testImperialQuizzesDontMixInMetricWords() throws {
+        let metric = try NSRegularExpression(pattern: #"\b(metres?|kilometres?|centimetres?|millimetres?|kilograms?|grams?|tonnes?)\b"#)
+        for (a, q) in questions {
+            let shown = q.choices.map { UnitText.localize($0, imperial: true) }
+            // Only questions whose choices are converted can end up with two systems side by side.
+            guard zip(shown, q.choices).contains(where: { $0 != $1 }) else { continue }
+            for c in shown {
+                XCTAssertNil(metric.firstMatch(in: c, range: NSRange(c.startIndex..., in: c)), "\(a.id): \(c)")
+            }
+        }
+    }
+
     /// Names go into singular sentences ("The X is about as long as ...", "the X's wingspan",
     /// "Help the X ... and its home"), so even a family is named in the singular.
     func testNamesAreSingular() {

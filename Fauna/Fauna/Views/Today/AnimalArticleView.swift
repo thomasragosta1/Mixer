@@ -118,6 +118,9 @@ struct AnimalArticleView: View {
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             } else if let next = waitingNext {
                 TomorrowPill(animal: next, armed: unlockArmed, tap: tapUnlock, unlockNow: unlockNow)
+                    // A floating bar over the page: it grows with the text, but only so far, so it
+                    // never hides the article it sits on. The card at the end of the page says it in full.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     // The bar grows with the text size; the page leaves room for it as it is.
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pillHeight = $0 }
                     .padding(.horizontal, 20)
@@ -1305,6 +1308,7 @@ private struct QuizCard: View {
                 Image(systemName: passed ? "arrow.counterclockwise.circle.fill" : "questionmark.circle.fill")
                     .font(.system(size: 28))
                     .foregroundStyle(Color.faunaMoss)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(passed ? "Retake the quiz" : "Take the quiz")
                         .font(.headline)
@@ -1318,6 +1322,7 @@ private struct QuizCard: View {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
             .padding(16)
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))

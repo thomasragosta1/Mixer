@@ -66,7 +66,7 @@
 {"label": "Clutch", "value": "10–20 eggs"}
 ],
 "quiz": [
-{"prompt": "How far can smaller basilisks run on water before sinking?", "choices": ["About 10–20 metres", "About 1 metre", "Over 200 metres", "Several kilometres, resting on floating leaves"], "explanation": "Smaller basilisks can run about 10 to 20 metres across water."},
+{"prompt": "How far can smaller basilisks run on water before sinking?", "choices": ["About 10–20 metres", "About 1 metre", "Over 200 metres", "Across a whole lake"], "explanation": "Smaller basilisks can run about 10 to 20 metres across water."},
 {"prompt": "What does the Greek word behind 'basilisk' mean?", "choices": ["Little king", "Water runner", "Crested one", "Stone gaze, after the monster that turned men to stone"], "explanation": "The names derive from the Greek basilískos, meaning 'little king'."},
 {"prompt": "How long has a common basilisk been known to stay underwater?", "choices": ["Up to half an hour", "About 10 seconds", "Two minutes", "It cannot swim at all"], "explanation": "It is a strong swimmer and can stay submerged for up to half an hour."}
 ],

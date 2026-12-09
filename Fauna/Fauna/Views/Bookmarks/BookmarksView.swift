@@ -3,7 +3,13 @@ import SwiftUI
 /// Favourite animals, saved with the bookmark under the "more" button at the top right of any article.
 struct BookmarksView: View {
     @Environment(AppStore.self) private var store
-    private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Two cards across; one at accessibility text sizes, where two leave the captions a few letters wide.
+    private var columns: [GridItem] {
+        dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    }
 
     var body: some View {
         NavigationStack {
