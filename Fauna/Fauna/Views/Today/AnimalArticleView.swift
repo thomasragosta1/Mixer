@@ -207,11 +207,10 @@ struct AnimalArticleView: View {
         .accessibilityIdentifier("article.more")
     }
 
-    /// The four actions, in a column under the "more" button. Always part of the page (hidden
-    /// and out of reach while closed) so the share sheet isn't taken away with its button.
+    /// The four actions, in a column under the "more" button. Only there while they show, so
+    /// nothing of them is left for VoiceOver to land on once they're put away.
     private var moreMenu: some View {
-        let saved = store.isBookmarked(animal)
-        return ZStack(alignment: .topLeading) {
+        ZStack(alignment: .topLeading) {
             // Fills the screen, so the column below is placed from the screen's own corner.
             Color.clear.allowsHitTesting(false)
             if moreOpen {
@@ -221,72 +220,71 @@ struct AnimalArticleView: View {
                     .padding(.leading, 28)
                     .gesture(DragGesture(minimumDistance: 0).onChanged { _ in closeMore() })
                     .accessibilityHidden(true)
+                moreColumn
+                    .padding(.top, moreFrame.maxY + menuDrop)
+                    .padding(.leading, moreFrame.midX - 24)
+                    // Drops open from the button; just fades with Reduce Motion.
+                    .transition(reduceMotion ? .opacity : .scale(scale: 0.6, anchor: .top).combined(with: .opacity))
             }
-            // Each action is hidden from VoiceOver (and UI tests) on its own while the column is
-            // put away: hiding the column as a whole leaves its buttons reachable.
-            VStack(spacing: 0) {
-                highlightButton
-                    .accessibilityHidden(!moreOpen)
-                Button {
-                    Haptics.tap()
-                    reader.highlighting = false
-                    closeMore()
-                    reader.finding = true
-                    findFocused = true
-                } label: {
-                    toolbarIcon("magnifyingglass", active: reader.finding)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Find in article")
-                .accessibilityIdentifier("article.find")
-                .accessibilityHidden(!moreOpen)
-                ShareLink(item: animal.wikipediaURL,
-                          subject: Text(animal.name),
-                          message: Text("I met the \(animal.name) on Fauna today. \(store.measured(animal.tagline)).")) {
-                    toolbarIcon("square.and.arrow.up")
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .simultaneousGesture(TapGesture().onEnded { closeMore() })
-                .accessibilityLabel("Share")
-                .accessibilityHidden(!moreOpen)
-                // A bookmark shows what it did on its own button, so the actions stay down for it.
-                Button {
-                    Haptics.tap()
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { store.toggleBookmark(animal) }
-                } label: {
-                    toolbarIcon(saved ? "bookmark.fill" : "bookmark", active: saved)
-                        .symbolEffect(.bounce, value: saved)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(saved ? "Remove bookmark" : "Bookmark")
-                .accessibilityIdentifier("article.bookmark")
-                .accessibilityHidden(!moreOpen)
-            }
-            .buttonStyle(.plain)
-            .padding(2)
-            .background(.ultraThinMaterial, in: Capsule())
-            .shadow(color: .black.opacity(0.22), radius: 12, y: 6)
-            // The same look as the bar's own button above them.
-            .environment(\.colorScheme, actionsOnPhoto ? .dark : colorScheme)
-            // Round buttons of a fixed size: their symbols stop growing before they outgrow them.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .scaleEffect(moreOpen || reduceMotion ? 1 : 0.6, anchor: .top)
-            .opacity(moreOpen ? 1 : 0)
-            .allowsHitTesting(moreOpen)
-            // One group for VoiceOver, read straight after the "more" button and ahead of the
-            // article, and closed with the escape gesture.
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Article actions")
-            .accessibilitySortPriority(1)
-            .accessibilityAction(.escape) { closeMore() }
-            .accessibilityHidden(!moreOpen)
-            .padding(.top, moreFrame.maxY + menuDrop)
-            .padding(.leading, moreFrame.midX - 24)
         }
         .ignoresSafeArea()
+    }
+
+    private var moreColumn: some View {
+        let saved = store.isBookmarked(animal)
+        return VStack(spacing: 0) {
+            highlightButton
+            Button {
+                Haptics.tap()
+                reader.highlighting = false
+                closeMore()
+                reader.finding = true
+                findFocused = true
+            } label: {
+                toolbarIcon("magnifyingglass", active: reader.finding)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Find in article")
+            .accessibilityIdentifier("article.find")
+            // Not a ShareLink: its sheet would go with the column as it's put away.
+            Button {
+                closeMore()
+                ShareSheet.present(url: animal.wikipediaURL, subject: animal.name,
+                                   message: "I met the \(animal.name) on Fauna today. \(store.measured(animal.tagline)).")
+            } label: {
+                toolbarIcon("square.and.arrow.up")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Share")
+            // A bookmark shows what it did on its own button, so the actions stay down for it.
+            Button {
+                Haptics.tap()
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { store.toggleBookmark(animal) }
+            } label: {
+                toolbarIcon(saved ? "bookmark.fill" : "bookmark", active: saved)
+                    .symbolEffect(.bounce, value: saved)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(saved ? "Remove bookmark" : "Bookmark")
+            .accessibilityIdentifier("article.bookmark")
+        }
+        .buttonStyle(.plain)
+        .padding(2)
+        .background(.ultraThinMaterial, in: Capsule())
+        .shadow(color: .black.opacity(0.22), radius: 12, y: 6)
+        // The same look as the bar's own button above them.
+        .environment(\.colorScheme, actionsOnPhoto ? .dark : colorScheme)
+        // Round buttons of a fixed size: their symbols stop growing before they outgrow them.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        // One group for VoiceOver, read straight after the "more" button and ahead of the
+        // article, and closed with the escape gesture.
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Article actions")
+        .accessibilitySortPriority(1)
+        .accessibilityAction(.escape) { closeMore() }
     }
 
     private func closeMore() {
