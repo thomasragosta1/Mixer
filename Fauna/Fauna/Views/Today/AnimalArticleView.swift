@@ -199,8 +199,10 @@ struct AnimalArticleView: View {
                 moreOpen.toggle()
             }
         } label: {
+            // Three dots stacked vertically: the plain ellipsis turned on its side.
             Image(systemName: "ellipsis")
                 .font(.body.weight(.semibold))
+                .rotationEffect(.degrees(90))
                 .foregroundStyle(on ? Color.black : (pastHero ? Color.primary : .white))
                 .frame(width: 36, height: 36)
                 .background {
