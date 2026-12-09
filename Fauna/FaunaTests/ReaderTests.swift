@@ -150,6 +150,24 @@ final class ReaderTests: XCTestCase {
         XCTAssertFalse(ReaderText.sentences(other.lede).contains { store.isHighlighted(other, section: "lede", sentence: $0) })
     }
 
+    func testAShortHighlightDoesNotJumpToALongerSentenceThatSharesItsWords() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("fauna-hl-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let shark = try XCTUnwrap(AnimalLibrary.load().first { $0.id == "whale-shark" })
+        let store = AppStore(library: [shark], fileURL: url)
+        let short = "Whale sharks are endangered. "
+        XCTAssertTrue(shark.outlook.hasPrefix(short))
+        store.toggleHighlight(shark, section: "outlook", sentence: short)
+
+        // An update drops that sentence; the next one also mentions whale sharks, but says something else.
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(shark)) as? [String: Any])
+        json["outlook"] = String(shark.outlook.dropFirst(short.count))
+        let updated = try JSONDecoder().decode(Animal.self, from: JSONSerialization.data(withJSONObject: json))
+        store.applyLibrary([updated])
+        let sentences = ReaderText.paragraphs(updated.outlook).flatMap(ReaderText.sentences)
+        XCTAssertFalse(sentences.contains { store.isHighlighted(updated, section: "outlook", sentence: $0) })
+    }
+
     func testFindIgnoresTheOkinaAndApostropheAndDashStyles() {
         let text = AttributedString("The Kauaʻi ʻōʻō and the tortoise’s shell, at −40 °C.")
         let kauai = ReaderText.ranges(of: "kauai", in: text)

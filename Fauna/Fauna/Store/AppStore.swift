@@ -249,19 +249,33 @@ final class AppStore {
         return out
     }
 
+    /// The same list the content checks use (scripts/validate_content.py).
+    private static let stopWords: Set<String> = Set((
+        "the a an and or of to in on at for with by from as is are was were be been its it their they "
+        + "this that these those which who can may also than then into over about up out only more most "
+        + "some many much very such not no but if so all each other one two three has have had do does "
+        + "just even like around while when where how what why there here because").split(separator: " ").map(String.init))
+
     private static func reanchored(_ key: String, now: (String) -> [String]) -> String {
         guard let bar = key.firstIndex(of: "|") else { return key }
         let section = String(key[..<bar]), old = String(key[key.index(after: bar)...])
         let candidates = now(section)
         guard !candidates.contains(old) else { return key }
+        // Content words only: "the", "are" and the like would let any long sentence nearby match.
         func words(_ s: String) -> Set<String> {
-            Set(s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init))
+            Set(s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+                .filter { $0.count > 2 && !stopWords.contains($0) })
         }
         let had = words(old)
-        func shared(_ s: String) -> Int { words(s).intersection(had).count }
-        // Most of the old words must still be there, so a rewrite never pulls it onto an unrelated sentence.
-        guard !had.isEmpty, let best = candidates.max(by: { shared($0) < shared($1) }),
-              Double(shared(best)) >= 0.6 * Double(had.count) else { return key }
+        // Shared words over all the words of both, so a long sentence that happens to contain a
+        // short one's few words doesn't win.
+        func score(_ s: String) -> Double {
+            let w = words(s)
+            return Double(w.intersection(had).count) / Double(max(w.union(had).count, 1))
+        }
+        // Most words on both sides must match, so a rewrite never pulls it onto an unrelated sentence.
+        guard !had.isEmpty, let best = candidates.max(by: { score($0) < score($1) }),
+              score(best) >= 0.5, words(best).intersection(had).count >= 2 else { return key }
         return highlightKey(section: section, sentence: best)
     }
 
