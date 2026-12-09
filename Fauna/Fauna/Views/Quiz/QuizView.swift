@@ -380,9 +380,10 @@ struct QuizView: View {
                     .displayFont(30)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                // A practice quiz unlocks nothing, so it doesn't say that it does.
-                Text(practice ? "Every answer needs to be right to pass. Everything you need is in the article."
-                              : "Every answer needs to be right to unlock the next animal. Everything you need is in the article.")
+                // A quiz that can unlock nothing (practice, or every animal met) doesn't say that it does.
+                Text(practice || !store.canUnlockAnywhere
+                     ? "Every answer needs to be right to pass. Everything you need is in the article."
+                     : "Every answer needs to be right to unlock the next animal. Everything you need is in the article.")
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.75))
                     .multilineTextAlignment(.center)
