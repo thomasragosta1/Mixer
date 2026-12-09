@@ -124,7 +124,7 @@ struct FocusView: View {
             Image(systemName: pool.isEmpty ? "exclamationmark.triangle.fill" : "scope")
                 .foregroundStyle(pool.isEmpty ? .orange : Color.faunaMoss)
             VStack(alignment: .leading, spacing: 2) {
-                Text(pool.isEmpty ? "No animals match yet" : "\(pool.count) animals match")
+                Text(pool.isEmpty ? "No animals match yet" : pool.count == 1 ? "1 animal matches" : "\(pool.count) animals match")
                     .font(.subheadline.weight(.semibold))
                     .contentTransition(.numericText())
                 Text(pool.isEmpty ? "We'll pick from everywhere until more are added." :
@@ -301,6 +301,8 @@ struct FocusView: View {
         guard groups != store.focusGroups || regions != store.focusRegions else { return }
         store.setFocus(groups: groups, regions: regions)
         Task { await Reminders.reschedule(store) }
+        // The animals still to come have changed: theirs are made ready for offline reading.
+        if !ProcessInfo.processInfo.arguments.contains("-FaunaDemo") { OfflineLibrary.prepare(store) }
     }
 
     private func setReminder(_ on: Bool) {

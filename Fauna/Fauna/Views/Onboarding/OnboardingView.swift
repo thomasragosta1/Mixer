@@ -124,7 +124,7 @@ struct OnboardingView: View {
             .scrollIndicators(.hidden)
             VStack(spacing: 10) {
                 let count = store.library.filter { store.matchesFocus($0, groups: groups, regions: regions) }.count
-                Text(count == 0 ? "Nothing matches yet; we'll surprise you." : "\(count) animals to discover")
+                Text(count == 0 ? "Nothing matches yet; we'll surprise you." : count == 1 ? "1 animal to discover" : "\(count) animals to discover")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.7))
                     .contentTransition(.numericText())

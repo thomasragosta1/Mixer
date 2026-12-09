@@ -154,6 +154,26 @@ final class StoreFixesTests: XCTestCase {
         XCTAssertEqual(store.currentAnimal?.id, next.id)
     }
 
+    func testOnceEveryAnimalHasBeenMetTheRemindersPromiseAnOldFriend() {
+        let store = AppStore(fileURL: nil)
+        let count = store.library.count
+        var s = AppState()
+        s.hasOnboarded = true
+        s.journal = store.library.enumerated().map { i, a in
+            JournalEntry(animalID: a.id, date: day(i - count), source: .daily)
+        }
+        store.state = s
+        store.refreshDay()
+        XCTAssertTrue(store.undiscovered.isEmpty)
+        XCTAssertNotNil(store.currentAnimal, "a revisit")
+        XCTAssertTrue(store.upcomingDailyAnimals(count: 1).isEmpty)
+        for offset in [1, 2, 30] {
+            let text = Reminders.text(daysAhead: offset, store: store)
+            XCTAssertEqual(text.title, "An old friend is waiting")
+            XCTAssertEqual(text.body, "Today's creature is ready for you.")
+        }
+    }
+
     func testRemindersAreGenericWhenNoAnimalIsQueued() {
         let store = AppStore(fileURL: nil)
         XCTAssertEqual(Reminders.text(daysAhead: 1, store: store).title, "A new animal is waiting")

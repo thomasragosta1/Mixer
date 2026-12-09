@@ -64,6 +64,9 @@ enum Reminders {
         if offset == 1, let animal = store.upcomingDailyAnimals(count: 1).first {
             return ("Meet the \(animal.name)", "\(store.measured(animal.tagline)). \(animal.readingMinutes)-minute read.")
         }
-        return ("A new animal is waiting", "Today's creature is ready for you.")
+        // Once every animal has been met, each day brings back the one seen longest ago. (Rebuilt
+        // on every launch and unlock, so this changes the day the last one is met.)
+        let title = store.undiscovered.isEmpty ? "An old friend is waiting" : "A new animal is waiting"
+        return (title, "Today's creature is ready for you.")
     }
 }

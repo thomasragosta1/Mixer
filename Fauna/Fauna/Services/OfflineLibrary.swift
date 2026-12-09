@@ -14,6 +14,9 @@ enum OfflineLibrary {
     static let target = 40
 
     private static var running: Task<Void, Never>?
+    /// A request made while a run was going: the upcoming animals may have changed since it
+    /// started (a new focus, an unlock, a library update), so another run follows it.
+    private static var again = false
     private static var refreshing = false
 
     /// Checks for newly published animals (at most every few hours), then tops up the offline set.
@@ -34,11 +37,12 @@ enum OfflineLibrary {
     }
 
     /// Downloads photos and maps for the upcoming animals that don't have them yet. Runs in the
-    /// background, one animal at a time; calling it again while it runs does nothing.
+    /// background, one animal at a time; a call made while it runs is remembered and run after it.
     static func prepare(_ store: AppStore) {
         // Not before onboarding has built the queue: until then the upcoming animals are just
         // the first ones in the library. Today starts the run once the first animal is picked.
-        guard running == nil, store.state.hasOnboarded else { return }
+        guard store.state.hasOnboarded else { return }
+        guard running == nil else { again = true; return }
         let animals = store.upcomingForOffline(count: target)
         let mapSize = CGSize(width: UIScreen.main.bounds.width - 44, height: 210)
         running = Task(priority: .utility) {
@@ -47,6 +51,7 @@ enum OfflineLibrary {
             // Last, so neither of those waits: saved photos that need fetching again.
             await WikiImages.shared.refetchCopies()
             running = nil
+            if again { again = false; prepare(store) }
         }
     }
 

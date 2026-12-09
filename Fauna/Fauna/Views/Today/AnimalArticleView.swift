@@ -256,8 +256,10 @@ struct AnimalArticleView: View {
             // Not a ShareLink: its sheet would go with the column as it's put away.
             Button {
                 closeMore()
+                // "Today" only for an animal met today: the Journal, Bookmarks and quiz cards open older ones.
+                let when = store.state.todayChain.contains(animal.id) ? " today" : ""
                 ShareSheet.present(url: animal.wikipediaURL, subject: animal.name,
-                                   message: "I met the \(animal.name) on Fauna today. \(store.measured(animal.tagline)).")
+                                   message: "I met the \(animal.name) on Fauna\(when). \(store.measured(animal.tagline)).")
             } label: {
                 toolbarIcon("square.and.arrow.up")
                     .frame(width: 44, height: 44)
@@ -1118,6 +1120,8 @@ private struct UnlockCard: View {
     var body: some View {
         let inFocus = store.canUnlockInFocus
         let anywhere = store.canUnlockAnywhere
+        // With every animal met, today's (the last one unlocked, or a revisit) still has its quiz.
+        let canQuiz = anywhere || !store.hasPassedQuiz(animal)
         VStack(spacing: 18) {
             Text(anywhere ? "YOU REACHED THE END" : "ALL MET")
                 .font(.caption.weight(.bold))
@@ -1125,7 +1129,7 @@ private struct UnlockCard: View {
                 .foregroundStyle(Color.faunaGold)
             // The same gold seal a passed quiz earns in the journal, with a question mark for now:
             // it breathes while the quiz is waiting.
-            PassedSeal(symbol: anywhere ? "questionmark" : "checkmark", size: 84, breathing: anywhere)
+            PassedSeal(symbol: canQuiz ? "questionmark" : "checkmark", size: 84, breathing: canQuiz)
             VStack(spacing: 8) {
                 Text(anywhere ? "Ready for your quiz?" : "You've met them all")
                     .displayFont(30)
@@ -1137,15 +1141,17 @@ private struct UnlockCard: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if anywhere {
+            if canQuiz {
                 Button(action: start) {
                     QuizButtonLabel()
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("unlock.quiz")
-                .accessibilityHint("Answer three questions about this animal to unlock another")
+                .accessibilityHint(anywhere ? "Answer three questions about this animal to unlock another"
+                                            : "Answer three questions about this animal")
             }
-            if !inFocus && store.hasFocus {
+            // Widening only helps while something outside the focus is still to be met.
+            if anywhere && !inFocus && store.hasFocus {
                 Button { store.showSettings = true } label: {
                     Text("Widen my focus")
                         // A taller touch target than the words alone...
@@ -1182,6 +1188,9 @@ private struct UnlockCard: View {
         let count = min(3, animal.quiz.count)
         let questions = count == 1 ? "one quick question" : "\(count) quick questions"
         if !anywhere {
+            if !store.hasPassedQuiz(animal) {
+                return "You've discovered every animal in Fauna. Answer \(questions) about the \(animal.name) to earn its gold seal, then come back tomorrow to revisit an old friend."
+            }
             return "You've discovered every animal in Fauna. Come back tomorrow to revisit an old friend."
         }
         if !inFocus {
