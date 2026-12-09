@@ -106,19 +106,19 @@ struct AnimalArticleView: View {
                 findBar
                     .padding(.horizontal, 12)
                     .padding(.bottom, 8)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             } else if reader.highlighting, reader.showingTip {
                 highlightBanner
                     .padding(.horizontal, 16)
                     .padding(.bottom, 10)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             } else if let next = waitingNext {
                 TomorrowPill(animal: next, armed: unlockArmed, tap: tapUnlock, unlockNow: unlockNow)
                     // The bar grows with the text size; the page leaves room for it as it is.
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pillHeight = $0 }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 10)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: waitingNext?.id)
@@ -413,7 +413,7 @@ struct AnimalArticleView: View {
                 .padding(.trailing, max(12, viewSize.width - highlighterFrame.maxX - 6))
                 .padding(.leading, 12)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .transition(.scale(scale: 0.6, anchor: .topTrailing).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .scale(scale: 0.6, anchor: .topTrailing).combined(with: .opacity))
             }
             .ignoresSafeArea()
         }
@@ -660,7 +660,8 @@ struct AnimalArticleView: View {
                 // The page's main heading, so VoiceOver's headings rotor can jump back to the top.
                 .accessibilityAddTraits(.isHeader)
                 .font(FaunaFont.display(titleSize))
-                .lineLimit(3)
+                // The animal's name is never cut short: at accessibility sizes it wraps as far as it needs.
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
                 .minimumScaleFactor(0.7)
             Text(animal.scientificName)
                 .font(.system(.title3, design: .serif).italic())
@@ -702,6 +703,7 @@ struct AnimalArticleView: View {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 6) {
                     Image(systemName: "book.pages")
+                        .accessibilityHidden(true)
                     Text("\(animal.readingMinutes) min read · Condensed from Wikipedia")
                 }
                 .font(.footnote.weight(.medium))
@@ -1028,6 +1030,7 @@ private struct DidYouKnowCard: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .offset(x: 20, y: -20)
                 .clipped()
+                .accessibilityHidden(true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
@@ -1176,7 +1179,9 @@ private struct UnlockCard: View {
             return "You've discovered every animal in Fauna. Come back tomorrow to revisit an old friend."
         }
         if !inFocus {
-            return "You've met every animal in your focus. Answer \(questions) about the \(animal.name) to unlock one from anywhere in the world."
+            // A focus nothing matches yet (amphibians in Antarctica, say) hasn't been "met".
+            let lead = store.focusPool.isEmpty ? "No animals match your focus yet." : "You've met every animal in your focus."
+            return "\(lead) Answer \(questions) about the \(animal.name) to unlock one from anywhere in the world."
         }
         return "Answer \(questions) about the \(animal.name) to show you read it, and we'll introduce you to another."
     }

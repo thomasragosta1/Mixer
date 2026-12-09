@@ -141,6 +141,28 @@ enum ContentSync {
         // the next check isn't made to wait out the interval.
         var settled = true
 
+        // Photos first, so the library is the last thing saved: once it is, nothing waits on the
+        // network before the store takes it. (A library saved but never taken would stay so:
+        // the next check is told it hasn't changed, and its new animals never join the queue.)
+        switch await fetch("photos.json", session: session) {
+        case .failed:
+            settled = false
+        case .unchanged:
+            break
+        case .body(let data, let etag):
+            if (try? JSONSerialization.jsonObject(with: data)) is [String: Any] {
+                if (try? data.write(to: dir.appendingPathComponent("photos.json"), options: .atomic)) != nil {
+                    update.photos = data
+                    defaults.set(etag, forKey: etagKey + "photos.json")
+                } else {
+                    settled = false
+                }
+            } else {
+                defaults.set(etag, forKey: etagKey + "photos.json")
+                settled = false
+            }
+        }
+
         switch await fetch("animals.json", session: session) {
         case .failed:
             settled = false
@@ -160,25 +182,6 @@ enum ContentSync {
                 defaults.set(etag, forKey: etagKey + "animals.json")
                 settled = false
             case .unsaved:
-                settled = false
-            }
-        }
-
-        switch await fetch("photos.json", session: session) {
-        case .failed:
-            settled = false
-        case .unchanged:
-            break
-        case .body(let data, let etag):
-            if (try? JSONSerialization.jsonObject(with: data)) is [String: Any] {
-                if (try? data.write(to: dir.appendingPathComponent("photos.json"), options: .atomic)) != nil {
-                    update.photos = data
-                    defaults.set(etag, forKey: etagKey + "photos.json")
-                } else {
-                    settled = false
-                }
-            } else {
-                defaults.set(etag, forKey: etagKey + "photos.json")
                 settled = false
             }
         }

@@ -18,6 +18,8 @@ struct PhotoViewer: View {
     @State private var chromeVisible = true
     /// The whole screen, which the photo is fitted into.
     @State private var screen: CGSize = .zero
+    /// The sharp photo couldn't be loaded and there's no header photo to show instead.
+    @State private var failed = false
 
     var body: some View {
         ZStack {
@@ -38,6 +40,12 @@ struct PhotoViewer: View {
                         .scaleEffect(scale)
                         .offset(x: offset.width, y: offset.height + dismissDrag)
                         .accessibilityLabel("Photo of the \(animal.name)")
+                } else if failed {
+                    // Offline and never saved: said so, as the range map does, rather than a
+                    // spinner that never stops.
+                    Label("Photo appears when you're online", systemImage: "wifi.slash")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.7))
                 } else {
                     ProgressView().tint(.white)
                 }
@@ -93,6 +101,8 @@ struct PhotoViewer: View {
             // Start with the header photo, then swap in a sharper one.
             if let sharp = await WikiImages.shared.image(for: animal.wikipediaTitle, size: .full) {
                 image = sharp
+            } else if preview == nil {
+                failed = true
             }
         }
     }

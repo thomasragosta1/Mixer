@@ -126,6 +126,8 @@ struct SelectChip: View {
                 Image(systemName: isOn ? "checkmark" : symbol)
                     .font(.footnote.weight(.bold))
                     .contentTransition(.symbolEffect(.replace))
+                    // Decoration: being chosen is said by the selected trait.
+                    .accessibilityHidden(true)
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                     .multilineTextAlignment(.leading)
@@ -381,13 +383,39 @@ actor RangeSnapshots {
             memory.setObject(img, forKey: key as NSString)
             return img
         }
-        guard let img = await render(animal, size: size, key: key) else { return nil }
+        guard let img = await render(animal, size: size, key: key) else {
+            // Offline, with the map saved only under the earlier key (from before an app update):
+            // shown until it can be drawn again, rather than no map at all.
+            if let file = file(Self.earlierKey(animal, size)), let data = try? Data(contentsOf: file) {
+                return UIImage(data: data)
+            }
+            return nil
+        }
         memory.setObject(img, forKey: key as NSString)
         return img
     }
 
-    private static func key(_ animal: Animal, _ size: CGSize) -> String {
+    /// Where the map is centred and how much it shows are part of the key, so a content update
+    /// that moves an animal's map draws it again instead of showing the old one for good.
+    static func key(_ animal: Animal, _ size: CGSize) -> String {
+        let c = animal.coordinate
+        return "\(animal.id)@\(c.latitude),\(c.longitude),\(animal.mapSpan)-\(Int(size.width))x\(Int(size.height))-v1"
+    }
+
+    /// The key maps were saved under before it said where the map is centred.
+    private static func earlierKey(_ animal: Animal, _ size: CGSize) -> String {
         "\(animal.id)-\(Int(size.width))x\(Int(size.height))-v1"
+    }
+
+    /// Maps of an animal at this size drawn before its location changed (or under the earlier
+    /// key): they are never shown again once the new one is saved, so they go.
+    private func dropOlderMaps(of animal: Animal, size: CGSize, keeping key: String) {
+        guard let dir, let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return }
+        let tail = "-\(Int(size.width))x\(Int(size.height))-v1.jpg"
+        for name in names where name.hasSuffix(tail) && name != key + ".jpg"
+            && (name == Self.earlierKey(animal, size) + ".jpg" || name.hasPrefix(animal.id + "@")) {
+            try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+        }
     }
 
     private func file(_ key: String) -> URL? { dir?.appendingPathComponent(key + ".jpg") }
@@ -407,8 +435,9 @@ actor RangeSnapshots {
         guard let snapshot = try? await MKMapSnapshotter(options: options).start() else { return nil }
         let img = snapshot.image
         // Atomic, so a map cut short by the app closing is never left behind to be shown forever.
-        if let file = file(key), let data = img.jpegData(compressionQuality: 0.8) {
-            try? data.write(to: file, options: .atomic)
+        if let file = file(key), let data = img.jpegData(compressionQuality: 0.8),
+           (try? data.write(to: file, options: .atomic)) != nil {
+            dropOlderMaps(of: animal, size: size, keeping: key)
         }
         return img
     }

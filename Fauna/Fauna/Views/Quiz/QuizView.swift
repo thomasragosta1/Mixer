@@ -261,6 +261,7 @@ struct QuizView: View {
                     .font(.system(size: 72, weight: .semibold))
                     .foregroundStyle(Color.faunaGold)
                     .symbolEffect(.bounce, value: revealed)
+                    .accessibilityHidden(true)
             }
             .frame(height: 220)
 
@@ -272,6 +273,7 @@ struct QuizView: View {
                 Text(successMessage)
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.75))
+                    .multilineTextAlignment(.center)
             }
 
             VStack(spacing: 14) {
@@ -372,6 +374,7 @@ struct QuizView: View {
                 .font(.system(size: 60))
                 .foregroundStyle(.orange)
                 .symbolEffect(.bounce, value: phase)
+                .accessibilityHidden(true)
             VStack(spacing: 10) {
                 Text("\(correctCount) of \(items.count). So close.")
                     .displayFont(30)

@@ -83,6 +83,8 @@ struct FocusView: View {
             // animals still to come, so a chip tapped on and off again would change them for
             // nothing. Leaving the app counts too, in case it never comes back to this screen.
             .onDisappear(perform: saveFocus)
+            // Tomorrow's reminder quotes its animal's tagline in the reader's units.
+            .onChange(of: store.imperialKinds) { Task { await Reminders.reschedule(store) } }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
                 saveFocus()
             }
@@ -270,8 +272,12 @@ struct FocusView: View {
     private func load() {
         groups = store.focusGroups
         regions = store.focusRegions
+        // Set on a day with no clock change (1 January 2001): on today's, a time inside the hour
+        // the clocks skip would become the next one that exists, and be saved back as the
+        // reminder time. Only the time is shown.
         reminderTime = Calendar.current.date(bySettingHour: store.state.reminderHour,
-                                             minute: store.state.reminderMinute, second: 0, of: .now) ?? .now
+                                             minute: store.state.reminderMinute, second: 0,
+                                             of: Date(timeIntervalSinceReferenceDate: 43_200)) ?? .now
         Task { await checkNotifications(askingIfNeeded: true) }
     }
 

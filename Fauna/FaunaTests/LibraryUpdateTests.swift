@@ -1,4 +1,5 @@
 import XCTest
+import CoreGraphics
 @testable import Fauna
 
 /// Publishing new animals, and keeping enough unmet animals ready for offline reading.
@@ -27,6 +28,75 @@ final class LibraryUpdateTests: XCTestCase {
         XCTAssertEqual(store.library.count, 45)
         for a in added { XCTAssertTrue(store.state.queue.contains(a.id), a.id) }
         XCTAssertEqual(store.currentAnimal?.id, today, "today's animal doesn't change")
+    }
+
+    private func moved(_ a: Animal, to regions: [Region]) throws -> Animal {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(a)) as? [String: Any])
+        json["regions"] = regions.map(\.rawValue)
+        return try JSONDecoder().decode(Animal.self, from: JSONSerialization.data(withJSONObject: json))
+    }
+
+    func testAnAnimalAnUpdateMovesOutOfTheFocusLeavesTheQueue() throws {
+        let all = AnimalLibrary.load()
+        let store = AppStore(library: all, fileURL: nil)
+        store.setFocus(groups: [], regions: [.naEast])
+        store.completeOnboarding()
+        let leaving = try XCTUnwrap(store.state.queue.first)
+        let arriving = try XCTUnwrap(all.first { !$0.regions.contains(.naEast) && !store.metIDs.contains($0.id) })
+        let updated = try all.map { a -> Animal in
+            if a.id == leaving { return try moved(a, to: [.oceania]) }
+            if a.id == arriving.id { return try moved(a, to: a.regions + [.naEast]) }
+            return a
+        }
+        store.applyLibrary(updated)
+        XCTAssertFalse(store.state.queue.contains(leaving), "no longer in the focus")
+        XCTAssertTrue(store.state.queue.contains(arriving.id), "now in the focus")
+    }
+
+    func testTheAnimalPromisedForTomorrowStaysWhenAnUpdateMovesIt() throws {
+        let all = AnimalLibrary.load()
+        let store = AppStore(library: all, fileURL: nil)
+        store.setFocus(groups: [], regions: [.naEast])
+        store.completeOnboarding()
+        store.markQuizPassed(try XCTUnwrap(store.currentAnimal))
+        let reserved = try XCTUnwrap(store.reserveNext()).id
+        XCTAssertTrue(store.isWaitingForTomorrow)
+        let updated = try all.map { $0.id == reserved ? try moved($0, to: [.oceania]) : $0 }
+        store.applyLibrary(updated)
+        XCTAssertEqual(store.state.queue.first, reserved, "tomorrow's animal is still tomorrow's")
+    }
+
+    func testARevisitSkipsAnAnimalAnUpdateRemoved() throws {
+        let library = Array(AnimalLibrary.load().prefix(25))
+        let store = onboarded(library)
+        // Every animal met, the first longest ago, and the app last opened yesterday.
+        var s = store.state
+        s.journal = library.enumerated().map { i, a in
+            JournalEntry(animalID: a.id, date: Calendar.current.date(byAdding: .day, value: i - 40, to: .now)!, source: .daily)
+        }
+        s.todayChain = [library[library.count - 1].id]
+        s.queue = []
+        s.dayKey = AppStore.dayKey(for: Calendar.current.date(byAdding: .day, value: -1, to: .now)!)
+        store.state = s
+        // The animal met longest ago is removed; taking the update starts the new day.
+        store.applyLibrary(Array(library.dropFirst()))
+        XCTAssertNotNil(store.currentAnimal, "Today is never left empty")
+        XCTAssertNotEqual(store.state.todayChain.last, library[0].id)
+    }
+
+    func testAMapMovedByAContentUpdateIsDrawnAgain() throws {
+        let animal = AnimalLibrary.load()[0]
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(animal)) as? [String: Any])
+        json["coordinate"] = ["latitude": animal.coordinate.latitude + 5, "longitude": animal.coordinate.longitude]
+        let movedPin = try JSONDecoder().decode(Animal.self, from: JSONSerialization.data(withJSONObject: json))
+        json["coordinate"] = ["latitude": animal.coordinate.latitude, "longitude": animal.coordinate.longitude]
+        json["mapSpan"] = animal.mapSpan + 10
+        let widened = try JSONDecoder().decode(Animal.self, from: JSONSerialization.data(withJSONObject: json))
+        let size = CGSize(width: 349, height: 210)
+        XCTAssertEqual(RangeSnapshots.key(animal, size), RangeSnapshots.key(animal, size), "an unchanged map keeps its file")
+        XCTAssertNotEqual(RangeSnapshots.key(animal, size), RangeSnapshots.key(movedPin, size), "a moved pin draws a new map")
+        XCTAssertNotEqual(RangeSnapshots.key(animal, size), RangeSnapshots.key(widened, size), "a new span draws a new map")
+        XCTAssertNotEqual(RangeSnapshots.key(animal, size), RangeSnapshots.key(animal, CGSize(width: 300, height: 210)))
     }
 
     func testRemovedAnimalsLeaveTheQueueButNotTheJournal() {

@@ -424,14 +424,20 @@ final class AppStore {
     // MARK: - Library updates and offline use
 
     /// Switches to a newly published library. New animals join the end of the queue (shuffled,
-    /// if they match the focus); animals that no longer exist leave it. The journal is kept as
-    /// is: entries for removed animals are simply not shown.
+    /// if they match the focus); animals that no longer exist, or that the update moved out of
+    /// the focus, leave it. The journal is kept as is: entries for removed animals are simply
+    /// not shown.
     func applyLibrary(_ animals: [Animal]) {
         guard !animals.isEmpty, animals != library else { return }
+        // Tomorrow's promised animal stays promised (as in setFocus), whatever the update says about it.
+        let reserved = isWaitingForTomorrow ? reservedNext?.id : nil
         library = animals
         byID = Dictionary(animals.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var next = state
-        next.queue.removeAll { byID[$0] == nil }
+        next.queue.removeAll { id in
+            guard let animal = byID[id] else { return true }
+            return id != reserved && !matchesFocus(animal)
+        }
         let known = Set(next.queue).union(next.journal.map(\.animalID)).union(next.todayChain)
         next.queue += animals.filter { !known.contains($0.id) && matchesFocus($0) }.map(\.id).shuffled()
         next.queue = spread(next.queue, after: lastShown(in: next))
@@ -510,8 +516,10 @@ final class AppStore {
             return any.id
         }
         guard !unmetOnly else { return nil }
-        // Every animal has been met: revisit the one seen longest ago.
-        return s.journal.sorted { $0.date < $1.date }.first { !s.todayChain.contains($0.animalID) }?.animalID
+        // Every animal has been met: revisit the one seen longest ago (and still in the library:
+        // the journal keeps entries for animals an update removed).
+        return s.journal.sorted { $0.date < $1.date }
+            .first { !s.todayChain.contains($0.animalID) && byID[$0.animalID] != nil }?.animalID
     }
 
     private func record(_ id: String, source: JournalEntry.Source, date: Date, in s: inout AppState) {
