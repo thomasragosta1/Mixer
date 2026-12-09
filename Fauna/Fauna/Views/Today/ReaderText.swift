@@ -28,6 +28,11 @@ final class ArticleReader {
     /// Goes up each time the page should scroll to the current match: on every step and every
     /// recount that finds something, even when the match itself is the same one as before.
     private(set) var scrollRequest = 0
+    /// Where each match starts in its paragraph's text, from 0 (first character) to 1.
+    private(set) var positions: [Double] = []
+    var position: Double { positions.indices.contains(index) ? positions[index] : 0.5 }
+    /// Each paragraph's height on screen, by scroll id. Only read when scrolling to a match.
+    @ObservationIgnored var paragraphHeights: [String: CGFloat] = [:]
 
     init(animal: Animal) { self.animal = animal }
 
@@ -42,17 +47,21 @@ final class ArticleReader {
     /// Recounts the matches for the current query. Keeps the current match when it still exists.
     func refresh(measured: (String) -> String) {
         let term = query.trimmingCharacters(in: .whitespaces)
-        guard !term.isEmpty else { matches = []; index = 0; return }
+        guard !term.isEmpty else { matches = []; positions = []; index = 0; return }
         var found: [FindMatch] = []
+        var spots: [Double] = []
         for section in Self.sections(of: animal) {
             for (p, paragraph) in ReaderText.paragraphs(section.text).enumerated() {
-                let shown = ReaderText.sentences(paragraph).map(measured).joined()
-                let count = ReaderText.ranges(of: term, in: AttributedString(shown)).count
-                found += (0..<count).map { FindMatch(section: section.key, paragraph: p, occurrence: $0) }
+                let shown = AttributedString(ReaderText.sentences(paragraph).map(measured).joined())
+                let ranges = ReaderText.ranges(of: term, in: shown)
+                found += ranges.indices.map { FindMatch(section: section.key, paragraph: p, occurrence: $0) }
+                let length = Double(max(shown.characters.count, 1))
+                spots += ranges.map { Double(shown.characters.distance(from: shown.startIndex, to: $0.lowerBound)) / length }
             }
         }
         let keep = current
         matches = found
+        positions = spots
         index = keep.flatMap { found.firstIndex(of: $0) } ?? 0
         if !found.isEmpty { scrollRequest += 1 }
     }
@@ -73,6 +82,7 @@ final class ArticleReader {
         finding = false
         query = ""
         matches = []
+        positions = []
         index = 0
     }
 }
@@ -88,6 +98,9 @@ struct ReaderText: View {
     var color: Color = Color.primary.opacity(0.88)
     var lineSpacing: CGFloat = 5
     var highlight: Color = Color.yellow.opacity(0.4)
+    /// Find's marks: the current match, and every other one.
+    var match: Color = .orange
+    var otherMatch: Color = Color.orange.opacity(0.3)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -103,6 +116,10 @@ struct ReaderText: View {
                         toggle(url, sentences)
                         return .handled
                     })
+                    .accessibilityCustomContent(AccessibilityCustomContentKey("Highlighted"), highlightedText(sentences))
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                        reader.paragraphHeights[FindMatch.paragraphID(section, i)] = $0
+                    }
                     .id(FindMatch.paragraphID(section, i))
             }
         }
@@ -128,7 +145,7 @@ struct ReaderText: View {
         if reader.finding, !term.isEmpty {
             for (n, range) in Self.ranges(of: term, in: result).enumerated() {
                 let isCurrent = reader.current == FindMatch(section: section, paragraph: paragraph, occurrence: n)
-                result[range].backgroundColor = isCurrent ? Color.orange : Color.orange.opacity(0.3)
+                result[range].backgroundColor = isCurrent ? match : otherMatch
                 if isCurrent { result[range].foregroundColor = .black }
             }
         }
@@ -141,6 +158,20 @@ struct ReaderText: View {
         withAnimation(.easeOut(duration: 0.2)) {
             store.toggleHighlight(reader.animal, section: section, sentence: sentences[i])
         }
+        // VoiceOver can't see the colour, so say what the tap did.
+        let said: String = store.isHighlighted(reader.animal, section: section, sentence: sentences[i])
+            ? "Highlighted" : "Highlight removed"
+        AccessibilityNotification.Announcement(said).post()
+    }
+
+    /// The paragraph's highlighted sentences, for VoiceOver's More Content.
+    private func highlightedText(_ sentences: [String]) -> Text? {
+        guard store.state.showHighlights else { return nil }
+        let marked = sentences.filter {
+            store.isHighlighted(reader.animal, section: section, sentence: $0)
+                && !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        return marked.isEmpty ? nil : Text(marked.map(store.measured).joined())
     }
 
     // MARK: Text helpers
@@ -167,8 +198,46 @@ struct ReaderText: View {
         return out.isEmpty ? [paragraph] : out
     }
 
-    /// Every place the term appears, ignoring case and accents.
+    /// Every place the term appears, ignoring case and accents. The ʻokina, which keyboards
+    /// don't have, is skipped; the two apostrophes count as one, and so do the dashes.
     static func ranges(of term: String, in text: AttributedString) -> [Range<AttributedString.Index>] {
+        func fold(_ c: Character) -> Character? {
+            switch c {
+            case "\u{02BB}": return nil
+            case "\u{2019}", "\u{2018}", "\u{02BC}": return "'"
+            case "\u{2013}", "\u{2212}": return "-"
+            default: return c
+            }
+        }
+        let needle = String(term.compactMap(fold))
+        guard !needle.isEmpty else { return [] }
+        // The text with those characters folded, and where each of its characters came from.
+        var folded: [Character] = []
+        var at: [AttributedString.Index] = []
+        var i = text.characters.startIndex
+        while i < text.characters.endIndex {
+            if let c = fold(text.characters[i]) { folded.append(c); at.append(i) }
+            i = text.characters.index(after: i)
+        }
+        let plain = String(folded)
+        // Positions only line up while every character stays its own; if folding ever joined two, search as written.
+        guard plain.count == at.count else { return literalRanges(of: term, in: text) }
+        var found: [Range<AttributedString.Index>] = []
+        var from = plain.startIndex
+        while from < plain.endIndex,
+              let r = plain.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive], range: from..<plain.endIndex),
+              !r.isEmpty {
+            let lo = plain.distance(from: plain.startIndex, to: r.lowerBound)
+            let hi = plain.distance(from: plain.startIndex, to: r.upperBound)
+            if lo < hi, hi <= at.count {
+                found.append(at[lo]..<text.characters.index(after: at[hi - 1]))
+            }
+            from = r.upperBound
+        }
+        return found
+    }
+
+    private static func literalRanges(of term: String, in text: AttributedString) -> [Range<AttributedString.Index>] {
         var found: [Range<AttributedString.Index>] = []
         var start = text.startIndex
         while start < text.endIndex,

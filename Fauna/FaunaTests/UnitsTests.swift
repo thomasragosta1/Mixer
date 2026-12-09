@@ -93,7 +93,7 @@ final class UnitsTests: XCTestCase {
     /// number, whether it follows a space, a hyphen ("9-metre") or nothing at all.
     func testWholeLibraryConvertsCleanly() throws {
         let leftover = try NSRegularExpression(
-            pattern: #"\d[\s\-]?(km/h|km|kg|cm|mm|m|g|t|kilometres?|metres?|centimetres?|millimetres?|grams?|kilograms?|tonnes?)(?![A-Za-z])"#)
+            pattern: #"\d(?:\s(?:million|billion|thousand))?[\s\-]?(km/h|km|kg|cm|mm|m|g|t|kilometres?|metres?|centimetres?|millimetres?|grams?|kilograms?|tonnes?)(?![A-Za-z])"#)
         for a in AnimalLibrary.load() {
             var texts = [a.tagline, a.lede, a.home, a.life, a.remarkable, a.outlook, a.didYouKnow, a.range,
                          a.anatomy ?? "", a.family ?? "", a.people ?? "", a.relatives ?? ""]
@@ -106,6 +106,14 @@ final class UnitsTests: XCTestCase {
                              "\(a.id): \(out)")
             }
         }
+    }
+
+    func testScaleWordsStayWithTheirNumber() {
+        XCTAssertEqual(imperial("about 2.4 million kilometres"), "about 1.5 million miles")
+        XCTAssertEqual(imperial("70 million square kilometres"), "27 million square miles")
+        XCTAssertEqual(imperial("2 million tonnes"), "2.2 million tons")
+        XCTAssertEqual(imperial("1 million kilometres"), "0.62 million miles")
+        XCTAssertEqual(UnitText.localize("2 million tonnes", imperial: false), "2 million tonnes")
     }
 
     /// Hammer the converter with random measurement strings: it must never crash or emit NaN.

@@ -24257,7 +24257,7 @@
   },
   {
     "id": "antlions",
-    "name": "Antlions",
+    "name": "Antlion",
     "scientificName": "Myrmeleontidae",
     "wikipediaTitle": "Antlion",
     "group": "insect",
@@ -24709,7 +24709,7 @@
   },
   {
     "id": "bee-eaters",
-    "name": "Bee-eaters",
+    "name": "Bee-eater",
     "scientificName": "Meropidae",
     "wikipediaTitle": "Bee-eater",
     "group": "bird",
@@ -24888,7 +24888,7 @@
   },
   {
     "id": "stalk-eyed-flies",
-    "name": "Stalk-eyed Flies",
+    "name": "Stalk-eyed Fly",
     "scientificName": "Diopsidae",
     "wikipediaTitle": "Stalk-eyed fly",
     "group": "insect",
@@ -25069,7 +25069,7 @@
   },
   {
     "id": "sea-butterflies",
-    "name": "Sea Butterflies",
+    "name": "Sea Butterfly",
     "scientificName": "Thecosomata",
     "wikipediaTitle": "Sea butterfly",
     "group": "marineInvertebrate",
@@ -29273,7 +29273,7 @@
   },
   {
     "id": "cone-snail",
-    "name": "Cone Snails",
+    "name": "Cone Snail",
     "scientificName": "Conidae",
     "wikipediaTitle": "Cone snail",
     "group": "marineInvertebrate",

@@ -69,6 +69,16 @@ final class SizeComparisonTests: XCTestCase {
         }
     }
 
+    func testHeadAndBodyAndStandingHeightCompare() {
+        let kangaroo = SizeComparison.make(for: fact("Head and body", "Up to 1.6 m (males)"))
+        XCTAssertEqual(kangaroo?.kind, .length)
+        XCTAssertEqual(kangaroo?.dimension, .long)
+        XCTAssertEqual(kangaroo?.value ?? 0, 1.6, accuracy: 0.0001)
+        let bonobo = SizeComparison.make(for: fact("Standing height", "About 1.1–1.2 m"), region: "US")
+        XCTAssertEqual(bonobo?.dimension, .tall)
+        XCTAssertEqual(bonobo?.reference.measure, "tall")
+    }
+
     func testHeightsCompareWithHeightsAndLengthsWithLengths() {
         for f in ["Length", "Body length", "Wingspan", "Shell length"] {
             for v in ["2 cm", "30 cm", "1.2 m", "6 m", "20 m"] {

@@ -24,6 +24,9 @@ struct AnimalArticleView: View {
     @State private var heroImage: UIImage?
     @State private var viewSize: CGSize = CGSize(width: 393, height: 852)
     @State private var topInset: CGFloat = 59
+    /// The page's visible height and the find bar's, to place a match in a paragraph taller than the gap between them.
+    @State private var scrollHeight: CGFloat = 0
+    @State private var findBarHeight: CGFloat = 0
     @State private var showPhoto = false
     /// First tap on "Unlock it now" arms it; a second tap within a few seconds unlocks.
     @State private var unlockArmed = false
@@ -104,6 +107,7 @@ struct AnimalArticleView: View {
         .overlay(alignment: .bottom) {
             if reader.finding {
                 findBar
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { findBarHeight = $0 }
                     .padding(.horizontal, 12)
                     .padding(.bottom, 8)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -479,7 +483,7 @@ struct AnimalArticleView: View {
                     .submitLabel(.search)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
-                    .onSubmit { reader.next(); findFocused = true }
+                    .onSubmit { reader.next(); announceMatch(); findFocused = true }
                     .accessibilityIdentifier("find.field")
                 if !term.isEmpty {
                     Text(reader.matches.isEmpty ? "None" : "\(reader.index + 1) of \(reader.matches.count)")
@@ -496,7 +500,7 @@ struct AnimalArticleView: View {
             .background(Color(.tertiarySystemFill), in: Capsule())
             // Each button is a full-size touch target, not just its glyph.
             HStack(spacing: 0) {
-                Button { Haptics.tap(); reader.previous() } label: {
+                Button { Haptics.tap(); reader.previous(); announceMatch() } label: {
                     Image(systemName: "chevron.up")
                         .padding(.horizontal, 4)
                         .frame(minWidth: 44, minHeight: 44)
@@ -505,7 +509,7 @@ struct AnimalArticleView: View {
                 .disabled(reader.matches.isEmpty)
                 .accessibilityLabel("Previous match")
                 .accessibilityIdentifier("find.previous")
-                Button { Haptics.tap(); reader.next() } label: {
+                Button { Haptics.tap(); reader.next(); announceMatch() } label: {
                     Image(systemName: "chevron.down")
                         .padding(.horizontal, 4)
                         .frame(minWidth: 44, minHeight: 44)
@@ -534,6 +538,26 @@ struct AnimalArticleView: View {
         .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
     }
 
+    /// VoiceOver stays on the button, so it's told where find has got to.
+    private func announceMatch() {
+        guard !reader.matches.isEmpty else { return }
+        let said = "\(reader.index + 1) of \(reader.matches.count)"
+        AccessibilityNotification.Announcement(said).post()
+    }
+
+    /// A paragraph that fits between the buttons at the top and the find bar is centred, as
+    /// before. A taller one is placed so the match itself sits in the middle of that gap.
+    private func findAnchor(for match: FindMatch) -> UnitPoint {
+        let h = reader.paragraphHeights[match.paragraphID] ?? 0
+        let top = topInset + controlsHeight
+        let bottom = scrollHeight - findBarHeight - 8
+        guard bottom > top, h > bottom - top, abs(scrollHeight - h) > 1 else { return .center }
+        // The anchor's point in the paragraph meets the same point in the view, so solve for the
+        // one that brings the match (a fraction `position` down the paragraph) to the gap's middle.
+        let y = (top + bottom) / 2
+        return UnitPoint(x: 0.5, y: (y - reader.position * h) / (scrollHeight - h))
+    }
+
     private var article: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -542,12 +566,13 @@ struct AnimalArticleView: View {
                     content
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scrollHeight = $0 }
             .task { await scrollForScreenshot(proxy) }
             // Every step and every recount asks for the scroll, even when the match itself is
             // the one that was already current: the reader may have scrolled away from it.
             .onChange(of: reader.scrollRequest) {
                 guard let match = reader.current else { return }
-                withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(match.paragraphID, anchor: .center) }
+                withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(match.paragraphID, anchor: findAnchor(for: match)) }
             }
         }
         // Measured as if the keyboard weren't there, so the photo keeps its height while find is open.
@@ -800,7 +825,7 @@ struct AnimalArticleView: View {
 
             ArticleSection(title: "Its future", symbol: "heart.fill", tint: accent) {
                 VStack(alignment: .leading, spacing: 20) {
-                    ConservationScale(status: animal.status)
+                    ConservationScale(status: animal.status, isGroup: !animal.scientificName.contains(" "))
                         .padding(16)
                         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     ReaderText(section: "outlook", text: animal.outlook)
@@ -1024,8 +1049,10 @@ private struct DidYouKnowCard: View {
             Label("Did you know?", systemImage: "lightbulb.max.fill")
                 .font(.system(.subheadline, design: .rounded).weight(.bold))
                 .foregroundStyle(.white.opacity(0.9))
+            // Orange marks vanish on the orange and yellow cards: other matches show as a darker band.
             ReaderText(section: "didYouKnow", text: text, font: FaunaFont.display(textSize, weight: .medium),
-                       color: .white, lineSpacing: 4, highlight: Color.white.opacity(0.3))
+                       color: .white, lineSpacing: 4, highlight: Color.white.opacity(0.3),
+                       otherMatch: Color.black.opacity(0.25))
         }
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1058,14 +1085,16 @@ private struct HelpSection: View {
                     .frame(width: 28, height: 28)
                     .background(Color.pink, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .accessibilityHidden(true)
-                Text("Help the \(animal.name)")
+                Text(animal.status == .EX ? "Help its relatives" : "Help the \(animal.name)")
                     .displayFont(22, relativeTo: .title2)
             }
             // One heading, not the icon and the words as a heading each.
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
 
-            Text("These groups work to protect the \(animal.name) and its home. Fauna takes no cut; donations go straight to them.")
+            Text(animal.status == .EX
+                 ? "The \(animal.name) is gone, but these groups protect its surviving relatives and the places it lived. Fauna takes no cut; donations go straight to them."
+                 : "These groups work to protect the \(animal.name) and its home. Fauna takes no cut; donations go straight to them.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -63,7 +63,7 @@ struct Fact: Codable, Hashable {
         if l.contains("height") { return "arrow.up.and.down" }
         if l.contains("speed") { return "gauge.with.dots.needle.67percent" }
         if l.contains("colony") { return "person.3.fill" }
-        if l.contains("color") { return "eye.fill" }
+        if l.contains("color") || l.contains("colour") { return "eye.fill" }
         if l.contains("dive") { return "arrow.down.to.line" }
         if l.contains("active") { return "sun.max.fill" }
         if l.contains("teeth") { return "mouth.fill" }

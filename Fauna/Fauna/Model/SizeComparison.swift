@@ -100,7 +100,8 @@ struct SizeComparison: Equatable, Identifiable {
     }
 
     private static let lengthLabels: Set<String> = ["length", "body length", "wingspan", "height", "shoulder height",
-                                                     "shell length", "total length", "size", "head-body length"]
+                                                     "standing height", "shell length", "total length", "size",
+                                                     "head-body length", "head and body"]
 
     /// A comparison for a fact, or nil when it isn't a length or weight with a readable number.
     /// `fact` must be the original, metric fact.

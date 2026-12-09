@@ -160,6 +160,8 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(Fact(label: "Diet", value: "Bamboo").symbol, "fork.knife")
         XCTAssertEqual(Fact(label: "Wingspan", value: "3 m").symbol, "arrow.left.and.right")
         XCTAssertEqual(Fact(label: "Length", value: "1 m").symbol, "ruler.fill")
+        XCTAssertEqual(Fact(label: "Colour forms", value: "Over 30").symbol, "eye.fill")
+        XCTAssertEqual(Fact(label: "Colony size", value: "Millions").symbol, "person.3.fill")
     }
 
     func testCharityHostDropsWWW() {

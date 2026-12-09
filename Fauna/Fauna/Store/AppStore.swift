@@ -139,6 +139,8 @@ final class AppStore {
         } else {
             stateStorage = AppState()
         }
+        // A bundle with corrected text (an app update) keeps the reader's highlights too.
+        stateStorage.highlights = Self.reanchoredHighlights(stateStorage.highlights, in: byID)
     }
 
     nonisolated static var defaultFileURL: URL? {
@@ -225,6 +227,43 @@ final class AppStore {
     func hasHighlights(_ animal: Animal) -> Bool { !(state.highlights[animal.id] ?? []).isEmpty }
 
     func clearHighlights(_ animal: Animal) { state.highlights[animal.id] = nil }
+
+    /// Highlights are kept by their sentence's text. When an update rewords a sentence, its
+    /// highlight moves to the sentence in the same section that now says most of the same words.
+    static func reanchoredHighlights(_ highlights: [String: [String]], in byID: [String: Animal]) -> [String: [String]] {
+        var out = highlights
+        for (id, keys) in highlights {
+            guard let animal = byID[id] else { continue }
+            var sentences: [String: [String]] = [:]
+            func now(_ section: String) -> [String] {
+                if let cached = sentences[section] { return cached }
+                let text = ArticleReader.sections(of: animal).first { $0.key == section }?.text ?? ""
+                let list = ReaderText.paragraphs(text).flatMap(ReaderText.sentences)
+                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                sentences[section] = list
+                return list
+            }
+            var seen = Set<String>()
+            out[id] = keys.map { reanchored($0, now: now) }.filter { seen.insert($0).inserted }
+        }
+        return out
+    }
+
+    private static func reanchored(_ key: String, now: (String) -> [String]) -> String {
+        guard let bar = key.firstIndex(of: "|") else { return key }
+        let section = String(key[..<bar]), old = String(key[key.index(after: bar)...])
+        let candidates = now(section)
+        guard !candidates.contains(old) else { return key }
+        func words(_ s: String) -> Set<String> {
+            Set(s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init))
+        }
+        let had = words(old)
+        func shared(_ s: String) -> Int { words(s).intersection(had).count }
+        // Most of the old words must still be there, so a rewrite never pulls it onto an unrelated sentence.
+        guard !had.isEmpty, let best = candidates.max(by: { shared($0) < shared($1) }),
+              Double(shared(best)) >= 0.6 * Double(had.count) else { return key }
+        return highlightKey(section: section, sentence: best)
+    }
 
     /// Journal animals whose quiz hasn't been passed, apart from the ones given.
     func unquizzed(excluding ids: Set<String>) -> [Animal] {
@@ -441,6 +480,7 @@ final class AppStore {
         let known = Set(next.queue).union(next.journal.map(\.animalID)).union(next.todayChain)
         next.queue += animals.filter { !known.contains($0.id) && matchesFocus($0) }.map(\.id).shuffled()
         next.queue = spread(next.queue, after: lastShown(in: next))
+        next.highlights = Self.reanchoredHighlights(next.highlights, in: byID)
         state = next
         refreshDay()
     }

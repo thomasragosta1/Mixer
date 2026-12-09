@@ -107,8 +107,9 @@ enum UnitText {
             .map { NSRegularExpression.escapedPattern(for: $0) }
             .joined(separator: "|")
         // Number, an optional second number for a range, then a space or a hyphen ("9-metre"),
-        // or nothing ("30m"), before the unit.
-        let pattern = "(\(number))(?:(\\s?(?:–|-|to|and)\\s?)(\(number)))?(\\s|-)?(\(units))(?![A-Za-z])"
+        // or nothing ("30m"), before the unit. A scale word may sit between them ("2.4 million
+        // kilometres") and is kept.
+        let pattern = "(\(number))(?:(\\s?(?:–|-|to|and)\\s?)(\(number)))?(\\s(?:million|billion|thousand)\\s|\\s|-)?(\(units))(?![A-Za-z])"
         return try! NSRegularExpression(pattern: pattern)
     }()
 
@@ -130,11 +131,14 @@ enum UnitText {
             let joiner = match.range(at: 2).location != NSNotFound ? ns.substring(with: match.range(at: 2)) : nil
             // "a 9-metre squid": hyphenated to its unit, the measurement describes what follows,
             // and stays hyphenated and singular ("a 30-foot squid").
-            let hyphenated = match.range(at: 4).location != NSNotFound && ns.substring(with: match.range(at: 4)) == "-"
+            let gap = match.range(at: 4).location != NSNotFound ? ns.substring(with: match.range(at: 4)) : ""
+            let hyphenated = gap == "-"
+            // "2.4 million kilometres" -> "1.5 million miles": always plural, scale word kept.
+            let scaled = gap.count > 1
 
             var factor = rule.factor
             // Singular when the number shown is 1, not the exact value: 2.6 cm reads "1 inch".
-            var unit = (hyphenated || format((b ?? a) * factor) == "1") ? rule.unit : rule.unitPlural
+            var unit = (hyphenated || (!scaled && format((b ?? a) * factor) == "1")) ? rule.unit : rule.unitPlural
             // Promote on the value as it will be shown, so 31.7 oz (shown as 32) becomes 2 lb.
             if let p = rule.promote, rounded(max(a, b ?? a) * factor) >= p.limit {
                 factor *= p.factor
@@ -142,7 +146,7 @@ enum UnitText {
             }
             var out = format(a * factor)
             if let b, let joiner { out += joiner + format(b * factor) }
-            out += (hyphenated ? "-" : " ") + unit
+            out += (hyphenated ? "-" : scaled ? gap : " ") + unit
 
             result += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
             result += out

@@ -66,6 +66,17 @@ final class MoreContentTests: XCTestCase {
         }
     }
 
+    /// Names go into singular sentences ("The X is about as long as ...", "the X's wingspan",
+    /// "Help the X ... and its home"), so even a family is named in the singular.
+    func testNamesAreSingular() {
+        let singularEndingInS: Set<String> = ["octopus", "albatross", "mantis", "walrus", "hippopotamus", "platypus",
+                                              "loris", "nautilus", "rhinoceros", "ibis", "melomys"]
+        for a in animals {
+            let last = a.name.lowercased().split(separator: " ").last.map(String.init) ?? ""
+            XCTAssertTrue(!last.hasSuffix("s") || singularEndingInS.contains(last), "\(a.id): \(a.name)")
+        }
+    }
+
     func testNoMarkdownOrPlaceholders() throws {
         let text = String(decoding: try JSONEncoder().encode(animals), as: UTF8.self).lowercased()
         XCTAssertFalse(text.contains("**"), "markdown left in the text")

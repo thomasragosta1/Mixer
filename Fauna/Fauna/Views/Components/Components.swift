@@ -196,6 +196,8 @@ struct GroupPill: View {
 /// The seven-step Red List scale with the animal's category raised and labeled.
 struct ConservationScale: View {
     let status: ConservationStatus
+    /// A family or genus rather than one species (its scientific name is a single word).
+    var isGroup = false
     /// The step being held down: its name shows in place of this animal's until it's let go.
     /// Gesture state, so it also clears when the system takes the touch away mid-hold (a call,
     /// a swipe to another app), which never reports the drag as ended.
@@ -259,7 +261,8 @@ struct ConservationScale: View {
             .font(.caption2)
             .foregroundStyle(.secondary)
             if status.scaleIndex == nil {
-                Text("The IUCN has not placed this species on the scale.")
+                Text(isGroup ? "The IUCN has not placed this group on the scale."
+                             : "The IUCN has not placed this species on the scale.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

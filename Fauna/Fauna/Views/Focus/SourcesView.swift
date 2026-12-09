@@ -61,7 +61,7 @@ struct SourcesView: View {
     }
 
     private var photoAnimals: [Animal] {
-        store.journalAnimals.map(\.animal).sorted { $0.name < $1.name }
+        store.journalAnimals.map(\.animal).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 }
 
