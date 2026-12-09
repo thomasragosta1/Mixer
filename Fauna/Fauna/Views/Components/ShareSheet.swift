@@ -1,4 +1,5 @@
 import SwiftUI
+import LinkPresentation
 
 /// The system share sheet, shown over whatever is on screen. Unlike a ShareLink it doesn't belong
 /// to the button that opened it, so that button can go away (as the article's actions do once
@@ -37,4 +38,13 @@ private final class SharedLink: NSObject, UIActivityItemSource {
 
     func activityViewController(_ controller: UIActivityViewController,
                                 subjectForActivityType type: UIActivity.ActivityType?) -> String { subject }
+
+    /// The sheet's header: the animal's name over the link, whichever item comes first.
+    func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.originalURL = url
+        metadata.url = url
+        metadata.title = subject
+        return metadata
+    }
 }

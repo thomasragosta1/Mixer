@@ -383,7 +383,7 @@ actor RangeSnapshots {
             memory.setObject(img, forKey: key as NSString)
             return img
         }
-        guard let img = await render(animal, size: size, key: key) else {
+        guard let img = await render(animal, size: size, key: key, current: true) else {
             // Offline, with the map saved only under the earlier key (from before an app update):
             // shown until it can be drawn again, rather than no map at all.
             if let file = file(Self.earlierKey(animal, size)), let data = try? Data(contentsOf: file) {
@@ -407,13 +407,15 @@ actor RangeSnapshots {
         "\(animal.id)-\(Int(size.width))x\(Int(size.height))-v1"
     }
 
-    /// Maps of an animal at this size drawn before its location changed (or under the earlier
-    /// key): they are never shown again once the new one is saved, so they go.
-    private func dropOlderMaps(of animal: Animal, size: CGSize, keeping key: String) {
+    /// Maps of an animal at this size that won't be shown again once the new one is saved: the
+    /// one under the earlier key, and, when `animal` is known to be current (it's on screen),
+    /// any drawn before its location changed. A prefetch run may still hold the animal as it was
+    /// before a content update, so it never takes those: it could take the new map.
+    private func dropOlderMaps(of animal: Animal, size: CGSize, keeping key: String, current: Bool) {
         guard let dir, let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return }
         let tail = "-\(Int(size.width))x\(Int(size.height))-v1.jpg"
         for name in names where name.hasSuffix(tail) && name != key + ".jpg"
-            && (name == Self.earlierKey(animal, size) + ".jpg" || name.hasPrefix(animal.id + "@")) {
+            && (name == Self.earlierKey(animal, size) + ".jpg" || (current && name.hasPrefix(animal.id + "@"))) {
             try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
         }
     }
@@ -421,7 +423,7 @@ actor RangeSnapshots {
     private func file(_ key: String) -> URL? { dir?.appendingPathComponent(key + ".jpg") }
 
     /// Draws the map and saves it to disk. Nil when it can't be drawn, as when offline.
-    private func render(_ animal: Animal, size: CGSize, key: String) async -> UIImage? {
+    private func render(_ animal: Animal, size: CGSize, key: String, current: Bool = false) async -> UIImage? {
         let options = MKMapSnapshotter.Options()
         let lat = animal.coordinate.latitude
         // Keep the region inside the valid latitude range so wide ocean views still render.
@@ -437,7 +439,7 @@ actor RangeSnapshots {
         // Atomic, so a map cut short by the app closing is never left behind to be shown forever.
         if let file = file(key), let data = img.jpegData(compressionQuality: 0.8),
            (try? data.write(to: file, options: .atomic)) != nil {
-            dropOlderMaps(of: animal, size: size, keeping: key)
+            dropOlderMaps(of: animal, size: size, keeping: key, current: current)
         }
         return img
     }

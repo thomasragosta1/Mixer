@@ -220,12 +220,18 @@ struct AnimalArticleView: View {
                     .padding(.leading, 28)
                     .gesture(DragGesture(minimumDistance: 0).onChanged { _ in closeMore() })
                     .accessibilityHidden(true)
-                moreColumn
-                    .padding(.top, moreFrame.maxY + menuDrop)
-                    .padding(.leading, moreFrame.midX - 24)
-                    // Drops open from the button; just fades with Reduce Motion.
-                    .transition(reduceMotion ? .opacity : .scale(scale: 0.6, anchor: .top).combined(with: .opacity))
             }
+            // Placed by a holder that stays put, so the column scales from its own top, right
+            // under the button. Empty while closed: nothing to touch, nothing for VoiceOver.
+            ZStack(alignment: .topLeading) {
+                if moreOpen {
+                    moreColumn
+                        // Drops open from the button; just fades with Reduce Motion.
+                        .transition(reduceMotion ? .opacity : .scale(scale: 0.6, anchor: .top).combined(with: .opacity))
+                }
+            }
+            .padding(.top, moreFrame.maxY + menuDrop)
+            .padding(.leading, moreFrame.midX - 24)
         }
         .ignoresSafeArea()
     }

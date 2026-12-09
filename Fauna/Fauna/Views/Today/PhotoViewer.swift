@@ -46,6 +46,8 @@ struct PhotoViewer: View {
                     Label("Photo appears when you're online", systemImage: "wifi.slash")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
                 } else {
                     ProgressView().tint(.white)
                 }
