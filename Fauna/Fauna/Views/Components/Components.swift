@@ -202,10 +202,14 @@ struct ConservationScale: View {
     /// Gesture state, so it also clears when the system takes the touch away mid-hold (a call,
     /// a swipe to another app), which never reports the drag as ended.
     @GestureState private var held: ConservationStatus? = nil
+    /// The step VoiceOver has moved to by swiping up or down, the same as holding it down.
+    /// Cleared once VoiceOver moves on, so the heading goes back to this animal's own category.
+    @State private var explored: ConservationStatus? = nil
+    @AccessibilityFocusState private var voiceOverHere: Bool
     @State private var rowWidth: CGFloat = 1
 
     /// The step being held, else this animal's own category (on the scale or not).
-    private var shown: ConservationStatus { held ?? status }
+    private var shown: ConservationStatus { held ?? explored ?? status }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -213,7 +217,7 @@ struct ConservationScale: View {
             // the scale, like Not Evaluated, show in plain black.
             Text(shown.title)
                 .font(.headline)
-                .foregroundStyle(shown.scaleIndex == nil ? Color.primary : shown.color)
+                .foregroundStyle(shown.scaleIndex == nil ? Color.primary : shown.textColor)
                 .contentTransition(.opacity)
                 .animation(.easeInOut(duration: 0.15), value: shown)
                 .accessibilityIdentifier("status.name")
@@ -224,7 +228,7 @@ struct ConservationScale: View {
                     VStack(spacing: 6) {
                         Text(step.rawValue)
                             .font(.system(size: current ? 13 : 11, weight: .bold, design: .rounded))
-                            .foregroundStyle(current ? .white : step.color)
+                            .foregroundStyle(current ? step.onColor : step.textColor)
                             .frame(maxWidth: .infinity)
                             .frame(height: current ? 34 : 26)
                             .background(
@@ -269,6 +273,24 @@ struct ConservationScale: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("IUCN Red List: \(status.title)")
+        .accessibilityValue(explored.map { $0 == status ? "" : "Showing \($0.title)" } ?? "")
+        .accessibilityHint("Swipe up or down to hear the other categories.")
+        .accessibilityAdjustableAction { direction in
+            let steps = ConservationStatus.scale
+            let from = steps.firstIndex(of: explored ?? status)
+            let next: Int
+            switch direction {
+            case .increment: next = from.map { $0 + 1 } ?? 0
+            case .decrement: next = from.map { $0 - 1 } ?? steps.count - 1
+            @unknown default: return
+            }
+            guard steps.indices.contains(next) else { return }
+            explored = steps[next]
+        }
+        .accessibilityFocused($voiceOverHere)
+        .onChange(of: voiceOverHere) { _, here in
+            if !here { explored = nil }
+        }
     }
 }
 

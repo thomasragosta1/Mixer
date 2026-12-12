@@ -37,6 +37,31 @@ extension ConservationStatus {
         case .DD, .NE: Color(.systemGray2)
         }
     }
+
+    /// The category's colour for text on a light background: in light mode a deeper shade of
+    /// the same hue, since system yellow, mint and green can hardly be read as text there
+    /// (Vulnerable in yellow was about 1.4:1). Dark mode keeps `color` as it is.
+    var textColor: Color {
+        let deepen: CGFloat = switch self {
+        case .VU: 0.45
+        case .NT: 0.4
+        case .LC, .EN: 0.35
+        default: 0
+        }
+        guard deepen > 0 else { return color }
+        let base = UIColor(color)
+        return Color(UIColor { traits in
+            let resolved = base.resolvedColor(with: traits)
+            guard traits.userInterfaceStyle != .dark else { return resolved }
+            var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
+            return UIColor(red: r * (1 - deepen), green: g * (1 - deepen), blue: b * (1 - deepen), alpha: a)
+        })
+    }
+
+    /// For a label drawn on top of `color`: white, except on yellow, where white can hardly be
+    /// read (the same rule as `AnimalGroup.onColor`).
+    var onColor: Color { self == .VU ? .black : .white }
 }
 
 extension Color {

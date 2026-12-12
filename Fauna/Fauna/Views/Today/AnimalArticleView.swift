@@ -204,6 +204,9 @@ struct AnimalArticleView: View {
                 .font(.body.weight(.semibold))
                 .rotationEffect(.degrees(90))
                 .foregroundStyle(on ? Color.black : (pastHero ? Color.primary : .white))
+                // Capped like the column of actions under it: at the largest text sizes the
+                // stacked dots would otherwise run out of the top and bottom of the circle.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: 36, height: 36)
                 .background {
                     if on { Circle().fill(Color.yellow) } else { Circle().fill(.ultraThinMaterial) }
