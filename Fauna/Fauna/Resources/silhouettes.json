@@ -959,6 +959,14 @@
   "page": "https://www.phylopic.org/images/35c35a57-173f-424a-9f1a-8f4ccaddbae6",
   "taxon": "Gopherus agassizii"
  },
+ "devils-hole-pupfish": {
+  "author": "Eric Moody",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/b2960bec-2e23-4428-8e0c-08e42353a913",
+  "taxon": "Cyprinodon atrorus"
+ },
  "dhole": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -1068,8 +1076,8 @@
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/20442a12-596d-4987-a668-509c19a155da",
-  "taxon": "Lynx pardinus"
+  "page": "https://www.phylopic.org/images/27a2173a-5903-46fc-83c5-29ed7f421046",
+  "taxon": "Lynx lynx"
  },
  "eurasian-otter": {
   "author": "Margot Michaud",
@@ -2926,6 +2934,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/58cc56c2-5a36-4031-be9f-28c86f77963c",
   "taxon": "Sarcophilus harrisii"
+ },
+ "tecopa-pupfish": {
+  "author": "Eric Moody",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/b2960bec-2e23-4428-8e0c-08e42353a913",
+  "taxon": "Cyprinodon atrorus"
  },
  "texas-horned-lizard": {
   "author": "Matthew Speight",

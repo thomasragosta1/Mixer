@@ -60,11 +60,13 @@ STAND_INS = {
 PINNED = {
     "green-darner": ("2ef6d810-dc60-4dd2-aaba-bc0313c66ff6", "genus"),
     "wandering-glider": ("68d2529c-c53f-46b2-b38c-0ff5ead23227", "relative (Libellulidae)"),
+    # The node's main picture is an Iberian lynx with its head turned and tail curled up: it reads as a dog.
+    "eurasian-lynx": ("27a2173a-5903-46fc-83c5-29ed7f421046", "species"),
 }
 
 # Drawn as an outline with a hollow body, which reads as loose scraps once tinted one colour:
 # filled in solid after download (both are CC0, so they may be altered). Needs Pillow and numpy.
-SOLID = {"american-white-pelican", "sooty-shearwater"}
+SOLID = {"american-white-pelican", "sooty-shearwater", "devils-hole-pupfish", "tecopa-pupfish"}
 
 def fill_outline(path):
     import numpy as np
