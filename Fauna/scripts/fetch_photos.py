@@ -10,10 +10,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UA = {"User-Agent": "Fauna/1.0 (iOS app build script; https://github.com/thomasragosta1/Mixer)"}
 
+# Set once a request has used up its retries on connection errors, and cleared by the next request
+# that works: during an outage each further request fails at once, so the run still ends in minutes
+# with the earlier entries kept, rather than retrying for every animal until the job times out.
+gave_up = False
+
 def get(url, tries=6):
+    global gave_up
     for i in range(tries):
         try:
-            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
+            data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
+            gave_up = False
+            return data
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503, 504) and i < tries - 1:
                 time.sleep(2 ** i); continue
@@ -21,8 +29,9 @@ def get(url, tries=6):
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             # A timeout or dropped connection is as passing as a 503: try again before giving up
             # on the animal.
-            if i < tries - 1:
+            if i < tries - 1 and not gave_up:
                 time.sleep(2 ** i); continue
+            gave_up = True
             raise
     return None
 

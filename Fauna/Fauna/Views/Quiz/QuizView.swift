@@ -31,6 +31,8 @@ struct QuizView: View {
     @State private var shake = 0
     /// The animal that comes next, kept hidden until the reader chooses to meet it.
     @State private var upcoming: Animal?
+    /// The day changed while this quiz was open, so `upcoming` is the new day's animal, already on Today.
+    @State private var arrivedOvernight = false
     @State private var revealed = false
     /// Animals met but not yet quizzed, offered once this quiz is passed.
     @State private var toQuiz: [Animal] = []
@@ -428,6 +430,7 @@ struct QuizView: View {
         picked = nil
         correctCount = 0
         upcoming = nil
+        arrivedOvernight = false
         toQuiz = []
         revealed = false
         phase = .asking
@@ -473,6 +476,7 @@ struct QuizView: View {
     private var successMessage: String {
         if practice { return "The \(animal.name) is yours." }
         guard upcoming != nil else { return "You've discovered every animal in Fauna. Come back tomorrow." }
+        if arrivedOvernight { return "A new day has begun, and it's already here." }
         return "Meet it now, or it'll be waiting tomorrow."
     }
 
@@ -494,13 +498,18 @@ struct QuizView: View {
                 store.markQuizPassed(animal)
                 // If the day rolled over while the quiz was open, the new day's animal is already
                 // on Today: show that one as next, so closing reveals it and nothing extra unlocks.
-                upcoming = store.currentAnimal?.id == animal.id ? store.reserveNext() : store.currentAnimal
+                arrivedOvernight = store.currentAnimal?.id != animal.id
+                upcoming = arrivedOvernight ? store.currentAnimal : store.reserveNext()
                 Task { await Reminders.reschedule(store) }
                 Haptics.success()
             }
             if passed {
                 // Quizzes still to take, newest first; a random quiz never unlocks a new animal.
-                toQuiz = Array(store.unquizzed(excluding: [animal.id]).prefix(12))
+                // The animal kept hidden above is left out: after a day change it is already in
+                // the journal, and a card would show the very photo and name the tile hides.
+                var skip: Set<String> = [animal.id]
+                if !practice, let hidden = upcoming { skip.insert(hidden.id) }
+                toQuiz = Array(store.unquizzed(excluding: skip).prefix(12))
             }
             withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) { phase = .results }
         }

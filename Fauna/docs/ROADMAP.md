@@ -17,3 +17,7 @@ Each batch: write `scripts/new_animals/batch_NN.json`, run `scripts/add_animals.
 3. Prepare the App Store listing: description, keywords, Education category, age rating, screenshots.
 4. Public TestFlight link (up to 10,000 people; Apple beta review, usually a day).
 5. Submit to the App Store, after the owner approves.
+6. As soon as version 1.0 is approved, raise `MARKETING_VERSION` to 1.0.1 (or 1.1) in the Fauna target's
+   Debug and Release settings (`Fauna.xcodeproj/project.pbxproj`). Apple refuses new uploads for an
+   approved version number, so until then every TestFlight upload from CI fails. Repeat after each
+   approved version. Not before approval: a rejected 1.0 would otherwise have to be resubmitted as 1.0.1.

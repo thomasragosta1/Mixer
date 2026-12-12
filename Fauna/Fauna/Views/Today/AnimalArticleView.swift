@@ -617,10 +617,13 @@ struct AnimalArticleView: View {
             heroImage = loaded
             heroMissing = loaded == nil
         }
-        // Opened offline: try the photo again on coming back (from Control Center, say), as the
-        // connection may be back. The range map and the credit do the same.
+        // Opened offline: try the photo again when the connection returns, and on coming back to
+        // the app, when it may have returned meanwhile. The range map and the credit do the same.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, heroMissing { heroRetry += 1 }
+        }
+        .onChange(of: Connectivity.shared.isOnline) { _, online in
+            if online, heroMissing { heroRetry += 1 }
         }
         .fullScreenCover(isPresented: $showPhoto) {
             PhotoViewer(animal: animal, preview: heroImage)

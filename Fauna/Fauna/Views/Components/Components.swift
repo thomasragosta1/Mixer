@@ -49,10 +49,13 @@ struct AnimalPhoto: View {
                 loadedKey = key
                 withAnimation(.easeOut(duration: 0.45)) { image = loaded }
             }
-            // Loaded while offline: try again on coming back (from Control Center, say), as the
-            // connection may be back.
+            // Loaded while offline: try again when the connection returns, and on coming back to
+            // the app, when it may have returned meanwhile.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active, loadedKey != nil, image == nil { retry += 1 }
+            }
+            .onChange(of: Connectivity.shared.isOnline) { _, online in
+                if online, loadedKey != nil, image == nil { retry += 1 }
             }
             .accessibilityHidden(true)
     }
@@ -356,10 +359,13 @@ struct RangeMap: View {
                 unavailable = loaded == nil
             }
         }
-        // Offline the first time: try again on coming back (from Control Center, say), as the
-        // connection may be back.
+        // Offline the first time: try again when the connection returns, and on coming back to
+        // the app, when it may have returned meanwhile.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, unavailable { retry += 1 }
+        }
+        .onChange(of: Connectivity.shared.isOnline) { _, online in
+            if online, unavailable { retry += 1 }
         }
         .clipped()
         .accessibilityElement(children: .ignore)
@@ -526,6 +532,9 @@ struct PhotoCreditLine: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, missing { retry += 1 }
+        }
+        .onChange(of: Connectivity.shared.isOnline) { _, online in
+            if online, missing { retry += 1 }
         }
     }
 }
