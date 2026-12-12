@@ -8,6 +8,12 @@
  "adelie-penguin": {
   "length": "v"
  },
+ "african-clawed-frog": {
+  "length": "turn"
+ },
+ "alligator-snapping-turtle": {
+  "length": 1.75
+ },
  "american-bullfrog": {
   "length": "turn"
  },
@@ -18,6 +24,9 @@
   "length": "turn",
   "wingspan": "h"
  },
+ "andean-cock-of-the-rock": {
+  "length": 0.75
+ },
  "andean-condor": {
   "wingspan": "h"
  },
@@ -25,17 +34,32 @@
   "length": "turn",
   "wingspan": "h"
  },
+ "asian-weaver-ant": {
+  "length": "turn"
+ },
  "atlantic-puffin": {
   "length": "v"
  },
  "atlas-moth": {
   "wingspan": "h"
  },
+ "bald-eagle": {
+  "wingspan": "h"
+ },
+ "barn-swallow": {
+  "length": 1.2
+ },
  "bearded-vulture": {
   "wingspan": "h"
  },
+ "bee-eaters": {
+  "length": "v"
+ },
+ "bengal-tiger": {
+  "length": 0.85
+ },
  "black-mamba": {
-  "length": 0.35
+  "length": 0.65
  },
  "blue-dragon": {
   "length": "turn"
@@ -43,11 +67,11 @@
  "blue-footed-booby": {
   "length": "v"
  },
- "blue-wildebeest": {
-  "length": 0.55
- },
  "boomslang": {
   "length": 0.45
+ },
+ "brown-throated-sloth": {
+  "length": 0.75
  },
  "bullet-ant": {
   "length": "turn"
@@ -56,6 +80,9 @@
   "length": "v"
  },
  "burying-beetle": {
+  "length": "turn"
+ },
+ "chinese-giant-salamander": {
   "length": "turn"
  },
  "coastal-tailed-frog": {
@@ -97,17 +124,29 @@
  "domestic-silk-moth": {
   "wingspan": "h"
  },
+ "dung-beetle": {
+  "length": "turn"
+ },
  "eurasian-eagle-owl": {
-  "wingspan": 0.6
+  "length": "v"
  },
  "european-mantis": {
   "length": "turn"
+ },
+ "fisher": {
+  "length": 0.8
  },
  "gaboon-viper": {
   "length": 0.45
  },
  "giant-tube-worm": {
   "length": "v"
+ },
+ "gila-monster": {
+  "length": 0.55
+ },
+ "glasswing-butterfly": {
+  "wingspan": 0.75
  },
  "great-frigatebird": {
   "length": "h",
@@ -116,27 +155,39 @@
  "great-grey-owl": {
   "length": "v"
  },
+ "great-hornbill": {
+  "length": "v"
+ },
  "great-white-pelican": {
   "wingspan": 0.7
  },
- "greater-roadrunner": {
-  "length": "v"
+ "green-anaconda": {
+  "length": "turn"
  },
  "green-darner": {
   "length": "turn",
   "wingspan": "h"
  },
+ "green-iguana": {
+  "length": 0.5
+ },
  "grey-parrot": {
   "length": "v"
+ },
+ "hellbender": {
+  "length": 0.7
+ },
+ "hercules-beetle": {
+  "length": "turn"
+ },
+ "honduran-white-bat": {
+  "length": 4
  },
  "hyacinth-macaw": {
   "length": "v"
  },
  "inland-taipan": {
-  "length": 0.35
- },
- "japanese-giant-salamander": {
-  "length": 0.6
+  "length": 0.63
  },
  "jerusalem-cricket": {
   "length": "turn"
@@ -144,11 +195,17 @@
  "king-cobra": {
   "length": 0.35
  },
+ "koala": {
+  "length": "v"
+ },
+ "leatherback-sea-turtle": {
+  "length": "turn"
+ },
  "little-barrier-giant-weta": {
   "length": "turn"
  },
  "little-brown-bat": {
-  "wingspan": 0.7
+  "wingspan": "h"
  },
  "lord-howe-island-stick-insect": {
   "length": "turn"
@@ -175,6 +232,9 @@
   "length": "turn",
   "wingspan": 0.6
  },
+ "olm": {
+  "length": 0.7
+ },
  "orange-oakleaf": {
   "wingspan": "h"
  },
@@ -185,7 +245,7 @@
   "length": "turn"
  },
  "peregrine-falcon": {
-  "wingspan": 0.6
+  "length": 0.8
  },
  "periodical-cicada": {
   "length": "turn"
@@ -196,11 +256,17 @@
  "polyphemus-moth": {
   "wingspan": "h"
  },
+ "razorbill": {
+  "length": "v"
+ },
  "red-fox": {
   "length": 0.6
  },
  "resplendent-quetzal": {
   "length": "v"
+ },
+ "reticulated-python": {
+  "length": 0.37
  },
  "rusty-patched-bumble-bee": {
   "length": "turn"
@@ -223,6 +289,9 @@
  "sidewinder": {
   "length": 0.35
  },
+ "snapping-turtle": {
+  "length": 1.8
+ },
  "snow-petrel": {
   "wingspan": "h"
  },
@@ -233,7 +302,13 @@
   "length": "h",
   "wingspan": "turn"
  },
+ "stellers-sea-eagle": {
+  "wingspan": "h"
+ },
  "sugar-glider": {
+  "length": "turn"
+ },
+ "sunda-slow-loris": {
   "length": "v"
  },
  "superb-fairywren": {
@@ -245,11 +320,14 @@
  "swordfish": {
   "length": "turn"
  },
- "viviparous-lizard": {
-  "length": "turn"
+ "thorny-devil": {
+  "length": 0.75
+ },
+ "tuatara": {
+  "length": 0.8
  },
  "wandering-albatross": {
-  "wingspan": "turn"
+  "wingspan": "h"
  },
  "wandering-glider": {
   "length": "turn",

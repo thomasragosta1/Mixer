@@ -80,12 +80,12 @@
   "taxon": "Atractosteus spatula"
  },
  "alligator-snapping-turtle": {
-  "author": "DataBase Center for Life Science (DBCLS)",
+  "author": "Edwin Price",
   "license": "CC BY 4.0",
   "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "stand-in (Trachemys scripta)",
-  "page": "https://www.phylopic.org/images/144afc91-06d6-4d8c-84f5-734d5478d58d",
-  "taxon": "Trachemys scripta elegans"
+  "match": "relative (Chelydridae)",
+  "page": "https://www.phylopic.org/images/f31a74b5-45d1-4ab3-93d5-0507414d251e",
+  "taxon": "Chelydra serpentina"
  },
  "amazon-river-dolphin": {
   "author": "Chris huh",
@@ -120,12 +120,12 @@
   "taxon": "Lithobates megapoda"
  },
  "american-eel": {
-  "author": "Steven Traver",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/629e1135-d0c5-4f02-bb13-8cbf63e48692",
-  "taxon": "Anguilla rostrata"
+  "author": "Ando",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/a3104d25-d759-46c5-b01a-f7103ede445f",
+  "taxon": "Anguilla anguilla"
  },
  "american-flamingo": {
   "author": "T. Michael Keesey",
@@ -144,12 +144,12 @@
   "taxon": "Homarus americanus"
  },
  "american-marten": {
-  "author": "Ferran Sayol",
+  "author": "Margot Michaud",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (Martes (Martes))",
-  "page": "https://www.phylopic.org/images/7f7431c6-8f78-498b-92e2-ebf8882a8923",
-  "taxon": "Martes foina"
+  "match": "species",
+  "page": "https://www.phylopic.org/images/8f846edb-fa41-41a9-ae7a-dba9598bfe87",
+  "taxon": "Martes americana"
  },
  "american-paddlefish": {
   "author": "Olivia Fitch",
@@ -264,12 +264,12 @@
   "taxon": "Sterna dougallii"
  },
  "asian-arowana": {
-  "author": "Arthur S. Brum",
-  "license": "CC BY 4.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "stand-in (Osteoglossum bicirrhosum)",
-  "page": "https://www.phylopic.org/images/4edcd691-55e4-49fb-85e6-7bc82abbdd95",
-  "taxon": "Coilia lindmani"
+  "author": "Ingo Braasch",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/d1a5d7f9-2a16-465b-bb8f-f4039d77f9de",
+  "taxon": "Scleropages formosus"
  },
  "asian-elephant": {
   "author": "T. Michael Keesey",
@@ -344,12 +344,12 @@
   "taxon": "Anarhichas denticulatus"
  },
  "atlas-moth": {
-  "author": "Chris A. Hamilton",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "stand-in (Actias luna)",
-  "page": "https://www.phylopic.org/images/8229756b-82c3-4a9f-a1c6-e88f958e623e",
-  "taxon": "Actias luna"
+  "author": "Zyoute (modified)",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "relative (Attacini)",
+  "page": "https://www.phylopic.org/images/d20cc767-2a6d-4b33-a098-21b7e898f1c1",
+  "taxon": "Coscinocera hercules"
  },
  "australian-box-jellyfish": {
   "author": "Guillaume Dera",
@@ -360,12 +360,12 @@
   "taxon": "Chironex fleckeri"
  },
  "australian-green-tree-frog": {
-  "author": "Luca Leicht",
+  "author": "Lauren McLean",
   "license": "CC BY 4.0",
   "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "stand-in (Hyla arborea)",
-  "page": "https://www.phylopic.org/images/c1afaae9-6aef-4591-8948-db82b612cff0",
-  "taxon": "Hyla arborea"
+  "match": "stand-in (Trachycephalus resinifictrix)",
+  "page": "https://www.phylopic.org/images/5d4291f2-9dae-43c8-b17b-5fb97f3a3a0e",
+  "taxon": "Trachycephalus resinifictrix"
  },
  "axolotl": {
   "author": "Jake Warner",
@@ -392,12 +392,12 @@
   "taxon": "Camelus bactrianus"
  },
  "bald-eagle": {
-  "author": "Ron Holmes/U. S. Fish and Wildlife Service (source photo), T. Michael Keesey (vectorization)",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/9fbdceb3-6183-415f-8647-3783bc7cfa18",
-  "taxon": "Haliaeetus leucocephalus washingtoniensis"
+  "page": "https://www.phylopic.org/images/80064052-3255-4b19-9125-5a0c79dec5bf",
+  "taxon": "Haliaeetus leucocephalus"
  },
  "banded-archerfish": {
   "author": "Gilles San Martin",
@@ -448,12 +448,12 @@
   "taxon": "Gypaetus barbatus"
  },
  "bee-eaters": {
-  "author": "Pepe Reigada",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "match": "relative (Picodynastornithes)",
-  "page": "https://www.phylopic.org/images/701824d2-773f-433e-892c-74cc7846314a",
-  "taxon": "Jynx torquilla"
+  "author": "Matthew Speight",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/37df7041-de35-461d-bf1a-aec5b6f6ba8b",
+  "taxon": "Merops apiaster"
  },
  "beluga-sturgeon": {
   "author": "Robbie Cada",
@@ -472,12 +472,12 @@
   "taxon": "Delphinapterus leucas"
  },
  "bengal-tiger": {
-  "author": "T. Michael Keesey",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "match": "relative (Pantherinae)",
-  "page": "https://www.phylopic.org/images/cf57bcb2-d369-406f-a27a-96243328fa75",
-  "taxon": "Neofelis nebulosa"
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/2d866913-d59f-4e48-93d8-19a0ce8201cb",
+  "taxon": "Panthera tigris altaica"
  },
  "bigfin-reef-squid": {
   "author": "Hans Hillewaert (vectorized by T. Michael Keesey)",
@@ -520,12 +520,12 @@
   "taxon": "Mustela nigripes"
  },
  "black-mamba": {
-  "author": "V. Deepak",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
-  "match": "stand-in (Naja naja)",
-  "page": "https://www.phylopic.org/images/7d7ef734-8a79-4dcf-ad8e-f2cbcd1bf43e",
-  "taxon": "Ophiophagus hannah"
+  "author": "Beth Reinke",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "stand-in (Zamenis longissimus)",
+  "page": "https://www.phylopic.org/images/f8674c18-e271-4302-8d3c-8df9aa6de619",
+  "taxon": "Zamenis longissimus"
  },
  "black-rhinoceros": {
   "author": "Steven Traver",
@@ -560,27 +560,27 @@
   "taxon": "Balaenoptera musculus"
  },
  "blue-wildebeest": {
-  "author": "Jan A. Venter, Herbert H. T. Prins, David A. Balfour & Rob Slotow (vectorized by T. Michael Keesey)",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
-  "match": "relative (caprine group)",
-  "page": "https://www.phylopic.org/images/f93103f1-e2a0-4c73-b274-c7b51afe4db0",
-  "taxon": "Kobus ellipsiprymnus"
+  "author": "Graham Montgomery",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/10e283ad-5f6b-4e14-8e1a-a3476b992474",
+  "taxon": "Connochaetes taurinus ssp. taurinus"
  },
  "bongo": {
-  "author": "Matthew Speight",
+  "author": "Andy Wilson",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/01552300-a8e6-41ac-bc3d-85ed396af66a",
-  "taxon": "Tragelaphus eurycerus"
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/540d58bc-d82f-4cfc-a63b-2c37d083edec",
+  "taxon": "Tragelaphus imberbis"
  },
  "bonobo": {
-  "author": "T. Michael Keesey",
+  "author": "Guillaume Dera",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/f06b4dd0-094e-4f37-9105-25fdb4eb1b02",
+  "page": "https://www.phylopic.org/images/9cc16c5e-cba4-43ce-93d2-0e042139dcd2",
   "taxon": "Pan paniscus"
  },
  "boomslang": {
@@ -648,11 +648,11 @@
   "taxon": "Nicrophorus"
  },
  "bush-dog": {
-  "author": "Margot Michaud",
+  "author": "Magdalena Boch",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/ee39f689-8bc1-40f5-b5cd-c8431aeeae06",
+  "page": "https://www.phylopic.org/images/20515d65-1b91-4e61-bcf3-b06eb9009829",
   "taxon": "Speothos venaticus"
  },
  "california-condor": {
@@ -712,20 +712,20 @@
   "taxon": "Pan troglodytes"
  },
  "chinese-alligator": {
-  "author": "Wani2Y",
-  "license": "CC BY 4.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/fddc8b3c-20a3-4e7b-8c9c-be62e52aa2ab",
-  "taxon": "Alligator sinensis"
- },
- "chinese-giant-salamander": {
-  "author": "Chuanixn Yu",
+  "author": "Ferran Sayol",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/dd44eb4f-f4d1-4557-939e-44f35694b615",
-  "taxon": "Andrias davidianus"
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/eefc0a4d-24b5-4c91-b687-8bd28c414295",
+  "taxon": "Alligator mississippiensis"
+ },
+ "chinese-giant-salamander": {
+  "author": "Armin Reindl",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/44ae7508-bc8e-42c7-9270-925a1d3be65a",
+  "taxon": "Andrias matthewi"
  },
  "christmas-island-red-crab": {
   "author": "Mario Quevedo",
@@ -760,12 +760,12 @@
   "taxon": "Birgus latro"
  },
  "coelacanth": {
-  "author": "Tasman Dixon",
+  "author": "Danny Anduza",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (Latimeriidae)",
-  "page": "https://www.phylopic.org/images/f81f45c4-b7de-437c-8e51-48299d131ac3",
-  "taxon": "Foreyia maxkuhni"
+  "match": "species",
+  "page": "https://www.phylopic.org/images/9785c4ca-e881-4e42-b359-212dd9c38aee",
+  "taxon": "Latimeria chalumnae"
  },
  "colossal-squid": {
   "author": "Jamie Whitehouse",
@@ -904,11 +904,11 @@
   "taxon": "Isistius brasiliensis"
  },
  "cougar": {
-  "author": "An Ignorant Atheist",
+  "author": "Margot Michaud",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/3f8eff77-2868-4121-8d7d-a55ebdd49e04",
+  "page": "https://www.phylopic.org/images/ee40e166-219a-48bf-bdfb-3ec97d67661d",
   "taxon": "Puma concolor"
  },
  "coyote": {
@@ -1016,12 +1016,12 @@
   "taxon": "Lottia"
  },
  "electric-eel": {
-  "author": "Neil Kelley",
+  "author": "Andy Wilson",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/c931ef9c-ff5a-4b7d-96b5-80a6be323b04",
-  "taxon": "Electrophorus electricus"
+  "page": "https://www.phylopic.org/images/1f4b4ecb-208a-41ca-a6ac-7bbf7b7ecbc7",
+  "taxon": "Electrophorus"
  },
  "elkhorn-coral": {
   "author": "Victor Piñon-González",
@@ -1056,20 +1056,20 @@
   "taxon": "Canis simensis"
  },
  "eurasian-beaver": {
-  "author": "Steven Traver",
+  "author": "Margot Michaud",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/0b9b783b-b537-4fa6-b387-a9ca2d3f7a12",
-  "taxon": "Castor fiber"
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/be8670c2-a5bd-4b44-88e8-92f8b0c7f4c6",
+  "taxon": "Castor canadensis"
  },
  "eurasian-eagle-owl": {
-  "author": "Steven Traver",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (Bubo)",
-  "page": "https://www.phylopic.org/images/919a6f91-cb0b-4646-9ec2-b6a8b5e4b024",
-  "taxon": "Bubo scandiacus"
+  "author": "the von Wright brothers",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/d7d457c1-4c08-4e7e-9af4-f537020c2775",
+  "taxon": "Bubo bubo"
  },
  "eurasian-lynx": {
   "author": "Margot Michaud",
@@ -1083,16 +1083,16 @@
   "author": "Margot Michaud",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/3cdae098-058b-4ce2-8f46-ad3101b624db",
-  "taxon": "Lutra lutra"
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/4766f41d-c5a4-47d8-a4c1-abd9d9cd4d2a",
+  "taxon": "Lutra perspicillata"
  },
  "european-hedgehog": {
-  "author": "Steven Traver",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "author": "Roberto Díaz Sibaja",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/6ecff71e-fcfc-4cb9-b773-9e6e21607587",
+  "page": "https://www.phylopic.org/images/110f5421-a5ae-44bc-9417-1d62b751fe90",
   "taxon": "Erinaceus europaeus"
  },
  "european-mantis": {
@@ -1131,17 +1131,17 @@
   "author": "Margot Michaud",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (core)",
-  "page": "https://www.phylopic.org/images/0171618b-8200-469f-a1a2-6da09e2f21da",
-  "taxon": "Melogale moschata"
+  "match": "species",
+  "page": "https://www.phylopic.org/images/622e05d2-1cd9-46cd-b3ff-6f4a236855d3",
+  "taxon": "Pekania pennanti"
  },
  "fishing-cat": {
-  "author": "Steven Traver",
+  "author": "Andy Wilson",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "stand-in (Felis silvestris)",
-  "page": "https://www.phylopic.org/images/1edbe9ff-c453-47f3-9174-2e1f9c5983de",
-  "taxon": "Felis silvestris silvestris"
+  "match": "species",
+  "page": "https://www.phylopic.org/images/efb7c00a-16f0-4311-9af8-3fe37e73f514",
+  "taxon": "Prionailurus viverrinus"
  },
  "flying-fish": {
   "author": "Lankester Edwin Ray (modified)",
@@ -1168,11 +1168,11 @@
   "taxon": "Chlamydosaurus kingii"
  },
  "frilled-shark": {
-  "author": "T. Michael Keesey",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "C. Camilo Julián-Caballero",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/2269a810-0a5c-4c99-93c6-bb5581e05f90",
+  "page": "https://www.phylopic.org/images/1cb3acc0-9365-40ba-9e5e-770d9b7fbad4",
   "taxon": "Chlamydoselachus anguineus"
  },
  "gaboon-viper": {
@@ -1248,11 +1248,11 @@
   "taxon": "Ligia oceanica"
  },
  "giant-oceanic-manta-ray": {
-  "author": "Margot Michaud",
+  "author": "Guillaume Dera",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/f3fa5012-3c60-4d0d-9f78-ffdeef367411",
+  "page": "https://www.phylopic.org/images/0c459848-4b59-46ce-b5aa-ff0aa265c07f",
   "taxon": "Mobula birostris"
  },
  "giant-otter": {
@@ -1272,11 +1272,11 @@
   "taxon": "Octopus vulgaris"
  },
  "giant-squid": {
-  "author": "Jamie Whitehouse",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "author": "Chris Forbes",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/32cafb8f-26f9-462d-868b-8a8fe88a662d",
+  "page": "https://www.phylopic.org/images/3a709c3d-8d4c-41d4-a8d5-b5c3b6b014c3",
   "taxon": "Architeuthis dux"
  },
  "giant-tube-worm": {
@@ -1355,17 +1355,17 @@
   "author": "Jose Carlos Arenas-Monroy",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "genus",
-  "page": "https://www.phylopic.org/images/6e75b249-7f67-44cd-b63d-5ae8b2191c89",
-  "taxon": "Conraua crassipes"
+  "match": "relative (Petropedetidae)",
+  "page": "https://www.phylopic.org/images/28e237f7-9fcd-47be-8a4c-94c0ad057455",
+  "taxon": "Petropedetes cameronensis"
  },
  "great-bustard": {
-  "author": "Kai Caspar",
+  "author": "Chenay Simms",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (Otididae)",
-  "page": "https://www.phylopic.org/images/4291fa38-2fbd-4b3e-970c-ee8a937e4f4d",
-  "taxon": "Chlamydotis undulata"
+  "match": "relative (Otidinae)",
+  "page": "https://www.phylopic.org/images/b46a2d4a-d45f-4d7b-b243-9da2c7153f2b",
+  "taxon": "Ardeotis kori"
  },
  "great-frigatebird": {
   "author": "Emily Willoughby",
@@ -1392,12 +1392,12 @@
   "taxon": "Sphyrna mokarran"
  },
  "great-hornbill": {
-  "author": "Vijay Karthick",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/220252f6-a950-4173-ab6c-8101f8cac81c",
-  "taxon": "Buceros bicornis"
+  "author": "Ferran Sayol",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/6c6ccca8-64e1-4cf0-914b-992ba77de847",
+  "taxon": "Buceros rhinoceros"
  },
  "great-white-pelican": {
   "author": "Oscar G. Miranda",
@@ -1424,19 +1424,19 @@
   "taxon": "Hapalochlaena fasciata"
  },
  "greater-roadrunner": {
-  "author": "Nicolas Huet le Jeune and Jean-Gabriel Prêtre (vectorized by T. Michael Keesey)",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "match": "relative (Neomorphini)",
-  "page": "https://www.phylopic.org/images/61ddd908-b19d-4769-a1b3-0243d4b13431",
-  "taxon": "Neomorphus geoffroyi"
+  "author": "Kai Caspar",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "stand-in (Guira guira)",
+  "page": "https://www.phylopic.org/images/7c79c082-17ab-4a3f-ae27-48c8e46a8a1a",
+  "taxon": "Guira guira"
  },
  "green-anaconda": {
-  "author": "Gamma 124",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Guillaume Dera",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/40a9c52e-814a-439a-b7c6-905ddd70c96f",
+  "page": "https://www.phylopic.org/images/3bc382f7-f157-4462-b28d-2d30f5a6ba96",
   "taxon": "Eunectes murinus"
  },
  "green-darner": {
@@ -1480,12 +1480,12 @@
   "taxon": "Psittacus erithacus"
  },
  "grey-wolf": {
-  "author": "David Orr",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Steven Traver",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/da5faa63-085f-4523-a542-e71cb386c999",
-  "taxon": "Canis latrans"
+  "page": "https://www.phylopic.org/images/5036f260-5a0d-42c5-a0bd-9eb0729e54e0",
+  "taxon": "Canis lupus"
  },
  "grizzly-bear": {
   "author": "xgirouxb",
@@ -1520,12 +1520,12 @@
   "taxon": "Cryptobranchus alleganiensis"
  },
  "hercules-beetle": {
-  "author": "Udo Schmidt",
-  "license": "CC BY 4.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "stand-in (Oryctes nasicornis)",
-  "page": "https://www.phylopic.org/images/c27bd9c4-6a3e-46bf-bf7a-81198b7e03cd",
-  "taxon": "Oryctes nasicornis"
+  "author": "T. Michael Keesey",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "stand-in (Allomyrina dichotoma)",
+  "page": "https://www.phylopic.org/images/d3aeb55a-28e2-4685-9906-2a2a3a40735d",
+  "taxon": "Allomyrina dichotoma"
  },
  "hippopotamus": {
   "author": "Evan Boucher",
@@ -1552,12 +1552,12 @@
   "taxon": "Opisthocomus hoazin"
  },
  "honduran-white-bat": {
-  "author": "Jorge D. Carballo-Morales, based on a photo by Mario Barroso",
-  "license": "CC BY 4.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "stand-in (Artibeus jamaicensis)",
-  "page": "https://www.phylopic.org/images/5024b63d-e684-45bf-8638-dbf863f43e35",
-  "taxon": "Artibeus planirostris"
+  "author": "Melissa Ingala",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "match": "relative (Phyllostomidae)",
+  "page": "https://www.phylopic.org/images/f83ca112-7d67-4852-acb0-c10ada610e66",
+  "taxon": "Desmodus"
  },
  "honey-badger": {
   "author": "Steven Traver",
@@ -1592,12 +1592,12 @@
   "taxon": "Balaenoptera novaeangliae"
  },
  "humphead-wrasse": {
-  "author": "Ieuan Jones",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "match": "stand-in (Labrus bergylta)",
-  "page": "https://www.phylopic.org/images/40c41a37-68a4-444a-be52-d8601447eb03",
-  "taxon": "Labrus bergylta"
+  "author": "Ananth Srinivas",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "stand-in (Chlorurus microrhinos)",
+  "page": "https://www.phylopic.org/images/01d4e7a1-be96-428b-9a25-8cb9ed4715fa",
+  "taxon": "Chlorurus microrhinos"
  },
  "hyacinth-macaw": {
   "author": "Zitan Song",
@@ -1656,36 +1656,36 @@
   "taxon": "Propithecus verreauxi"
  },
  "inland-taipan": {
-  "author": "V. Deepak",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
-  "match": "stand-in (Naja naja)",
-  "page": "https://www.phylopic.org/images/7d7ef734-8a79-4dcf-ad8e-f2cbcd1bf43e",
-  "taxon": "Ophiophagus hannah"
+  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain).",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Elapidae)",
+  "page": "https://www.phylopic.org/images/b294378c-0b6c-426e-aed4-999b90ad4ee9",
+  "taxon": "Notechis ater niger"
  },
  "jaguar": {
-  "author": "T. Michael Keesey",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "match": "relative (Pantherinae)",
-  "page": "https://www.phylopic.org/images/cf57bcb2-d369-406f-a27a-96243328fa75",
-  "taxon": "Neofelis nebulosa"
+  "author": "Margot Michaud",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/c5362c8a-0c93-41f5-9d4d-674dbe231318",
+  "taxon": "Panthera onca"
  },
  "japanese-giant-salamander": {
-  "author": "Y. de Hoev. (vectorized by T. Michael Keesey)",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Duncan Irschick and Sandy Kawano",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/4825e499-7da0-479a-b189-89f61d40617b",
+  "page": "https://www.phylopic.org/images/ae9d3ddc-b36e-4e2b-9f92-a01b409dbb7f",
   "taxon": "Andrias japonicus"
  },
  "japanese-macaque": {
-  "author": "Erik Junior",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (Haemulidae)",
-  "page": "https://www.phylopic.org/images/a7d45e6a-4e23-41cc-b9dd-fd64fcc4ad44",
-  "taxon": "Conodon nobilis"
+  "author": "Trygve Bakken",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/3e308720-cd3e-4329-a079-d295a1046fa0",
+  "taxon": "Macaca nemestrina"
  },
  "japanese-spider-crab": {
   "author": "Michael Wolf (photo), Hans Hillewaert (editing), T. Michael Keesey (vectorization)",
@@ -1760,11 +1760,11 @@
   "taxon": "Potos flavus"
  },
  "koala": {
-  "author": "Sarah Werning",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "author": "Gavin Prideaux",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/8a06d489-024f-4505-8ccb-f86e84e00e75",
+  "page": "https://www.phylopic.org/images/0904270e-b105-46e0-b81f-c4911d47d467",
   "taxon": "Phascolarctos cinereus"
  },
  "komodo-dragon": {
@@ -1808,11 +1808,11 @@
   "taxon": "Phycodurus eques"
  },
  "leatherback-sea-turtle": {
-  "author": "Neil Kelley",
+  "author": "Danny Anduza",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/a1fa1020-ec8e-4bb0-94e8-2f678c4fecac",
+  "page": "https://www.phylopic.org/images/574846f0-48ac-4e37-ae0b-dbe00d37f21e",
   "taxon": "Dermochelys coriacea"
  },
  "leopard-gecko": {
@@ -1828,7 +1828,7 @@
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/da451b45-b32c-4982-861d-59d24ccff14f",
+  "page": "https://www.phylopic.org/images/9344d62d-b882-4f2e-b416-f9101752ab32",
   "taxon": "Hydrurga leptonyx"
  },
  "lilac-breasted-roller": {
@@ -1840,12 +1840,12 @@
   "taxon": "Coracias caudata"
  },
  "lion": {
-  "author": "T. Michael Keesey",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "match": "relative (Pantherinae)",
-  "page": "https://www.phylopic.org/images/cf57bcb2-d369-406f-a27a-96243328fa75",
-  "taxon": "Neofelis nebulosa"
+  "author": "Margot Michaud",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/76a5e7ce-53fa-46ae-af9e-fabd8b863dcf",
+  "taxon": "Panthera leo"
  },
  "lions-mane-jellyfish": {
   "author": "Guillaume Dera",
@@ -1868,8 +1868,8 @@
   "license": "Public domain",
   "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/15f040d4-d9db-4751-8b97-286fcc60288d",
-  "taxon": "Myotis daubentonii"
+  "page": "https://www.phylopic.org/images/70d2cfe4-9639-4c8a-9e1a-71d76d50a16d",
+  "taxon": "Myotis mystacinus"
  },
  "lord-howe-island-stick-insect": {
   "author": "Matthew Speight",
@@ -1896,12 +1896,12 @@
   "taxon": "Actias luna"
  },
  "malayan-tapir": {
-  "author": "Zimices",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "author": "Christophe Mallet",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/77da08e1-0d42-4910-8011-ee92f9b8beda",
-  "taxon": "Acrocodia sanyuanensis"
+  "page": "https://www.phylopic.org/images/7950e979-6738-45b3-a7c6-c573ef5559d1",
+  "taxon": "Acrocodia indica"
  },
  "mandarin-duck": {
   "author": "Andy Wilson",
@@ -1936,12 +1936,12 @@
   "taxon": "Amblyrhynchus cristatus"
  },
  "mayfly": {
-  "author": "Emily Willoughby",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Nathan Jay Baker",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/19c45126-9daf-48c8-b241-fbfa0be7025f",
-  "taxon": "Epicharmeropsis"
+  "page": "https://www.phylopic.org/images/2757cb60-acda-422d-a318-85b812a658c2",
+  "taxon": "Ephemera danica"
  },
  "meerkat": {
   "author": "T. Michael Keesey",
@@ -2000,11 +2000,11 @@
   "taxon": "Danaus plexippus"
  },
  "moose": {
-  "author": "Rebecca Collins",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "author": "Kai Caspar",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/df2d0ad0-adb0-49d7-afe5-edc6cad21064",
+  "page": "https://www.phylopic.org/images/94397ceb-67dc-4dcd-93bf-1a5bf38bba61",
   "taxon": "Alces alces"
  },
  "mountain-gorilla": {
@@ -2160,20 +2160,20 @@
   "taxon": "Mola mola"
  },
  "ocellaris-clownfish": {
-  "author": "Kamil S. Jaron",
+  "author": "Lily Hughes",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/ca160bcf-f2b8-4d2d-80bd-426f1f51be72",
+  "taxon": "Amphiprion"
+ },
+ "oilbird": {
+  "author": "Matías Muñoz",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/b7ef52c0-e6a1-4914-b37f-f1a87fe435dc",
-  "taxon": "Amphiprion ocellaris"
- },
- "oilbird": {
-  "author": "Christopher Watson (photo) and T. Michael Keesey (vectorization)",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "match": "relative (Vanescaves)",
-  "page": "https://www.phylopic.org/images/b99fb786-7aa3-4344-aa41-eee1dbca1186",
-  "taxon": "Aegotheles cristatus"
+  "page": "https://www.phylopic.org/images/648f58de-8491-46ce-9254-0b5a74daa0bf",
+  "taxon": "Steatornis caripensis"
  },
  "okapi": {
   "author": "T. Michael Keesey",
@@ -2235,9 +2235,9 @@
   "author": "Margot Michaud",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/7fd7d388-f245-4d2d-a9ab-e8abc50c55d9",
-  "taxon": "Otocolobus manul"
+  "match": "relative (Felina)",
+  "page": "https://www.phylopic.org/images/70f67694-edd6-415c-a3ff-72a2ff836f2c",
+  "taxon": "Felis bieti"
  },
  "parsons-chameleon": {
   "author": "T. Michael Keesey",
@@ -2256,12 +2256,12 @@
   "taxon": "Squilla mantis"
  },
  "peregrine-falcon": {
-  "author": "Liftarn",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Ferran Sayol",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/6cebf754-cb71-448d-a5bb-947157205264",
-  "taxon": "Falco peregrinus"
+  "page": "https://www.phylopic.org/images/1d5f26b6-4a9a-48ad-b799-a83eadb078ca",
+  "taxon": "Falco peregrinus peregrinus"
  },
  "periodical-cicada": {
   "author": "Caleb Gordon",
@@ -2280,11 +2280,11 @@
   "taxon": "Aquila chrysaetos"
  },
  "philippine-tarsier": {
-  "author": "Yan Wong",
+  "author": "Margot Michaud",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/f598fb39-facf-43ea-a576-1861304b2fe4",
+  "page": "https://www.phylopic.org/images/9f7961c1-4974-4c01-9ab5-01d6854aac4d",
   "taxon": "Carlito syrichta"
  },
  "pink-fairy-armadillo": {
@@ -2312,12 +2312,12 @@
   "taxon": "Danaus plexippus"
  },
  "plains-zebra": {
-  "author": "Mercedes Yrayzoz (vectorized by T. Michael Keesey)",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
-  "match": "relative (Equus)",
-  "page": "https://www.phylopic.org/images/85d95128-912c-427a-9542-138e1dbf5651",
-  "taxon": "Equus ferus przewalskii"
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/2adcd232-33de-4f81-9c2a-a0ff6054102d",
+  "taxon": "Equus quagga burchellii"
  },
  "platypus": {
   "author": "Steven Traver",
@@ -2336,12 +2336,12 @@
   "taxon": "Ursus maritimus"
  },
  "polyphemus-moth": {
-  "author": "Chris A. Hamilton",
+  "author": "Jamie Whitehouse",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "stand-in (Actias luna)",
-  "page": "https://www.phylopic.org/images/8229756b-82c3-4a9f-a1c6-e88f958e623e",
-  "taxon": "Actias luna"
+  "match": "relative (Saturniidae)",
+  "page": "https://www.phylopic.org/images/2529b2ba-ac5a-438c-b4cc-f93fbfe75057",
+  "taxon": "Saturnia pavonia"
  },
  "portuguese-man-o-war": {
   "author": "Noah Schlottman, photo by Casey Dunn",
@@ -2416,20 +2416,20 @@
   "taxon": "Pyrosoma atlanticum"
  },
  "quokka": {
-  "author": "T. Michael Keesey (photo by Sean Mack)",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/abd569c8-126c-4211-9304-5bb58be0666c",
-  "taxon": "Setonix brachyurus"
- },
- "razorbill": {
-  "author": "cornebuzz",
+  "author": "Kawinwit Kittipalawattanapol",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/80b24a41-1175-4a70-8d93-f656be8bd089",
-  "taxon": "Alca torda"
+  "match": "relative (Macropodinae)",
+  "page": "https://www.phylopic.org/images/09d67876-90f7-4db2-a8ca-b786701f4c4e",
+  "taxon": "Thylogale billardierii"
+ },
+ "razorbill": {
+  "author": "John James Audubon (Modified)",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "relative (Alcini)",
+  "page": "https://www.phylopic.org/images/1eb2195d-8035-4d59-bfe2-ee7af9ca0132",
+  "taxon": "Pinguinus impennis"
  },
  "red-billed-quelea": {
   "author": "Andrew Butko (modified)",
@@ -2464,11 +2464,11 @@
   "taxon": "Calidris canutus"
  },
  "red-lionfish": {
-  "author": "Guillaume Dera",
+  "author": "Andy Wilson",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/6c1bd650-faf2-4242-ae8d-ec9faa635a0a",
+  "page": "https://www.phylopic.org/images/ce8b864d-36cc-4fa3-a6f5-1d07a75c9a10",
   "taxon": "Pterois volitans"
  },
  "red-panda": {
@@ -2488,20 +2488,20 @@
   "taxon": "Pharomachrus mocinno"
  },
  "reticulated-python": {
-  "author": "Gamma 124",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/4a37350f-cf50-4c3e-bc07-7700d6552942",
-  "taxon": "Malayopython reticulatus"
+  "author": "DS Biswas",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "relative (Pythonidae)",
+  "page": "https://www.phylopic.org/images/0376a292-2e17-4978-b859-6fbf9bea6c67",
+  "taxon": "Python bivittatus"
  },
  "rhinoceros-beetle": {
-  "author": "YA",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "author": "Udo Schmidt",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/db741d09-5f75-49db-91aa-cd803f5b9dfa",
-  "taxon": "Oryctes rhinoceros"
+  "page": "https://www.phylopic.org/images/c27bd9c4-6a3e-46bf-bf7a-81198b7e03cd",
+  "taxon": "Oryctes nasicornis"
  },
  "ring-tailed-lemur": {
   "author": "Roberto Díaz Sibaja",
@@ -2520,12 +2520,12 @@
   "taxon": "Lagopus lagopus"
  },
  "rough-skinned-newt": {
-  "author": "Neil Kelley",
+  "author": "Andy Wilson",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "genus",
-  "page": "https://www.phylopic.org/images/cd0cdc36-ecfa-414f-af87-1b5e0ec0c69b",
-  "taxon": "Taricha torosa"
+  "match": "relative (Salamandridae)",
+  "page": "https://www.phylopic.org/images/aa3110d9-958b-4638-9175-ee0a2bfbc984",
+  "taxon": "Notophthalmus viridescens"
  },
  "ruby-throated-hummingbird": {
   "author": "Andy Wilson",
@@ -2560,11 +2560,11 @@
   "taxon": "Labidura riparia"
  },
  "saltwater-crocodile": {
-  "author": "Steven Traver",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "author": "Smokeybjb",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/a796420f-5158-4e96-acbe-e30ef36b26d6",
+  "page": "https://www.phylopic.org/images/f704ed1c-c2a9-46b1-af01-83e12b2c9171",
   "taxon": "Crocodylus porosus"
  },
  "sand-cat": {
@@ -2616,20 +2616,20 @@
   "taxon": "Petromyzon marinus"
  },
  "sea-otter": {
-  "author": "Margot Michaud",
+  "author": "Kiara Kattler",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/d3a78afb-1b9e-45e0-b6f4-144d79f399f0",
+  "page": "https://www.phylopic.org/images/d1e9b847-ab06-4663-8095-c65c08bfe21e",
   "taxon": "Enhydra lutris"
  },
  "sea-spider": {
-  "author": "Junnn11",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Kurtis Wothe and Giovanna Sainz",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/e1ea9e91-6ae1-45c2-b399-8d1892c01915",
-  "taxon": "Flagellopantopus blocki"
+  "page": "https://www.phylopic.org/images/e833c594-101b-4df9-b8fe-017904d81a53",
+  "taxon": "Colossendeis"
  },
  "seahorse": {
   "author": "Kelly",
@@ -2664,12 +2664,12 @@
   "taxon": "Coccinella undecimpunctata"
  },
  "shingleback-lizard": {
-  "author": "Kailah Thorn & Ben King",
+  "author": "Kailah Thorn & Mark Hutchinson",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (Egerniini)",
-  "page": "https://www.phylopic.org/images/0e2a08ed-13a1-4b9e-a047-ef4045e7d88f",
-  "taxon": "Egernia saxatilis"
+  "match": "species",
+  "page": "https://www.phylopic.org/images/83ba27dd-ad53-45e4-acf4-d75bf74105a6",
+  "taxon": "Tiliqua rugosa"
  },
  "shoebill": {
   "author": "Tom Tarrant (photo), John E. McCormack, Michael G. Harvey, Brant C. Faircloth, Nicholas G. Crawford, Travis C. Glenn, Robb T. Brumfield & T. Michael Keesey",
@@ -2712,12 +2712,12 @@
   "taxon": "Melursus ursinus"
  },
  "snapping-turtle": {
-  "author": "DataBase Center for Life Science (DBCLS)",
+  "author": "Edwin Price",
   "license": "CC BY 4.0",
   "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "stand-in (Trachemys scripta)",
-  "page": "https://www.phylopic.org/images/144afc91-06d6-4d8c-84f5-734d5478d58d",
-  "taxon": "Trachemys scripta elegans"
+  "match": "species",
+  "page": "https://www.phylopic.org/images/f31a74b5-45d1-4ab3-93d5-0507414d251e",
+  "taxon": "Chelydra serpentina"
  },
  "snow-bunting": {
   "author": "Lauren McLean",
@@ -2792,20 +2792,20 @@
   "taxon": "Physeter macrocephalus"
  },
  "spotted-hyena": {
-  "author": "Margot Michaud",
+  "author": "Oscar Sanisidro",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/9d2832fd-5b5a-4876-bbc5-ea0971079410",
-  "taxon": "Crocuta spelaea spelaea"
+  "page": "https://www.phylopic.org/images/f1b665ae-8fe9-42e4-b03a-4e9ae8213244",
+  "taxon": "Crocuta crocuta"
  },
  "spring-peeper": {
-  "author": "Beth Reinke",
+  "author": "Andy Wilson",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "genus",
-  "page": "https://www.phylopic.org/images/3f8ba1d5-7456-4358-9afa-bd5f8b970a79",
-  "taxon": "Pseudacris maculata"
+  "match": "relative (Hylidae)",
+  "page": "https://www.phylopic.org/images/fc825b89-97d0-420f-a912-de059a4e4350",
+  "taxon": "Boana rufitela"
  },
  "stalk-eyed-flies": {
   "author": "Sasha Bliznina",
@@ -2824,12 +2824,12 @@
   "taxon": "Condylura cristata"
  },
  "stellers-sea-eagle": {
-  "author": "Ron Holmes/U. S. Fish and Wildlife Service (source photo), T. Michael Keesey (vectorization)",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/9fbdceb3-6183-415f-8647-3783bc7cfa18",
-  "taxon": "Haliaeetus leucocephalus washingtoniensis"
+  "page": "https://www.phylopic.org/images/e41bc511-d544-4dee-a813-ba5912d31d0e",
+  "taxon": "Haliaeetus albicilla"
  },
  "stoat": {
   "author": "Margot Michaud",
@@ -2848,11 +2848,11 @@
   "taxon": "Dendrobates tinctorius"
  },
  "sugar-glider": {
-  "author": "Steven Traver",
+  "author": "Mozillian",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/735f29a4-2d43-4a63-8c7a-4e264e60d71a",
+  "page": "https://www.phylopic.org/images/fa9c205c-196a-4706-9798-e628289be4f7",
   "taxon": "Petaurus breviceps"
  },
  "sumatran-rhinoceros": {
@@ -2880,12 +2880,12 @@
   "taxon": "Manis culionensis"
  },
  "sunda-slow-loris": {
-  "author": "Mareike C. Janiak",
+  "author": "Joseph Wolf and T. Michael Keesey",
   "license": "Public domain",
   "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "match": "genus",
-  "page": "https://www.phylopic.org/images/7f877a9e-53d7-48d0-a422-d3fa0ff5e2f9",
-  "taxon": "Nycticebus bengalensis"
+  "match": "relative (Lorisidae)",
+  "page": "https://www.phylopic.org/images/24a5d2d8-3471-4600-bca6-7da162729989",
+  "taxon": "Arctocebus calabarensis"
  },
  "sunflower-sea-star": {
   "author": "Guillaume Dera",
@@ -2987,16 +2987,16 @@
   "author": "Edwin Price",
   "license": "CC BY 4.0",
   "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/1174077e-944b-4a54-b0cd-ffc2975310ae",
-  "taxon": "Ramphastos toco"
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/67313839-58ff-4e3f-a841-9ccb85fca532",
+  "taxon": "Ramphastos"
  },
  "tuatara": {
-  "author": "Steven Traver",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "author": "Benchill",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/f2a5ae73-c899-4e47-b0ad-b6eac3a99350",
+  "page": "https://www.phylopic.org/images/bb16d7af-7d0b-43db-b44e-22a1a564bf49",
   "taxon": "Sphenodon punctatus"
  },
  "vampire-squid": {
@@ -3032,11 +3032,11 @@
   "taxon": "Euplectella aspergillum"
  },
  "viviparous-lizard": {
-  "author": "Audrey Ely",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "author": "Hennadii, iStock (2019). Edited by Callan Denham (2023)",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/b471c37e-8e9e-4ef2-a486-1fdee807b85a",
+  "page": "https://www.phylopic.org/images/71803828-c754-49dc-b2c8-70364e94baae",
   "taxon": "Zootoca vivipara"
  },
  "walrus": {
@@ -3048,12 +3048,12 @@
   "taxon": "Odobenus rosmarus"
  },
  "wandering-albatross": {
-  "author": "Alexandre Vong",
-  "license": "CC0",
-  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/d1e7e88d-20fb-4d4c-8a3e-b3417c392291",
-  "taxon": "Diomedea exulans"
+  "author": "Mark P. Witton & Darren Naish",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "match": "relative (Diomedeidae)",
+  "page": "https://www.phylopic.org/images/7eff436d-7eb6-425a-bfd8-514a63e9e7f5",
+  "taxon": "Diomedeidae"
  },
  "wandering-glider": {
   "author": "Andy Wilson",
@@ -3096,11 +3096,11 @@
   "taxon": "Tyto alba"
  },
  "western-honey-bee": {
-  "author": "Adrian Reich",
+  "author": "Mattia Menchetti",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/956cf95f-9cbd-459b-a457-c80ba19877a4",
+  "page": "https://www.phylopic.org/images/b199a5f5-20c4-4cc9-9c54-1b51578c2487",
   "taxon": "Apis mellifera"
  },
  "whale-shark": {
