@@ -5,7 +5,7 @@ licences that allow use in a free app are kept (public domain, CC0, CC BY, CC BY
 After adding one, look at it and record its pose in Fauna/Resources/silhouette-poses.json if its
 length doesn't run straight across the picture (see SizeComparison.Measure).
 Writes Fauna/Resources/Silhouettes/sil-<id>.png and Fauna/Resources/silhouettes.json (credits).
-Usage: fetch_silhouettes.py [--refresh]"""
+Usage: fetch_silhouettes.py [--refresh | --check]"""
 import json, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
@@ -122,7 +122,36 @@ def usable(image):
     return {"url": pick["href"], "license": licence_name(lic), "licenseURL": lic,
             "author": image.get("attribution") or image["_links"].get("contributor", {}).get("title", "Unknown"),
             "page": "https://www.phylopic.org" + image["_links"]["self"]["href"].split("?")[0],
-            "taxon": image["_links"].get("specificNode", {}).get("title", "")}
+            "taxon": image["_links"].get("specificNode", {}).get("title", ""),
+            "node": image["_links"].get("specificNode", {}).get("href", "").split("/nodes/")[-1].split("?")[0]}
+
+# A silhouette must at least be drawn from the animal's own class: a genus name reused in
+# another kingdom once gave the Japanese macaque a fish. Checked on the picture's own taxon.
+GROUP_CLADES = {
+    "mammal": {"Mammalia"}, "bird": {"Aves"}, "amphibian": {"Amphibia", "Lissamphibia"},
+    "reptile": {"Reptilia", "Squamata", "Testudines", "Crocodylia", "Rhynchocephalia", "Lepidosauria"},
+    "fish": {"Actinopterygii", "Chondrichthyes", "Actinistia", "Dipnoi", "Cyclostomi", "Myxini", "Hyperoartia"},
+}
+NOT_IN = {"fish": {"Tetrapoda"}, "insect": {"Vertebrata", "Craniata"}, "marineInvertebrate": {"Vertebrata", "Craniata"}}
+
+def lineage_names(build, node_uuid):
+    names = set()
+    for page in range(4):
+        q = urllib.parse.urlencode({"build": build, "embed_items": "true", "page": page})
+        d = get(f"{API}/nodes/{node_uuid}/lineage?{q}")
+        items = ((d or {}).get("_embedded") or {}).get("items") or []
+        for n in items:
+            for name in n.get("names") or []:
+                names.add(" ".join(p["text"] for p in name if p.get("class") == "scientific"))
+        if not items or not (d.get("_links") or {}).get("next"): break
+    return names
+
+def in_group(build, node_uuid, group):
+    names = lineage_names(build, node_uuid)
+    if not names: return True   # can't tell: don't drop a picture over a network hiccup
+    if names & NOT_IN.get(group, set()): return False
+    need = GROUP_CLADES.get(group)
+    return bool(names & need) if need else True
 
 def find(build, sci):
     words = sci.split()
@@ -143,8 +172,24 @@ def find(build, sci):
         return None, "no usable image near " + name
     return None, "not on PhyloPic"
 
+def check():
+    """--check: lists bundled silhouettes whose picture comes from outside the animal's class."""
+    animals = {a["id"]: a for a in json.loads((RES / "animals.json").read_text())}
+    credits = json.loads((RES / "silhouettes.json").read_text())
+    build = get(API + "/")["build"]
+    bad = 0
+    for aid, c in sorted(credits.items()):
+        image = get(f"{API}/images/{c['page'].rstrip('/').split('/')[-1]}?build={build}")
+        href = ((image or {}).get("_links") or {}).get("specificNode", {}).get("href", "")
+        node = href.split("/nodes/")[-1].split("?")[0]
+        if node and aid in animals and not in_group(build, node, animals[aid]["group"]):
+            bad += 1
+            print(f"OUTSIDE CLASS  {aid:32} {animals[aid]['group']:18} picture of {c['taxon']} ({c['match']})")
+    print(f"{bad} silhouette(s) outside their animal's class")
+
 def main():
     from concurrent.futures import ThreadPoolExecutor
+    if "--check" in sys.argv: return check()
     refresh = "--refresh" in sys.argv
     animals = json.loads((RES / "animals.json").read_text())
     path = RES / "silhouettes.json"
@@ -163,6 +208,9 @@ def main():
             hit, how2 = find(build, STAND_INS[a["id"]])
             how = f"stand-in ({STAND_INS[a['id']]})" if hit else how
         if not hit: return a["id"], None, f"{a['scientificName']}: {how}"
+        node = hit.pop("node", "")
+        if node and not in_group(build, node, a["group"]):
+            return a["id"], None, f"{a['scientificName']}: found {hit['taxon']} ({how}), outside its class"
         png = get(hit.pop("url"), raw=True)
         if not png: return a["id"], None, "download failed"
         (OUT / f"sil-{a['id']}.png").write_bytes(png)
