@@ -83,6 +83,8 @@ enum UnitText {
         // Areas: "20 square kilometres" must not be converted like a length.
         let sqmi = Rule(factor: 0.386102, unit: "sq mi", unitPlural: "sq mi", kind: .distance)
         let sqmiWord = Rule(factor: 0.386102, unit: "square mile", unitPlural: "square miles", kind: .distance)
+        let acres = Rule(factor: 2.47105, unit: "acre", unitPlural: "acres", kind: .distance)
+        let sqft = Rule(factor: 10.7639, unit: "square foot", unitPlural: "square feet", kind: .distance)
         let inWord = Rule(factor: 1 / 2.54, unit: "inch", unitPlural: "inches",
                           promote: (36, 1 / 12, "foot", "feet"))
         return [
@@ -98,6 +100,8 @@ enum UnitText {
             "km²": sqmi,
             "square kilometre": sqmiWord, "square kilometres": sqmiWord,
             "square kilometer": sqmiWord, "square kilometers": sqmiWord,
+            "ha": acres, "hectare": acres, "hectares": acres,
+            "square metre": sqft, "square metres": sqft, "square meter": sqft, "square meters": sqft,
         ]
     }()
 

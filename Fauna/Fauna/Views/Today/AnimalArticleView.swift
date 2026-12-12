@@ -597,7 +597,14 @@ struct AnimalArticleView: View {
         }
         .background {
             GeometryReader { geo in
-                Color.clear.onAppear { topInset = max(geo.safeAreaInsets.top, 20) }
+                Color.clear.onAppear {
+                    // The status bar's height, read from the window: the page ignores the top safe
+                    // area, so the inset measured in here is 0 and the photo would slide under the
+                    // button row.
+                    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+                    let window = scene?.windows.first(where: \.isKeyWindow) ?? scene?.windows.first
+                    topInset = max(window?.safeAreaInsets.top ?? geo.safeAreaInsets.top, 20)
+                }
             }
         }
         .task(id: animal.id) {
@@ -766,19 +773,29 @@ struct AnimalArticleView: View {
                         .frame(height: 210)
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .overlay(alignment: .bottomLeading) {
-                            Label(store.measured(animal.range), systemImage: "location.fill")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .lineLimit(4)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .environment(\.colorScheme, .dark)
-                                .padding(10)
+                            if !dynamicTypeSize.isAccessibilitySize {
+                                Label(store.measured(animal.range), systemImage: "location.fill")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(4)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .environment(\.colorScheme, .dark)
+                                    .padding(10)
+                            }
                         }
                         // One element for VoiceOver: the range is read once, in the reader's units.
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("Map of the \(animal.name)'s range: \(store.measured(animal.range))")
+                    // At the largest text sizes the caption can't fit on the map without being cut
+                    // short and hiding it, so it sits under the map in full instead.
+                    if dynamicTypeSize.isAccessibilitySize {
+                        Label(store.measured(animal.range), systemImage: "location.fill")
+                            .font(.footnote.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityHidden(true)
+                    }
                     ReaderText(section: "home", text: animal.home)
                     FlowLayout(spacing: 6) {
                         ForEach(animal.regions) { region in
@@ -814,7 +831,7 @@ struct AnimalArticleView: View {
                 ReaderText(section: "remarkable", text: animal.remarkable)
             }
 
-            DidYouKnowCard(text: animal.didYouKnow, tint: accent)
+            DidYouKnowCard(text: animal.didYouKnow, tint: accent, onTint: animal.group.onColor)
                 .id("didYouKnow")
 
             if let relatives = animal.relatives, !relatives.isEmpty {
@@ -1047,6 +1064,8 @@ struct FactGrid: View {
 private struct DidYouKnowCard: View {
     let text: String
     let tint: Color
+    /// The text colour: white, except black on the insects' yellow, where white can hardly be read.
+    let onTint: Color
     /// 20 points at the default text size, growing with the reader's setting like the rest of the article.
     @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 20
 
@@ -1054,10 +1073,10 @@ private struct DidYouKnowCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Did you know?", systemImage: "lightbulb.max.fill")
                 .font(.system(.subheadline, design: .rounded).weight(.bold))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(onTint.opacity(0.9))
             // Orange marks vanish on the orange and yellow cards: other matches show as a darker band.
             ReaderText(section: "didYouKnow", text: text, font: FaunaFont.display(textSize, weight: .medium),
-                       color: .white, lineSpacing: 4, highlight: Color.white.opacity(0.3),
+                       color: onTint, lineSpacing: 4, highlight: Color.white.opacity(0.3),
                        otherMatch: Color.black.opacity(0.25))
         }
         .padding(22)

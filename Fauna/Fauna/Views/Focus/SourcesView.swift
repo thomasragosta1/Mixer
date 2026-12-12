@@ -18,7 +18,7 @@ struct SourcesView: View {
             }
 
             Section {
-                Text("Photos come from Wikimedia Commons. Each has its own author and license, shown on the photo and listed here. Fauna only uses freely licensed photos; images that Wikipedia uses under 'fair use' are skipped. Tap a credit to see the photo's page.")
+                Text("Photos come from Wikimedia Commons. Each has its own author and license, shown under the photo and listed here. Fauna only uses freely licensed photos; images that Wikipedia uses under 'fair use' are skipped. Tap a credit to see the photo's page.")
                     .font(.subheadline)
                 ForEach(photoAnimals) { animal in
                     PhotoSource(animal: animal)

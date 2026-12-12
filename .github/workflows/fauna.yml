@@ -36,6 +36,9 @@ jobs:
       - name: Check content
         run: python3 Fauna/scripts/validate_content.py
 
+      - name: Check the published privacy policy matches the app
+        run: python3 Fauna/scripts/privacy_html.py --check
+
       - name: Resolve photos and credits
         run: python3 Fauna/scripts/fetch_photos.py
 

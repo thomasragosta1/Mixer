@@ -255,6 +255,12 @@ struct FocusView: View {
                 Label("Sources & Licenses", systemImage: "doc.text.magnifyingglass")
                     .font(.subheadline.weight(.semibold))
             }
+            NavigationLink {
+                PrivacyPolicyView()
+            } label: {
+                Label("Privacy Policy", systemImage: "hand.raised")
+                    .font(.subheadline.weight(.semibold))
+            }
             Divider()
             Button(role: .destructive) {
                 confirmReset = true

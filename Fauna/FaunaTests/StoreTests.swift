@@ -373,8 +373,31 @@ final class StoreTests: XCTestCase {
     }
 
     func testDayKeyIsZeroPadded() {
-        let date = cal.date(from: DateComponents(year: 2026, month: 1, day: 5, hour: 12))!
+        var greg = Calendar(identifier: .gregorian)
+        greg.timeZone = .autoupdatingCurrent
+        let date = greg.date(from: DateComponents(year: 2026, month: 1, day: 5, hour: 12))!
         XCTAssertEqual(AppStore.dayKey(for: date), "2026-01-05")
+    }
+
+    /// Keys are Gregorian whatever calendar the phone shows, and keys an earlier version wrote
+    /// in the phone's own calendar are rewritten once, without touching Gregorian ones.
+    func testDayKeysAreGregorianWhateverThePhoneCalendar() {
+        var greg = Calendar(identifier: .gregorian)
+        greg.timeZone = .autoupdatingCurrent
+        let now = greg.date(from: DateComponents(year: 2026, month: 12, day: 12, hour: 9))!
+        XCTAssertEqual(AppStore.dayKey(for: now), "2026-12-12")
+        for id in [Calendar.Identifier.buddhist, .japanese, .islamicUmmAlQura, .hebrew, .persian, .republicOfChina] {
+            var phone = Calendar(identifier: id)
+            phone.timeZone = .autoupdatingCurrent
+            let c = phone.dateComponents([.year, .month, .day], from: now)
+            let legacy = String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
+            XCTAssertEqual(AppStore.gregorianKey(legacy, phone: phone, now: now), "2026-12-12", "\(id)")
+            XCTAssertEqual(AppStore.gregorianKey("2026-12-12", phone: phone, now: now), "2026-12-12",
+                           "\(id): a Gregorian key is never rewritten again")
+        }
+        XCTAssertEqual(AppStore.gregorianKey("2569-12-12", phone: greg, now: now), "2569-12-12",
+                       "nothing to rewrite on a Gregorian phone")
+        XCTAssertEqual(AppStore.gregorianKey("", now: now), "")
     }
 
     func testMeasuredFollowsTheUnitsSetting() {

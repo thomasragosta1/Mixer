@@ -1,0 +1,68 @@
+import SwiftUI
+
+/// Fauna's privacy policy. The App Store needs it inside the app as well as at a web address:
+/// after changing the text, run `python3 scripts/privacy_html.py` to rebuild `docs/privacy.html`,
+/// the copy to publish at the address given to App Store Connect.
+enum PrivacyPolicy {
+    static let lastUpdated = "12 December 2026"
+
+    struct Part: Identifiable {
+        let title: String
+        let paragraphs: [String]
+        var id: String { title }
+    }
+
+    static let parts: [Part] = [
+        Part(title: "In short", paragraphs: [
+            "Fauna collects no personal data. There are no accounts, no ads, no analytics and no tracking, and nothing you do in the app is sent to the developer or anyone else.",
+        ]),
+        Part(title: "What stays on your iPhone", paragraphs: [
+            "Your journal (the animals you've met and when), quiz results, bookmarks, highlights, focus, units and reminder time are saved only in Fauna's own storage on your device. Like any app's data, they are included in your iPhone's backups, which you control.",
+            "Reset journal in Settings clears your progress. Deleting Fauna deletes everything it saved.",
+        ]),
+        Part(title: "Reminders", paragraphs: [
+            "If you turn on the daily reminder, iOS schedules it on your iPhone. Fauna has no server and sends no push notifications.",
+        ]),
+        Part(title: "What Fauna downloads", paragraphs: [
+            "To show new animals, photos and maps, Fauna downloads them from: GitHub (raw.githubusercontent.com), for the animal library; Wikipedia and Wikimedia Commons (en.wikipedia.org, commons.wikimedia.org, upload.wikimedia.org), for photos and their credits; and Apple Maps, for range maps.",
+            "These requests carry no information about you, but like any internet request they reach those services with your device's IP address, which they handle under their own privacy policies. Fauna never asks for or uses your location: maps show where the animal lives.",
+        ]),
+        Part(title: "Links and sharing", paragraphs: [
+            "Links to Wikipedia, photo pages, licences and conservation organizations open in your browser, where those websites' own policies apply. Donations go straight to each organization's website; Fauna never handles money.",
+            "When you share an animal, you choose what to send and to whom. Fauna doesn't see it.",
+        ]),
+        Part(title: "Crash reports", paragraphs: [
+            "If you choose to share analytics with app developers in your iPhone's settings, Apple may pass anonymous crash reports from Fauna to its developer. You can turn this off at any time in Settings, Privacy & Security, Analytics & Improvements.",
+        ]),
+        Part(title: "Children", paragraphs: [
+            "Fauna is suitable for all ages and collects no data from anyone, including children.",
+        ]),
+        Part(title: "Changes and questions", paragraphs: [
+            "If this policy changes, the new version appears here with a new date. For questions, use the support link on Fauna's App Store page.",
+        ]),
+    ]
+}
+
+struct PrivacyPolicyView: View {
+    var body: some View {
+        List {
+            Section {
+                Text("Last updated \(PrivacyPolicy.lastUpdated)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(PrivacyPolicy.parts) { part in
+                Section {
+                    ForEach(part.paragraphs, id: \.self) { paragraph in
+                        Text(paragraph)
+                            .font(.subheadline)
+                    }
+                } header: {
+                    Text(part.title)
+                }
+            }
+        }
+        .navigationTitle("Privacy Policy")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

@@ -24,6 +24,70 @@ def plain(s):
     s = re.sub(r"<[^>]+>", "", s or "")
     return " ".join(html.unescape(s).split())
 
+# Commons' author field sometimes carries notes, contact details or a whole derivation history
+# rather than a name. These are the names to credit, checked on each file's Commons page.
+AUTHOR_OVERRIDES = {
+    "7-Spotted-Ladybug-Coccinella-septempunctata-sq1.jpg": "Dominik Stodulski",
+    "Anguidae.jpg": "Marek bydg",
+    "Antarctic_krill_(Euphausia_superba).jpg": "Uwe Kils",
+    "Antilocapra_americana.jpg": "naturespicsonline.com",
+    "Avispa_marina_cropped.png": "Guido Gautsch",
+    "Bluefin-big.jpg": "NOAA",
+    "Bufo_periglenes2.jpg": "Charles H. Smith",
+    "Campagne_HOT_-_Vers_géants_(Riftia_pachyptila)_(Ifremer_00530-64223_-_52381).jpg": "Ifremer",
+    "Calumma_Parsonii_Ste_Marie_Madagascar.jpg": "JialiangGao",
+    "Crotalus_cerastes_mesquite_springs_CA-2.jpg": "Tigerhawkvok",
+    "Distoleon_tetragrammicus01.jpg": "entomart",
+    "Dmawsoni_Head_shot.jpg": "Pcziko",
+    "Dosidicus_gigas.jpg": "NOAA/MBARI",
+    "European_Common_Frog_Rana_temporaria.jpg": "Richard Bartz",
+    "Fierce_Snake-Oxyuranus_microlepidotus.jpg": "XLerate",
+    "Galapagos_giant_tortoise_Geochelone_elephantopus.jpg": "Matthew Field",
+    "Giraffe_Mikumi_National_Park.jpg": "Muhammad Mahdi Karim",
+    "Harpia_harpyja_001_800.jpg": "birdphotos.com",
+    "Laughing_Kookaburra_1.jpg": "Paulweberphoto",
+    "LimacinaHelicinaNOAA.jpg": "Russ Hopcroft, University of Alaska Fairbanks",
+    "Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg": "Derek Ramsey",
+    "Nasikabatrachus_sahyadrensis.jpg": "Karthickbala",
+    "Pleorodeles_waltl_crop.jpg": "Pengo",
+    "Plainfin_Midshipman.JPG": "U.S. Geological Survey",
+    "Polyphemus_Moth_Antheraea_polyphemus.JPG": "Stephen Lody",
+    "Portuguese_Man-O-War_(Physalia_physalis).jpg": "NOAA",
+    "Poʻouli.jpg": "Paul E. Baker, U.S. Fish and Wildlife Service",
+    "Pseudoryx_nghetinhensis,_b.PNG": "Silviculture",
+    "Pterois_volitans_Manado-e_edit.jpg": "Jens Petersen",
+    "Pycnogonida_collage.png": "Romain Sabroux and others",
+    "Python_reticulatus_сетчатый_питон-2.jpg": "Mariluna",
+    "Pétrel_des_neiges_-_Snow_Petrel.jpg": "Samuel Blanc",
+    "Red_kangaroo_-_melbourne_zoo.jpg": "Fir0002/Flagstaffotos",
+    "Rhithrogena_germanica_subimago_on_Equisetum_hyemale.jpg": "Richard Bartz",
+    "Røyskatt_(Mustela_erminea_erminea),_Lista,_Norway.jpg": "Marton Berntsen",
+    "SaltwaterCrocodile('Maximo').jpg": "St. Augustine Alligator Farm",
+    "Silurus_glanis_02.jpg": "Dieter Florian",
+    "Sockeye_salmon_swimming_right.jpg": "Milton Love",
+    "Susa_group,_mountain_gorilla.jpg": "d_proffer",
+    "Urania_riphaeus_engraving.jpg": "Blanchard, in d'Orbigny's Dictionnaire",
+}
+
+def tidy(author):
+    """Strips the usual extras around a name: "(c) Name, some rights reserved (CC BY)" from
+    iNaturalist, "Name (https://site)" or "(name@mail)", "Name at English Wikipedia" and Flickr's
+    "Name from Place, Country"."""
+    a = re.sub(r"^(?:\(c\)|©)\s*", "", author, flags=re.I)
+    a = re.sub(r",\s*some rights reserved.*$", "", a, flags=re.I)
+    a = re.sub(r"\s*\((?:[^()]*(?:https?://|www\.|@)[^()]*)\)", "", a)
+    a = re.sub(r"\s+at\s+(?:[A-Z][a-z]+\s+Wikipedia|[a-z]{2,3}\.wikipedia)\b.*$", "", a)
+    # Flickr's "Name from Place", but never "Image from NOAA", where the source is the credit.
+    name = re.sub(r"\s+from\s+[A-Z][^,]*(?:,[^,]*){0,3}(?:\s+-\s+.*)?$", "", a)
+    if not re.match(r"(?:an?\s+)?(?:image|photo|photograph|picture|courtesy|obtained|taken|uploaded)\b", name, re.I):
+        a = name
+    a = a.strip(" ,;")
+    # Placeholders Commons shows when it doesn't know: no author is better than a fake one.
+    return "" if re.fullmatch(r"(?:null|none|unknown(?: author)?)+", a, re.I) else a
+
+def credit_author(file, raw):
+    return AUTHOR_OVERRIDES.get(file.replace(" ", "_"), tidy(raw))
+
 def short(s, limit=80):
     """A long author line is cut at a word and marked as cut (as WikiImages.shortened does)."""
     if len(s) <= limit:
@@ -106,8 +170,7 @@ for i in range(0, len(titles), 40):
             print(f"WARN {t}: {f} is not free ({lic})"); continue
         # Some files name their author only in the attribution line their license asks for.
         author = plain(meta.get("Artist", {}).get("value")) or plain(meta.get("Attribution", {}).get("value"))
-        if not author and not re.match(r"public domain|cc0|pd\b", lic, re.I):
-            print(f"WARN {t}: {f} names no author, and its license ({lic}) asks for one")
+        author = credit_author(f, author)
         result[t] = {
             "original": ii["url"].split("?")[0], "width": ii.get("width", 0),
             "credit": {
@@ -146,3 +209,10 @@ out_path.write_text(json.dumps(result, ensure_ascii=False, indent=1, sort_keys=T
 print(f"{len(result)}/{len(animals)} photos resolved, {bad} thumbnail problems")
 for t, v in sorted(result.items())[:5]:
     print(" ", t, "->", v["credit"]["author"][:40], "|", v["credit"]["license"])
+
+# A photo whose license asks for credit must never ship without a name to credit: find the
+# author on its Commons page and add it to AUTHOR_OVERRIDES (or pick another photo).
+unnamed = [f"{t} ({v['credit']['file']}, {v['credit']['license']})" for t, v in sorted(result.items())
+           if not v["credit"]["author"] and not re.match(r"public domain|cc0|pd\b", v["credit"]["license"], re.I)]
+if unnamed:
+    sys.exit("Photos with no author although their license requires one:\n  " + "\n  ".join(unnamed))

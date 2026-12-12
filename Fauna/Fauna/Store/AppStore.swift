@@ -141,6 +141,9 @@ final class AppStore {
         }
         // A bundle with corrected text (an app update) keeps the reader's highlights too.
         stateStorage.highlights = Self.reanchoredHighlights(stateStorage.highlights, in: byID)
+        // Day keys saved in the phone's own calendar by earlier versions, now in Gregorian.
+        stateStorage.dayKey = Self.gregorianKey(stateStorage.dayKey)
+        stateStorage.visitedDays = stateStorage.visitedDays.map { Self.gregorianKey($0) }
     }
 
     nonisolated static var defaultFileURL: URL? {
@@ -361,9 +364,36 @@ final class AppStore {
 
     // MARK: - Daily flow
 
+    /// Day keys are written in the Gregorian calendar, in the phone's time zone, whatever calendar
+    /// the phone shows: switching the iPhone to another calendar or region mid-day must never
+    /// make today look like a new day (and hand out a second daily animal).
     static func dayKey(for date: Date) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let c = keyCalendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    private static var keyCalendar: Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = .autoupdatingCurrent
+        return cal
+    }
+
+    /// Earlier versions wrote day keys in the phone's own calendar (Buddhist, Japanese, Islamic…).
+    /// A key that can't be a Gregorian day of Fauna's life, but reads as one in the phone's
+    /// calendar, is rewritten in Gregorian, so the update itself doesn't look like a new day.
+    /// Gregorian keys come back unchanged, so this is safe to run on every launch.
+    static func gregorianKey(_ key: String, phone: Calendar = .current, now: Date = .now) -> String {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3, phone.identifier != .gregorian else { return key }
+        let greg = keyCalendar
+        guard let earliest = greg.date(from: DateComponents(year: 2025, month: 1, day: 1)) else { return key }
+        let latest = now.addingTimeInterval(2 * 86_400)
+        func plausible(_ date: Date?) -> Bool { date.map { $0 >= earliest && $0 <= latest } ?? false }
+        if plausible(greg.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))) { return key }
+        let written = phone.date(from: DateComponents(era: phone.component(.era, from: now),
+                                                      year: parts[0], month: parts[1], day: parts[2], hour: 12))
+        guard let written, plausible(written) else { return key }
+        return dayKey(for: written)
     }
 
     /// Assigns today's animal when the date has changed (or none was ever assigned).
