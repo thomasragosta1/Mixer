@@ -570,9 +570,13 @@ final class AppStore {
         let unmet = library.filter { !met.contains($0.id) }
         // With the queue empty, the animals kept ready offline are the first unmet ones in
         // library order (upcomingForOffline): pick from those, so an offline day still has photos.
+        // Those whose photos are already on the device come first: offline, the window moves on
+        // a place with every animal met, past what was saved while online.
         let ready = Array(unmet.prefix(OfflineLibrary.target - 1))
         let fits = { (a: Animal) in previous.map { !a.isSameKind(as: $0) } ?? true }
-        if let any = ready.filter(fits).randomElement() ?? unmet.filter(fits).randomElement() ?? unmet.randomElement() {
+        let saved = ready.filter { fits($0) && WikiImages.shared.isAvailableOffline($0.wikipediaTitle) }
+        if let any = saved.randomElement() ?? ready.filter(fits).randomElement()
+            ?? unmet.filter(fits).randomElement() ?? unmet.randomElement() {
             return any.id
         }
         guard !unmetOnly else { return nil }

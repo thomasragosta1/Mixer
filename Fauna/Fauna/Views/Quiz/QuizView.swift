@@ -1,3 +1,4 @@
+import Accessibility
 import SwiftUI
 
 /// Up to three multiple-choice questions about the animal just read. All must be right to
@@ -463,7 +464,10 @@ struct QuizView: View {
         let said = choice == item.correct
             ? "Exactly right. " + item.explanation
             : "Not quite. The answer is " + item.choices[item.correct] + ". " + item.explanation
-        AccessibilityNotification.Announcement(said).post()
+        // High priority, so VoiceOver's own reaction to the tap doesn't cut the explanation off.
+        var announcement = AttributedString(said)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
     }
 
     private var successMessage: String {

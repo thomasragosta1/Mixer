@@ -186,7 +186,7 @@ struct FocusView: View {
         return VStack(alignment: .leading, spacing: 12) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Units").font(.headline)
+                    Text("Units").font(.headline).accessibilityAddTraits(.isHeader)
                     Text(unitsCaption)
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -233,7 +233,7 @@ struct FocusView: View {
         VStack(alignment: .leading, spacing: 14) {
             Label {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("About Fauna").font(.headline)
+                    Text("About Fauna").font(.headline).accessibilityAddTraits(.isHeader)
                     Text("Articles are adapted from Wikipedia under CC BY-SA 4.0. Photos come from Wikimedia Commons, each under its own license. Donation links go straight to each organization's own website; Fauna never handles money.")
                         .font(.caption)
                         .foregroundStyle(.secondary)

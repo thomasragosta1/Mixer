@@ -185,9 +185,12 @@ private struct JournalCard: View {
     let date: Date
     let passed: Bool
     var isToday = false
+    /// At accessibility text sizes the grid has one column: the card is about twice as wide, so
+    /// it takes the larger photo, and the name grows with the text so it stays above the caption.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        AnimalPhoto(animal: animal, size: .card)
+        AnimalPhoto(animal: animal, size: dynamicTypeSize.isAccessibilitySize ? .hero : .card)
             .aspectRatio(0.78, contentMode: .fit)
             .overlay {
                 LinearGradient(colors: [.clear, .clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
@@ -195,11 +198,11 @@ private struct JournalCard: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(animal.name)
-                        .font(FaunaFont.display(19))
+                        .font(dynamicTypeSize.isAccessibilitySize ? FaunaFont.display(.title3) : FaunaFont.display(19))
                         .foregroundStyle(.white)
                         // Room for the longest names ("Christmas Island Forest Skink"), and a
                         // long word draws a little smaller rather than being cut short.
-                        .lineLimit(3)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
                         .minimumScaleFactor(0.85)
                         .multilineTextAlignment(.leading)
                     Text(isToday ? "Today · tap to read" : date.formatted(.dateTime.month(.abbreviated).day()))

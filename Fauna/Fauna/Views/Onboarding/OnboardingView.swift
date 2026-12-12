@@ -108,6 +108,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("What would you like to meet?")
                         .font(FaunaFont.display(36))
+                        .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Pick as many as you like, or none for a surprise from anywhere. You can change this any time.")
@@ -174,6 +175,7 @@ struct OnboardingView: View {
 
                     Text("A daily hello")
                         .font(FaunaFont.display(36))
+                        .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(.white)
                         .padding(.top, 40)
                     Text("We'll tell you which animal is waiting each morning. One notification a day, never more.")
