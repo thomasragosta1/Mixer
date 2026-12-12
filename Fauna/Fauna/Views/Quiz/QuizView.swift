@@ -492,7 +492,9 @@ struct QuizView: View {
                 Haptics.success()
             } else if passed {
                 store.markQuizPassed(animal)
-                upcoming = store.reserveNext()
+                // If the day rolled over while the quiz was open, the new day's animal is already
+                // on Today: show that one as next, so closing reveals it and nothing extra unlocks.
+                upcoming = store.currentAnimal?.id == animal.id ? store.reserveNext() : store.currentAnimal
                 Task { await Reminders.reschedule(store) }
                 Haptics.success()
             }

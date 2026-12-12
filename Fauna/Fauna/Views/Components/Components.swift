@@ -8,6 +8,9 @@ struct AnimalPhoto: View {
     @State private var image: UIImage?
     /// The animal and size `image` was loaded for.
     @State private var loadedKey: String?
+    /// Bumped to try a failed load again when the app comes back to the foreground.
+    @State private var retry = 0
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Rectangle()
@@ -33,7 +36,7 @@ struct AnimalPhoto: View {
             // clipped() only trims the drawing: a wide photo scaled to fill still takes taps
             // beyond the frame, stealing them from neighbouring cards. Limit taps to the frame.
             .contentShape(Rectangle())
-            .task(id: animal.id + "\(size.rawValue)") {
+            .task(id: animal.id + "\(size.rawValue)#\(retry)") {
                 // This runs again every time the view comes back on screen (a tab switch, a
                 // swipe back), not only for a new animal: keep the photo that's already there
                 // rather than flashing the placeholder.
@@ -45,6 +48,11 @@ struct AnimalPhoto: View {
                 guard !Task.isCancelled else { return }
                 loadedKey = key
                 withAnimation(.easeOut(duration: 0.45)) { image = loaded }
+            }
+            // Loaded while offline: try again on coming back (from Control Center, say), as the
+            // connection may be back.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active, loadedKey != nil, image == nil { retry += 1 }
             }
             .accessibilityHidden(true)
     }
@@ -302,6 +310,9 @@ struct RangeMap: View {
     let animal: Animal
     @State private var image: UIImage?
     @State private var unavailable = false
+    /// Bumped to try again when the app comes back to the foreground after an offline attempt.
+    @State private var retry = 0
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         GeometryReader { geo in
@@ -337,12 +348,18 @@ struct RangeMap: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .accessibilityLabel("Apple Maps")
             }
-            .task(id: animal.id) {
+            .task(id: "\(animal.id)#\(retry)") {
                 let size = CGSize(width: max(geo.size.width, 1), height: max(geo.size.height, 1))
                 let loaded = await RangeSnapshots.shared.image(for: animal, size: size)
+                guard !Task.isCancelled else { return }
                 withAnimation(.easeOut(duration: 0.3)) { image = loaded }
                 unavailable = loaded == nil
             }
+        }
+        // Offline the first time: try again on coming back (from Control Center, say), as the
+        // connection may be back.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, unavailable { retry += 1 }
         }
         .clipped()
         .accessibilityElement(children: .ignore)
@@ -479,7 +496,11 @@ struct PhotoCreditLine: View {
     /// with the animal's name, keeps to a few lines.
     var lineLimit: Int? = nil
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var credit: PhotoCredit?
+    /// The credit couldn't be looked up (offline); bumping `retry` tries again.
+    @State private var missing = false
+    @State private var retry = 0
 
     var body: some View {
         // Always render something: SwiftUI doesn't run .task on a view with no content,
@@ -497,8 +518,14 @@ struct PhotoCreditLine: View {
         .buttonStyle(.plain)
         .disabled(credit == nil)
         .accessibilityHint("Opens the photo's page on Wikimedia Commons")
-        .task(id: animal.id) {
-            credit = await WikiImages.shared.credit(for: animal.wikipediaTitle)
+        .task(id: "\(animal.id)#\(retry)") {
+            let found = await WikiImages.shared.credit(for: animal.wikipediaTitle)
+            guard !Task.isCancelled else { return }
+            credit = found
+            missing = found == nil
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, missing { retry += 1 }
         }
     }
 }

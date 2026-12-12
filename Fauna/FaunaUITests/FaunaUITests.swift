@@ -600,9 +600,12 @@ final class FaunaUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Metres, pounds, kilometres."].waitForExistence(timeout: 5))
         app.buttons["mi, mph"].tap()
         XCTAssertTrue(app.staticTexts["Metres, pounds, miles."].waitForExistence(timeout: 5))
+        // One switch at a time, each confirmed before the next: two taps in a row on a slow
+        // simulator could land while the first segment was still settling.
         app.buttons["in, ft"].tap()
+        XCTAssertTrue(app.staticTexts["Feet, pounds, miles."].waitForExistence(timeout: 10))
         app.buttons["g, kg"].tap()
-        XCTAssertTrue(app.staticTexts["Feet, kilograms, miles."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Feet, kilograms, miles."].waitForExistence(timeout: 10))
         metric.tap()
         XCTAssertTrue(app.staticTexts["Metres, kilograms, kilometres."].waitForExistence(timeout: 5),
                       "Metric resets every kind")

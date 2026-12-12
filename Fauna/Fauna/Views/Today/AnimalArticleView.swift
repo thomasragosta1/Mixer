@@ -22,6 +22,10 @@ struct AnimalArticleView: View {
     /// The photo's position before any scrolling.
     @State private var heroRestY: CGFloat?
     @State private var heroImage: UIImage?
+    /// The photo couldn't be loaded (offline); bumping `heroRetry` tries again.
+    @State private var heroMissing = false
+    @State private var heroRetry = 0
+    @Environment(\.scenePhase) private var scenePhase
     @State private var viewSize: CGSize = CGSize(width: 393, height: 852)
     @State private var topInset: CGFloat = 59
     /// The page's visible height and the find bar's, to place a match in a paragraph taller than the gap between them.
@@ -607,8 +611,16 @@ struct AnimalArticleView: View {
                 }
             }
         }
-        .task(id: animal.id) {
-            heroImage = await WikiImages.shared.image(for: animal.wikipediaTitle, size: .hero)
+        .task(id: "\(animal.id)#\(heroRetry)") {
+            let loaded = await WikiImages.shared.image(for: animal.wikipediaTitle, size: .hero)
+            guard !Task.isCancelled else { return }
+            heroImage = loaded
+            heroMissing = loaded == nil
+        }
+        // Opened offline: try the photo again on coming back (from Control Center, say), as the
+        // connection may be back. The range map and the credit do the same.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, heroMissing { heroRetry += 1 }
         }
         .fullScreenCover(isPresented: $showPhoto) {
             PhotoViewer(animal: animal, preview: heroImage)

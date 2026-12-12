@@ -18,6 +18,12 @@ def get(url, tries=6):
             if e.code in (429, 500, 502, 503, 504) and i < tries - 1:
                 time.sleep(2 ** i); continue
             raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            # A timeout or dropped connection is as passing as a 503: try again before giving up
+            # on the animal.
+            if i < tries - 1:
+                time.sleep(2 ** i); continue
+            raise
     return None
 
 def plain(s):
@@ -216,3 +222,15 @@ unnamed = [f"{t} ({v['credit']['file']}, {v['credit']['license']})" for t, v in 
            if not v["credit"]["author"] and not re.match(r"public domain|cc0|pd\b", v["credit"]["license"], re.I)]
 if unnamed:
     sys.exit("Photos with no author although their license requires one:\n  " + "\n  ".join(unnamed))
+
+# With --require-all (the content workflow, which publishes photos.json to phones), every animal
+# must have an entry: one that failed to resolve would otherwise go live with a credit read raw
+# from Commons on the phone, without the overrides and checks above. The file is still written,
+# so what did resolve is kept; re-run the workflow once Wikimedia answers.
+missing = sorted(wanted - result.keys())
+if missing:
+    print("No photo entry for:\n  " + "\n  ".join(missing))
+    if "--require-all" in sys.argv[1:]:
+        # Exit code 3, unlike the failures above, tells the workflow the file is still fit to commit.
+        print(f"{len(missing)} animal(s) have no photo entry; re-run once Wikimedia answers.", file=sys.stderr)
+        sys.exit(3)

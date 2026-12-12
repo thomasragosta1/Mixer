@@ -26,8 +26,18 @@ jobs:
       - name: Check content
         run: python3 Fauna/scripts/validate_content.py
       - name: Resolve photos and credits
-        run: python3 Fauna/scripts/fetch_photos.py
+        id: photos
+        # Exit code 3: some animals were left without a photo entry (the rest were written).
+        run: |
+          set +e
+          python3 Fauna/scripts/fetch_photos.py --require-all
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
       - name: Commit photos.json
+        # Commit what resolved even when some animals didn't: the run still shows red, to be
+        # re-run. Not after any other failure, such as a licensed photo with no author.
+        if: ${{ !cancelled() && (steps.photos.outputs.code == '0' || steps.photos.outputs.code == '3') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
