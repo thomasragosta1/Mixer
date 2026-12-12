@@ -1,5 +1,11 @@
 # Fauna TestFlight feedback
 
+## 2026-12-11T13:38:37.807Z (build ?, iPhone18_4, iOS 26.6.1)
+
+This is off and looks like a puppy
+
+![screenshot](ANyPpfdvxT4eTXINvEfL-eU-0.jpg)
+
 ## 2026-12-08T15:25:29.009Z (build 94, iPhone18_4, iOS 26.6.1)
 
 The 3 dots in the top right should be vertical
