@@ -10,7 +10,10 @@ Each batch: write `scripts/new_animals/batch_NN.json`, run `scripts/add_animals.
 ## Next: release to everyone
 
 1. Serve content through a free CDN (jsDelivr) from a stable branch, not the working branch.
-2. Write and host a privacy policy (Fauna collects no personal data).
+2. Host the privacy policy (Fauna collects no personal data). Written: it is in the app (Settings › About ›
+   Privacy Policy) and as `docs/privacy.html`, which `scripts/privacy_html.py` regenerates from the app's text
+   (CI fails if the two differ). Still to do: publish `docs/privacy.html` at a public URL (for example GitHub
+   Pages) and paste that URL into App Store Connect. jsDelivr serves HTML as plain text, so it is not suitable.
 3. Prepare the App Store listing: description, keywords, Education category, age rating, screenshots.
 4. Public TestFlight link (up to 10,000 people; Apple beta review, usually a day).
 5. Submit to the App Store, after the owner approves.
