@@ -475,8 +475,8 @@ struct PhotoCreditLine: View {
     let animal: Animal
     var onDark = false
     /// The most lines the credit may take: nil for as many as it needs. The licence comes last,
-    /// so a credit cut short loses it; only the small pill over the article's photo, which must
-    /// not cover more of the picture, keeps to one line.
+    /// so a credit cut short loses it; only the full-screen photo, where it shares the bottom
+    /// with the animal's name, keeps to a few lines.
     var lineLimit: Int? = nil
     @Environment(\.openURL) private var openURL
     @State private var credit: PhotoCredit?

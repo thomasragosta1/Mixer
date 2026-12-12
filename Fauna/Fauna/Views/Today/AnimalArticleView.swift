@@ -571,6 +571,12 @@ struct AnimalArticleView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     hero
+                    // The photo's credit sits just under it, like a caption, so nothing but the
+                    // expand button covers the picture.
+                    PhotoCreditLine(animal: animal)
+                        .padding(.horizontal, 22)
+                        .padding(.top, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     content
                 }
             }
@@ -650,14 +656,6 @@ struct AnimalArticleView: View {
                 LinearGradient(colors: [.black.opacity(0.35), .clear], startPoint: .top, endPoint: .center)
                     .frame(height: topInset * 2)
                     .frame(maxHeight: .infinity, alignment: .top)
-                PhotoCreditLine(animal: animal, onDark: true, lineLimit: 1)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(.black.opacity(0.35), in: Capsule())
-                    .padding(.leading, 12)
-                    .padding(.trailing, 56)
-                    .padding(.bottom, 14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(.white)
