@@ -21,6 +21,27 @@ final class MoreContentTests: XCTestCase {
         XCTAssertLessThanOrEqual(Double(shortest) / Double(qs.count), 0.35, "the shortest choice is usually right")
     }
 
+    /// Wrong choices padded to hide a long right answer gave it away another way: one decoy far
+    /// longer than the rest is easy to rule out, and the right answer sat second-longest in over
+    /// half the questions.
+    func testNoWrongChoiceStandsOutByLength() {
+        let qs = questions.map(\.1)
+        let outliers = qs.filter { q in
+            let lengths = q.choices.map(\.count)
+            return (1..<lengths.count).contains { i in
+                lengths.indices.allSatisfy { j in j == i || Double(lengths[i]) > 1.5 * Double(lengths[j]) }
+            }
+        }
+        let secondLongest = qs.filter { q in
+            let lengths = q.choices.map(\.count)
+            let sorted = lengths.sorted(by: >)
+            return lengths[0] != sorted[0] && lengths[0] == sorted[1]
+        }
+        XCTAssertLessThanOrEqual(Double(outliers.count) / Double(qs.count), 0.1,
+                                 "a wrong choice much longer than the rest: \(outliers.prefix(3).map(\.prompt))")
+        XCTAssertLessThanOrEqual(Double(secondLongest.count) / Double(qs.count), 0.4, "the second-longest choice is usually right")
+    }
+
     func testNoAllOrNoneOfTheAbove() {
         for (a, q) in questions {
             for c in q.choices { XCTAssertFalse(c.lowercased().contains("of the above"), "\(a.id): \(c)") }
