@@ -97,7 +97,7 @@ AUTHOR_OVERRIDES = {
 PHOTO_OVERRIDES = {
     "Olm": "P_anguinus1.jpg",
     "Vaquita": "Vaquita5_Olson_NOAA.jpg",
-    "Colossal squid": "Colossal_squid_at_Te_Papa.jpg",
+    "Colossal squid": "Colossal_squid_in_Te_Papa.jpg",
     # "Lottia alveus" (extinct) has no free photo or full-size drawing on Commons: its article's
     # picture is its habitat, eelgrass. The owner decides whether that stays.
 }
@@ -113,7 +113,8 @@ def tidy(author):
     iNaturalist, "Name (https://site)" or "(name@mail)", "Name at English Wikipedia", Commons'
     "User:Name" and "Name (talk · contribs)", footnote marks, and Flickr's "Name from Place"."""
     a = re.sub(r"^(?:\(c\)|©)\s*", "", author, flags=re.I)
-    a = re.sub(r",\s*some rights reserved.*$", "", a, flags=re.I)
+    # iNaturalist's "some rights reserved" (CC BY) and "no rights reserved" (CC0) after the name.
+    a = re.sub(r",?\s*\b(?:some|no|all) rights reserved.*$", "", a, flags=re.I)
     a = re.sub(r"\s*\((?:[^()]*(?:https?://|www\.|@)[^()]*)\)", "", a)
     a = re.sub(r"\s+at\s+(?:[A-Z][a-z]+\s+Wikipedia|[a-z]{2,3}\.wikipedia)\b.*$", "", a)
     # Commons signatures: "User:Name", "Name (talk · contribs)" and footnote marks like "[1]".
