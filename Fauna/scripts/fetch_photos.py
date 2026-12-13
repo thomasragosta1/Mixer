@@ -254,8 +254,12 @@ for t, src in result.items():
             fails = 0
             break
         except urllib.error.HTTPError as e:
-            if e.code == 429 and i < 3:
+            # Once several in a row have been refused, the wait for each retry is skipped.
+            if e.code == 429 and i < 3 and fails == 0:
                 time.sleep(5 * (i + 1)); continue
+            # A refusal or a server error is the same outage as a lost connection.
+            if is_outage(e):
+                fails += 1
             bad += 1; print(f"WARN {t}: thumbnail failed {e}: {u}"); break
         except Exception as e:
             fails += 1

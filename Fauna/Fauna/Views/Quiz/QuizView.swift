@@ -38,6 +38,9 @@ struct QuizView: View {
     @State private var toQuiz: [Animal] = []
 
     private var passed: Bool { correctCount == items.count && !items.isEmpty }
+    /// VoiceOver's place, moved to the new question or the result: the button that brought
+    /// them goes away with the old question, and they would otherwise arrive unannounced.
+    @AccessibilityFocusState private var headlineFocused: Bool
 
     /// Names the question on screen, so it can be scrolled to its end.
     private static let questionID = "quiz.question"
@@ -78,6 +81,10 @@ struct QuizView: View {
                 }
             }
         }
+        // The escape gesture (VoiceOver's two-finger scrub, Switch Control's and Full Keyboard
+        // Access's escape) closes the quiz, as the Close button does.
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape) { dismiss() }
         .preferredColorScheme(.dark)
         .onAppear(perform: start)
     }
@@ -141,6 +148,7 @@ struct QuizView: View {
                 .displayFont(30)
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityFocused($headlineFocused)
                 .padding(.bottom, 28)
 
             VStack(spacing: 12) {
@@ -276,6 +284,7 @@ struct QuizView: View {
                     .displayFont(28)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
+                    .accessibilityFocused($headlineFocused)
                 Text(successMessage)
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.75))
@@ -386,6 +395,7 @@ struct QuizView: View {
                     .displayFont(30)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
+                    .accessibilityFocused($headlineFocused)
                 // A quiz that can unlock nothing (practice, or every animal met) doesn't say that it does.
                 Text(practice || !store.canUnlockAnywhere
                      ? "Every answer needs to be right to pass. Everything you need is in the article."
@@ -400,6 +410,7 @@ struct QuizView: View {
                     .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
                 Button {
                     withAnimation(.smooth) { start() }
+                    focusHeadline()
                 } label: {
                     Text("Try the questions again")
                         // A touch target 44 points tall...
@@ -512,6 +523,17 @@ struct QuizView: View {
                 toQuiz = Array(store.unquizzed(excluding: skip).prefix(12))
             }
             withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) { phase = .results }
+        }
+        focusHeadline()
+    }
+
+    /// Takes VoiceOver to the new question's prompt or the result's heading, once it has slid in,
+    /// so it is read out. Does nothing without VoiceOver.
+    private func focusHeadline() {
+        headlineFocused = false
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            headlineFocused = true
         }
     }
 }

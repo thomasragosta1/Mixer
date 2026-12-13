@@ -15,6 +15,12 @@ final class FaunaUITests: XCTestCase {
         return app
     }
 
+    /// The Journal's count, which VoiceOver reads as one line: "12 of 410 animals discovered".
+    private func journalCount(_ app: XCUIApplication, _ met: Int) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "\(met) of \(LibraryFacts.total) animals discovered")).firstMatch
+    }
+
     /// Labels of buttons can start with an icon's name, so match on what they contain.
     private func element(_ app: XCUIApplication, containing text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
@@ -430,7 +436,7 @@ final class FaunaUITests: XCTestCase {
         for _ in 0..<3 { names.insert(passAndMeetNext(app)) }
         XCTAssertEqual(names.count, 3, "each unlock should bring a different animal")
         tab(app, "Journal")
-        XCTAssertTrue(app.staticTexts["15"].waitForExistence(timeout: 5), "12 met + 3 unlocked")
+        XCTAssertTrue(journalCount(app, 15).waitForExistence(timeout: 5), "12 met + 3 unlocked")
     }
 
     func testPhotoViewerOpensAndCloses() {
@@ -468,8 +474,7 @@ final class FaunaUITests: XCTestCase {
     func testJournalShowsProgress() {
         let app = launch("-FaunaDemo", "-FaunaTab", "journal")
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["12"].exists)
-        XCTAssertTrue(app.staticTexts["of \(LibraryFacts.total) animals discovered"].exists)
+        XCTAssertTrue(journalCount(app, 12).waitForExistence(timeout: 5))
     }
 
     func testJournalTodayCardOpensToday() {
@@ -509,7 +514,7 @@ final class FaunaUITests: XCTestCase {
         XCTAssertFalse(button(app, containing: "Meet my next animal").exists, "practice must not unlock an animal")
         app.buttons["quiz.notNow"].tap()
         tab(app, "Journal")
-        XCTAssertTrue(app.staticTexts["12"].waitForExistence(timeout: 5))
+        XCTAssertTrue(journalCount(app, 12).waitForExistence(timeout: 5))
     }
 
     func testLockedTileSendsYouToToday() {
@@ -640,7 +645,7 @@ final class FaunaUITests: XCTestCase {
         confirm?.tap()
         tapWhenReady(app.buttons["Done"])
         tab(app, "Journal")
-        XCTAssertTrue(app.staticTexts["1"].waitForExistence(timeout: 5), "only today's animal remains")
+        XCTAssertTrue(journalCount(app, 1).waitForExistence(timeout: 5), "only today's animal remains")
     }
 
     // MARK: Stress

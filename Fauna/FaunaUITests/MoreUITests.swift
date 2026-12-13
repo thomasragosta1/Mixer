@@ -19,6 +19,12 @@ final class MoreUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
     }
 
+    /// The Journal's count, which VoiceOver reads as one line: "12 of 410 animals discovered".
+    private func journalCount(_ app: XCUIApplication, _ met: Int) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "\(met) of \(LibraryFacts.total) animals discovered")).firstMatch
+    }
+
     /// "Take the quiz", at the end of today's article.
     private func pill(_ app: XCUIApplication) -> XCUIElement { app.buttons["unlock.quiz"] }
 
@@ -110,9 +116,9 @@ final class MoreUITests: XCTestCase {
         XCTAssertTrue(meet.waitForExistence(timeout: 10))
         meet.tap()
         tab(app, "Journal")
-        XCTAssertTrue(app.staticTexts["13"].waitForExistence(timeout: 5), "12 met + 1")
+        XCTAssertTrue(journalCount(app, 13).waitForExistence(timeout: 5), "12 met + 1")
         let passed = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS '7/13' AND label CONTAINS 'quizzes passed'")).firstMatch
+            .matching(NSPredicate(format: "label == '7 of 13 quizzes passed'")).firstMatch
         XCTAssertTrue(passed.exists, "6 passed + Red Panda, out of 13 met")
     }
 

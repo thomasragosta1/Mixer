@@ -7,6 +7,7 @@ struct AnimalArticleView: View {
 
     @Environment(AppStore.self) private var store
     @Environment(\.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -140,6 +141,11 @@ struct AnimalArticleView: View {
         .overlay(alignment: .topTrailing) { highlightMenuPill }
         // Coming back to the page (from another tab, say) finds the actions put away.
         .onDisappear { moreOpen = false; highlightMenu = false }
+        // There's no back button on screen: the escape gesture (VoiceOver's two-finger scrub,
+        // Switch Control's and Full Keyboard Access's escape) puts away find, or goes back from
+        // a page opened from the Journal. (The open actions have their own escape.)
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape) { escape() }
         .environment(reader)
         .navigationDestination(item: $readNext) { AnimalArticleView(animal: $0, mode: .journal) }
         .onChange(of: reader.query) { reader.index = 0; reader.refresh(measured: store.measured) }
@@ -314,6 +320,18 @@ struct AnimalArticleView: View {
     private func closeMore() {
         guard moreOpen else { return }
         withAnimation(menuSpring) { moreOpen = false }
+    }
+
+    /// The escape gesture: whatever is open is put away first; then a Journal page goes back.
+    private func escape() {
+        if moreOpen {
+            closeMore()
+        } else if reader.finding {
+            findFocused = false
+            reader.endFind()
+        } else if mode == .journal {
+            dismiss()
+        }
     }
 
     /// One of the actions' symbols in its own frosted circle, so it reads over the photo and the text alike.

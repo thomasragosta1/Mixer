@@ -6,6 +6,8 @@ struct PhotoViewer: View {
     let preview: UIImage?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     @State private var image: UIImage?
     @State private var scale: CGFloat = 1
     @State private var lastScale: CGFloat = 1
@@ -57,7 +59,12 @@ struct PhotoViewer: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { screen = $0 }
             .gesture(zoom.simultaneously(with: pan))
             .onTapGesture(count: 2) { toggleZoom() }
-            .onTapGesture { withAnimation(.easeInOut(duration: 0.2)) { chromeVisible.toggle() } }
+            .onTapGesture {
+                // With VoiceOver or Switch Control, activating the photo would take the Close
+                // button away with the rest: the name, credit and Close stay.
+                guard !voiceOver, !switchControl else { return }
+                withAnimation(.easeInOut(duration: 0.2)) { chromeVisible.toggle() }
+            }
             .ignoresSafeArea()
 
             if chromeVisible {
@@ -98,6 +105,10 @@ struct PhotoViewer: View {
                 .transition(.opacity)
             }
         }
+        // The escape gesture (VoiceOver's two-finger scrub, Switch Control's and Full Keyboard
+        // Access's escape) closes the photo, as a swipe down does.
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape) { dismiss() }
         .statusBarHidden(!chromeVisible)
         // The clock and battery over the black backdrop: light, whatever the phone's appearance.
         .preferredColorScheme(.dark)

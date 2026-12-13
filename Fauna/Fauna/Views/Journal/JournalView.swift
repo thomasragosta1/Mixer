@@ -129,18 +129,25 @@ struct JournalView: View {
                     .font(.system(.headline, design: .serif))
                     .foregroundStyle(.secondary)
             }
+            // One line for VoiceOver, not the number and then its words.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(met) of \(total) animals discovered")
             ProgressView(value: Double(met), total: Double(max(total, 1)))
                 .tint(Color.faunaMoss)
             tiles {
                 StatTile(value: "\(store.streak)", label: "day streak",
                          symbol: "flame.fill", tint: .orange)
                 // Out of the animals met, since those are the quizzes there are to take.
+                // Spoken "7 of 13", not as a fraction or a date.
                 StatTile(value: "\(store.quizzesCompleted.count)/\(met)", label: "quizzes passed",
-                         symbol: "checkmark.seal.fill", tint: .faunaMoss)
+                         symbol: "checkmark.seal.fill", tint: .faunaMoss,
+                         spoken: "\(store.quizzesCompleted.count) of \(met)")
                 // The seven groups Focus filters by (mammals, birds, fish, insects...), so say so.
-                StatTile(value: "\(Set(store.journalAnimals.map { $0.animal.group }).count)/\(AnimalGroup.allCases.count)",
+                let groups = Set(store.journalAnimals.map { $0.animal.group }).count
+                StatTile(value: "\(groups)/\(AnimalGroup.allCases.count)",
                          label: "groups, like birds or fish",
-                         symbol: "square.grid.2x2.fill", tint: .blue)
+                         symbol: "square.grid.2x2.fill", tint: .blue,
+                         spoken: "\(groups) of \(AnimalGroup.allCases.count)")
             }
         }
         .padding(20)
@@ -155,6 +162,8 @@ private struct StatTile: View {
     let label: String
     let symbol: String
     let tint: Color
+    /// The value as VoiceOver should say it, when the written one reads badly ("7/13").
+    var spoken: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -176,7 +185,8 @@ private struct StatTile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(spoken ?? value) \(label)")
     }
 }
 
