@@ -18,6 +18,19 @@ extension AnimalGroup {
     /// can hardly be read.
     var onColor: Color { self == .insect ? .black : .white }
 
+    /// The group's colour for text on the page: in light mode a deeper shade of the same hue,
+    /// since system yellow, orange, green and teal can hardly be read as text on white (the
+    /// insects' yellow was about 1.5:1). Dark mode keeps `color` as it is. Fills keep `color`.
+    var textColor: Color {
+        let deepen: CGFloat = switch self {
+        case .insect: 0.45
+        case .mammal, .reptile: 0.35
+        case .amphibian: 0.3
+        default: 0
+        }
+        return color.deepenedInLightMode(by: deepen)
+    }
+
     /// Two tones used for placeholder art while a photo loads.
     var gradient: [Color] {
         [color.blended(with: .black, by: 0.25), color.blended(with: .black, by: 0.5)]
@@ -48,8 +61,20 @@ extension ConservationStatus {
         case .LC, .EN: 0.35
         default: 0
         }
-        guard deepen > 0 else { return color }
-        let base = UIColor(color)
+        return color.deepenedInLightMode(by: deepen)
+    }
+
+    /// For a label drawn on top of `color`: white, except on yellow, where white can hardly be
+    /// read (the same rule as `AnimalGroup.onColor`).
+    var onColor: Color { self == .VU ? .black : .white }
+}
+
+extension Color {
+    /// In light mode, the same hue made darker by `deepen` (0...1), for text on a light
+    /// background; in dark mode, unchanged.
+    func deepenedInLightMode(by deepen: CGFloat) -> Color {
+        guard deepen > 0 else { return self }
+        let base = UIColor(self)
         return Color(UIColor { traits in
             let resolved = base.resolvedColor(with: traits)
             guard traits.userInterfaceStyle != .dark else { return resolved }
@@ -59,12 +84,6 @@ extension ConservationStatus {
         })
     }
 
-    /// For a label drawn on top of `color`: white, except on yellow, where white can hardly be
-    /// read (the same rule as `AnimalGroup.onColor`).
-    var onColor: Color { self == .VU ? .black : .white }
-}
-
-extension Color {
     /// Blend toward another color (works on iOS 17, unlike `mix(with:by:)`).
     func blended(with other: Color, by amount: Double) -> Color {
         let a = UIColor(self), b = UIColor(other)

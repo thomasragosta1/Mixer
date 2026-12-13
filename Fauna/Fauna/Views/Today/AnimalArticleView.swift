@@ -626,7 +626,10 @@ struct AnimalArticleView: View {
             if online, heroMissing { heroRetry += 1 }
         }
         .fullScreenCover(isPresented: $showPhoto) {
+            // The viewer asks for dark mode (for a light status bar over its black backdrop); the
+            // page behind its swipe-to-close fade stays the colour it was.
             PhotoViewer(animal: animal, preview: heroImage)
+                .presentationBackground(colorScheme == .dark ? Color.black : Color.white)
         }
     }
 
@@ -715,7 +718,7 @@ struct AnimalArticleView: View {
 
     private var heroTitle: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Eyebrow(eyebrowText, color: accent)
+            Eyebrow(eyebrowText, color: animal.group.textColor)
             Text(animal.name)
                 .accessibilityIdentifier("article.title")
                 // The page's main heading, so VoiceOver's headings rotor can jump back to the top.
@@ -730,7 +733,7 @@ struct AnimalArticleView: View {
             HStack(spacing: 8) {
                 Label(animal.group.singular, systemImage: animal.group.symbol)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(animal.group.color)
+                    .foregroundStyle(animal.group.textColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(animal.group.color.opacity(0.13), in: Capsule())
@@ -772,7 +775,7 @@ struct AnimalArticleView: View {
 
                 Text("“\(store.measured(animal.tagline))”")
                     .displayFont(27, weight: .semibold)
-                    .foregroundStyle(accent)
+                    .foregroundStyle(animal.group.textColor)
                     .fixedSize(horizontal: false, vertical: true)
 
                 ReaderText(section: "lede", text: animal.lede, font: FaunaFont.lede, color: .primary, lineSpacing: 6)
@@ -817,7 +820,7 @@ struct AnimalArticleView: View {
                             Label(region.title, systemImage: region.symbol)
                                 .font(.caption.weight(.semibold))
                                 .multilineTextAlignment(.leading)
-                                .foregroundStyle(accent)
+                                .foregroundStyle(animal.group.textColor)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(accent.opacity(0.12), in: Capsule())
@@ -1083,22 +1086,29 @@ private struct DidYouKnowCard: View {
     let onTint: Color
     /// 20 points at the default text size, growing with the reader's setting like the rest of the article.
     @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 20
+    /// Increase Contrast swaps the system hues for stronger ones (dark amber for yellow in light
+    /// mode, pale teal in dark mode), which the usual text colour can't be read on: then the card
+    /// is darkened further and every group gets white text.
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    private var increased: Bool { contrast == .increased }
+    private var textColor: Color { increased ? .white : onTint }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Did you know?", systemImage: "lightbulb.max.fill")
                 .font(.system(.subheadline, design: .rounded).weight(.bold))
-                .foregroundStyle(onTint.opacity(0.9))
+                .foregroundStyle(textColor.opacity(0.9))
             // Orange marks vanish on the orange and yellow cards: other matches show as a darker band.
             ReaderText(section: "didYouKnow", text: text, font: FaunaFont.display(textSize, weight: .medium),
-                       color: onTint, lineSpacing: 4, highlight: Color.white.opacity(0.3),
+                       color: textColor, lineSpacing: 4, highlight: Color.white.opacity(0.3),
                        otherMatch: Color.black.opacity(0.25))
         }
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(tint.blended(with: .black, by: 0.15))
+                .fill(tint.blended(with: .black, by: increased ? 0.45 : 0.15))
             Image(systemName: "sparkles")
                 .font(.system(size: 120))
                 .foregroundStyle(.white.opacity(0.07))
@@ -1387,6 +1397,9 @@ struct HiddenAnimalTile: View {
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
                 .background(.ultraThinMaterial, in: Circle())
+                // A dark disc, as on the Journal's locked cards: in light mode the light material
+                // (opaque with Reduce Transparency) left the white lock unreadable.
+                .environment(\.colorScheme, .dark)
             Text(caption)
                 .font(.headline)
                 .foregroundStyle(.white)

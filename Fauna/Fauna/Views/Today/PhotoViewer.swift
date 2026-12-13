@@ -99,6 +99,8 @@ struct PhotoViewer: View {
             }
         }
         .statusBarHidden(!chromeVisible)
+        // The clock and battery over the black backdrop: light, whatever the phone's appearance.
+        .preferredColorScheme(.dark)
         .task {
             // Start with the header photo, then swap in a sharper one.
             if let sharp = await WikiImages.shared.image(for: animal.wikipediaTitle, size: .full) {

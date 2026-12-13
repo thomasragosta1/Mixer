@@ -12,6 +12,8 @@ final class Connectivity: @unchecked Sendable {
     private(set) var isOnline = true
 
     @ObservationIgnored private var pathSatisfied = true
+    /// Counts losses, so a return that is lost again within the second doesn't count.
+    @ObservationIgnored private var losses = 0
     @ObservationIgnored private let monitor = NWPathMonitor()
 
     private init() {
@@ -20,12 +22,15 @@ final class Connectivity: @unchecked Sendable {
             guard let self else { return }
             self.pathSatisfied = path.status == .satisfied
             guard self.pathSatisfied else {
+                self.losses += 1
                 if self.isOnline { self.isOnline = false }
                 return
             }
-            // A request sent the instant a connection appears can still fail: give it a second.
+            // A request sent the instant a connection appears can still fail: give it a second,
+            // counted from the latest return.
+            let seen = self.losses
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-                guard let self, self.pathSatisfied, !self.isOnline else { return }
+                guard let self, self.pathSatisfied, self.losses == seen, !self.isOnline else { return }
                 self.isOnline = true
             }
         }

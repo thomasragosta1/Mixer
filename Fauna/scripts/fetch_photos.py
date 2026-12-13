@@ -10,10 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UA = {"User-Agent": "Fauna/1.0 (iOS app build script; https://github.com/thomasragosta1/Mixer)"}
 
-# Set once a request has used up its retries on connection errors, and cleared by the next request
-# that works: during an outage each further request fails at once, so the run still ends in minutes
-# with the earlier entries kept, rather than retrying for every animal until the job times out.
+# Set once a request has used up its retries (a server error or a lost connection), and cleared by
+# the next request that works: during an outage each further request fails without the backoff.
+# The loops below also stop after several animals in a row fail, so a run during an outage still
+# ends in minutes with the earlier entries kept, rather than running until the job times out.
 gave_up = False
+OUTAGE = 5  # animals in a row that fail to load before the run stops asking
 
 def get(url, tries=6):
     global gave_up
@@ -23,8 +25,10 @@ def get(url, tries=6):
             gave_up = False
             return data
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 502, 503, 504) and i < tries - 1:
-                time.sleep(2 ** i); continue
+            if e.code in (429, 500, 502, 503, 504):
+                if i < tries - 1 and not gave_up:
+                    time.sleep(2 ** i); continue
+                gave_up = True
             raise
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             # A timeout or dropped connection is as passing as a 503: try again before giving up
@@ -42,6 +46,10 @@ def plain(s):
 # Commons' author field sometimes carries notes, contact details or a whole derivation history
 # rather than a name. These are the names to credit, checked on each file's Commons page.
 AUTHOR_OVERRIDES = {
+    # Flickr names written in lower case, with the place they were uploaded from.
+    "Manta_birostris-Thailand4.jpg": "Jon Hanson",
+    "Photinus_pyralis_Firefly_3.jpg": "Art Farmer",
+    "Wild_shortbeak_echidna.jpg": "Fir0002/Flagstaffotos",
     "7-Spotted-Ladybug-Coccinella-septempunctata-sq1.jpg": "Dominik Stodulski",
     "Anguidae.jpg": "Marek bydg",
     "Antarctic_krill_(Euphausia_superba).jpg": "Uwe Kils",
@@ -84,16 +92,36 @@ AUTHOR_OVERRIDES = {
     "Urania_riphaeus_engraving.jpg": "Blanchard, in d'Orbigny's Dictionnaire",
 }
 
+# Articles whose lead image isn't a photo of the animal (a range map, a size chart, another species):
+# the photo to use instead, by Wikipedia title. Checked by eye on Commons.
+PHOTO_OVERRIDES = {
+    "Olm": "P_anguinus1.jpg",
+    "Vaquita": "Vaquita5_Olson_NOAA.jpg",
+    "Colossal squid": "Colossal_squid_at_Te_Papa.jpg",
+    # "Lottia alveus" (extinct) has no free photo or full-size drawing on Commons: its article's
+    # picture is its habitat, eelgrass. The owner decides whether that stays.
+}
+
+# File names that are almost never a photo of the animal. A run that picks one fails, so it is caught
+# here rather than on a phone: add a PHOTO_OVERRIDES entry (or, if the picture is right after all,
+# put the title in NOT_A_MAP).
+NOT_A_PHOTO = re.compile(r"(?:^|[_ (-])(?:distribution|range[_ ]?map|size|comparison|diagram)(?:[_ .)-]|$)|\.svg$", re.I)
+NOT_A_MAP = set()
+
 def tidy(author):
     """Strips the usual extras around a name: "(c) Name, some rights reserved (CC BY)" from
-    iNaturalist, "Name (https://site)" or "(name@mail)", "Name at English Wikipedia" and Flickr's
-    "Name from Place, Country"."""
+    iNaturalist, "Name (https://site)" or "(name@mail)", "Name at English Wikipedia", Commons'
+    "User:Name" and "Name (talk · contribs)", footnote marks, and Flickr's "Name from Place"."""
     a = re.sub(r"^(?:\(c\)|©)\s*", "", author, flags=re.I)
     a = re.sub(r",\s*some rights reserved.*$", "", a, flags=re.I)
     a = re.sub(r"\s*\((?:[^()]*(?:https?://|www\.|@)[^()]*)\)", "", a)
     a = re.sub(r"\s+at\s+(?:[A-Z][a-z]+\s+Wikipedia|[a-z]{2,3}\.wikipedia)\b.*$", "", a)
+    # Commons signatures: "User:Name", "Name (talk · contribs)" and footnote marks like "[1]".
+    a = re.sub(r"^User:\s*", "", a, flags=re.I)
+    a = re.sub(r"\s*\(talk(?:\s*[·•|]\s*contribs)?\)", "", a, flags=re.I)
+    a = re.sub(r"\s*\[\d+\]", "", a)
     # Flickr's "Name from Place", but never "Image from NOAA", where the source is the credit.
-    name = re.sub(r"\s+from\s+[A-Z][^,]*(?:,[^,]*){0,3}(?:\s+-\s+.*)?$", "", a)
+    name = re.sub(r"\s+from\s+[A-Za-z][^,]*(?:,[^,]*){0,3}(?:\s+-\s+.*)?$", "", a)
     if not re.match(r"(?:an?\s+)?(?:image|photo|photograph|picture|courtesy|obtained|taken|uploaded)\b", name, re.I):
         a = name
     a = a.strip(" ,;")
@@ -137,12 +165,22 @@ out_path = ROOT / "Fauna/Resources/photos.json"
 existing = json.loads(out_path.read_text()) if out_path.exists() else {}
 for v in existing.values():
     v["original"] = v["original"].split("?")[0]
+def is_outage(e):
+    """A failure that says Wikimedia isn't answering, rather than something about one animal."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code in (429, 500, 502, 503, 504)
+    return isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError))
+
 files = {}
+fails = 0
 for a in animals:
     t = a["wikipediaTitle"]
+    if t in PHOTO_OVERRIDES:
+        files[t] = PHOTO_OVERRIDES[t]; continue
     path = urllib.parse.quote(t.replace(" ", "_"), safe="")
     try:
         s = get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{path}")
+        fails = 0
         lead = (s.get("originalimage") or {}).get("source", "")
         f = file_from_upload(lead) if "/wikipedia/commons/" in lead else None
         if f is None:
@@ -155,6 +193,10 @@ for a in animals:
         else: print(f"WARN {a['id']}: no Commons photo")
     except Exception as e:
         print(f"WARN {a['id']}: {e}")
+        fails = fails + 1 if is_outage(e) else 0
+        if fails >= OUTAGE:
+            print(f"WARN Wikipedia isn't answering ({fails} animals in a row): the rest keep their earlier entries")
+            break
     time.sleep(0.4)
 
 result = {}
@@ -200,17 +242,22 @@ for i in range(0, len(titles), 40):
 
 # Check the URLs the app will load.
 bad = 0
+fails = 0
 for t, src in result.items():
+    if fails >= OUTAGE:
+        print("WARN Commons isn't answering: thumbnail check stopped"); break
     u = thumb(src["original"], 1280, src["width"])
     for i in range(4):
         try:
             urllib.request.urlopen(urllib.request.Request(u, headers=UA, method="HEAD"), timeout=30)
+            fails = 0
             break
         except urllib.error.HTTPError as e:
             if e.code == 429 and i < 3:
                 time.sleep(5 * (i + 1)); continue
             bad += 1; print(f"WARN {t}: thumbnail failed {e}: {u}"); break
         except Exception as e:
+            fails += 1
             bad += 1; print(f"WARN {t}: thumbnail failed {e}: {u}"); break
     time.sleep(1.0)
 
@@ -231,6 +278,11 @@ unnamed = [f"{t} ({v['credit']['file']}, {v['credit']['license']})" for t, v in 
            if not v["credit"]["author"] and not re.match(r"public domain|cc0|pd\b", v["credit"]["license"], re.I)]
 if unnamed:
     sys.exit("Photos with no author although their license requires one:\n  " + "\n  ".join(unnamed))
+
+charts = [f"{t} ({v['credit']['file']})" for t, v in sorted(result.items())
+          if t not in NOT_A_MAP and NOT_A_PHOTO.search(v["credit"]["file"])]
+if charts:
+    sys.exit("Photos that look like a map or a chart, not the animal (see PHOTO_OVERRIDES):\n  " + "\n  ".join(charts))
 
 # With --require-all (the content workflow, which publishes photos.json to phones), every animal
 # must have an entry: one that failed to resolve would otherwise go live with a credit read raw
