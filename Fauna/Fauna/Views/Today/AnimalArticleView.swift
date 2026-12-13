@@ -157,7 +157,12 @@ struct AnimalArticleView: View {
         .navigationDestination(item: $readNext) { AnimalArticleView(animal: $0, mode: .journal) }
         .onChange(of: reader.query) { reader.index = 0; reader.refresh(measured: store.measured) }
         // A content update can correct this animal's text while its page is open: find follows it.
-        .onChange(of: animal) { _, new in reader.animal = new; reader.refresh(measured: store.measured) }
+        // Also on first appearance: a page opened from an older copy (a quiz's cards) reads the new one.
+        .onChange(of: animal, initial: true) { _, new in
+            guard reader.animal != new else { return }
+            reader.animal = new
+            reader.refresh(measured: store.measured)
+        }
         // Matches are counted in the units on screen, so a change of units means a recount.
         .onChange(of: store.imperialKinds) { reader.refresh(measured: store.measured) }
         .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }

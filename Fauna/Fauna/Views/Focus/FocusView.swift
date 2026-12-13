@@ -79,12 +79,7 @@ struct FocusView: View {
                     }
                 }
             }
-            .onAppear(perform: load)
             .task { offlineReady = await OfflineLibrary.readyCountInBackground(store) }
-            // The focus is saved on the way out, not chip by chip: every save reshuffles the
-            // animals still to come, so a chip tapped on and off again would change them for
-            // nothing. Leaving the app counts too, in case it never comes back to this screen.
-            .onDisappear(perform: saveFocus)
             // Tomorrow's reminder quotes its animal's tagline in the reader's units.
             .onChange(of: store.imperialKinds) { Task { await Reminders.reschedule(store) } }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
@@ -105,6 +100,12 @@ struct FocusView: View {
                 Text("Every animal you've met will be forgotten, and today's animal will change.")
             }
         }
+        // On the stack, not the page: opening Sources or the Privacy Policy isn't leaving Settings.
+        .onAppear(perform: load)
+        // The focus is saved on the way out, not chip by chip: every save reshuffles the
+        // animals still to come, so a chip tapped on and off again would change them for
+        // nothing. Leaving the app counts too, in case it never comes back to this screen.
+        .onDisappear(perform: saveFocus)
     }
 
     private var header: some View {

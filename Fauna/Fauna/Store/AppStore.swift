@@ -400,6 +400,14 @@ final class AppStore {
     func refreshDay(now: Date = .now) {
         guard state.hasOnboarded else { return }
         let key = Self.dayKey(for: now)
+        // A date that moves back a day or two (east over the date line, a time zone flipping near
+        // a border, a corrected clock) is not a new day: today's animals stay, and the next local
+        // midnight starts the next day as usual. A date far behind is treated as a new day.
+        if key < state.dayKey, !todayAnimals.isEmpty,
+           state.dayKey <= Self.dayKey(for: now.addingTimeInterval(2 * 86_400)) {
+            state.dayKey = key
+            return
+        }
         // Also re-pick when today's animal no longer exists (an update renamed or removed it),
         // so Today is never left empty until midnight.
         guard key != state.dayKey || todayAnimals.isEmpty else { return }

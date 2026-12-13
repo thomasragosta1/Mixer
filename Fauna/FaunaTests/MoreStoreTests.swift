@@ -90,6 +90,22 @@ final class MoreStoreTests: XCTestCase {
         XCTAssertNotEqual(store.currentAnimal?.id, first, "12:01 am is a new day")
     }
 
+    func testADateMovingBackADayBringsNoExtraAnimal() {
+        let store = onboarded()
+        let noon = cal.startOfDay(for: .now).addingTimeInterval(12 * 3600)
+        store.refreshDay(now: noon.addingTimeInterval(86_400))
+        let current = store.currentAnimal?.id
+        let met = store.state.journal.count
+        // East over the date line: the local date goes back a day.
+        store.refreshDay(now: noon)
+        XCTAssertEqual(store.currentAnimal?.id, current)
+        XCTAssertEqual(store.state.journal.count, met)
+        // That local day's midnight brings the next animal, as any midnight does.
+        store.refreshDay(now: noon.addingTimeInterval(86_400))
+        XCTAssertNotEqual(store.currentAnimal?.id, current)
+        XCTAssertEqual(store.state.journal.count, met + 1)
+    }
+
     func testClockGoingBackwardsStaysConsistent() {
         let store = onboarded()
         store.refreshDay(now: day(5))
