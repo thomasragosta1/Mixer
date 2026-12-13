@@ -13,7 +13,11 @@ struct AnimalArticleView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     @Environment(\.colorScheme) private var colorScheme
-    let animal: Animal
+    /// The animal as the page was opened with it. A page pushed from the Journal, Bookmarks or a
+    /// quiz card holds a copy that a content update doesn't reach, so the page reads `animal`.
+    private let passed: Animal
+    /// The library's current copy: corrected text and re-anchored highlights reach an open page.
+    private var animal: Animal { store.animal(passed.id) ?? passed }
     var mode: Mode = .today
     /// Starts the unlock quiz; Today supplies it so the quiz outlives this view when the next animal arrives.
     var onStartQuiz: (() -> Void)? = nil
@@ -56,7 +60,7 @@ struct AnimalArticleView: View {
     @State private var holdOpenedMenu = false
 
     init(animal: Animal, mode: Mode = .today, onStartQuiz: (() -> Void)? = nil) {
-        self.animal = animal
+        self.passed = animal
         self.mode = mode
         self.onStartQuiz = onStartQuiz
         _reader = State(initialValue: ArticleReader(animal: animal))
@@ -777,7 +781,8 @@ struct AnimalArticleView: View {
             if let entry = store.state.journal.first(where: { $0.animalID == animal.id }) {
                 return "Met " + entry.date.formatted(.dateTime.month(.wide).day().year())
             }
-            return "From your journal"
+            // Reached after Reset journal, through a bookmark kept across it.
+            return store.isBookmarked(animal) ? "From your bookmarks" : "From your journal"
         }
     }
 

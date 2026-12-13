@@ -380,7 +380,12 @@ jobs:
           app = [a for a in get("/v1/apps?limit=200")["data"] if a["attributes"]["bundleId"] == fid][0]
           out = pathlib.Path("Fauna/docs/feedback"); out.mkdir(parents=True, exist_ok=True)
           lines = ["# Fauna TestFlight feedback", ""]
-          shots = get(f"/v1/apps/{app['id']}/betaFeedbackScreenshotSubmissions?limit=50&include=build") or {"data": []}
+          # Both lists are fetched before anything is written: a failed request is not "no feedback",
+          # and must never publish an emptied list.
+          shots = get(f"/v1/apps/{app['id']}/betaFeedbackScreenshotSubmissions?limit=50&include=build")
+          crashes = get(f"/v1/apps/{app['id']}/betaFeedbackCrashSubmissions?limit=50")
+          if shots is None or crashes is None:
+              print("::warning::App Store Connect didn't answer; feedback left as it was"); raise SystemExit(0)
           builds = {b["id"]: b["attributes"].get("version") for b in shots.get("included", []) if b["type"] == "builds"}
           for f in shots["data"]:
               a = f["attributes"]
@@ -397,7 +402,6 @@ jobs:
                       print("Screenshot saved:", name)
                   except Exception as e:
                       print("Screenshot download failed:", e)
-          crashes = get(f"/v1/apps/{app['id']}/betaFeedbackCrashSubmissions?limit=50") or {"data": []}
           for f in crashes["data"]:
               a = f["attributes"]
               print(f"--- CRASH {a.get('createdDate')} {a.get('deviceModel')} iOS {a.get('osVersion')}: {a.get('comment') or '(no comment)'}")
