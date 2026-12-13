@@ -118,6 +118,9 @@ struct AnimalArticleView: View {
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             } else if reader.highlighting, reader.showingTip {
                 highlightBanner
+                    // Like the tomorrow bar: it grows with the text, but only so far, so the tip
+                    // never covers the sentences it says to tap.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 10)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -748,7 +751,9 @@ struct AnimalArticleView: View {
             Text(animal.scientificName)
                 .font(.system(.title3, design: .serif).italic())
                 .foregroundStyle(.secondary)
-            HStack(spacing: 8) {
+            // Side by side; at the largest text sizes the second goes under the first rather
+            // than both being squeezed until their words break.
+            FlowLayout(spacing: 8, lineSpacing: 8) {
                 Label(animal.group.singular, systemImage: animal.group.symbol)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(animal.group.textColor)

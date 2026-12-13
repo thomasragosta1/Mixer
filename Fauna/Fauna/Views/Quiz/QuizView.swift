@@ -7,6 +7,7 @@ struct QuizView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let animal: Animal
     /// Practice quizzes (from the Journal) test you without unlocking a new animal.
     var practice = false
@@ -39,11 +40,15 @@ struct QuizView: View {
 
     private var passed: Bool { correctCount == items.count && !items.isEmpty }
     /// VoiceOver's place, moved to the new question or the result: the button that brought
-    /// them goes away with the old question, and they would otherwise arrive unannounced.
-    @AccessibilityFocusState private var headlineFocused: Bool
+    /// them goes away with the old question, and they would otherwise arrive unannounced. Keyed
+    /// by question (or "results"), so the one sliding out can't take it while both are on screen.
+    @AccessibilityFocusState private var focusedHeadline: String?
+    @State private var focusTask: Task<Void, Never>?
 
     /// Names the question on screen, so it can be scrolled to its end.
     private static let questionID = "quiz.question"
+    /// VoiceOver's place on the results screen (the pass and the retry heading alike).
+    private static let resultsFocus = "quiz.results"
 
     /// How one question gives way to the next: a slide across, or a plain fade when Reduce
     /// Motion is on.
@@ -87,6 +92,8 @@ struct QuizView: View {
         .accessibilityAction(.escape) { dismiss() }
         .preferredColorScheme(.dark)
         .onAppear(perform: start)
+        // A quiz closed within the moment before VoiceOver is moved doesn't reach for it.
+        .onDisappear { focusTask?.cancel() }
     }
 
     // MARK: Chrome
@@ -148,7 +155,7 @@ struct QuizView: View {
                 .displayFont(30)
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityFocused($headlineFocused)
+                .accessibilityFocused($focusedHeadline, equals: item.id.uuidString)
                 .padding(.bottom, 28)
 
             VStack(spacing: 12) {
@@ -284,7 +291,7 @@ struct QuizView: View {
                     .displayFont(28)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                    .accessibilityFocused($headlineFocused)
+                    .accessibilityFocused($focusedHeadline, equals: Self.resultsFocus)
                 Text(successMessage)
                     .font(.callout)
                     .foregroundStyle(.white.opacity(0.75))
@@ -335,6 +342,10 @@ struct QuizView: View {
 
     private var showsCards: Bool { !toQuiz.isEmpty && onRead != nil }
 
+    /// The "not quizzed yet" cards' width: wider at accessibility text sizes, where a name
+    /// wouldn't fit in 132 points even on four lines.
+    private var cardWidth: CGFloat { dynamicTypeSize.isAccessibilitySize ? 240 : 132 }
+
     /// Animals already met whose quiz is still to take, as cards: tap one to read it.
     private var unquizzedCards: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -353,18 +364,19 @@ struct QuizView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 0) {
                                 AnimalPhoto(animal: other, size: .card)
-                                    .frame(width: 132, height: 96)
+                                    .frame(width: cardWidth, height: 96)
                                     .clipped()
                                 Text(other.name)
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.white)
-                                    .lineLimit(2, reservesSpace: true)
+                                    // Two lines hold every name at the default size; larger text gets more.
+                                    .lineLimit(dynamicTypeSize > .large ? 4 : 2, reservesSpace: true)
                                     // A long name ("Christmas Island Forest Skink") draws a
                                     // little smaller rather than being cut short.
                                     .minimumScaleFactor(0.85)
                                     .multilineTextAlignment(.leading)
                                     .padding(10)
-                                    .frame(width: 132, alignment: .leading)
+                                    .frame(width: cardWidth, alignment: .leading)
                             }
                             .background(.ultraThinMaterial)
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -395,7 +407,7 @@ struct QuizView: View {
                     .displayFont(30)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                    .accessibilityFocused($headlineFocused)
+                    .accessibilityFocused($focusedHeadline, equals: Self.resultsFocus)
                 // A quiz that can unlock nothing (practice, or every animal met) doesn't say that it does.
                 Text(practice || !store.canUnlockAnywhere
                      ? "Every answer needs to be right to pass. Everything you need is in the article."
@@ -406,7 +418,12 @@ struct QuizView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: 12) {
-                Button("Read it again") { dismiss() }
+                Button("Read it again") {
+                    // If the day changed while the quiz was open, Today now shows the new day's
+                    // animal: this one's article is opened over it, as the button says.
+                    if !practice, store.currentAnimal?.id != animal.id { onRead?(animal) }
+                    dismiss()
+                }
                     .buttonStyle(ProminentPillStyle(tint: .faunaMoss))
                 Button {
                     withAnimation(.smooth) { start() }
@@ -530,10 +547,14 @@ struct QuizView: View {
     /// Takes VoiceOver to the new question's prompt or the result's heading, once it has slid in,
     /// so it is read out. Does nothing without VoiceOver.
     private func focusHeadline() {
-        headlineFocused = false
-        Task {
+        let target = phase == .results ? Self.resultsFocus
+                                       : (items.indices.contains(index) ? items[index].id.uuidString : nil)
+        focusedHeadline = nil
+        focusTask?.cancel()
+        focusTask = Task {
             try? await Task.sleep(for: .milliseconds(600))
-            headlineFocused = true
+            guard !Task.isCancelled else { return }
+            focusedHeadline = target
         }
     }
 }

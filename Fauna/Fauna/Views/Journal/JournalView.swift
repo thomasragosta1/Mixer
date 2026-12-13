@@ -120,8 +120,13 @@ struct JournalView: View {
         let tiles = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: 12))
             : AnyLayout(HStackLayout(spacing: 12))
+        // The count and its words on one baseline, or the words under the count at the largest
+        // text sizes, where beside it "discovered" would break mid-word.
+        let headline = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
         return VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            headline {
                 Text("\(met)")
                     .font(FaunaFont.display(54))
                     .contentTransition(.numericText())

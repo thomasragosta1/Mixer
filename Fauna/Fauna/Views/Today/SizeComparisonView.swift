@@ -6,6 +6,8 @@ import SwiftUI
 struct SizeComparisonView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    /// Read outside the length picture's cap, so it still tells the reader's own text size.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let animal: Animal
     let comparison: SizeComparison
 
@@ -205,7 +207,7 @@ struct SizeComparisonView: View {
                     .foregroundStyle(.secondary)
                 }
                 Text(value).font(.subheadline.weight(.semibold))
-                Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(nameLines)
             }
             .padding(.top, 6)
         }
@@ -266,7 +268,7 @@ struct SizeComparisonView: View {
             .frame(width: drawWidth, alignment: .bottomLeading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(value).font(.subheadline.weight(.semibold))
-                Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(nameLines)
             }
             .frame(width: labelWidth, alignment: .leading)
         }
@@ -296,15 +298,24 @@ struct SizeComparisonView: View {
         }
     }
 
+    /// Lines for a name under its bar: two hold every name at the default size, three at larger
+    /// sizes (the picture's text stops growing at xxxLarge).
+    private var nameLines: Int { dynamicTypeSize > .large ? 3 : 2 }
+
     private func weightRow<S: View>(name: String, value: String, fraction: Double, color: Color,
                                     @ViewBuilder icon: () -> S) -> some View {
         HStack(spacing: 14) {
             icon()
                 .frame(width: 56, height: 44)
             VStack(alignment: .leading, spacing: 6) {
-                HStack {
+                // Name and weight side by side; one under the other at accessibility text sizes,
+                // where side by side they would break mid-word.
+                let row = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                    : AnyLayout(HStackLayout())
+                row {
                     Text(name).font(.subheadline.weight(.semibold))
-                    Spacer()
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                     Text(store.measured(value)).font(.subheadline).foregroundStyle(.secondary)
                 }
                 GeometryReader { geo in

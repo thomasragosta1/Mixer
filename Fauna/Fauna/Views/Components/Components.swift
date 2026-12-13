@@ -316,9 +316,13 @@ struct RangeMap: View {
     /// Bumped to try again when the app comes back to the foreground after an offline attempt.
     @State private var retry = 0
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        GeometryReader { geo in
+        // Offline at an accessibility text size, the notice needs the whole card: the marker and
+        // the Maps credit (there's no map to credit) would be drawn over its lines.
+        let bare = unavailable && image == nil && dynamicTypeSize.isAccessibilitySize
+        return GeometryReader { geo in
             ZStack {
                 Rectangle().fill(Color(red: 0.12, green: 0.16, blue: 0.2))
                 if let image {
@@ -334,22 +338,27 @@ struct RangeMap: View {
                     Label("Map appears when you're online", systemImage: "wifi.slash")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.7))
+                        // Wraps inside the card, and stops growing before it would outgrow it.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                        .padding(.horizontal, 16)
                         .frame(maxHeight: .infinity, alignment: .top)
                         .padding(.top, 14)
                 } else {
                     ProgressView().tint(.white)
                 }
-                marker
-                // Apple requires its maps to be credited.
-                Text("\u{F8FF}Maps")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(.black.opacity(0.3), in: Capsule())
-                    .padding(8)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .accessibilityLabel("Apple Maps")
+                if !bare {
+                    marker
+                    // Apple requires its maps to be credited.
+                    Text("\u{F8FF}Maps")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(.black.opacity(0.3), in: Capsule())
+                        .padding(8)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .accessibilityLabel("Apple Maps")
+                }
             }
             .task(id: "\(animal.id)#\(retry)") {
                 let size = CGSize(width: max(geo.size.width, 1), height: max(geo.size.height, 1))
