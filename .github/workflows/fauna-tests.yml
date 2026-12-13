@@ -4,6 +4,8 @@ name: Fauna tests
 # iPhone simulator. Runs when the tests change, or by hand from the Actions tab.
 on:
   push:
+    # Branches only: a tag or a GitHub Release must not start a build, an upload or a paid draft run.
+    branches: ["**"]
     paths:
       - "Fauna/FaunaTests/**"
       - "Fauna/FaunaUITests/**"

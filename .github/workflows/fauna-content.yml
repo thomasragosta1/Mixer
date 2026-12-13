@@ -5,6 +5,8 @@ name: Fauna content
 # photos.json so the app can download it alongside animals.json.
 on:
   push:
+    # Branches only: a tag or a GitHub Release must not start a build, an upload or a paid draft run.
+    branches: ["**"]
     paths:
       - Fauna/Fauna/Resources/animals.json
   workflow_dispatch:
@@ -44,5 +46,5 @@ jobs:
           git add Fauna/Fauna/Resources/photos.json
           git diff --cached --quiet && exit 0
           git commit -m "Fauna: photo credits for new animals [skip ci]"
-          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
           exit 1

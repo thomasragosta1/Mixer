@@ -6,6 +6,8 @@ name: Fauna draft animals
 # Fauna/scripts/new_animals/draft-request.json and pushing, or from the Actions tab.
 on:
   push:
+    # Branches only: a tag or a GitHub Release must not start a build, an upload or a paid draft run.
+    branches: ["**"]
     paths:
       - Fauna/scripts/new_animals/draft-request.json
   workflow_dispatch:
@@ -63,5 +65,5 @@ jobs:
           git add Fauna/scripts/new_animals/drafts
           git diff --cached --quiet && exit 0
           git commit -m "Fauna: draft new animals for review [skip ci]"
-          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
           exit 1

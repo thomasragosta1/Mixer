@@ -5,6 +5,8 @@ name: Fauna TestFlight feedback
 on:
   workflow_dispatch:
   push:
+    # Branches only: a tag or a GitHub Release must not start a build, an upload or a paid draft run.
+    branches: ["**"]
     paths:
       - .github/workflows/fauna-feedback.yml
 

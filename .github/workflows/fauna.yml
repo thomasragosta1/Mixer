@@ -2,6 +2,8 @@ name: Fauna
 
 on:
   push:
+    # Branches only: a tag or a GitHub Release must not start a build, an upload or a paid draft run.
+    branches: ["**"]
     paths:
       - "Fauna/**"
       - .github/workflows/fauna.yml
@@ -134,7 +136,13 @@ jobs:
           git add Fauna/docs/screenshots Fauna/Fauna/Resources/photos.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Fauna: update screenshots [skip ci]"
-          for i in 1 2 3; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
+          # A push that never lands fails the step, rather than passing with the commit lost.
+          for i in 1 2 3; do
+            git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -404,4 +412,10 @@ jobs:
           git add Fauna/docs/feedback
           if git diff --cached --quiet; then echo "No new feedback"; exit 0; fi
           git commit -m "Fauna: TestFlight feedback [skip ci]"
-          for i in 1 2 3; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
+          # A push that never lands fails the step, rather than passing with the commit lost.
+          for i in 1 2 3; do
+            git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
