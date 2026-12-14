@@ -59,9 +59,11 @@ enum Reminders {
         }
     }
 
-    /// What the notification `offset` days from today says. Only tomorrow's can name its animal.
+    /// What the notification `offset` days from today says. Only tomorrow's can name its animal,
+    /// and not while the date has moved back a day: "tomorrow" may then still be today's animal
+    /// (see AppStore.refreshDay), so it gets the general text until the next new day.
     static func text(daysAhead offset: Int, store: AppStore) -> (title: String, body: String) {
-        if offset == 1, let animal = store.upcomingDailyAnimals(count: 1).first {
+        if offset == 1, store.state.heldDayKey == nil, let animal = store.upcomingDailyAnimals(count: 1).first {
             return ("Meet the \(animal.name)", "\(store.measured(animal.tagline)). \(animal.readingMinutes)-minute read.")
         }
         // Once every animal has been met, each day brings back the one seen longest ago. (Rebuilt

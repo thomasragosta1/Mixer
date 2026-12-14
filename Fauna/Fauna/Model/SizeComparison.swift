@@ -57,7 +57,7 @@ struct SizeComparison: Equatable, Identifiable {
         Reference(name: "a 1-litre bottle of water", plural: "1-litre bottles of water", symbol: "waterbottle.fill", size: 1, aspect: 0.5),
         Reference(name: "a house cat", plural: "house cats", symbol: "cat.fill", size: 4.5),
         // Things whose weight hardly varies, rather than people or dogs, which vary too much to
-        // picture. A suitcase packed to the airlines' limit for a checked bag (23 kg, 50 lb).
+        // picture. A suitcase packed to the usual airline limit for a checked bag (23 kg, about 51 lb).
         Reference(name: "a full suitcase", plural: "full suitcases", symbol: "suitcase.fill", size: 23),
         Reference(name: "a washing machine", plural: "washing machines", symbol: "washer.fill", size: 70),
         Reference(name: "a car", plural: "cars", symbol: "car.side.fill", size: 1500),

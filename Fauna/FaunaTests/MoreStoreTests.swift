@@ -129,8 +129,9 @@ final class MoreStoreTests: XCTestCase {
         store.refreshDay(now: midnight.addingTimeInterval(35 * 60))
         XCTAssertEqual(store.currentAnimal?.id, current)
         XCTAssertEqual(store.state.journal.count, met)
-        // The next midnight in Spain brings the next animal.
-        store.refreshDay(now: midnight.addingTimeInterval(86_400 + 60))
+        // The next midnight in Spain brings the next animal (by the calendar: the day the clocks
+        // go back lasts 25 hours).
+        store.refreshDay(now: spain.date(byAdding: .day, value: 1, to: midnight)!.addingTimeInterval(60))
         XCTAssertNotEqual(store.currentAnimal?.id, current)
         XCTAssertEqual(store.state.journal.count, met + 1)
     }
