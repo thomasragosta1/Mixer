@@ -179,6 +179,10 @@ WINGS = {
 SOLID = {"american-white-pelican", "sooty-shearwater", "devils-hole-pupfish", "tecopa-pupfish",
          "stalk-eyed-flies"}   # its wings and eye bulbs are half-transparent grey
 
+# Drawn facing right, but measured with a quarter turn ("turn" in silhouette-poses.json), which
+# only comes out head-up for a picture facing left: flipped left to right after download.
+MIRROR = {"great-frigatebird"}
+
 # Stray specks of a few pixels away from the drawing, which make the picture taller or wider than
 # the animal (CC0 or public domain only, so they may be erased).
 SPECKS = {"moose", "fossa", "giant-isopod",
@@ -210,6 +214,10 @@ def drop_specks(path, largest=40):
         if blob.sum() <= largest: pixels[:, :, 1][blob] = 0
         mask = Image.fromarray(np.where(blob, 50, np.array(mask)).astype(np.uint8)).copy()
     Image.fromarray(pixels, "LA").save(path, optimize=True)
+
+def mirror(path):
+    from PIL import Image, ImageOps
+    ImageOps.mirror(Image.open(path)).save(path, optimize=True)
 
 def trim(path):
     """Crops empty margins: the app measures the whole picture, so a margin shrinks the animal and
@@ -358,6 +366,7 @@ def main():
         (OUT / f"sil-{a['id']}.png").write_bytes(png)
         if a["id"] in SOLID: fill_outline(OUT / f"sil-{a['id']}.png")
         if a["id"] in SPECKS: drop_specks(OUT / f"sil-{a['id']}.png")
+        if a["id"] in MIRROR: mirror(OUT / f"sil-{a['id']}.png")
         trim(OUT / f"sil-{a['id']}.png")
         hit["match"] = how
         return a["id"], hit, None
@@ -385,6 +394,7 @@ def main():
         (OUT / f"sil-{key}.png").write_bytes(png)
         if key in SOLID: fill_outline(OUT / f"sil-{key}.png")
         if key in SPECKS: drop_specks(OUT / f"sil-{key}.png")
+        if key in MIRROR: mirror(OUT / f"sil-{key}.png")
         trim(OUT / f"sil-{key}.png")
         hit["match"] = how
         credits[key] = hit

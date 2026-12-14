@@ -93,16 +93,19 @@ final class MoreStoreTests: XCTestCase {
     func testADateMovingBackADayBringsNoExtraAnimal() {
         let store = onboarded()
         let noon = cal.startOfDay(for: .now).addingTimeInterval(12 * 3600)
-        store.refreshDay(now: noon.addingTimeInterval(86_400))
+        // Two days on, so the day the date moves back to hasn't been visited yet.
+        store.refreshDay(now: noon.addingTimeInterval(2 * 86_400))
         let current = store.currentAnimal?.id
         let met = store.state.journal.count
+        let earlier = AppStore.dayKey(for: noon.addingTimeInterval(86_400))
+        XCTAssertFalse(store.state.visitedDays.contains(earlier))
         // East over the date line: the local date goes back a day.
-        store.refreshDay(now: noon)
+        store.refreshDay(now: noon.addingTimeInterval(86_400))
         XCTAssertEqual(store.currentAnimal?.id, current)
         XCTAssertEqual(store.state.journal.count, met)
-        XCTAssertTrue(store.state.visitedDays.contains(AppStore.dayKey(for: noon)), "a day Fauna was opened on counts for the streak")
+        XCTAssertTrue(store.state.visitedDays.contains(earlier), "a day Fauna was opened on counts for the streak")
         // That local day's midnight brings the next animal, as any midnight does.
-        store.refreshDay(now: noon.addingTimeInterval(86_400))
+        store.refreshDay(now: noon.addingTimeInterval(2 * 86_400))
         XCTAssertNotEqual(store.currentAnimal?.id, current)
         XCTAssertEqual(store.state.journal.count, met + 1)
     }
