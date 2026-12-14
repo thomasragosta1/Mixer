@@ -207,6 +207,14 @@
   "page": "https://www.phylopic.org/images/a1244226-f2c2-41dc-b113-f1c6545958ce",
   "taxon": "Phoenicopterus roseus"
  },
+ "andean-flamingo-wings": {
+  "author": "Lee Harding (photo), John E. McCormack, Michael G. Harvey, Brant C. Faircloth, Nicholas G. Crawford, Travis C. Glenn, Robb T. Brumfield & T. Michael Keesey",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "match": "relative (Phoenicopteridae)",
+  "page": "https://www.phylopic.org/images/749b9110-4fb3-43c8-aaea-086f1c203c3a",
+  "taxon": "Phoenicopterus chilensis"
+ },
  "antarctic-krill": {
   "author": "Steven Haddock • Jellywatch.org",
   "license": "Public domain",
@@ -262,6 +270,14 @@
   "match": "relative (Sterna)",
   "page": "https://www.phylopic.org/images/f164783d-3bab-45f3-9885-c1b382202369",
   "taxon": "Sterna dougallii"
+ },
+ "arctic-tern-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/80d26dd5-8ad7-4917-af3a-d204f04c737a",
+  "taxon": "Sterna hirundo"
  },
  "asian-arowana": {
   "author": "Ingo Braasch",
@@ -423,6 +439,14 @@
   "page": "https://www.phylopic.org/images/cf38be70-f0a8-4a47-b387-e797ec16c7c1",
   "taxon": "Hirundo rustica"
  },
+ "barn-swallow-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/26c55043-54c5-4d88-9478-1f2073fe5e71",
+  "taxon": "Hirundo rustica"
+ },
  "basking-shark": {
   "author": "Stephen O'Connor",
   "license": "CC BY 4.0",
@@ -551,6 +575,14 @@
   "page": "https://www.phylopic.org/images/ce1deb29-e295-4b58-aab2-b8a6132cce53",
   "taxon": "Sula nebouxii"
  },
+ "blue-footed-booby-wings": {
+  "author": "T. Michael Keesey (vectorization) and Larry Loos (photography)",
+  "license": "CC BY 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/7475dfb2-0d03-4f59-8509-de425542f3c1",
+  "taxon": "Sula sula"
+ },
  "blue-whale": {
   "author": "Chris huh",
   "license": "CC BY-SA 3.0",
@@ -639,6 +671,14 @@
   "page": "https://www.phylopic.org/images/7aa2f023-1684-4ffb-a916-ca19290f3e85",
   "taxon": "Athene cunicularia"
  },
+ "burrowing-owl-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Strigidae)",
+  "page": "https://www.phylopic.org/images/f73736a2-f7c2-43ca-93a6-dba2c08fcb1d",
+  "taxon": "Asio flammeus"
+ },
  "burying-beetle": {
   "author": "Maxime Dahirel",
   "license": "CC BY 4.0",
@@ -663,6 +703,14 @@
   "page": "https://www.phylopic.org/images/73528af2-c4ca-4bc4-81ca-d22126220fa9",
   "taxon": "Gymnogyps californianus"
  },
+ "california-condor-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/4d8c62f3-f57e-45e7-85e2-8cb9265e62d8",
+  "taxon": "Gymnogyps californianus"
+ },
  "canada-jay": {
   "author": "Andy Wilson",
   "license": "CC0",
@@ -670,6 +718,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/3f76e209-8ac4-4e4b-aec2-b8a62d1a7ce0",
   "taxon": "Perisoreus canadensis"
+ },
+ "canada-jay-wings": {
+  "author": "Guillaume Dera",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Corvidae)",
+  "page": "https://www.phylopic.org/images/1f3bf322-4ca3-402f-80c9-0260843de5e4",
+  "taxon": "Pica pica"
  },
  "canada-lynx": {
   "author": "Margot Michaud",
@@ -807,6 +863,14 @@
   "page": "https://www.phylopic.org/images/b217ad1b-0669-4666-80da-9ddc3c3506e2",
   "taxon": "Upupa epops"
  },
+ "common-hoopoe-wings": {
+  "author": "David Martín-Gálvez",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/d387a6d0-1d08-4b09-b6e3-c03154cfa6b3",
+  "taxon": "Upupa epops"
+ },
  "common-kingfisher": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -846,6 +910,14 @@
   "match": "relative (Corvus (Corvus))",
   "page": "https://www.phylopic.org/images/2db31c7c-b0a9-460f-807e-da9181f21cf6",
   "taxon": "Corvus brachyrhynchos"
+ },
+ "common-raven-wings": {
+  "author": "Richard Rich",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/7dfe5440-d9f7-4bb3-83c6-8ed9f3b174e8",
+  "taxon": "Corvus corax"
  },
  "common-slow-worm": {
   "author": "Steven Traver",
@@ -1070,6 +1142,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/d7d457c1-4c08-4e7e-9af4-f537020c2775",
   "taxon": "Bubo bubo"
+ },
+ "eurasian-eagle-owl-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Strigidae)",
+  "page": "https://www.phylopic.org/images/f73736a2-f7c2-43ca-93a6-dba2c08fcb1d",
+  "taxon": "Asio flammeus"
  },
  "eurasian-lynx": {
   "author": "Margot Michaud",
@@ -1367,6 +1447,14 @@
   "page": "https://www.phylopic.org/images/b46a2d4a-d45f-4d7b-b243-9da2c7153f2b",
   "taxon": "Ardeotis kori"
  },
+ "great-bustard-wings": {
+  "author": "TeaandBiology",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Otididae)",
+  "page": "https://www.phylopic.org/images/3ccd1ac3-ec46-42e7-a646-b35d5b3f32d9",
+  "taxon": "Ardeotis kori"
+ },
  "great-frigatebird": {
   "author": "Emily Willoughby",
   "license": "CC BY-SA 3.0",
@@ -1383,6 +1471,14 @@
   "page": "https://www.phylopic.org/images/dac289ee-c272-421d-8c5a-cf513e60e477",
   "taxon": "Strix woodfordii"
  },
+ "great-grey-owl-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Strigidae)",
+  "page": "https://www.phylopic.org/images/f73736a2-f7c2-43ca-93a6-dba2c08fcb1d",
+  "taxon": "Asio flammeus"
+ },
  "great-hammerhead": {
   "author": "Andy Wilson",
   "license": "CC0",
@@ -1398,6 +1494,14 @@
   "match": "genus",
   "page": "https://www.phylopic.org/images/6c6ccca8-64e1-4cf0-914b-992ba77de847",
   "taxon": "Buceros rhinoceros"
+ },
+ "great-hornbill-wings": {
+  "author": "Rohit N",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/e318619b-981d-4a83-a428-801cbbc08de4",
+  "taxon": "Buceros bicornis"
  },
  "great-white-pelican": {
   "author": "Oscar G. Miranda",
@@ -1501,6 +1605,14 @@
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "stand-in (Aquila chrysaetos)",
   "page": "https://www.phylopic.org/images/b2b60a18-fd7d-49b2-a15d-54a62cdcac6b",
+  "taxon": "Aquila chrysaetos"
+ },
+ "harpy-eagle-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Accipitridae)",
+  "page": "https://www.phylopic.org/images/7779e472-9159-4219-8e8e-68197bb73557",
   "taxon": "Aquila chrysaetos"
  },
  "hawksbill-sea-turtle": {
@@ -1735,6 +1847,14 @@
   "page": "https://www.phylopic.org/images/9509aeb5-dbae-4902-9c56-6fdd01b321f2",
   "taxon": "Columba palumbus"
  },
+ "kereru-wings": {
+  "author": "Shoubhik",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Columbidae)",
+  "page": "https://www.phylopic.org/images/3f75b867-68d4-4777-8106-2db9cda770f9",
+  "taxon": "Columba livia domestica"
+ },
  "king-cobra": {
   "author": "V. Deepak",
   "license": "CC BY 3.0",
@@ -1911,6 +2031,14 @@
   "page": "https://www.phylopic.org/images/a1bb78e7-0657-4189-ab31-8c2a3798fbae",
   "taxon": "Aix galericulata"
  },
+ "mandarin-duck-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Anatinae)",
+  "page": "https://www.phylopic.org/images/53717b91-e221-436d-866b-d3b7595a0078",
+  "taxon": "Mareca strepera"
+ },
  "mandrill": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -1998,6 +2126,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/e6705593-91ba-4b6e-9dfd-515005e35fc6",
   "taxon": "Danaus plexippus"
+ },
+ "monarch-butterfly-wings": {
+  "author": "Didier Descouens (vectorized by T. Michael Keesey)",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "relative (Danaina)",
+  "page": "https://www.phylopic.org/images/281ee51c-f772-4ebc-b58c-469122406a78",
+  "taxon": "Amauris niavius"
  },
  "moose": {
   "author": "Kai Caspar",
@@ -2102,6 +2238,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/3bb0928f-f9d2-4163-b0ce-7a1b58e3a47a",
   "taxon": "Geronticus eremita"
+ },
+ "northern-bald-ibis-wings": {
+  "author": "Mathieu Pélissié",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "relative (Threskiornithinae)",
+  "page": "https://www.phylopic.org/images/6e8b1b34-5e81-475a-93d9-0613255964cd",
+  "taxon": "Plegadis falcinellus"
  },
  "northern-crested-newt": {
   "author": "Steven Traver",
@@ -2263,6 +2407,14 @@
   "page": "https://www.phylopic.org/images/1d5f26b6-4a9a-48ad-b799-a83eadb078ca",
   "taxon": "Falco peregrinus peregrinus"
  },
+ "peregrine-falcon-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/2a94bd08-2911-4173-a6b8-11ec42594b77",
+  "taxon": "Falco peregrinus"
+ },
  "periodical-cicada": {
   "author": "Caleb Gordon",
   "license": "CC0",
@@ -2277,6 +2429,14 @@
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "stand-in (Aquila chrysaetos)",
   "page": "https://www.phylopic.org/images/b2b60a18-fd7d-49b2-a15d-54a62cdcac6b",
+  "taxon": "Aquila chrysaetos"
+ },
+ "philippine-eagle-wings": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Accipitridae)",
+  "page": "https://www.phylopic.org/images/7779e472-9159-4219-8e8e-68197bb73557",
   "taxon": "Aquila chrysaetos"
  },
  "philippine-tarsier": {
@@ -2310,6 +2470,14 @@
   "match": "relative (Danaus)",
   "page": "https://www.phylopic.org/images/e6705593-91ba-4b6e-9dfd-515005e35fc6",
   "taxon": "Danaus plexippus"
+ },
+ "plain-tiger-wings": {
+  "author": "Didier Descouens (vectorized by T. Michael Keesey)",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "relative (Danaina)",
+  "page": "https://www.phylopic.org/images/281ee51c-f772-4ebc-b58c-469122406a78",
+  "taxon": "Amauris niavius"
  },
  "plains-zebra": {
   "author": "Andy Wilson",
@@ -2462,6 +2630,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/8df99626-e447-4b1b-928f-fe5dc3b7bd1f",
   "taxon": "Calidris canutus"
+ },
+ "red-knot-wings": {
+  "author": "Oscar G. Miranda",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Scolopacidae)",
+  "page": "https://www.phylopic.org/images/6069d0d3-178d-4f85-b08a-eeb318b6ebdf",
+  "taxon": "Phalaropus lobatus"
  },
  "red-lionfish": {
   "author": "Andy Wilson",

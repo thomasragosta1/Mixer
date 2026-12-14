@@ -36,6 +36,10 @@ struct AppState: Codable, Equatable {
     /// once every animal has been met, a revisit moves an old entry to today. Older saves have
     /// none, so the streak reads the journal's own dates as well.
     var visitedDays: [String] = []
+    /// While the date has moved back a day (see `AppStore.refreshDay`): the later day today's
+    /// animals were picked for, and when the date moved back.
+    var heldDayKey: String? = nil
+    var heldSince: Date? = nil
 
     init() {}
 
@@ -84,6 +88,8 @@ struct AppState: Codable, Equatable {
         showHighlights = (try? c.decodeIfPresent(Bool.self, forKey: .showHighlights)) ?? d.showHighlights
         seenHighlightTip = (try? c.decodeIfPresent(Bool.self, forKey: .seenHighlightTip)) ?? d.seenHighlightTip
         visitedDays = (try? c.decodeIfPresent([String].self, forKey: .visitedDays)) ?? d.visitedDays
+        heldDayKey = (try? c.decodeIfPresent(String.self, forKey: .heldDayKey)) ?? nil
+        heldSince = (try? c.decodeIfPresent(Date.self, forKey: .heldSince)) ?? nil
     }
 }
 
@@ -405,7 +411,24 @@ final class AppStore {
         // midnight starts the next day as usual. A date far behind is treated as a new day.
         if key < state.dayKey, !todayAnimals.isEmpty,
            state.dayKey <= Self.dayKey(for: now.addingTimeInterval(2 * 86_400)) {
-            state.dayKey = key
+            var next = state
+            next.heldDayKey = max(state.heldDayKey ?? state.dayKey, state.dayKey)
+            next.heldSince = now
+            next.dayKey = key
+            // Opened on this day too, for the streak (the journal has the later date).
+            if !next.visitedDays.contains(key) { next.visitedDays.append(key) }
+            state = next
+            return
+        }
+        // Forward again to the day today's animals were picked for, with no local midnight since
+        // the date moved back (a time zone flipping to and fro near a border): still the same day.
+        if key > state.dayKey, let held = state.heldDayKey, let since = state.heldSince, key <= held,
+           !todayAnimals.isEmpty, Self.keyCalendar.startOfDay(for: now) <= since {
+            var next = state
+            next.dayKey = key
+            if key == held { next.heldDayKey = nil; next.heldSince = nil }
+            if !next.visitedDays.contains(key) { next.visitedDays.append(key) }
+            state = next
             return
         }
         // Also re-pick when today's animal no longer exists (an update renamed or removed it),
@@ -413,6 +436,8 @@ final class AppStore {
         guard key != state.dayKey || todayAnimals.isEmpty else { return }
         var next = state
         next.dayKey = key
+        next.heldDayKey = nil
+        next.heldSince = nil
         // Picked while yesterday's chain is still there, so it never repeats the last one's kind.
         let picked = popNext(in: &next, allowOutsideFocus: true)
         next.todayChain = []

@@ -146,6 +146,28 @@ PINNED = {
 # beside a wingspan reads as a length (beta feedback, 13 Dec 2026). Credited as "<id>-wings".
 # id -> (PhyloPic image uuid, how it matches the animal).
 WINGS = {
+    "andean-flamingo": ("749b9110-4fb3-43c8-aaea-086f1c203c3a", "relative (Phoenicopteridae)"),   # Phoenicopterus chilensis
+    "arctic-tern": ("80d26dd5-8ad7-4917-af3a-d204f04c737a", "genus"),   # Sterna hirundo
+    "barn-swallow": ("26c55043-54c5-4d88-9478-1f2073fe5e71", "species"),   # Hirundo rustica
+    "blue-footed-booby": ("7475dfb2-0d03-4f59-8509-de425542f3c1", "genus"),   # Sula sula
+    "burrowing-owl": ("f73736a2-f7c2-43ca-93a6-dba2c08fcb1d", "relative (Strigidae)"),   # Asio flammeus
+    "california-condor": ("4d8c62f3-f57e-45e7-85e2-8cb9265e62d8", "species"),   # Gymnogyps californianus
+    "canada-jay": ("1f3bf322-4ca3-402f-80c9-0260843de5e4", "relative (Corvidae)"),   # Pica pica
+    "common-hoopoe": ("d387a6d0-1d08-4b09-b6e3-c03154cfa6b3", "species"),   # Upupa epops
+    "common-raven": ("7dfe5440-d9f7-4bb3-83c6-8ed9f3b174e8", "species"),   # Corvus corax
+    "eurasian-eagle-owl": ("f73736a2-f7c2-43ca-93a6-dba2c08fcb1d", "relative (Strigidae)"),   # Asio flammeus
+    "great-bustard": ("3ccd1ac3-ec46-42e7-a646-b35d5b3f32d9", "relative (Otididae)"),   # Ardeotis kori
+    "great-grey-owl": ("f73736a2-f7c2-43ca-93a6-dba2c08fcb1d", "relative (Strigidae)"),   # Asio flammeus
+    "great-hornbill": ("e318619b-981d-4a83-a428-801cbbc08de4", "species"),   # Buceros bicornis
+    "harpy-eagle": ("7779e472-9159-4219-8e8e-68197bb73557", "relative (Accipitridae)"),   # Aquila chrysaetos
+    "kereru": ("3f75b867-68d4-4777-8106-2db9cda770f9", "relative (Columbidae)"),   # Columba livia domestica
+    "mandarin-duck": ("53717b91-e221-436d-866b-d3b7595a0078", "relative (Anatinae)"),   # Mareca strepera
+    "monarch-butterfly": ("281ee51c-f772-4ebc-b58c-469122406a78", "relative (Danaina)"),   # Amauris niavius
+    "northern-bald-ibis": ("6e8b1b34-5e81-475a-93d9-0613255964cd", "relative (Threskiornithinae)"),   # Plegadis falcinellus
+    "peregrine-falcon": ("2a94bd08-2911-4173-a6b8-11ec42594b77", "species"),   # Falco peregrinus
+    "philippine-eagle": ("7779e472-9159-4219-8e8e-68197bb73557", "relative (Accipitridae)"),   # Aquila chrysaetos
+    "plain-tiger": ("281ee51c-f772-4ebc-b58c-469122406a78", "relative (Danaina)"),   # Amauris niavius
+    "red-knot": ("6069d0d3-178d-4f85-b08a-eeb318b6ebdf", "relative (Scolopacidae)"),   # Phalaropus lobatus
 }
 
 # Drawn as an outline with a hollow body, which reads as loose scraps once tinted one colour:

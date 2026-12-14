@@ -8,6 +8,7 @@ struct PhotoViewer: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    @Environment(\.scenePhase) private var scenePhase
     @State private var image: UIImage?
     @State private var scale: CGFloat = 1
     @State private var lastScale: CGFloat = 1
@@ -22,6 +23,8 @@ struct PhotoViewer: View {
     @State private var screen: CGSize = .zero
     /// The sharp photo couldn't be loaded and there's no header photo to show instead.
     @State private var failed = false
+    /// Bumped to load the sharp photo again: when the connection returns, or on coming back to the app.
+    @State private var retry = 0
 
     var body: some View {
         ZStack {
@@ -112,13 +115,21 @@ struct PhotoViewer: View {
         .statusBarHidden(!chromeVisible)
         // The clock and battery over the black backdrop: light, whatever the phone's appearance.
         .preferredColorScheme(.dark)
-        .task {
+        .task(id: retry) {
             // Start with the header photo, then swap in a sharper one.
             if let sharp = await WikiImages.shared.image(for: animal.wikipediaTitle, size: .full) {
                 image = sharp
+                failed = false
             } else if preview == nil {
                 failed = true
             }
+        }
+        // Offline when it opened: fetch the photo once the connection is back, as the page does.
+        .onChange(of: Connectivity.shared.isOnline) { _, online in
+            if online, image == nil { retry += 1 }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, image == nil { retry += 1 }
         }
     }
 

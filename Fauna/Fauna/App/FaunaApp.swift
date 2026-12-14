@@ -63,6 +63,12 @@ struct RootView: View {
             }
         }
         .task { await refreshContent() }
+        // Offline at the last check (Airplane Mode switched off from Control Center makes the app
+        // active before the radio is back): check again, and save upcoming animals, once it returns.
+        .onChange(of: Connectivity.shared.isOnline) { _, online in
+            guard online else { return }
+            Task { await refreshContent() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
             store.refreshDay()
             // A new day moves the queue on, so the reminder that names tomorrow's animal is

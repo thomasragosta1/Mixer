@@ -100,8 +100,37 @@ final class MoreStoreTests: XCTestCase {
         store.refreshDay(now: noon)
         XCTAssertEqual(store.currentAnimal?.id, current)
         XCTAssertEqual(store.state.journal.count, met)
+        XCTAssertTrue(store.state.visitedDays.contains(AppStore.dayKey(for: noon)), "a day Fauna was opened on counts for the streak")
         // That local day's midnight brings the next animal, as any midnight does.
         store.refreshDay(now: noon.addingTimeInterval(86_400))
+        XCTAssertNotEqual(store.currentAnimal?.id, current)
+        XCTAssertEqual(store.state.journal.count, met + 1)
+    }
+
+    func testATimeZoneFlippingToAndFroAfterMidnightBringsNoExtraAnimal() {
+        // Near the Spanish-Portuguese border the phone can switch between the two zones, an hour
+        // apart, just after midnight: the date goes back a day and forward again within minutes.
+        let saved = NSTimeZone.default
+        defer { NSTimeZone.default = saved }
+        guard let madrid = TimeZone(identifier: "Europe/Madrid"), let lisbon = TimeZone(identifier: "Europe/Lisbon") else {
+            return XCTFail("time zones")
+        }
+        NSTimeZone.default = madrid
+        var spain = Calendar(identifier: .gregorian)
+        spain.timeZone = madrid
+        let midnight = spain.startOfDay(for: .now)
+        let store = onboarded()
+        store.refreshDay(now: midnight.addingTimeInterval(20 * 60))
+        let current = store.currentAnimal?.id
+        let met = store.state.journal.count
+        NSTimeZone.default = lisbon   // 23:25 the evening before
+        store.refreshDay(now: midnight.addingTimeInterval(25 * 60))
+        NSTimeZone.default = madrid   // 00:35 again
+        store.refreshDay(now: midnight.addingTimeInterval(35 * 60))
+        XCTAssertEqual(store.currentAnimal?.id, current)
+        XCTAssertEqual(store.state.journal.count, met)
+        // The next midnight in Spain brings the next animal.
+        store.refreshDay(now: midnight.addingTimeInterval(86_400 + 60))
         XCTAssertNotEqual(store.currentAnimal?.id, current)
         XCTAssertEqual(store.state.journal.count, met + 1)
     }

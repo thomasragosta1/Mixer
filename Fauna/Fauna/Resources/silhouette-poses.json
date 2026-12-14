@@ -30,6 +30,12 @@
  "andean-condor": {
   "wingspan": "h"
  },
+ "andean-flamingo-wings": {
+  "wingspan": 1.0
+ },
+ "arctic-tern-wings": {
+  "wingspan": "h"
+ },
  "asian-giant-hornet": {
   "length": "turn",
   "wingspan": "h"
@@ -49,6 +55,9 @@
  "barn-swallow": {
   "length": 1.2
  },
+ "barn-swallow-wings": {
+  "wingspan": "h"
+ },
  "bearded-vulture": {
   "wingspan": "h"
  },
@@ -67,6 +76,9 @@
  "blue-footed-booby": {
   "length": "v"
  },
+ "blue-footed-booby-wings": {
+  "wingspan": "turn"
+ },
  "boomslang": {
   "length": 0.45
  },
@@ -79,8 +91,17 @@
  "burrowing-owl": {
   "length": "v"
  },
+ "burrowing-owl-wings": {
+  "wingspan": "h"
+ },
  "burying-beetle": {
   "length": "turn"
+ },
+ "california-condor-wings": {
+  "wingspan": "h"
+ },
+ "canada-jay-wings": {
+  "wingspan": "h"
  },
  "chinese-giant-salamander": {
   "length": "turn"
@@ -94,8 +115,14 @@
  "common-hoopoe": {
   "length": "v"
  },
+ "common-hoopoe-wings": {
+  "wingspan": 0.7
+ },
  "common-raven": {
   "length": "v"
+ },
+ "common-raven-wings": {
+  "wingspan": "h"
  },
  "common-slow-worm": {
   "length": 0.5
@@ -130,6 +157,9 @@
  "eurasian-eagle-owl": {
   "length": "v"
  },
+ "eurasian-eagle-owl-wings": {
+  "wingspan": "h"
+ },
  "european-mantis": {
   "length": "turn"
  },
@@ -148,6 +178,9 @@
  "glasswing-butterfly": {
   "wingspan": 0.75
  },
+ "great-bustard-wings": {
+  "wingspan": 0.55
+ },
  "great-frigatebird": {
   "length": "h",
   "wingspan": "turn"
@@ -155,8 +188,14 @@
  "great-grey-owl": {
   "length": "v"
  },
+ "great-grey-owl-wings": {
+  "wingspan": "h"
+ },
  "great-hornbill": {
   "length": "v"
+ },
+ "great-hornbill-wings": {
+  "wingspan": 0.85
  },
  "great-white-pelican": {
   "wingspan": 0.7
@@ -173,6 +212,9 @@
  },
  "grey-parrot": {
   "length": "v"
+ },
+ "harpy-eagle-wings": {
+  "wingspan": "h"
  },
  "hellbender": {
   "length": 0.7
@@ -191,6 +233,9 @@
  },
  "jerusalem-cricket": {
   "length": "turn"
+ },
+ "kereru-wings": {
+  "wingspan": 0.75
  },
  "king-cobra": {
   "length": 0.35
@@ -216,10 +261,16 @@
  "madagascan-sunset-moth": {
   "wingspan": "h"
  },
+ "mandarin-duck-wings": {
+  "wingspan": 0.6
+ },
  "meerkat": {
   "length": "v"
  },
  "menelaus-blue-morpho": {
+  "wingspan": "h"
+ },
+ "monarch-butterfly-wings": {
   "wingspan": "h"
  },
  "mourning-cloak": {
@@ -227,6 +278,9 @@
  },
  "nile-crocodile": {
   "length": "turn"
+ },
+ "northern-bald-ibis-wings": {
+  "wingspan": 0.85
  },
  "northern-gannet": {
   "length": "turn",
@@ -247,11 +301,20 @@
  "peregrine-falcon": {
   "length": 0.8
  },
+ "peregrine-falcon-wings": {
+  "wingspan": "turn"
+ },
  "periodical-cicada": {
   "length": "turn"
  },
  "philippine-eagle": {
   "length": "v"
+ },
+ "philippine-eagle-wings": {
+  "wingspan": "h"
+ },
+ "plain-tiger-wings": {
+  "wingspan": "h"
  },
  "polyphemus-moth": {
   "wingspan": "h"
@@ -261,6 +324,9 @@
  },
  "red-fox": {
   "length": 0.6
+ },
+ "red-knot-wings": {
+  "wingspan": 0.7
  },
  "resplendent-quetzal": {
   "length": "v"
