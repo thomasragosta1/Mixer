@@ -332,8 +332,8 @@ final class SilhouetteTests: XCTestCase {
         let whole = gorilla.figure(aspect: 1.1, pose: pose(height: .turned))
         XCTAssertEqual(whole.height, 1.7, accuracy: 0.001)
         XCTAssertTrue(whole.guides)
-        // The apes the review caught.
-        for id in ["mountain-gorilla", "bornean-orangutan", "arabian-oryx"] {
+        // The pictures the review caught: on all fours, arms raised, horns, a lowered head, a long neck.
+        for id in ["mountain-gorilla", "bornean-orangutan", "arabian-oryx", "saola", "emu", "gerenuk"] {
             guard case .loose? = Silhouettes.pose(for: id).height else { return XCTFail("\(id) has no height share") }
         }
     }

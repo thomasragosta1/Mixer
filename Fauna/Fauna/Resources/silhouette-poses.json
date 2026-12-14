@@ -124,6 +124,9 @@
  "coastal-tailed-frog": {
   "length": "turn"
  },
+ "common-cuckoo": {
+  "length": 0.85
+ },
  "common-eastern-firefly": {
   "length": "turn"
  },
@@ -137,7 +140,7 @@
   "length": 0.8
  },
  "common-raven": {
-  "length": "v"
+  "length": 0.65
  },
  "common-raven-wings": {
   "wingspan": "h"
@@ -172,6 +175,9 @@
  "dung-beetle": {
   "length": "turn"
  },
+ "emu": {
+  "height": 0.55
+ },
  "eurasian-eagle-owl": {
   "length": "v"
  },
@@ -186,6 +192,9 @@
  },
  "gaboon-viper": {
   "length": 0.45
+ },
+ "gerenuk": {
+  "height": 1.65
  },
  "giant-tube-worm": {
   "length": "v"
@@ -361,7 +370,7 @@
   "wingspan": "h"
  },
  "razorbill": {
-  "length": "v"
+  "length": 0.75
  },
  "red-fox": {
   "length": 0.6
@@ -375,11 +384,17 @@
  "reticulated-python": {
   "length": 0.37
  },
+ "rock-ptarmigan": {
+  "length": 0.85
+ },
  "rusty-patched-bumble-bee": {
   "length": "turn"
  },
  "saint-helena-earwig": {
   "length": "turn"
+ },
+ "saola": {
+  "height": 1.55
  },
  "scarlet-macaw": {
   "length": "v"
