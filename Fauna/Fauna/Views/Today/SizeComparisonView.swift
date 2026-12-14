@@ -12,7 +12,14 @@ struct SizeComparisonView: View {
     let comparison: SizeComparison
 
     private var tint: Color { animal.group.color }
-    private var silhouette: UIImage? { Silhouettes.image(for: animal.id) }
+    /// The animal's picture: for a wingspan, one with its wings open where there is one, so the
+    /// arrow runs from wingtip to wingtip.
+    private var silhouetteID: String {
+        let wings = Silhouettes.wingsID(for: animal.id)
+        // Every bundled picture has its credit, so the credit list says whether there is one.
+        return comparison.dimension == .wingspan && Silhouettes.credits[wings] != nil ? wings : animal.id
+    }
+    private var silhouette: UIImage? { Silhouettes.image(for: silhouetteID) }
 
     var body: some View {
         NavigationStack {
@@ -33,7 +40,7 @@ struct SizeComparisonView: View {
                     .accessibilityLabel(pictureLabel)
                     VStack(spacing: 6) {
                         Text("Sizes are approximate, using the top of the usual range.")
-                        if let credit = Silhouettes.credit(for: animal.id) { Text(credit) }
+                        if let credit = Silhouettes.credit(for: silhouetteID) { Text(credit) }
                     }
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -84,7 +91,7 @@ struct SizeComparisonView: View {
             animal.facts.first { labels.contains($0.label.lowercased()) }
                 .flatMap { SizeComparison.parse($0.value, kind: .length) }
         }
-        return comparison.figure(aspect: Double(animalAspect), pose: Silhouettes.pose(for: animal.id),
+        return comparison.figure(aspect: Double(animalAspect), pose: Silhouettes.pose(for: silhouetteID),
                                  bodyLength: metres(["length", "body length", "total length", "head-body length"]),
                                  wingspan: metres(["wingspan"]))
     }
@@ -281,7 +288,7 @@ struct SizeComparisonView: View {
         let heaviest = max(comparison.value, ref.size)
         return VStack(alignment: .leading, spacing: 18) {
             weightRow(name: animal.name, value: comparison.valueText, fraction: comparison.value / heaviest, color: tint) {
-                if Silhouettes.pose(for: animal.id).length == .turned { turnedAnimalShape } else { animalShape }
+                if Silhouettes.pose(for: silhouetteID).length == .turned { turnedAnimalShape } else { animalShape }
             }
             weightRow(name: capitalised(ref.name), value: comparison.referenceText, fraction: ref.size / heaviest,
                       color: Color(.systemGray)) {

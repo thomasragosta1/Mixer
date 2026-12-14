@@ -59,8 +59,20 @@ final class MoreUITests: XCTestCase {
         XCTAssertTrue(pill(app).waitForExistence(timeout: 15))
         // At the largest text size the article is many more screens long.
         XCTAssertTrue(scroll(app, to: pill(app), maxSwipes: 70))
-        pill(app).tap()
-        XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 10))
+        tapOpensQuiz(app, pill(app))
+    }
+
+    /// Taps a button that opens a quiz. On a slow simulator the page can still be gliding from the
+    /// last swipe, and a tap then only stops it: wait until the button can be reached, and retry a
+    /// missed tap.
+    private func tapOpensQuiz(_ app: XCUIApplication, _ button: XCUIElement) {
+        for _ in 0..<3 {
+            let deadline = Date().addingTimeInterval(10)
+            while !button.isHittable && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+            if button.exists { button.tap() }
+            if app.staticTexts["1 of 3"].waitForExistence(timeout: 5) { break }
+        }
+        XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 5), "quiz didn't open")
     }
 
     private func answerCorrectly(_ app: XCUIApplication, questions: Int = 3) {
@@ -210,8 +222,7 @@ final class MoreUITests: XCTestCase {
         let take = button(app, "Take the quiz")
         XCTAssertTrue(scroll(app, to: take, maxSwipes: 40), "every journal article ends with its quiz")
         XCTAssertFalse(button(app, "Unlock the next animal").exists, "no floating button outside Today")
-        take.tap()
-        XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 10))
+        tapOpensQuiz(app, take)
         answerCorrectly(app)
         XCTAssertTrue(app.buttons["quiz.notNow"].waitForExistence(timeout: 10))
         XCTAssertFalse(button(app, "Meet my next animal").exists, "journal quizzes don't unlock animals")

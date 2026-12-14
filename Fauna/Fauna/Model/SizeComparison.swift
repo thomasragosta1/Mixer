@@ -56,8 +56,10 @@ struct SizeComparison: Equatable, Identifiable {
         // A litre of water is exactly a kilogram, and everyone knows how one feels in the hand.
         Reference(name: "a 1-litre bottle of water", plural: "1-litre bottles of water", symbol: "waterbottle.fill", size: 1, aspect: 0.5),
         Reference(name: "a house cat", plural: "house cats", symbol: "cat.fill", size: 4.5),
-        Reference(name: "a big dog", plural: "big dogs", symbol: "dog.fill", size: 30),
-        Reference(name: "an adult person", plural: "adult people", symbol: "figure.stand", size: 70, upright: true),
+        // Things whose weight hardly varies, rather than people or dogs, which vary too much to
+        // picture. A suitcase packed to the airlines' limit for a checked bag (23 kg, 50 lb).
+        Reference(name: "a full suitcase", plural: "full suitcases", symbol: "suitcase.fill", size: 23),
+        Reference(name: "a washing machine", plural: "washing machines", symbol: "washer.fill", size: 70),
         Reference(name: "a car", plural: "cars", symbol: "car.side.fill", size: 1500),
         Reference(name: "a bus", plural: "buses", symbol: "bus.fill", size: 12000),
     ]
@@ -319,22 +321,30 @@ struct SizeComparison: Equatable, Identifiable {
         }
     }
 
-    /// The animal's size as metric text ("6 m", "35 g"), for the reader's units to convert.
-    var valueText: String { Self.text(value, kind: kind) }
-    var referenceText: String { Self.text(reference.size, kind: kind) }
+    /// The animal's size and the familiar thing's as metric text ("6 m", "35 g"), for the
+    /// reader's units to convert. Both in the same unit, the one that suits the bigger of the
+    /// two, so they read against each other: never "30 oz" beside "2.2 lb", or "85 cm" beside "1.8 m".
+    var valueText: String { Self.text(value, kind: kind, scale: max(value, reference.size)) }
+    var referenceText: String { Self.text(reference.size, kind: kind, scale: max(value, reference.size)) }
 
-    static func text(_ v: Double, kind: Kind) -> String {
+    /// - scale: the size that picks the unit (by default, the size itself).
+    static func text(_ v: Double, kind: Kind, scale: Double? = nil) -> String {
+        let s = scale ?? v
         func n(_ x: Double) -> String {
-            x >= 100 ? Int(x.rounded()).formatted() : trimmed(String(format: x < 10 ? "%.1f" : "%.0f", x))
+            // Below 1 (the smaller of two sizes in the bigger one's unit): two significant figures.
+            if x > 0, x < 1 { return x.formatted(.number.precision(.significantDigits(1...2)).locale(Locale(identifier: "en_US"))) }
+            return x >= 100 ? Int(x.rounded()).formatted() : trimmed(String(format: x < 10 ? "%.1f" : "%.0f", x))
         }
+        // The steps sit a little below 1 m and 1 kg: in US units, inches turn to feet at 36 (91 cm)
+        // and ounces to pounds at 32 (907 g), and both sizes must stay on the same side of that.
         switch kind {
         case .length:
-            if v < 0.01 { return "\(n(v * 1000)) mm" }
-            if v < 1 { return "\(n(v * 100)) cm" }
+            if s < 0.01 { return "\(n(v * 1000)) mm" }
+            if s < 0.9 { return "\(n(v * 100)) cm" }
             return "\(n(v)) m"
         case .weight:
-            if v < 1 { return "\(n(v * 1000)) g" }
-            if v < 1000 { return "\(n(v)) kg" }
+            if s < 0.85 { return "\(n(v * 1000)) g" }
+            if s < 1000 { return "\(n(v)) kg" }
             let t = n(v / 1000)
             return t == "1" ? "1 tonne" : "\(t) tonnes"
         }

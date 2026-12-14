@@ -34,6 +34,10 @@ enum Silhouettes {
 
     static func pose(for id: String) -> Pose { poses[id] ?? Pose() }
 
+    /// A second picture of a bird, bat or butterfly with its wings open (`sil-<id>-wings`), for its
+    /// wingspan: the main one is usually perched or folded, which can't show a wingspan.
+    static func wingsID(for id: String) -> String { id + "-wings" }
+
     static func image(for id: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: "sil-\(id)", withExtension: "png"),
               let image = UIImage(contentsOfFile: url.path) else { return nil }

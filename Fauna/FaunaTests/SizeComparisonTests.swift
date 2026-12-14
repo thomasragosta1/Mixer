@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import Fauna
 
 final class SizeComparisonTests: XCTestCase {
@@ -128,6 +129,51 @@ final class SizeComparisonTests: XCTestCase {
             }
         }
     }
+    /// A tester: "Oz and lb are mixed here." Both sizes are given in one unit, the bigger one's.
+    func testBothSizesAreInTheSameUnit() {
+        let pigeon = SizeComparison.make(for: fact("Weight", "Up to 850 g"), region: "NZ")!
+        XCTAssertEqual(pigeon.reference.size, 1)
+        XCTAssertEqual(pigeon.valueText, "0.85 kg")
+        XCTAssertEqual(pigeon.referenceText, "1 kg")
+        XCTAssertEqual(UnitText.localize(pigeon.valueText, imperial: true), "1.9 lb")
+        XCTAssertEqual(UnitText.localize(pigeon.referenceText, imperial: true), "2.2 lb")
+        // 95 cm beside a bicycle: no longer "95 cm" (or 37 in) beside "1.8 m".
+        let wings = SizeComparison.make(for: fact("Wingspan", "95 cm"))!
+        XCTAssertEqual(wings.reference.name, "a bicycle")
+        XCTAssertEqual(wings.valueText, "0.95 m")
+        XCTAssertEqual(UnitText.localize(wings.valueText, imperial: true), "3.1 ft")
+        XCTAssertTrue(UnitText.localize(wings.referenceText, imperial: true).hasSuffix(" ft"))
+        // Small things stay small: grams (ounces) for both.
+        let mouse = SizeComparison.make(for: fact("Weight", "20 g"))!
+        XCTAssertTrue(mouse.valueText.hasSuffix(" g") && mouse.referenceText.hasSuffix(" g"), mouse.referenceText)
+        for animal in AnimalLibrary.load() {
+            for f in animal.facts {
+                guard let c = SizeComparison.make(for: f) else { continue }
+                let units = [c.valueText, c.referenceText].map { UnitText.localize($0, imperial: true).split(separator: " ").last ?? "" }
+                    .map { $0 == "ton" ? "tons" : $0 }
+                XCTAssertEqual(units[0], units[1], "\(animal.name), \(f.label): \(c.valueText) vs \(c.referenceText)")
+            }
+        }
+    }
+
+    /// A tester: "A person is a bit of an arbitrary weight since humans vary so much." Weights
+    /// are compared with things whose weight hardly varies.
+    func testWeightsAreComparedWithThingsOfASteadyWeight() {
+        let names = SizeComparison.references(.weight, region: "US").map(\.name)
+        XCTAssertFalse(names.contains { $0.contains("person") || $0.contains("dog") }, "\(names)")
+        XCTAssertEqual(SizeComparison.make(for: fact("Weight", "60–70 kg"))?.reference.name, "a washing machine")
+        XCTAssertEqual(SizeComparison.make(for: fact("Weight", "20–25 kg"))?.reference.name, "a full suitcase")
+        let anteater = SizeComparison.make(for: fact("Weight", "Up to 50 kg"))!
+        XCTAssertEqual(anteater.sentence(animal: "Giant Anteater"), "The Giant Anteater is about two-thirds as heavy as a washing machine.")
+    }
+
+    /// Every familiar thing is drawn with a symbol the system has.
+    func testEveryReferenceSymbolExists() {
+        let all = SizeComparison.references(.weight, region: "US") + SizeComparison.references(.length, region: "GB")
+            + SizeComparison.heightReferences
+        for r in all { XCTAssertNotNil(UIImage(systemName: r.symbol), "\(r.name): no symbol \(r.symbol)") }
+    }
+
     func testHalfAKiloComparesWithABottleOfWater() {
         let us = SizeComparison.make(for: fact("Weight", "400–540 g"), region: "US")!
         XCTAssertEqual(us.reference.name, "a 1-liter bottle of water")
@@ -270,12 +316,31 @@ final class SilhouetteTests: XCTestCase {
         XCTAssertEqual(Silhouettes.poses.count, poses.count, "the app reads the same table")
         let ids = Set(AnimalLibrary.load().map(\.id))
         for (id, pose) in poses {
-            XCTAssertTrue(ids.contains(id), "\(id) isn't an animal")
+            // A wings-open picture's pose is under "<animal>-wings".
+            let animal = id.hasSuffix("-wings") ? String(id.dropLast("-wings".count)) : id
+            XCTAssertTrue(ids.contains(animal), "\(id) isn't an animal")
             XCTAssertNotNil(Silhouettes.image(for: id), "\(id) has a pose but no silhouette")
             XCTAssertTrue(pose.length != nil || pose.wingspan != nil, "\(id) has an empty pose")
         }
         // The one a tester caught: the Nile crocodile is drawn nose-up and has to be laid flat.
         XCTAssertEqual(Silhouettes.pose(for: "nile-crocodile").length, .turned)
+    }
+
+    /// A tester: "When talking about wingspan, the icon should be different than talking about
+    /// length." A wingspan is drawn with the wings open wherever the main picture has them folded.
+    func testWingspansAreDrawnWithTheWingsOpen() {
+        for animal in AnimalLibrary.load() where animal.facts.contains(where: { $0.label.lowercased() == "wingspan" }) {
+            let wings = Silhouettes.wingsID(for: animal.id)
+            guard Silhouettes.credits[wings] != nil else {
+                guard Silhouettes.image(for: animal.id) != nil else { continue }
+                XCTAssertNotNil(Silhouettes.pose(for: animal.id).wingspan,
+                                "\(animal.name)'s wingspan would be drawn with its wings folded")
+                continue
+            }
+            XCTAssertNotNil(Silhouettes.image(for: wings), "\(wings) has a credit but no picture")
+            XCTAssertNotNil(Silhouettes.pose(for: wings).wingspan, "\(wings) needs its wingspan pose")
+            XCTAssertFalse(Silhouettes.credits[wings]?.licenseURL.lowercased().contains("/nc") ?? true, wings)
+        }
     }
 
     func testNoLengthIsStretchedAcrossATallSilhouette() {
