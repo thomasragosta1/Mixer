@@ -243,6 +243,23 @@ final class SilhouetteTests: XCTestCase {
         XCTAssertTrue(figure.guides)
     }
 
+    func testLegsAndAntennaeReachingPastTheBodyAreLeftOffTheArrow() throws {
+        // A Jerusalem cricket seen from above, nose up: laid on its side like any nose-up
+        // picture, but only its body spans the arrow; antennae and hind legs reach beyond it.
+        let pose = try JSONDecoder().decode(Silhouettes.Pose.self, from: Data(#"{"length": {"turn": 2.25}}"#.utf8))
+        XCTAssertEqual(pose.length, .turnedLoose(2.25))
+        let cricket = SizeComparison.make(for: fact("Length", "8 cm"))!
+        let figure = cricket.figure(aspect: 0.6, pose: pose)
+        XCTAssertTrue(figure.turned)
+        XCTAssertFalse(figure.vertical)
+        XCTAssertFalse(figure.guides)
+        XCTAssertEqual(figure.span, 0.08, accuracy: 0.0001)
+        XCTAssertEqual(figure.width, 0.18, accuracy: 0.0001)
+        XCTAssertEqual(figure.height, 0.108, accuracy: 0.0001)
+        // Anything else in braces is refused, not read as a plain picture.
+        XCTAssertThrowsError(try JSONDecoder().decode(Silhouettes.Pose.self, from: Data(#"{"length": {"spin": 2}}"#.utf8)))
+    }
+
     func testAPerchedBirdIsMeasuredTopToBottom() {
         let puffin = SizeComparison.make(for: fact("Length", "28–30 cm"))!
         let figure = puffin.figure(aspect: 0.69, pose: pose(length: .upright))

@@ -293,7 +293,7 @@ struct SizeComparisonView: View {
         let heaviest = max(comparison.value, ref.size)
         return VStack(alignment: .leading, spacing: 18) {
             weightRow(name: animal.name, value: comparison.valueText, fraction: comparison.value / heaviest, color: tint) {
-                if Silhouettes.pose(for: silhouetteID).length == .turned { turnedAnimalShape } else { animalShape }
+                if Silhouettes.pose(for: silhouetteID).length?.isTurned == true { turnedAnimalShape } else { animalShape }
             }
             weightRow(name: capitalised(ref.name), value: comparison.referenceText, fraction: ref.size / heaviest,
                       color: Color(.systemGray)) {

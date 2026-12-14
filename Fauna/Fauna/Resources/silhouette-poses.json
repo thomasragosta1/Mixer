@@ -15,10 +15,14 @@
   "length": 1.75
  },
  "american-bullfrog": {
-  "length": "turn"
+  "length": {
+   "turn": 1.35
+  }
  },
  "american-lobster": {
-  "length": "turn"
+  "length": {
+   "turn": 1.45
+  }
  },
  "american-white-pelican": {
   "length": "turn",
@@ -98,7 +102,9 @@
   "length": 0.75
  },
  "bullet-ant": {
-  "length": "turn"
+  "length": {
+   "turn": 1.4
+  }
  },
  "burrowing-owl": {
   "length": "v"
@@ -128,7 +134,9 @@
   "length": 0.85
  },
  "common-eastern-firefly": {
-  "length": "turn"
+  "length": {
+   "turn": 1.25
+  }
  },
  "common-hoopoe": {
   "length": "v"
@@ -149,7 +157,9 @@
   "length": 0.5
  },
  "common-surinam-toad": {
-  "length": "turn"
+  "length": {
+   "turn": 1.2
+  }
  },
  "common-swift": {
   "wingspan": 0.75
@@ -219,7 +229,7 @@
   "wingspan": "h"
  },
  "great-hornbill": {
-  "length": "v"
+  "length": 0.55
  },
  "great-hornbill-wings": {
   "wingspan": 0.85
@@ -262,7 +272,9 @@
   "length": 0.63
  },
  "jerusalem-cricket": {
-  "length": "turn"
+  "length": {
+   "turn": 2.25
+  }
  },
  "kea": {
   "length": 0.87
@@ -292,13 +304,17 @@
   "length": 0.7
  },
  "little-barrier-giant-weta": {
-  "length": "turn"
+  "length": {
+   "turn": 1.75
+  }
  },
  "little-brown-bat": {
   "wingspan": "h"
  },
  "lord-howe-island-stick-insect": {
-  "length": "turn"
+  "length": {
+   "turn": 1.2
+  }
  },
  "luna-moth": {
   "wingspan": "h"
@@ -346,7 +362,9 @@
   "length": "turn"
  },
  "peacock-mantis-shrimp": {
-  "length": "turn"
+  "length": {
+   "turn": 1.45
+  }
  },
  "peregrine-falcon": {
   "length": 0.8
@@ -379,7 +397,7 @@
   "wingspan": 0.7
  },
  "resplendent-quetzal": {
-  "length": "v"
+  "length": 0.25
  },
  "reticulated-python": {
   "length": 0.37
@@ -391,7 +409,9 @@
   "length": "turn"
  },
  "saint-helena-earwig": {
-  "length": "turn"
+  "length": {
+   "turn": 1.35
+  }
  },
  "saola": {
   "height": 1.55
@@ -443,7 +463,7 @@
   "length": "v"
  },
  "superb-lyrebird": {
-  "length": "v"
+  "length": 0.5
  },
  "sword-billed-hummingbird": {
   "length": 1.4
@@ -468,7 +488,9 @@
   "wingspan": 0.6
  },
  "wood-frog": {
-  "length": "turn"
+  "length": {
+   "turn": 1.35
+  }
  },
  "yellow-bellied-sea-snake": {
   "length": 0.55

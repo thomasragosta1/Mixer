@@ -220,6 +220,26 @@ struct SizeComparison: Equatable, Identifiable {
         /// The picture's width is only this share of the measurement: a coiled snake, an animal
         /// seen head-on, wings half open. Drawn beside the arrow rather than fitted to it.
         case loose(Double)
+        /// Turned on its side as `turned`, then only this share of the measurement wide: an insect,
+        /// frog or lobster seen from above, whose antennae, legs or claws reach past the body the
+        /// measurement covers. Written `{"turn": share}`.
+        case turnedLoose(Double)
+
+        /// Drawn a quarter turn round.
+        var isTurned: Bool {
+            switch self {
+            case .turned, .turnedLoose: true
+            default: false
+            }
+        }
+
+        /// Drawn beside the arrow, its ends not the arrow's ends.
+        var isLoose: Bool {
+            switch self {
+            case .loose, .turnedLoose: true
+            default: false
+            }
+        }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.singleValueContainer()
@@ -228,6 +248,13 @@ struct SizeComparison: Equatable, Identifiable {
                     throw DecodingError.dataCorruptedError(in: container, debugDescription: "share must be positive")
                 }
                 self = .loose(share)
+                return
+            }
+            if let turned = try? container.decode([String: Double].self) {
+                guard turned.count == 1, let share = turned["turn"], share > 0 else {
+                    throw DecodingError.dataCorruptedError(in: container, debugDescription: "expected {\"turn\": share}")
+                }
+                self = .turnedLoose(share)
                 return
             }
             switch try container.decode(String.self) {
@@ -271,11 +298,8 @@ struct SizeComparison: Equatable, Identifiable {
             case .upright: return (size * a, size)
             case .turned: return (size, size * a)
             case .loose(let share): return (size * share, size * share / a)
+            case .turnedLoose(let share): return (size * share, size * share * a)
             }
-        }
-        func isLoose(_ measure: Measure) -> Bool {
-            if case .loose = measure { return true }
-            return false
         }
 
         switch dimension {
@@ -292,7 +316,7 @@ struct SizeComparison: Equatable, Identifiable {
                 switch wings {
                 case .across: measure = .loose(min(wingspan / v, 3))
                 case .loose(let share): measure = .loose(min(share * wingspan / v, 3))
-                case .upright, .turned: break
+                case .upright, .turned, .turnedLoose: break
                 }
             }
             // With no pose recorded, a picture much taller than it is wide is an animal standing
@@ -300,19 +324,23 @@ struct SizeComparison: Equatable, Identifiable {
             let m = measure ?? (a < 0.7 ? .upright : .across)
             let size = drawn(m, v)
             return Figure(width: size.width, height: size.height, span: v, vertical: m == .upright,
-                          turned: m == .turned, guides: !isLoose(m))
+                          turned: m.isTurned, guides: !m.isLoose)
         case .wingspan:
             if let m = pose.wingspan {
                 let size = drawn(m, v)
                 return Figure(width: size.width, height: size.height, span: v, vertical: m == .upright,
-                              turned: m == .turned, guides: !isLoose(m))
+                              turned: m.isTurned, guides: !m.isLoose)
             }
             // Wings folded: the bird at its true size (from its length) beside the arrow.
             var size: (width: Double, height: Double)
             if let bodyLength, bodyLength > 0 {
                 let posed = pose.length ?? .across
                 // Not turned here: its length runs up the picture.
-                size = drawn(posed == .turned ? .upright : posed, bodyLength)
+                switch posed {
+                case .turned: size = drawn(.upright, bodyLength)
+                case .turnedLoose(let share): size = drawn(.upright, bodyLength * share)
+                default: size = drawn(posed, bodyLength)
+                }
             } else {
                 // No length to go on: a bird at rest is a little under half its wingspan.
                 size = drawn(a >= 1 ? .across : .upright, v * 0.45)
