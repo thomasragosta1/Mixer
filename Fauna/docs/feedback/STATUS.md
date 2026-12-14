@@ -1,11 +1,14 @@
 # Status of TestFlight feedback
 
-Updated 12 December 2026 (checked against App Store Connect: 13 items, no crash reports). Newest first, matching `README.md` (which CI regenerates; this file is kept by hand).
+Updated 14 December 2026 (checked against App Store Connect: 16 items, no crash reports). Newest first, matching `README.md` (which CI regenerates; this file is kept by hand).
 
 "Live" means the change is in `animals.json`, which the app downloads from this branch, so testers already see it. "Next build" means it's in the app itself and reaches testers with the next TestFlight build.
 
 | Date | Feedback | Status |
 |---|---|---|
+| 13 Dec | Size picture: a wingspan drawn with a perched bird "makes no sense"; the icon should differ from a length | WINGS_ROW |
+| 13 Dec | Size picture: "Oz and lb are mixed here. It should always default to account settings" | **Fixed, next build.** Both sizes in a comparison now use the same unit, chosen for the larger of the two: the Kererū reads 1.9 lb beside the 2.2 lb bottle, not 30 oz beside 2.2 lb. Lengths work the same way (ft beside ft, in beside in). Your metric or US setting still decides which system is used. |
+| 13 Dec | Size picture: "A person is a bit of an arbitrary weight since humans vary so much… common items that generally have a similar weight should be used" | **Fixed, next build.** Weights are no longer compared with an adult person or a big dog. Two items with a steady weight take their place: a full suitcase (23 kg, 50 lb, the airlines' checked-bag limit) and a washing machine (70 kg, 155 lb). The Giant Anteater now reads "about two-thirds as heavy as a washing machine". The house cat (4.5 kg) stays for small animals; say if you want it replaced too. Heights still use an adult person (1.7 m), where the variation matters less. |
 | 11 Dec | Lynx silhouette "looks like a puppy" | **Fixed, next build.** Replaced with a real lynx side view (PhyloPic, pinned). 77 other silhouettes were also replaced in the same review, and empty margins were trimmed so every animal is drawn at its true size. |
 | 8 Dec | The 3 dots in the top right should be vertical | **Fixed, next build.** The menu button shows three vertical dots. Check how it looks on the iOS 26 glass button. |
 | 6 Dec | Nile crocodile: "one of which measured… that's the wrong tense" | **Fixed, live.** Now reads "young crocodiles may dig tunnels up to about 3.7 metres long" (12 ft in US units). |

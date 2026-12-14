@@ -5,6 +5,7 @@ licences that allow use in a free app are kept (public domain, CC0, CC BY, CC BY
 After adding one, look at it and record its pose in Fauna/Resources/silhouette-poses.json if its
 length doesn't run straight across the picture (see SizeComparison.Measure).
 Writes Fauna/Resources/Silhouettes/sil-<id>.png and Fauna/Resources/silhouettes.json (credits).
+Animals measured by wingspan also get a second, wings-open picture, sil-<id>-wings.png (see WINGS).
 Usage: fetch_silhouettes.py [--refresh | --check]"""
 import json, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -139,6 +140,12 @@ PINNED = {
     "viviparous-lizard": ("71803828-c754-49dc-b2c8-70364e94baae", "species"),
     "wandering-albatross": ("7eff436d-7eb6-425a-bfd8-514a63e9e7f5", "relative (Diomedeidae)"),
     "western-honey-bee": ("b199a5f5-20c4-4cc9-9c54-1b51578c2487", "species"),
+}
+
+# A second picture with the wings spread, for the wingspan comparison: a perched or folded bird
+# beside a wingspan reads as a length (beta feedback, 13 Dec 2026). Credited as "<id>-wings".
+# id -> (PhyloPic image uuid, how it matches the animal).
+WINGS = {
 }
 
 # Drawn as an outline with a hollow body, which reads as loose scraps once tinted one colour:
@@ -284,13 +291,14 @@ def check():
     credits = json.loads((RES / "silhouettes.json").read_text())
     build = get(API + "/")["build"]
     bad = 0
-    for aid, c in sorted(credits.items()):
+    for key, c in sorted(credits.items()):
+        aid = key.removesuffix("-wings")
         image = get(f"{API}/images/{c['page'].rstrip('/').split('/')[-1]}?build={build}")
         href = ((image or {}).get("_links") or {}).get("specificNode", {}).get("href", "")
         node = href.split("/nodes/")[-1].split("?")[0]
         if node and aid in animals and not in_group(build, node, animals[aid]["group"]):
             bad += 1
-            print(f"OUTSIDE CLASS  {aid:32} {animals[aid]['group']:18} picture of {c['taxon']} ({c['match']})")
+            print(f"OUTSIDE CLASS  {key:32} {animals[aid]['group']:18} picture of {c['taxon']} ({c['match']})")
     print(f"{bad} silhouette(s) outside their animal's class")
 
 def main():
@@ -337,10 +345,29 @@ def main():
                 print(f"ok  {aid:32} {hit['match'][:28]:28} {hit['license']:12} {hit['author'][:30]}", flush=True)
             else:
                 missing.append(f"{aid}: {err}")
-    known = {a["id"] for a in animals}
+    by_id = {a["id"]: a for a in animals}
+    for aid, (uuid, how) in sorted(WINGS.items()):
+        key = aid + "-wings"
+        if aid not in by_id or (key in credits and (OUT / f"sil-{key}.png").exists()): continue
+        hit = usable(get(f"{API}/images/{uuid}?build={build}"))
+        if not hit: missing.append(f"{key}: pinned image {uuid} unavailable"); continue
+        node = hit.pop("node", "")
+        if node and not in_group(build, node, by_id[aid]["group"]):
+            missing.append(f"{key}: {hit['taxon']} is outside its class"); continue
+        png = get(hit.pop("url"), raw=True)
+        if not png: missing.append(f"{key}: download failed"); continue
+        (OUT / f"sil-{key}.png").write_bytes(png)
+        if key in SOLID: fill_outline(OUT / f"sil-{key}.png")
+        if key in SPECKS: drop_specks(OUT / f"sil-{key}.png")
+        trim(OUT / f"sil-{key}.png")
+        hit["match"] = how
+        credits[key] = hit
+        print(f"ok  {key:32} {how[:28]:28} {hit['license']:12} {hit['author'][:30]}", flush=True)
+    known = set(by_id) | {aid + "-wings" for aid in WINGS if aid in by_id}
     credits = {k: v for k, v in credits.items() if k in known}
     path.write_text(json.dumps(credits, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
-    print(f"{len(credits)}/{len(animals)} silhouettes")
+    print(f"{sum(1 for k in credits if k in by_id)}/{len(animals)} silhouettes, "
+          f"{sum(1 for k in credits if k not in by_id)} wings-open")
     for m in missing: print("MISSING", m)
 
 if __name__ == "__main__":
