@@ -256,11 +256,11 @@
   "taxon": "Arapaima gigas"
  },
  "arctic-fox": {
-  "author": "T. Michael Keesey",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Margot Michaud",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/8db421ba-4b42-4bd8-b948-5214ce122f57",
+  "page": "https://www.phylopic.org/images/8e5dfa51-961d-48be-acda-fd7a00f0e565",
   "taxon": "Vulpes lagopus"
  },
  "arctic-tern": {
@@ -496,11 +496,11 @@
   "taxon": "Acipenser huso"
  },
  "beluga-whale": {
-  "author": "Chris huh",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Xavier Giroux-Bougard",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/79010a33-76f6-4f16-9e35-b9121b0e6bed",
+  "page": "https://www.phylopic.org/images/f1367ab1-40cf-4e9a-a84b-37508f11a7c7",
   "taxon": "Delphinapterus leucas"
  },
  "bengal-tiger": {
@@ -776,12 +776,12 @@
   "taxon": "Acinonyx jubatus"
  },
  "chimpanzee": {
-  "author": "T. Michael Keesey (vectorization) and Tony Hisgett (photography)",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/2f7da8c8-897a-445e-b003-b3955ad08850",
-  "taxon": "Pan troglodytes"
+  "author": "Guillaume Dera",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/9cc16c5e-cba4-43ce-93d2-0e042139dcd2",
+  "taxon": "Pan paniscus"
  },
  "chinese-alligator": {
   "author": "Ferran Sayol",
@@ -1472,11 +1472,11 @@
   "taxon": "Ardeotis kori"
  },
  "great-frigatebird": {
-  "author": "Emily Willoughby",
-  "license": "CC BY-SA 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Antonio Medina",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "genus",
-  "page": "https://www.phylopic.org/images/e1cc6d83-a146-4ba5-b937-c02fc213d6af",
+  "page": "https://www.phylopic.org/images/44dcfdfc-6879-42ef-ae02-8df23a174efd",
   "taxon": "Fregata magnificens"
  },
  "great-grey-owl": {
@@ -1801,6 +1801,7 @@
  },
  "japanese-giant-salamander": {
   "author": "Duncan Irschick and Sandy Kawano",
+  "edited": true,
   "license": "CC BY 4.0",
   "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
   "match": "species",
@@ -2285,6 +2286,14 @@
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
   "page": "https://www.phylopic.org/images/dece9524-b81b-4ed7-b04d-248a496edec5",
+  "taxon": "Morus bassanus"
+ },
+ "northern-gannet-wings": {
+  "author": "Bruno Maggia",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/220bd016-a556-4c57-835c-271abcc1bdda",
   "taxon": "Morus bassanus"
  },
  "northern-lapwing": {
@@ -2864,6 +2873,14 @@
   "taxon": "Tiliqua rugosa"
  },
  "shoebill": {
+  "author": "L. Shyamal",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "stand-in (Leptoptilos dubius)",
+  "page": "https://www.phylopic.org/images/4945a90e-fe64-4688-b7d3-14df890e390f",
+  "taxon": "Leptoptilos dubius"
+ },
+ "shoebill-wings": {
   "author": "Tom Tarrant (photo), John E. McCormack, Michael G. Harvey, Brant C. Faircloth, Nicholas G. Crawford, Travis C. Glenn, Robb T. Brumfield & T. Michael Keesey",
   "license": "CC BY 3.0",
   "licenseURL": "https://creativecommons.org/licenses/by/3.0/",

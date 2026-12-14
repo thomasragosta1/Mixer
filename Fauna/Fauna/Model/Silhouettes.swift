@@ -10,6 +10,8 @@ enum Silhouettes {
         let page: String
         let taxon: String
         let match: String
+        /// Retouched after download (a stray mark erased), which the CC BY licences ask to be said.
+        var edited: Bool? = nil
     }
 
     static let credits: [String: Credit] = {
@@ -24,6 +26,10 @@ enum Silhouettes {
     struct Pose: Decodable, Equatable {
         var length: SizeComparison.Measure?
         var wingspan: SizeComparison.Measure?
+        /// For a height: the picture's height as a share of it, where the picture can't stand at
+        /// the measured height (arms raised or horns above the shoulder, over 1; on all fours,
+        /// under 1). Only a share is read; any other height is the whole picture, upright.
+        var height: SizeComparison.Measure?
     }
 
     static let poses: [String: Pose] = {
@@ -48,8 +54,10 @@ enum Silhouettes {
     static func creditLine(for id: String) -> String? {
         guard let c = credits[id] else { return nil }
         let relative = c.match.hasPrefix("species") ? "" : " (\(c.taxon))"
-        return "Silhouette\(relative): \(c.author), \(c.license), via PhyloPic."
+        return "Silhouette\(relative): \(c.author), \(c.license), via PhyloPic\(edited(c))."
     }
+
+    private static func edited(_ c: Credit) -> String { c.edited == true ? ", edited" : "" }
 
     /// The same credit, with the licence's name linking to its terms and "PhyloPic" to the
     /// silhouette's own page there: the CC BY licences ask for both.
@@ -64,7 +72,7 @@ enum Silhouettes {
         line += license
         line += AttributedString(", via ")
         line += source
-        line += AttributedString(".")
+        line += AttributedString("\(edited(c)).")
         return line
     }
 }

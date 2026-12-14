@@ -205,14 +205,20 @@ final class SilhouetteTests: XCTestCase {
         XCTAssertEqual(String(credit.characters), Silhouettes.creditLine(for: id))
         XCTAssertEqual(credit.runs.compactMap { $0.link },
                        [URL(string: c.licenseURL), URL(string: c.page)].compactMap { $0 })
+        // A picture retouched after download says so, as its CC BY licence asks.
+        let edited = try XCTUnwrap(Silhouettes.credits.first { $0.value.edited == true }?.key)
+        XCTAssertTrue(Silhouettes.creditLine(for: edited)?.hasSuffix(", via PhyloPic, edited.") ?? false, edited)
+        XCTAssertEqual(String(try XCTUnwrap(Silhouettes.credit(for: edited)).characters),
+                       Silhouettes.creditLine(for: edited))
     }
 
     // MARK: Drawing to scale
 
     private func fact(_ label: String, _ value: String) -> Fact { Fact(label: label, value: value) }
 
-    private func pose(length: SizeComparison.Measure? = nil, wingspan: SizeComparison.Measure? = nil) -> Silhouettes.Pose {
-        Silhouettes.Pose(length: length, wingspan: wingspan)
+    private func pose(length: SizeComparison.Measure? = nil, wingspan: SizeComparison.Measure? = nil,
+                      height: SizeComparison.Measure? = nil) -> Silhouettes.Pose {
+        Silhouettes.Pose(length: length, wingspan: wingspan, height: height)
     }
 
     func testASideViewIsMeasuredAcross() {
@@ -309,6 +315,29 @@ final class SilhouetteTests: XCTestCase {
         XCTAssertEqual(figure.height, 5.5, accuracy: 0.001)
     }
 
+    func testAPictureThatCantStandAtItsHeightIsDrawnBesideAFullArrow() {
+        // A gorilla on all fours, measured upright: drawn at its own height beside the whole
+        // arrow, with no guides joining the two.
+        let gorilla = SizeComparison.make(for: fact("Height", "1.7 m"))!
+        let figure = gorilla.figure(aspect: 1.1, pose: pose(height: .loose(0.7)))
+        XCTAssertTrue(figure.vertical)
+        XCTAssertFalse(figure.turned)
+        XCTAssertFalse(figure.guides)
+        XCTAssertEqual(figure.span, 1.7, accuracy: 0.001)
+        XCTAssertEqual(figure.height, 1.19, accuracy: 0.001)
+        XCTAssertEqual(figure.width, 1.309, accuracy: 0.001)
+        // Arms raised: the picture is taller than the animal.
+        XCTAssertEqual(gorilla.figure(aspect: 0.8, pose: pose(height: .loose(1.4))).height, 2.38, accuracy: 0.001)
+        // Only a share is read.
+        let whole = gorilla.figure(aspect: 1.1, pose: pose(height: .turned))
+        XCTAssertEqual(whole.height, 1.7, accuracy: 0.001)
+        XCTAssertTrue(whole.guides)
+        // The apes the review caught.
+        for id in ["mountain-gorilla", "bornean-orangutan", "arabian-oryx"] {
+            guard case .loose? = Silhouettes.pose(for: id).height else { return XCTFail("\(id) has no height share") }
+        }
+    }
+
     func testEveryPoseBelongsToAnAnimalWithASilhouette() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "silhouette-poses", withExtension: "json"))
         let poses = try JSONDecoder().decode([String: Silhouettes.Pose].self, from: Data(contentsOf: url))
@@ -320,7 +349,7 @@ final class SilhouetteTests: XCTestCase {
             let animal = id.hasSuffix("-wings") ? String(id.dropLast("-wings".count)) : id
             XCTAssertTrue(ids.contains(animal), "\(id) isn't an animal")
             XCTAssertNotNil(Silhouettes.image(for: id), "\(id) has a pose but no silhouette")
-            XCTAssertTrue(pose.length != nil || pose.wingspan != nil, "\(id) has an empty pose")
+            XCTAssertTrue(pose.length != nil || pose.wingspan != nil || pose.height != nil, "\(id) has an empty pose")
         }
         // The one a tester caught: the Nile crocodile is drawn nose-up and has to be laid flat.
         XCTAssertEqual(Silhouettes.pose(for: "nile-crocodile").length, .turned)

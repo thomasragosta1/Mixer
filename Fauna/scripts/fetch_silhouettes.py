@@ -142,6 +142,19 @@ PINNED = {
     # Nothing on PhyloPic for Agrotis: a moth of the same subfamily, wings spread.
     "bogong-moth": ("ab97ecab-edd7-471d-b384-a84ffa85ecf1", "relative (Noctuidae)"),
     "western-honey-bee": ("b199a5f5-20c4-4cc9-9c54-1b51578c2487", "species"),
+    # Round 18 of the size-comparison review. A frigatebird seen from below that faces left, so
+    # the wingspan's quarter turn stands it head-up (the bundled one faced right and is CC BY-SA,
+    # so it couldn't simply be flipped).
+    "great-frigatebird": ("44dcfdfc-6879-42ef-ae02-8df23a174efd", "genus"),
+    # Every shoebill on PhyloPic is in flight, which can't show its height: a standing stork of
+    # the same build. Its own flying picture is kept for the wingspan (see WINGS).
+    "shoebill": ("4945a90e-fe64-4688-b7d3-14df890e390f", "stand-in (Leptoptilos dubius)"),
+    # The node's picture turns its head to face the viewer and reads as a puppy (as the lynx did).
+    "arctic-fox": ("8e5dfa51-961d-48be-acda-fd7a00f0e565", "species"),
+    # The node's picture has a blunt, box-fronted head and reads as a sperm whale.
+    "beluga-whale": ("f1367ab1-40cf-4e9a-a84b-37508f11a7c7", "species"),
+    # The node's picture walks on its knuckles, which can't show a standing height: a bonobo standing.
+    "chimpanzee": ("9cc16c5e-cba4-43ce-93d2-0e042139dcd2", "genus"),
 }
 
 # A second picture with the wings spread, for the wingspan comparison: a perched or folded bird
@@ -172,6 +185,9 @@ WINGS = {
     "plain-tiger": ("281ee51c-f772-4ebc-b58c-469122406a78", "relative (Danaina)"),   # Amauris niavius
     "snow-bunting": ("a7c18cef-c5d8-4cf9-95b3-83c166ac8259", "relative (Passeroidea)"),   # Passer domesticus
     "red-knot": ("6069d0d3-178d-4f85-b08a-eeb318b6ebdf", "relative (Scolopacidae)"),   # Phalaropus lobatus
+    "shoebill": ("93851bd5-c8fd-4e56-a193-235611066cde", "species"),   # Balaeniceps rex
+    # The main picture dives head-down with its wings folded into a V.
+    "northern-gannet": ("220bd016-a556-4c57-835c-271abcc1bdda", "species"),   # Morus bassanus
 }
 
 # Drawn as an outline with a hollow body, which reads as loose scraps once tinted one colour:
@@ -179,14 +195,15 @@ WINGS = {
 SOLID = {"american-white-pelican", "sooty-shearwater", "devils-hole-pupfish", "tecopa-pupfish",
          "stalk-eyed-flies"}   # its wings and eye bulbs are half-transparent grey
 
-# Drawn facing right, but measured with a quarter turn ("turn" in silhouette-poses.json), which
-# only comes out head-up for a picture facing left: flipped left to right after download.
-MIRROR = {"great-frigatebird"}
-
 # Stray specks of a few pixels away from the drawing, which make the picture taller or wider than
 # the animal (CC0 or public domain only, so they may be erased).
 SPECKS = {"moose", "fossa", "giant-isopod",
           "glasswing-butterfly", "luna-moth", "madagascan-sunset-moth"}
+
+# A larger stray mark to erase (id -> the most pixels it may cover): a hairline down the whole
+# height just past the tail tip. The licence asks for changes to be marked, so the credit says
+# "edited" (see Silhouettes.credit).
+EDITS = {"japanese-giant-salamander": 80}
 
 def fill_outline(path):
     import numpy as np
@@ -214,10 +231,6 @@ def drop_specks(path, largest=40):
         if blob.sum() <= largest: pixels[:, :, 1][blob] = 0
         mask = Image.fromarray(np.where(blob, 50, np.array(mask)).astype(np.uint8)).copy()
     Image.fromarray(pixels, "LA").save(path, optimize=True)
-
-def mirror(path):
-    from PIL import Image, ImageOps
-    ImageOps.mirror(Image.open(path)).save(path, optimize=True)
 
 def trim(path):
     """Crops empty margins: the app measures the whole picture, so a margin shrinks the animal and
@@ -366,7 +379,9 @@ def main():
         (OUT / f"sil-{a['id']}.png").write_bytes(png)
         if a["id"] in SOLID: fill_outline(OUT / f"sil-{a['id']}.png")
         if a["id"] in SPECKS: drop_specks(OUT / f"sil-{a['id']}.png")
-        if a["id"] in MIRROR: mirror(OUT / f"sil-{a['id']}.png")
+        if a["id"] in EDITS:
+            drop_specks(OUT / f"sil-{a['id']}.png", largest=EDITS[a["id"]])
+            hit["edited"] = True
         trim(OUT / f"sil-{a['id']}.png")
         hit["match"] = how
         return a["id"], hit, None
@@ -394,7 +409,6 @@ def main():
         (OUT / f"sil-{key}.png").write_bytes(png)
         if key in SOLID: fill_outline(OUT / f"sil-{key}.png")
         if key in SPECKS: drop_specks(OUT / f"sil-{key}.png")
-        if key in MIRROR: mirror(OUT / f"sil-{key}.png")
         trim(OUT / f"sil-{key}.png")
         hit["match"] = how
         credits[key] = hit

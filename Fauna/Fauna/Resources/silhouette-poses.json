@@ -33,6 +33,9 @@
  "andean-flamingo-wings": {
   "wingspan": 1.0
  },
+ "arabian-oryx": {
+  "height": 1.6
+ },
  "arctic-tern-wings": {
   "wingspan": "h"
  },
@@ -88,6 +91,9 @@
  "boomslang": {
   "length": 0.45
  },
+ "bornean-orangutan": {
+  "height": 1.4
+ },
  "brown-throated-sloth": {
   "length": 0.75
  },
@@ -106,6 +112,9 @@
  "california-condor-wings": {
   "wingspan": "h"
  },
+ "canada-jay": {
+  "length": 0.8
+ },
  "canada-jay-wings": {
   "wingspan": "h"
  },
@@ -123,6 +132,9 @@
  },
  "common-hoopoe-wings": {
   "wingspan": 0.7
+ },
+ "common-kingfisher": {
+  "length": 0.8
  },
  "common-raven": {
   "length": "v"
@@ -146,7 +158,7 @@
   "length": "turn"
  },
  "deaths-head-hawkmoth": {
-  "wingspan": "h"
+  "wingspan": 0.7
  },
  "dhole": {
   "length": 0.65
@@ -206,6 +218,9 @@
  "great-white-pelican": {
   "wingspan": 0.7
  },
+ "greater-roadrunner": {
+  "length": 0.8
+ },
  "green-anaconda": {
   "length": "turn"
  },
@@ -240,6 +255,12 @@
  "jerusalem-cricket": {
   "length": "turn"
  },
+ "kea": {
+  "length": 0.87
+ },
+ "kereru": {
+  "length": 0.7
+ },
  "kereru-wings": {
   "wingspan": 0.75
  },
@@ -249,8 +270,17 @@
  "koala": {
   "length": "v"
  },
+ "komodo-dragon": {
+  "length": 0.8
+ },
+ "laughing-kookaburra": {
+  "length": 0.7
+ },
  "leatherback-sea-turtle": {
   "length": "turn"
+ },
+ "lilac-breasted-roller": {
+  "length": 0.7
  },
  "little-barrier-giant-weta": {
   "length": "turn"
@@ -279,6 +309,9 @@
  "monarch-butterfly-wings": {
   "wingspan": "h"
  },
+ "mountain-gorilla": {
+  "height": 0.7
+ },
  "mourning-cloak": {
   "wingspan": "h"
  },
@@ -289,8 +322,10 @@
   "wingspan": 0.85
  },
  "northern-gannet": {
-  "length": "turn",
-  "wingspan": 0.6
+  "length": "turn"
+ },
+ "northern-gannet-wings": {
+  "wingspan": "turn"
  },
  "olm": {
   "length": 0.7
@@ -355,7 +390,7 @@
  "seven-spot-ladybird": {
   "length": "turn"
  },
- "shoebill": {
+ "shoebill-wings": {
   "wingspan": 0.7
  },
  "sidewinder": {
@@ -364,11 +399,14 @@
  "snapping-turtle": {
   "length": 1.8
  },
+ "snow-bunting": {
+  "length": 0.8
+ },
  "snow-bunting-wings": {
   "wingspan": "h"
  },
  "snow-petrel": {
-  "wingspan": "h"
+  "wingspan": 0.85
  },
  "snowy-owl": {
   "wingspan": 0.6
@@ -391,6 +429,9 @@
  },
  "superb-lyrebird": {
   "length": "v"
+ },
+ "sword-billed-hummingbird": {
+  "length": 1.4
  },
  "swordfish": {
   "length": "turn"

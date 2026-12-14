@@ -280,6 +280,10 @@ struct SizeComparison: Equatable, Identifiable {
 
         switch dimension {
         case .tall:
+            if case .loose(let share)? = pose.height {
+                // Drawn beside a full-height arrow, standing on the same ground.
+                return Figure(width: v * share * a, height: v * share, span: v, vertical: true, guides: false)
+            }
             return Figure(width: v * a, height: v, span: v, vertical: true)
         case .long:
             var measure = pose.length

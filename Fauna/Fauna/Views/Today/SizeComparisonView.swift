@@ -115,15 +115,18 @@ struct SizeComparisonView: View {
             // stacked from one edge.
             if animalVertical {
                 let gap: CGFloat = 32
-                let sideScale = min((geo.size.width - gap - 70) / (max(aw, animalSpan) + rw), 170 / max(ah, rh))
+                // How high the animal's arrow reaches: its picture's height, except where the picture
+                // can only be drawn at a share of it (arms raised, on all fours).
+                let animalRise = CGFloat(figure.span)
+                let sideScale = min((geo.size.width - gap - 70) / (max(aw, animalSpan) + rw), 170 / max(ah, rh, animalRise))
                 return AnyView(HStack(alignment: .top, spacing: gap) {
                     standing(drawW: aw * sideScale, drawH: ah * sideScale, span: animalSpan * sideScale,
-                             vertical: animalVertical, guides: figure.guides,
+                             rise: animalRise * sideScale, vertical: animalVertical, guides: figure.guides,
                              value: "\(store.measured(comparison.valueText)) \(animalMeasure)", name: animal.name) {
                         animalShape
                     }
                     standing(drawW: rw * sideScale, drawH: rh * sideScale, span: rw * sideScale,
-                             vertical: ref.upright, guides: true,
+                             rise: rh * sideScale, vertical: ref.upright, guides: true,
                              value: "\(store.measured(comparison.referenceText)) \(ref.measure)", name: capitalised(ref.name)) {
                         Image(systemName: ref.symbol).resizable().foregroundStyle(.secondary)
                     }
@@ -172,10 +175,12 @@ struct SizeComparisonView: View {
     }
 
     /// An item standing on the shared ground line (side-by-side layout): the drawing with its
-    /// measuring arrow, then the measurement and name underneath.
-    private func standing<S: View>(drawW: CGFloat, drawH: CGFloat, span: CGFloat, vertical: Bool, guides: Bool,
-                                   value: String, name: String, @ViewBuilder shape: () -> S) -> some View {
-        let w = max(drawW, 4), h = max(drawH, 4)
+    /// measuring arrow, then the measurement and name underneath. `rise` is how high a vertical
+    /// arrow reaches, which is the drawing's height unless the drawing is only a share of it.
+    private func standing<S: View>(drawW: CGFloat, drawH: CGFloat, span: CGFloat, rise: CGFloat, vertical: Bool,
+                                   guides: Bool, value: String, name: String,
+                                   @ViewBuilder shape: () -> S) -> some View {
+        let w = max(drawW, 4), h = max(drawH, 4), r = max(rise, 4)
         let dash = StrokeStyle(lineWidth: 1, dash: [3, 3])
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .bottom, spacing: 0) {
@@ -188,11 +193,11 @@ struct SizeComparisonView: View {
                                 Spacer(minLength: 0)
                                 Line(horizontal: true).stroke(style: dash).frame(height: 1)
                             }
-                            .frame(width: 14, height: h)
+                            .frame(width: 14, height: r)
                         }
-                        DimensionArrow(axis: .vertical).frame(width: 8, height: h).offset(x: 10)
+                        DimensionArrow(axis: .vertical).frame(width: 8, height: r).offset(x: 10)
                     }
-                    .frame(width: 22, height: h, alignment: .leading)
+                    .frame(width: 22, height: r, alignment: .leading)
                     .foregroundStyle(.secondary)
                 }
             }
