@@ -52,6 +52,9 @@
  "bald-eagle": {
   "wingspan": "h"
  },
+ "bar-tailed-godwit-wings": {
+  "wingspan": 0.6
+ },
  "barn-swallow": {
   "length": 1.2
  },
@@ -78,6 +81,9 @@
  },
  "blue-footed-booby-wings": {
   "wingspan": "turn"
+ },
+ "bogong-moth": {
+  "wingspan": "h"
  },
  "boomslang": {
   "length": 0.45
@@ -357,6 +363,9 @@
  },
  "snapping-turtle": {
   "length": 1.8
+ },
+ "snow-bunting-wings": {
+  "wingspan": "h"
  },
  "snow-petrel": {
   "wingspan": "h"

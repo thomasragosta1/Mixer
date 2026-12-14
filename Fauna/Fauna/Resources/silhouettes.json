@@ -431,6 +431,14 @@
   "page": "https://www.phylopic.org/images/a6a38d55-71be-43f2-b781-9a845662de20",
   "taxon": "Limosa lapponica"
  },
+ "bar-tailed-godwit-wings": {
+  "author": "Mathieu Pélissié",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Charadriiformes)",
+  "page": "https://www.phylopic.org/images/fd5fd283-2d98-41e0-8639-2e319988c8cc",
+  "taxon": "Recurvirostra avosetta"
+ },
  "barn-swallow": {
   "author": "Matt Wilkins",
   "license": "CC0",
@@ -598,6 +606,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/10e283ad-5f6b-4e14-8e1a-a3476b992474",
   "taxon": "Connochaetes taurinus ssp. taurinus"
+ },
+ "bogong-moth": {
+  "author": "Kai Sonder",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "relative (Noctuidae)",
+  "page": "https://www.phylopic.org/images/ab97ecab-edd7-471d-b384-a84ffa85ecf1",
+  "taxon": "Spodoptera frugiperda"
  },
  "bongo": {
   "author": "Andy Wilson",
@@ -2902,6 +2918,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/9e4392ad-9aff-4658-abeb-a729355384c7",
   "taxon": "Plectrophenax nivalis"
+ },
+ "snow-bunting-wings": {
+  "author": "Guillaume Dera",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Passeroidea)",
+  "page": "https://www.phylopic.org/images/a7c18cef-c5d8-4cf9-95b3-83c166ac8259",
+  "taxon": "Passer domesticus"
  },
  "snow-leopard": {
   "author": "T. Michael Keesey",

@@ -139,6 +139,8 @@ PINNED = {
     "tuatara": ("bb16d7af-7d0b-43db-b44e-22a1a564bf49", "species"),
     "viviparous-lizard": ("71803828-c754-49dc-b2c8-70364e94baae", "species"),
     "wandering-albatross": ("7eff436d-7eb6-425a-bfd8-514a63e9e7f5", "relative (Diomedeidae)"),
+    # Nothing on PhyloPic for Agrotis: a moth of the same subfamily, wings spread.
+    "bogong-moth": ("ab97ecab-edd7-471d-b384-a84ffa85ecf1", "relative (Noctuidae)"),
     "western-honey-bee": ("b199a5f5-20c4-4cc9-9c54-1b51578c2487", "species"),
 }
 
@@ -148,6 +150,7 @@ PINNED = {
 WINGS = {
     "andean-flamingo": ("749b9110-4fb3-43c8-aaea-086f1c203c3a", "relative (Phoenicopteridae)"),   # Phoenicopterus chilensis
     "arctic-tern": ("80d26dd5-8ad7-4917-af3a-d204f04c737a", "genus"),   # Sterna hirundo
+    "bar-tailed-godwit": ("fd5fd283-2d98-41e0-8639-2e319988c8cc", "relative (Charadriiformes)"),   # Recurvirostra avosetta
     "barn-swallow": ("26c55043-54c5-4d88-9478-1f2073fe5e71", "species"),   # Hirundo rustica
     "blue-footed-booby": ("7475dfb2-0d03-4f59-8509-de425542f3c1", "genus"),   # Sula sula
     "burrowing-owl": ("f73736a2-f7c2-43ca-93a6-dba2c08fcb1d", "relative (Strigidae)"),   # Asio flammeus
@@ -167,6 +170,7 @@ WINGS = {
     "peregrine-falcon": ("2a94bd08-2911-4173-a6b8-11ec42594b77", "species"),   # Falco peregrinus
     "philippine-eagle": ("7779e472-9159-4219-8e8e-68197bb73557", "relative (Accipitridae)"),   # Aquila chrysaetos
     "plain-tiger": ("281ee51c-f772-4ebc-b58c-469122406a78", "relative (Danaina)"),   # Amauris niavius
+    "snow-bunting": ("a7c18cef-c5d8-4cf9-95b3-83c166ac8259", "relative (Passeroidea)"),   # Passer domesticus
     "red-knot": ("6069d0d3-178d-4f85-b08a-eeb318b6ebdf", "relative (Scolopacidae)"),   # Phalaropus lobatus
 }
 
