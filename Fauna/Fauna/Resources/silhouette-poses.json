@@ -1,6 +1,6 @@
 {
  "aardwolf": {
-  "length": 0.65
+  "length": 0.85
  },
  "adder": {
   "length": 0.4
@@ -108,7 +108,7 @@
   "height": 1.4
  },
  "brown-throated-sloth": {
-  "length": 0.75
+  "length": 1.2
  },
  "bullet-ant": {
   "length": {
@@ -174,7 +174,7 @@
   "wingspan": 0.75
  },
  "common-vampire-bat": {
-  "length": 2,
+  "length": 3.3,
   "wingspan": 0.7
  },
  "common-wombat": {
@@ -196,7 +196,7 @@
   "length": 0.65
  },
  "dingo": {
-  "length": 0.4
+  "length": 0.5
  },
  "domestic-silk-moth": {
   "wingspan": "h"
@@ -382,6 +382,9 @@
  },
  "nile-crocodile": {
   "length": "turn"
+ },
+ "northern-bald-ibis": {
+  "length": 0.8
  },
  "northern-bald-ibis-wings": {
   "wingspan": 0.85

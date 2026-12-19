@@ -1060,8 +1060,10 @@ struct FactGrid: View {
         if let c = comparisons.indices.contains(i) ? comparisons[i] : nil, let onCompare {
             Button { onCompare(c) } label: { tile(fact, comparable: true) }
                 .buttonStyle(PressableStyle())
-                .accessibilityHint(c.kind == .length ? "Compares its length with something familiar"
-                                                     : "Compares its weight with something familiar")
+                .accessibilityHint(c.kind == .weight ? "Compares its weight with something familiar"
+                                   : c.dimension == .tall ? "Compares its height with something familiar"
+                                   : c.dimension == .wingspan ? "Compares its wingspan with something familiar"
+                                   : "Compares its length with something familiar")
                 .accessibilityIdentifier("fact.compare.\(fact.label.lowercased())")
         } else {
             tile(fact, comparable: false)

@@ -73,14 +73,16 @@ struct SizeComparison: Equatable, Identifiable {
         switch region ?? "" {
         case "CA": return Coin(name: "a Canadian quarter", plural: "Canadian quarters", symbol: "centsign.circle.fill",
                                diameter: 0.02388, mass: 0.0044)
-        case "GB": return Coin(name: "a £1 coin", plural: "£1 coins", symbol: "sterlingsign.circle.fill",
+        // Plurals spelled out where the coin's name starts with a number, so a count never sits
+        // next to it ("3 one-pound coins", not "3 £1 coins").
+        case "GB": return Coin(name: "a £1 coin", plural: "one-pound coins", symbol: "sterlingsign.circle.fill",
                                diameter: 0.02343, mass: 0.00875)
         case "AU": return Coin(name: "an Australian $1 coin", plural: "Australian $1 coins", symbol: "dollarsign.circle.fill",
                                diameter: 0.025, mass: 0.009)
-        case "NZ": return Coin(name: "a NZ $1 coin", plural: "NZ $1 coins", symbol: "dollarsign.circle.fill",
+        case "NZ": return Coin(name: "an NZ $1 coin", plural: "NZ $1 coins", symbol: "dollarsign.circle.fill",
                                diameter: 0.023, mass: 0.008)
         case let r where euro.contains(r):
-            return Coin(name: "a €1 coin", plural: "€1 coins", symbol: "eurosign.circle.fill", diameter: 0.02325, mass: 0.0075)
+            return Coin(name: "a €1 coin", plural: "one-euro coins", symbol: "eurosign.circle.fill", diameter: 0.02325, mass: 0.0075)
         default: return Coin(name: "a US quarter", plural: "US quarters", symbol: "centsign.circle.fill",
                              diameter: 0.02426, mass: 0.00567)
         }
@@ -199,7 +201,8 @@ struct SizeComparison: Equatable, Identifiable {
 
     static func fraction(_ r: Double) -> String {
         switch r {
-        case 0.6...: "two-thirds"
+        case 0.72...: "three-quarters"
+        case 0.6..<0.72: "two-thirds"
         case 0.4..<0.6: "half"
         case 0.29..<0.4: "a third"
         case 0.22..<0.29: "a quarter"

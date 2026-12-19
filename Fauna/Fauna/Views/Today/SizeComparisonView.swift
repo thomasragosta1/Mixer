@@ -374,7 +374,9 @@ struct SizeComparisonView: View {
     /// Width over height of the animal's silhouette as bundled. Very long or thin ones are drawn
     /// in a slightly roomier frame so they stay visible.
     private var animalAspect: CGFloat {
-        guard let s = silhouette, s.size.height > 0 else { return 1.6 }
+        // No silhouette: the group's symbol stands in, so its own shape sets the frame, or the
+        // guides and arrow would end in the empty margins beside it.
+        guard let s = silhouette ?? UIImage(systemName: animal.group.symbol), s.size.height > 0 else { return 1.6 }
         return min(max(s.size.width / s.size.height, 0.125), 8)
     }
 

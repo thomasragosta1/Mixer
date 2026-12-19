@@ -51,7 +51,10 @@ final class SizeComparisonTests: XCTestCase {
         XCTAssertEqual(rhino.sentence(animal: "Black Rhinoceros"), "The Black Rhinoceros is about as tall as an adult person.")
         let albatross = SizeComparison.make(for: fact("Wingspan", "Up to 3.5 m"))!
         XCTAssertEqual(albatross.sentence(animal: "Wandering Albatross"),
-                       "The Wandering Albatross's wingspan is about two-thirds the length of a car.")
+                       "The Wandering Albatross's wingspan is about three-quarters the length of a car.")
+        // 1.42 m against 1.7 m: three-quarters, not two-thirds.
+        XCTAssertEqual(SizeComparison.make(for: fact("Height", "122–142 cm at shoulder"))?.sentence(animal: "Przewalski's Horse"),
+                       "The Przewalski's Horse is about three-quarters as tall as an adult person.")
     }
 
     func testTheCoinIsOneYouKnow() {
@@ -64,6 +67,11 @@ final class SizeComparisonTests: XCTestCase {
         XCTAssertEqual(SizeComparison.make(for: tiny, region: nil)?.reference.name, "a US quarter")
         XCTAssertEqual(SizeComparison.make(for: tiny, region: "US")?.reference.measure, "across")
         XCTAssertEqual(SizeComparison.make(for: fact("Weight", "6 g"), region: "CA")?.reference.plural, "Canadian quarters")
+        // A count never sits next to the coin's own number.
+        XCTAssertEqual(SizeComparison.make(for: fact("Weight", "Nearly 30 g"), region: "GB")?.sentence(animal: "Golden Poison Frog"),
+                       "The Golden Poison Frog weighs about as much as 3 one-pound coins.")
+        XCTAssertEqual(SizeComparison.make(for: fact("Weight", "16–22 g"), region: "FR")?.reference.plural, "one-euro coins")
+        XCTAssertEqual(SizeComparison.make(for: tiny, region: "NZ")?.reference.name, "an NZ $1 coin")
         for region in ["US", "CA", "GB", "DE", "AU", "NZ", "JP"] {
             let c = SizeComparison.make(for: tiny, region: region)!
             XCTAssertFalse(c.sentence(animal: "Spring Peeper").contains("a coin"), region)
