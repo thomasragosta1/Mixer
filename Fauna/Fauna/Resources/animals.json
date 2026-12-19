@@ -33788,7 +33788,7 @@
     "tagline": "A lizard that freezes solid and thaws out in spring",
     "lede": "Reptiles are supposed to need warmth, yet this little brown lizard lives farther north than any other land reptile on Earth, reaching well into the subarctic. It also breaks a reptile habit that its name gives away: in most places the mothers give birth to live young instead of laying eggs.",
     "home": "The viviparous lizard, also called the common lizard, is native to much of northern Eurasia. In Europe it lives mainly north of the Alps and the Carpathians, including Britain and Ireland but not Iceland, with outposts in northern Iberia and the Balkans. In Asia it is found across most of Russia except northern Siberia, and in northern Kazakhstan, Mongolia, China and Japan.\n\nIt is a ground-dweller of heathland, moorland, woodland and grassland, though it sometimes climbs to higher perches. Each lizard keeps to a home range of roughly 539 to 1,692 square metres; males roam more widely than females, and the size of a range depends on how crowded the area is and how much prey it holds.",
-    "anatomy": "This is a small lizard, usually 50 to 77 mm long and weighing just 2 to 5 g. Its colour varies widely: individuals may be brown, red, grey, green or black. Males tend to have bright undersides of yellow, orange, green and blue, with spots along the back, while females usually carry darker stripes down the back and flanks.\n\nMales also have bigger heads. In one study the average male head measured 5.6 mm wide and 10.5 mm long, against 5.3 mm and 9.7 mm for females. Females come in three belly colours, pale yellow, bright orange or a mix of the two, and each female keeps her colour for life, inheriting it from her mother.",
+    "anatomy": "This is a small lizard, usually 50 to 77 mm long without its tail and weighing just 2 to 5 g. Its colour varies widely: individuals may be brown, red, grey, green or black. Males tend to have bright undersides of yellow, orange, green and blue, with spots along the back, while females usually carry darker stripes down the back and flanks.\n\nMales also have bigger heads. In one study the average male head measured 5.6 mm wide and 10.5 mm long, against 5.3 mm and 9.7 mm for females. Females come in three belly colours, pale yellow, bright orange or a mix of the two, and each female keeps her colour for life, inheriting it from her mother.",
     "life": "Unlike many lizards, this species eats only small animals: flies, spiders, cicadas and other bugs, moth larvae and mealworms, all hunted down actively. Relative to their size, females eat more than males.\n\nEven in cold places the lizard keeps itself warm by basking in the sun, rather than simply putting up with whatever temperature the weather brings, and it hibernates from October to March. Predators include birds of prey, crows, snakes, shrikes, hedgehogs, shrews, foxes and domestic cats.\n\nGreat grey shrikes pick off adult males more often than females or young, perhaps because males move about so much in the breeding season. A threatened lizard flicks its tongue, and females sometimes fight each other, with the colour of their side stripe seeming to shape the contest.",
     "family": "Young lizards become mature in their second year. For about 2 weeks after waking from hibernation the males are infertile. Courtship begins with a stage called 'capture', in which the male seizes the female in his jaws, so a big head pays off; males also use their heads as weapons in fights over females, and bigger-headed males win more often and mate more.\n\nThe three female colour types follow different strategies. Yellow females produce the fewest offspring, orange females more, and mixed females the most. Orange females suffer most when the population is crowded, but their smaller clutches contain larger, hardier young.\n\nIn the few egg-laying populations, lizards at high altitude start breeding later and often lay only one clutch a season. A viviparous lizard typically lives 5 to 6 years.",
     "remarkable": "In the far north this lizard survives winter in a way few reptiles could. It spends the cold months in a supercooled state, its body fluids chilled below freezing without turning to ice.\n\nIf the temperature falls below about −3 °C, the lizard freezes completely and stays that way until warmer weather thaws it, often 2 months later. It can hibernate in the upper layers of the soil at temperatures as low as −10 °C, and in some subarctic places unfrozen groundwater keeps the soil just warm enough to shelter it.",
@@ -33799,7 +33799,7 @@
     "facts": [
       {
         "label": "Length",
-        "value": "50–77 mm"
+        "value": "50–77 mm (snout–vent)"
       },
       {
         "label": "Weight",
@@ -34521,7 +34521,7 @@
     "didYouKnow": "Male desert tortoises use deeper burrows than females, and females start brumating (the reptile version of hibernating) later and wake up earlier than males.",
     "facts": [
       {
-        "label": "Length",
+        "label": "Shell length",
         "value": "25–36 cm"
       },
       {
