@@ -30,6 +30,11 @@ enum Silhouettes {
         /// the measured height (arms raised or horns above the shoulder, over 1; on all fours,
         /// under 1). Only a share is read; any other height is the whole picture, upright.
         var height: SizeComparison.Measure?
+        /// For a length drawn as a share: where its arrow starts across the picture, as a share of
+        /// the picture's width, when what it measures doesn't start at the picture's left end (a cat
+        /// facing right with its tail out behind, a bat's body between its wings). 1 ends the arrow
+        /// at the picture's right end. With none, the arrow starts at the left end.
+        var arrow: Double?
     }
 
     static let poses: [String: Pose] = {

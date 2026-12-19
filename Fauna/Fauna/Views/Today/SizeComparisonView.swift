@@ -138,18 +138,22 @@ struct SizeComparisonView: View {
             }
             let labelWidth: CGFloat = 112
             let drawWidth = geo.size.width - labelWidth - 12
-            let scale = min(drawWidth / max(aw, animalSpan, rw), 120 / max(ah, rh))
+            // Where both arrows start: in from the animal's left end when its arrow measures a part
+            // of the picture further along (a tail laid out to the left).
+            let lead = CGFloat(figure.arrowStart)
+            let scale = min(drawWidth / max(aw, lead + animalSpan, lead + rw), 120 / max(ah, rh))
+            let start = lead * scale
             let shorter = min(animalSpan, rw) * scale
             // Only meaningful when both are measured end to end.
             let showDash = !ref.upright
             return AnyView(VStack(alignment: .leading, spacing: 22) {
                 row(drawW: aw * scale, drawH: ah * scale, span: animalSpan * scale, vertical: false,
-                    guides: figure.guides, drawWidth: drawWidth, labelWidth: labelWidth,
+                    guides: figure.guides, arrowLead: start, drawWidth: drawWidth, labelWidth: labelWidth,
                     value: "\(store.measured(comparison.valueText)) \(animalMeasure)", name: animal.name) {
                     if figure.turned { turnedAnimalShape } else { animalShape }
                 }
                 row(drawW: rw * scale, drawH: rh * scale, span: rw * scale, vertical: ref.upright,
-                    guides: true, drawWidth: drawWidth, labelWidth: labelWidth,
+                    guides: true, lead: start, drawWidth: drawWidth, labelWidth: labelWidth,
                     value: "\(store.measured(comparison.referenceText)) \(ref.measure)", name: capitalised(ref.name)) {
                     Image(systemName: ref.symbol)
                         .resizable()
@@ -158,13 +162,13 @@ struct SizeComparisonView: View {
             }
             .background(alignment: .topLeading) {
                 // Both start on this line; the dashed one shows where the shorter one ends.
-                Rectangle().fill(.tertiary).frame(width: 1.5)
+                Rectangle().fill(.tertiary).frame(width: 1.5).offset(x: start)
                 if showDash {
                     Line()
                         .stroke(style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                         .foregroundStyle(.tertiary)
                         .frame(width: 1)
-                        .offset(x: shorter)
+                        .offset(x: start + shorter)
                 }
             })
         }
@@ -228,8 +232,9 @@ struct SizeComparisonView: View {
 
     /// One item with its measurement drawn on it: the shape spans exactly the measured length,
     /// with dashed guides from its two ends to the measuring arrow (beside it for heights).
+    /// `lead` moves the whole drawing in from the left; `arrowLead` moves only the arrow under it.
     private func row<S: View>(drawW: CGFloat, drawH: CGFloat, span: CGFloat, vertical: Bool, guides: Bool,
-                              drawWidth: CGFloat, labelWidth: CGFloat,
+                              lead: CGFloat = 0, arrowLead: CGFloat = 0, drawWidth: CGFloat, labelWidth: CGFloat,
                               value: String, name: String, @ViewBuilder shape: () -> S) -> some View {
         let w = max(drawW, 4), h = max(drawH, 4)
         let dash = StrokeStyle(lineWidth: 1, dash: [3, 3])
@@ -274,9 +279,11 @@ struct SizeComparisonView: View {
                         }
                         .frame(height: 20, alignment: .topLeading)
                         .foregroundStyle(.secondary)
+                        .padding(.leading, arrowLead)
                     }
                 }
             }
+            .padding(.leading, lead)
             .frame(width: drawWidth, alignment: .bottomLeading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(value).font(.subheadline.weight(.semibold))

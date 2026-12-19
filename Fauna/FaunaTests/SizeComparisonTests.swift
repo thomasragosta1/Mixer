@@ -368,6 +368,25 @@ final class SilhouetteTests: XCTestCase {
         }
     }
 
+    func testAnArrowCanStartUnderTheBodyOfAPictureDrawnAsAShare() {
+        // A cheetah facing right with its tail laid out behind it: its head-and-body arrow runs
+        // from the base of the tail to the nose, not along the tail.
+        let cheetah = SizeComparison.make(for: fact("Length", "1.1–1.5 m + tail"))!
+        let facingRight = cheetah.figure(aspect: 2.33, pose: Silhouettes.Pose(length: .loose(1.45), arrow: 1))
+        XCTAssertEqual(facingRight.width, 2.175, accuracy: 0.001)
+        XCTAssertEqual(facingRight.arrowStart + facingRight.span, facingRight.width, accuracy: 0.001, "ends at the nose")
+        XCTAssertFalse(facingRight.guides)
+        // Part way along, from the left end by default, and never past the picture's end.
+        XCTAssertEqual(cheetah.figure(aspect: 2.33, pose: Silhouettes.Pose(length: .loose(1.45), arrow: 0.2)).arrowStart,
+                       0.435, accuracy: 0.001)
+        XCTAssertEqual(cheetah.figure(aspect: 2.33, pose: Silhouettes.Pose(length: .loose(1.45))).arrowStart, 0)
+        XCTAssertEqual(cheetah.figure(aspect: 2.33, pose: Silhouettes.Pose(length: .loose(0.8), arrow: 1)).arrowStart, 0,
+                       "a picture shorter than its arrow")
+        // A picture fitted to its arrow keeps it end to end.
+        XCTAssertEqual(cheetah.figure(aspect: 2.33, pose: Silhouettes.Pose(length: .across, arrow: 1)).arrowStart, 0)
+        XCTAssertEqual(Silhouettes.pose(for: "cheetah").arrow, 1)
+    }
+
     func testEveryPoseBelongsToAnAnimalWithASilhouette() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "silhouette-poses", withExtension: "json"))
         let poses = try JSONDecoder().decode([String: Silhouettes.Pose].self, from: Data(contentsOf: url))
@@ -380,6 +399,11 @@ final class SilhouetteTests: XCTestCase {
             XCTAssertTrue(ids.contains(animal), "\(id) isn't an animal")
             XCTAssertNotNil(Silhouettes.image(for: id), "\(id) has a pose but no silhouette")
             XCTAssertTrue(pose.length != nil || pose.wingspan != nil || pose.height != nil, "\(id) has an empty pose")
+            if let arrow = pose.arrow {
+                XCTAssertTrue((0...1).contains(arrow), "\(id)'s arrow starts off its picture")
+                XCTAssertTrue(pose.length?.isLoose ?? (pose.wingspan != nil),
+                              "\(id)'s arrow is only moved beside a picture drawn as a share")
+            }
         }
         // The one a tester caught: the Nile crocodile is drawn nose-up and has to be laid flat.
         XCTAssertEqual(Silhouettes.pose(for: "nile-crocodile").length, .turned)

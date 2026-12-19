@@ -12396,8 +12396,8 @@
         "value": "100,000–600,000 adults"
       },
       {
-        "label": "Worker length",
-        "value": "3–12 mm"
+        "label": "Length",
+        "value": "Workers 3–12 mm"
       },
       {
         "label": "Raid",
@@ -12663,8 +12663,8 @@
     "didYouKnow": "Tiny mites hitch rides on stag beetles, clinging to the soft joint between the head and the thorax (the middle section of the body, which carries the legs) to travel from place to place.",
     "facts": [
       {
-        "label": "Male length",
-        "value": "Up to 7.5 cm"
+        "label": "Length",
+        "value": "Males up to 7.5 cm"
       },
       {
         "label": "Female length",
@@ -15101,8 +15101,8 @@
     "didYouKnow": "The smell-processing centres in a weaver ant's brain are arranged in clusters, a feature also seen in honeybees.",
     "facts": [
       {
-        "label": "Workers",
-        "value": "5–10 mm"
+        "label": "Length",
+        "value": "Workers 5–10 mm"
       },
       {
         "label": "Queen",
@@ -20774,8 +20774,8 @@
     "didYouKnow": "The glowing microbes on its lure have genomes (full sets of genes) about half the size of a typical free-living bacterium, yet they can survive without their host.",
     "facts": [
       {
-        "label": "Female length",
-        "value": "Up to 153 mm"
+        "label": "Length",
+        "value": "Females up to 153 mm"
       },
       {
         "label": "Male length",
@@ -22210,8 +22210,8 @@
     "didYouKnow": "Female proboscis monkeys arrange themselves in a strict linear pecking order.",
     "facts": [
       {
-        "label": "Length (male)",
-        "value": "66–76 cm"
+        "label": "Length",
+        "value": "Males 66–76 cm + tail"
       },
       {
         "label": "Weight",
@@ -24830,8 +24830,8 @@
     "didYouKnow": "Albino wels catfish exist and are occasionally caught by anglers.",
     "facts": [
       {
-        "label": "Typical length",
-        "value": "1.3–1.6 m"
+        "label": "Length",
+        "value": "Typically 1.3–1.6 m"
       },
       {
         "label": "Record weight",
@@ -26890,12 +26890,12 @@
     "didYouKnow": "The beluga has 2 pairs of flattened barbels (whisker-like feelers) with leaf-like flaps dangling in front of its mouth.",
     "facts": [
       {
-        "label": "Record weight",
-        "value": "1,571 kg"
+        "label": "Weight",
+        "value": "19–264 kg (record 1,571 kg)"
       },
       {
-        "label": "Record length",
-        "value": "7.2 m"
+        "label": "Length",
+        "value": "1.4–3.3 m (record 7.2 m)"
       },
       {
         "label": "Lifespan",

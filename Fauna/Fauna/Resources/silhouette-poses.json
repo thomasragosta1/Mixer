@@ -46,6 +46,10 @@
  "arabian-oryx": {
   "height": 1.6
  },
+ "arctic-fox": {
+  "arrow": 1,
+  "length": 1.45
+ },
  "arctic-tern-wings": {
   "wingspan": "h"
  },
@@ -54,7 +58,9 @@
   "wingspan": "h"
  },
  "asian-weaver-ant": {
-  "length": "turn"
+  "length": {
+   "turn": 1.4
+  }
  },
  "atlantic-puffin": {
   "length": "v"
@@ -115,6 +121,11 @@
    "turn": 1.4
   }
  },
+ "burchells-army-ant": {
+  "length": {
+   "turn": 1.4
+  }
+ },
  "burrowing-owl": {
   "length": "v"
  },
@@ -132,6 +143,10 @@
  },
  "canada-jay-wings": {
   "wingspan": "h"
+ },
+ "cheetah": {
+  "arrow": 1,
+  "length": 1.45
  },
  "chinese-giant-salamander": {
   "length": "turn"
@@ -207,17 +222,39 @@
  "emu": {
   "height": 0.55
  },
+ "eurasian-beaver": {
+  "length": 1.3
+ },
  "eurasian-eagle-owl": {
   "length": "v"
  },
  "eurasian-eagle-owl-wings": {
   "wingspan": "h"
  },
+ "eurasian-otter": {
+  "arrow": 1,
+  "length": 1.45
+ },
  "european-mantis": {
   "length": "turn"
  },
+ "european-stag-beetle": {
+  "length": "turn"
+ },
+ "fennec-fox": {
+  "arrow": 1,
+  "length": 1.3
+ },
  "fisher": {
   "length": 0.8
+ },
+ "fishing-cat": {
+  "arrow": 1,
+  "length": 1.35
+ },
+ "fossa": {
+  "arrow": 1,
+  "length": 1.7
  },
  "frilled-lizard": {
   "length": 0.8
@@ -298,6 +335,10 @@
  },
  "inland-taipan": {
   "length": 0.63
+ },
+ "jaguar": {
+  "arrow": 1,
+  "length": 1.25
  },
  "jerusalem-cricket": {
   "length": {
@@ -432,6 +473,9 @@
  "polyphemus-moth": {
   "wingspan": "h"
  },
+ "proboscis-monkey": {
+  "length": 1.5
+ },
  "razorbill": {
   "length": 0.75
  },
@@ -440,6 +484,10 @@
  },
  "red-knot-wings": {
   "wingspan": 0.7
+ },
+ "red-panda": {
+  "arrow": 1,
+  "length": 1.6
  },
  "resplendent-quetzal": {
   "length": 0.25
@@ -466,6 +514,9 @@
   "length": {
    "turn": 1.35
   }
+ },
+ "sand-cat": {
+  "length": 1.35
  },
  "saola": {
   "height": 1.55
@@ -500,6 +551,9 @@
  "snow-bunting-wings": {
   "wingspan": "h"
  },
+ "snow-leopard": {
+  "length": 1.5
+ },
  "snow-petrel": {
   "wingspan": 0.85
  },
@@ -516,8 +570,14 @@
  "stellers-sea-eagle": {
   "wingspan": "h"
  },
+ "stoat": {
+  "length": 1.3
+ },
  "sugar-glider": {
   "length": "turn"
+ },
+ "sunda-pangolin": {
+  "length": 1.8
  },
  "sunda-slow-loris": {
   "length": "v"
@@ -534,8 +594,14 @@
  "swordfish": {
   "length": "turn"
  },
+ "tasmanian-devil": {
+  "length": 1.45
+ },
  "thorny-devil": {
   "length": 0.75
+ },
+ "thylacine": {
+  "length": 1.4
  },
  "toco-toucan": {
   "length": 0.85

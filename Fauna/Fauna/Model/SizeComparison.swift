@@ -291,6 +291,8 @@ struct SizeComparison: Equatable, Identifiable {
         var turned = false
         /// The silhouette's two ends are the arrow's two ends.
         var guides = true
+        /// How far in from the silhouette's left end the arrow starts, for one drawn beside it.
+        var arrowStart = 0.0
     }
 
     /// How to draw the animal for this (length) comparison so the arrow measures what the fact
@@ -334,8 +336,10 @@ struct SizeComparison: Equatable, Identifiable {
             // up or seen nose-up, so its length runs up the picture rather than across it.
             let m = measure ?? (a < 0.7 ? .upright : .across)
             let size = drawn(m, v)
+            // Under the part it measures, and never past the picture's right end.
+            let start = m.isLoose ? min(max(0, (pose.arrow ?? 0) * size.width), max(0, size.width - v)) : 0
             return Figure(width: size.width, height: size.height, span: v, vertical: m == .upright,
-                          turned: m.isTurned, guides: !m.isLoose)
+                          turned: m.isTurned, guides: !m.isLoose, arrowStart: start)
         case .wingspan:
             if let m = pose.wingspan {
                 let size = drawn(m, v)
