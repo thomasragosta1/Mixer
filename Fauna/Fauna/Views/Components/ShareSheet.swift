@@ -19,6 +19,22 @@ enum ShareSheet {
         sheet.popoverPresentationController?.sourceView = top.view
         top.present(sheet, animated: true)
     }
+
+    /// Closes the share sheet if it's on top, for a tapped reminder. Left open once a mail or
+    /// message is being written from it, so nothing typed is lost. Closed without animation so
+    /// it's gone before SwiftUI closes anything underneath.
+    @MainActor
+    static func dismiss() {
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for window in scene.windows {
+                guard var top = window.rootViewController else { continue }
+                while let next = top.presentedViewController { top = next }
+                if top is UIActivityViewController, !top.isBeingDismissed {
+                    top.dismiss(animated: false)
+                }
+            }
+        }
+    }
 }
 
 /// The link being shared, which also gives mail its subject.

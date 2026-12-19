@@ -36,6 +36,10 @@ struct TodayView: View {
             QuizView(animal: $0) { picked in pendingRead = picked }
         }
         .onChange(of: store.todayRootRequest) { path = NavigationPath() }
+        .onChange(of: store.dismissRequest) {
+            pendingRead = nil
+            quizAnimal = nil
+        }
         .onAppear {
             if ProcessInfo.processInfo.arguments.contains("-FaunaQuiz") { quizAnimal = store.currentAnimal }
         }

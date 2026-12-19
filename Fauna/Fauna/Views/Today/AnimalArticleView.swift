@@ -165,6 +165,11 @@ struct AnimalArticleView: View {
         }
         // Matches are counted in the units on screen, so a change of units means a recount.
         .onChange(of: store.imperialKinds) { reader.refresh(measured: store.measured) }
+        // A tapped reminder closes the photo and the size comparison, in whichever tab they're open.
+        .onChange(of: store.dismissRequest) {
+            comparison = nil
+            showPhoto = false
+        }
         .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }
         // Restarted when VoiceOver or Switch Control goes on or off too, so a bar armed with one
         // of them on starts its countdown as soon as neither is.
@@ -1375,6 +1380,7 @@ private struct QuizButtonLabel: View {
 /// End of a Journal article: take the animal's quiz, as often as you like. It never unlocks a
 /// new animal (that happens on Today), but passing it marks the animal in your journal.
 private struct QuizCard: View {
+    @Environment(AppStore.self) private var store
     let animal: Animal
     let passed: Bool
     /// Opens another animal's article, picked from the quiz's results.
@@ -1412,6 +1418,11 @@ private struct QuizCard: View {
             if let next = pendingRead { pendingRead = nil; onRead(next) }
         }) {
             QuizView(animal: animal, practice: true) { pendingRead = $0 }
+        }
+        // A tapped reminder closes the quiz without opening the animal picked from its results.
+        .onChange(of: store.dismissRequest) {
+            pendingRead = nil
+            showQuiz = false
         }
     }
 }

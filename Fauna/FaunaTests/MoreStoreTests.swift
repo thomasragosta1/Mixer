@@ -1,4 +1,5 @@
 import XCTest
+import UserNotifications
 @testable import Fauna
 
 /// Edge cases in the daily flow, focus and saving.
@@ -281,5 +282,25 @@ final class MoreStoreTests: XCTestCase {
         let before = store.todayRootRequest
         store.resetProgress()
         XCTAssertGreaterThan(store.todayRootRequest, before)
+    }
+
+    func testATappedReminderOpensTodayWithNothingLeftOpen() {
+        let store = onboarded()
+        store.selectedTab = .journal
+        store.showSettings = true
+        let root = store.todayRootRequest
+        let closed = store.dismissRequest
+        store.openFromReminder()
+        XCTAssertEqual(store.selectedTab, .today)
+        XCTAssertFalse(store.showSettings)
+        XCTAssertGreaterThan(store.todayRootRequest, root, "Today goes back to today's animal")
+        XCTAssertGreaterThan(store.dismissRequest, closed, "photos, size sheets and quizzes close")
+    }
+
+    func testOnlyATapOnADailyReminderOpensToday() {
+        let reminder = "fauna.daily." + AppStore.dayKey(for: .now)
+        XCTAssertTrue(ReminderTaps.opensToday(action: UNNotificationDefaultActionIdentifier, request: reminder))
+        XCTAssertFalse(ReminderTaps.opensToday(action: UNNotificationDismissActionIdentifier, request: reminder))
+        XCTAssertFalse(ReminderTaps.opensToday(action: UNNotificationDefaultActionIdentifier, request: "something.else"))
     }
 }

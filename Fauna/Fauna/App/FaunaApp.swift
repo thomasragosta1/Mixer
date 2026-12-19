@@ -1,5 +1,6 @@
 import Combine
 import SwiftUI
+import UserNotifications
 
 @main
 struct FaunaApp: App {
@@ -28,6 +29,12 @@ struct FaunaApp: App {
             store = AppStore()
         }
         _store = State(initialValue: store)
+        // Set before launch finishes, so a tap that launched the app is heard too.
+        ReminderTaps.shared.opened = { [weak store] in
+            ShareSheet.dismiss()
+            store?.openFromReminder()
+        }
+        UNUserNotificationCenter.current().delegate = ReminderTaps.shared
     }
 
     var body: some Scene {

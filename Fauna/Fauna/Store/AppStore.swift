@@ -134,6 +134,16 @@ final class AppStore {
     }
     /// Settings (focus, reminders, units) open as a sheet from the Journal.
     var showSettings = false
+    /// Bumped to close whatever an article or Today has open over the page: a photo, a size
+    /// comparison or a quiz.
+    var dismissRequest = 0
+    /// A tapped reminder always lands on today's animal: Today's tab, at its root, with nothing
+    /// left open on top of it from any tab. (The share sheet is closed by the app, see FaunaApp.)
+    func openFromReminder() {
+        showSettings = false
+        dismissRequest += 1
+        showToday()
+    }
 
     init(library: [Animal] = ContentSync.initialLibrary(), fileURL: URL? = AppStore.defaultFileURL) {
         self.library = library

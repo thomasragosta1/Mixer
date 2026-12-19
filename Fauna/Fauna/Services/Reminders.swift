@@ -1,6 +1,9 @@
 import Foundation
 import UserNotifications
 
+/// What every daily reminder's identifier starts with.
+private let reminderPrefix = "fauna.daily."
+
 /// Schedules the daily "meet today's animal" notification for the next few weeks.
 ///
 /// Only tomorrow's notification names its animal (the head of the queue). The queue moves on
@@ -9,7 +12,7 @@ import UserNotifications
 /// whenever the queue changes: on launch, after an unlock, and after a focus change.
 @MainActor
 enum Reminders {
-    private static let prefix = "fauna.daily."
+    private static let prefix = reminderPrefix
     private static let days = 30
 
     static func requestAuthorization() async -> Bool {
@@ -70,5 +73,30 @@ enum Reminders {
         // on every launch and unlock, so this changes the day the last one is met.)
         let title = store.undiscovered.isEmpty ? "An old friend is waiting" : "A new animal is waiting"
         return (title, "Today's creature is ready for you.")
+    }
+}
+
+/// Hears a reminder being tapped, which opens today's animal wherever the app was left.
+///
+/// Only taps are handled: with no `willPresent`, a reminder due while Fauna is open stays out of
+/// the way, as it always has.
+final class ReminderTaps: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = ReminderTaps()
+    /// Set once at launch, before a tap that launched the app is passed on.
+    var opened: (@MainActor () -> Void)?
+
+    /// A tap on the reminder itself (not a dismissal from Notification Center) of a daily reminder.
+    static func opensToday(action: String, request: String) -> Bool {
+        action == UNNotificationDefaultActionIdentifier && request.hasPrefix(reminderPrefix)
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        if Self.opensToday(action: response.actionIdentifier, request: response.notification.request.identifier),
+           let opened {
+            Task { @MainActor in opened() }
+        }
+        completionHandler()
     }
 }
