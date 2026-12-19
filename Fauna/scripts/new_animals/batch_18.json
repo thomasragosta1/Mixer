@@ -171,7 +171,7 @@
  "relatives": "The golden snub-nosed monkey is an Old World monkey in the subfamily Colobinae, and the most widespread of the three snub-nosed monkey species found in China. It has three subspecies, told apart mainly by tail length: the Moupin, around the Sichuan Basin, with about 10,000 animals; the Qinling, with roughly 4,000 in the Qinling Mountains of Shaanxi; and the smaller Hubei population in the Daba Mountains.\n\nDense human settlement in eastern Sichuan and the Han River valley keeps the three apart.",
  "didYouKnow": "The monkeys learn to read facial expressions, recognising neutral, happy and angry faces by about age 3, starting with their mother's.",
  "facts": [
-  {"label": "Length", "value": "47–68 cm"},
+  {"label": "Length", "value": "47–68 cm + tail"},
   {"label": "Weight", "value": "9.4–16.4 kg"},
   {"label": "Altitude", "value": "1,500–3,400 m"},
   {"label": "Diet", "value": "Mainly lichens"}
