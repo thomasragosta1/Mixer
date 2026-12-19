@@ -54,7 +54,7 @@ struct SizeComparison: Equatable, Identifiable {
     static let weightReferences: [Reference] = [
         Reference(name: "a phone", plural: "phones", symbol: "iphone", size: 0.2),
         // A litre of water is exactly a kilogram, and everyone knows how one feels in the hand.
-        Reference(name: "a 1-litre bottle of water", plural: "1-litre bottles of water", symbol: "waterbottle.fill", size: 1, aspect: 0.5),
+        Reference(name: "a 1-litre bottle of water", plural: "one-litre bottles of water", symbol: "waterbottle.fill", size: 1, aspect: 0.5),
         Reference(name: "a house cat", plural: "house cats", symbol: "cat.fill", size: 4.5),
         // Things whose weight hardly varies, rather than people or dogs, which vary too much to
         // picture. A suitcase packed to the usual airline limit for a checked bag (23 kg, about 51 lb).
