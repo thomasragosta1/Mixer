@@ -139,9 +139,12 @@ final class AppStore {
     var dismissRequest = 0
     /// A tapped reminder always lands on today's animal: Today's tab, at its root, with nothing
     /// left open on top of it from any tab. (The share sheet is closed by the app, see FaunaApp.)
-    func openFromReminder() {
+    func openFromReminder() async {
         showSettings = false
         dismissRequest += 1
+        // Today a moment later: whatever is open is closed by the tab it was opened in, which
+        // might not update once another tab is selected.
+        try? await Task.sleep(for: .milliseconds(100))
         showToday()
     }
 

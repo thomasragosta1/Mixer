@@ -284,13 +284,13 @@ final class MoreStoreTests: XCTestCase {
         XCTAssertGreaterThan(store.todayRootRequest, before)
     }
 
-    func testATappedReminderOpensTodayWithNothingLeftOpen() {
+    func testATappedReminderOpensTodayWithNothingLeftOpen() async {
         let store = onboarded()
         store.selectedTab = .journal
         store.showSettings = true
         let root = store.todayRootRequest
         let closed = store.dismissRequest
-        store.openFromReminder()
+        await store.openFromReminder()
         XCTAssertEqual(store.selectedTab, .today)
         XCTAssertFalse(store.showSettings)
         XCTAssertGreaterThan(store.todayRootRequest, root, "Today goes back to today's animal")

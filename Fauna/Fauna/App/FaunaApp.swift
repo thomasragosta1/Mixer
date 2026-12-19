@@ -31,8 +31,9 @@ struct FaunaApp: App {
         _store = State(initialValue: store)
         // Set before launch finishes, so a tap that launched the app is heard too.
         ReminderTaps.shared.opened = { [weak store] in
+            guard let store else { return }
             ShareSheet.dismiss()
-            store?.openFromReminder()
+            Task { await store.openFromReminder() }
         }
         UNUserNotificationCenter.current().delegate = ReminderTaps.shared
     }
