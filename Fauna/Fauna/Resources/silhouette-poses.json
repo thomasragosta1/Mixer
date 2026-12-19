@@ -12,12 +12,15 @@
   "length": "turn"
  },
  "aldabra-giant-tortoise": {
+  "arrow": 0.15,
   "length": 1.4
  },
  "alligator-snapping-turtle": {
+  "arrow": 0.15,
   "length": 1.75
  },
  "american-bullfrog": {
+  "arrow": 1,
   "length": {
    "turn": 1.35
   }
@@ -58,6 +61,7 @@
   "wingspan": "h"
  },
  "asian-weaver-ant": {
+  "arrow": 0.1,
   "length": {
    "turn": 1.4
   }
@@ -67,6 +71,9 @@
  },
  "atlas-moth": {
   "wingspan": "h"
+ },
+ "aye-aye": {
+  "length": 1.55
  },
  "bactrian-camel": {
   "height": 1.25
@@ -78,6 +85,7 @@
   "wingspan": 0.6
  },
  "barn-swallow": {
+  "arrow": 1,
   "length": 1.2
  },
  "barn-swallow-wings": {
@@ -114,14 +122,17 @@
   "height": 1.4
  },
  "brown-throated-sloth": {
+  "arrow": 0.15,
   "length": 1.2
  },
  "bullet-ant": {
+  "arrow": 0.2,
   "length": {
    "turn": 1.4
   }
  },
  "burchells-army-ant": {
+  "arrow": 0.1,
   "length": {
    "turn": 1.4
   }
@@ -181,14 +192,17 @@
   "length": 0.3
  },
  "common-surinam-toad": {
+  "arrow": 0.1,
   "length": {
    "turn": 1.2
   }
  },
  "common-swift": {
+  "arrow": 0.2,
   "wingspan": 0.75
  },
  "common-vampire-bat": {
+  "arrow": 0.4,
   "length": 3.3,
   "wingspan": 0.7
  },
@@ -205,6 +219,7 @@
   "wingspan": 0.7
  },
  "desert-tortoise": {
+  "arrow": 0.25,
   "length": 1.35
  },
  "dhole": {
@@ -262,10 +277,14 @@
  "gaboon-viper": {
   "length": 0.4
  },
+ "gelada": {
+  "length": 1.4
+ },
  "gerenuk": {
   "height": 1.65
  },
  "giant-isopod": {
+  "arrow": 0.25,
   "length": 1.5
  },
  "giant-tube-worm": {
@@ -328,6 +347,7 @@
   "length": 0.55
  },
  "honduran-white-bat": {
+  "arrow": 0.4,
   "length": 4
  },
  "hyacinth-macaw": {
@@ -341,6 +361,7 @@
   "length": 1.25
  },
  "jerusalem-cricket": {
+  "arrow": 0.2,
   "length": {
    "turn": 2.25
   }
@@ -376,6 +397,7 @@
   "length": 0.7
  },
  "little-barrier-giant-weta": {
+  "arrow": 0.25,
   "length": {
    "turn": 1.75
   }
@@ -543,6 +565,7 @@
   "length": 0.35
  },
  "snapping-turtle": {
+  "arrow": 0.15,
   "length": 1.8
  },
  "snow-bunting": {
@@ -555,6 +578,7 @@
   "length": 1.5
  },
  "snow-petrel": {
+  "arrow": 0.25,
   "wingspan": 0.85
  },
  "snowy-owl": {
@@ -565,9 +589,11 @@
   "wingspan": "turn"
  },
  "stalk-eyed-flies": {
+  "arrow": 1,
   "length": 1.4
  },
  "stellers-sea-eagle": {
+  "arrow": 0.3,
   "wingspan": "h"
  },
  "stoat": {
@@ -623,6 +649,7 @@
   "wingspan": 0.6
  },
  "wood-frog": {
+  "arrow": 1,
   "length": {
    "turn": 1.35
   }
