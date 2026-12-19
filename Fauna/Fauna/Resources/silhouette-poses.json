@@ -62,6 +62,9 @@
  "atlas-moth": {
   "wingspan": "h"
  },
+ "bactrian-camel": {
+  "height": 1.25
+ },
  "bald-eagle": {
   "wingspan": "h"
  },
@@ -173,8 +176,14 @@
  "common-vampire-bat": {
   "wingspan": "h"
  },
+ "common-wombat": {
+  "length": 0.5
+ },
  "cone-snail": {
   "length": "turn"
+ },
+ "cougar": {
+  "length": 0.8
  },
  "deaths-head-hawkmoth": {
   "wingspan": 0.7
@@ -277,6 +286,9 @@
  "hercules-beetle": {
   "length": "turn"
  },
+ "hippopotamus": {
+  "length": 0.55
+ },
  "honduran-white-bat": {
   "length": 4
  },
@@ -302,6 +314,9 @@
  },
  "king-cobra": {
   "length": 0.35
+ },
+ "kinkajou": {
+  "length": 0.8
  },
  "koala": {
   "length": "v"
@@ -394,7 +409,9 @@
   "length": 0.8
  },
  "peregrine-falcon-wings": {
-  "wingspan": "turn"
+  "wingspan": {
+   "turn": 0.8
+  }
  },
  "periodical-cicada": {
   "length": "turn"
@@ -432,8 +449,14 @@
  "rough-skinned-newt": {
   "length": 0.8
  },
+ "ruby-throated-hummingbird": {
+  "length": 0.85
+ },
  "rusty-patched-bumble-bee": {
   "length": "turn"
+ },
+ "saiga": {
+  "height": 1.2
  },
  "saint-helena-earwig": {
   "length": {
@@ -448,6 +471,9 @@
  },
  "sea-angel": {
   "length": "v"
+ },
+ "seahorse": {
+  "height": 0.75
  },
  "seven-spot-ladybird": {
   "length": "turn"
