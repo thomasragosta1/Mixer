@@ -44,6 +44,11 @@ final class SizeComparisonTests: XCTestCase {
         XCTAssertEqual(small.sentence(animal: "Naked Mole-rat"), "The Naked Mole-rat is about as long as a credit card.")
         let panda = SizeComparison.make(for: fact("Weight", "3–6 kg"))!
         XCTAssertEqual(panda.sentence(animal: "Red Panda"), "The Red Panda is a little heavier than a house cat.")
+        // 1.5 kg is not "about 2" bottles: a count is used only where it rounds close to the ratio.
+        XCTAssertEqual(SizeComparison.make(for: fact("Weight", "1.5 kg"), region: "GB")?.sentence(animal: "American Marten"),
+                       "The American Marten is about 1.5 times as heavy as a 1-litre bottle of water.")
+        XCTAssertFalse(SizeComparison.countFits(1.5))
+        XCTAssertTrue(SizeComparison.countFits(3.43))
     }
 
     func testHeightsAndWingspansAreWordedForWhatTheyMeasure() {

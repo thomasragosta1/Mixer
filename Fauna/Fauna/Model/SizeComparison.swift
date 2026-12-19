@@ -181,6 +181,8 @@ struct SizeComparison: Equatable, Identifiable {
             if close { return "The \(animal) is about as heavy as \(reference.name)." }
             if r > 1.2 {
                 if r < 1.5 { return "The \(animal) is a little heavier than \(reference.name)." }
+                // A count that rounds far from the ratio ("2" for 1.5) would contradict the bars.
+                if !Self.countFits(r) { return "The \(animal) is about \(Self.times(r)) times as heavy as \(reference.name)." }
                 return "The \(animal) weighs about as much as \(Self.count(r)) \(reference.plural)."
             }
             return "The \(animal) is about \(Self.fraction(r)) as heavy as \(reference.name)."
@@ -194,9 +196,15 @@ struct SizeComparison: Equatable, Identifiable {
 
     private static func trimmed(_ s: String) -> String { s.hasSuffix(".0") ? String(s.dropLast(2)) : s }
 
-    static func count(_ r: Double) -> String {
-        let n = r < 20 ? Int(r.rounded()) : Int((r / 5).rounded() * 5)
-        return n.formatted()
+    static func count(_ r: Double) -> String { Int(rounded(r)).formatted() }
+
+    /// Whole numbers, then fives from 20 on.
+    private static func rounded(_ r: Double) -> Double { r < 20 ? r.rounded() : (r / 5).rounded() * 5 }
+
+    /// Whether "about N" is within 15% of the ratio, so a whole count can stand for it.
+    static func countFits(_ r: Double) -> Bool {
+        let n = rounded(r)
+        return n > 0 && max(n / r, r / n) <= 1.15
     }
 
     static func fraction(_ r: Double) -> String {

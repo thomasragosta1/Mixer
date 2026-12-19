@@ -1115,7 +1115,8 @@ struct FactGrid: View {
                 .strokeBorder(tint.opacity(comparable ? 0.3 : 0.12))
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(fact.label): \(fact.value)")
+        // "~" is read aloud as "tilde".
+        .accessibilityLabel("\(fact.label): \(fact.value.replacingOccurrences(of: "~", with: "about "))")
     }
 }
 

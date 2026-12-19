@@ -302,7 +302,7 @@ struct SizeComparisonView: View {
                     .aspectRatio(contentMode: .fit)
                     .foregroundStyle(.secondary)
             }
-            if comparison.ratio >= 1.5 {
+            if comparison.ratio >= 1.5, SizeComparison.countFits(comparison.ratio) {
                 Text("That's about \(SizeComparison.count(comparison.ratio)) \(ref.plural).")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
