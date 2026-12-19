@@ -467,6 +467,9 @@
  "orchid-mantis": {
   "length": "turn"
  },
+ "pallas-cat": {
+  "length": 1.25
+ },
  "peacock-mantis-shrimp": {
   "length": {
    "turn": 1.45
@@ -503,6 +506,9 @@
  },
  "red-fox": {
   "length": 0.6
+ },
+ "red-kangaroo": {
+  "length": 1.6
  },
  "red-knot-wings": {
   "wingspan": 0.7
