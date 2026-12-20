@@ -45,6 +45,8 @@ struct QuizView: View {
     /// by question (or "results"), so the one sliding out can't take it while both are on screen.
     @AccessibilityFocusState private var focusedHeadline: String?
     @State private var focusTask: Task<Void, Never>?
+    /// How wide an answer button is inside its padding, to size the answers so no word breaks.
+    @State private var choiceWidth: CGFloat = 0
 
     /// Names the question on screen, so it can be scrolled to its end.
     private static let questionID = "quiz.question"
@@ -208,7 +210,7 @@ struct QuizView: View {
                 }
                 .foregroundStyle(.white)
                 Text(item.choices[i])
-                    .font(.system(.body, design: .default).weight(.medium))
+                    .font(choiceFont(item.choices))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -217,6 +219,8 @@ struct QuizView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            // The frame less its 16 points of padding either side; it doesn't depend on the text.
+            .onGeometryChange(for: CGFloat.self) { $0.size.width - 32 } action: { choiceWidth = $0 }
             .background {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(.ultraThinMaterial)
@@ -363,6 +367,29 @@ struct QuizView: View {
             .max() ?? 0
         // 10 points of padding either side, and a point to spare.
         return max(base, ceil(widest) + 21)
+    }
+
+    /// Body, or above the default size a little smaller for every answer to a question that has a
+    /// word wider than the button ("Parthenogenesis" at AX4 and AX5), so no answer breaks mid-word.
+    private func choiceFont(_ choices: [String]) -> Font {
+        let standard = Font.system(.body, design: .default).weight(.medium)
+        guard dynamicTypeSize > .large, choiceWidth > 0 else { return standard }
+        // At accessibility sizes the answer has the whole width under its letter; otherwise it sits
+        // beside the 34-point circle, with 14 points of spacing either side (the row's Spacer too).
+        let room = choiceWidth - (dynamicTypeSize.isAccessibilitySize ? 0 : 62)
+        let full = UIFont.preferredFont(forTextStyle: .body, compatibleWith:
+            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))).pointSize
+        let words = choices.flatMap { $0.replacingOccurrences(of: "-", with: "- ").split(separator: " ") }.map(String.init)
+        // Bold Text draws the answers heavier: measured bold, they fit either way.
+        func widest(_ size: CGFloat) -> CGFloat {
+            let font = UIFont.systemFont(ofSize: size, weight: legibilityWeight == .bold ? .bold : .medium)
+            return words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        }
+        guard room > 0, widest(full) > room else { return standard }
+        // Scaled down, then a point at a time while still too wide: smaller sizes track a little looser.
+        var size = floor(full * (room - 1) / widest(full))
+        while size > 12, widest(size) > room { size -= 1 }
+        return .system(size: size, weight: .medium)
     }
 
     /// Animals already met whose quiz is still to take, as cards: tap one to read it.

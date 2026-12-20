@@ -1016,9 +1016,9 @@ struct FactGrid: View {
 
     var body: some View {
         // Two to a row, or one at the largest text sizes or when a word can't fit half the width
-        // ("Phytoplankton", "CHROMOSOMES" above the default size), so every value has the full
-        // width to itself. A row stands as tall as its taller tile: a value that needs a third line
-        // makes both tiles of its row grow, and the grid stays even.
+        // ("Phytoplankton", "CHROMOSOMES" above the default size, or on a 320-point screen), so
+        // every value has the full width to itself. A row stands as tall as its taller tile: a value
+        // that needs a third line makes both tiles of its row grow, and the grid stays even.
         let perRow = dynamicTypeSize.isAccessibilitySize || hasWordTooWideForHalf ? 1 : 2
         let rows = stride(from: 0, to: facts.count, by: perRow).map { Array($0..<min($0 + perRow, facts.count)) }
         VStack(spacing: 12) {
@@ -1034,10 +1034,9 @@ struct FactGrid: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
     }
 
-    /// Above the default size, whether any value or label has a word wider than half the grid:
-    /// two to a row it would break mid-word.
+    /// Whether any value or label has a word wider than half the grid: two to a row it would break
+    /// mid-word ("Phytoplankton" at the default size on a 320-point screen, more above it).
     private var hasWordTooWideForHalf: Bool {
-        guard dynamicTypeSize > .large else { return false }
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
         let weight: UIFont.Weight = legibilityWeight == .bold ? .bold : .semibold
         let valueSize = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits).pointSize
@@ -1195,6 +1194,9 @@ private struct HelpSection: View {
     let animal: Animal
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    /// How wide a charity row is: at accessibility sizes the words take all of it, under the letter tile.
+    @State private var rowWidth: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -1236,7 +1238,7 @@ private struct HelpSection: View {
                             .background(Color.pink, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         VStack(alignment: .leading, spacing: 4) {
                             Text(charity.name)
-                                .font(.headline)
+                                .font(nameFont(charity.name))
                                 .foregroundStyle(.primary)
                             Text(charity.blurb)
                                 .font(.subheadline)
@@ -1259,6 +1261,7 @@ private struct HelpSection: View {
                         if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
                     .padding(16)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
@@ -1266,6 +1269,25 @@ private struct HelpSection: View {
                 .accessibilityHint("Opens \(charity.host) in Safari")
             }
         }
+    }
+
+    /// The headline, or at accessibility sizes a little smaller for a name with a word wider than
+    /// the row ("Conservancy" at AX5 on a 375-point screen), which would otherwise break mid-word.
+    private func nameFont(_ name: String) -> Font {
+        guard dynamicTypeSize.isAccessibilitySize, rowWidth > 0 else { return .headline }
+        let full = UIFont.preferredFont(forTextStyle: .headline, compatibleWith:
+            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))).pointSize
+        let words = name.replacingOccurrences(of: "-", with: "- ").split(separator: " ").map(String.init)
+        // Bold Text draws the name heavier: measured bold, it fits either way.
+        func widest(_ size: CGFloat) -> CGFloat {
+            let font = UIFont.systemFont(ofSize: size, weight: legibilityWeight == .bold ? .bold : .semibold)
+            return words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        }
+        guard widest(full) > rowWidth else { return .headline }
+        // Scaled down, then a point at a time while still too wide: smaller sizes track a little looser.
+        var size = floor(full * (rowWidth - 1) / widest(full))
+        while size > 12, widest(size) > rowWidth { size -= 1 }
+        return .system(size: size, weight: .semibold)
     }
 }
 

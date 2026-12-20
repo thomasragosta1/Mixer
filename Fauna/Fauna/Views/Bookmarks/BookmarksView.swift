@@ -68,12 +68,13 @@ private struct BookmarkCard: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(animal.name)
-                        .font(dynamicTypeSize.isAccessibilitySize ? FaunaFont.display(.title3) : FaunaFont.display(nameSize))
+                        .font(nameFont)
                         .foregroundStyle(.white)
                         // Room for the longest names ("Christmas Island Forest Skink"), and a
-                        // long word draws a little smaller rather than being cut short.
+                        // long name draws a little smaller rather than being cut short ("Rabbs'
+                        // Fringe-limbed Treefrog" on a 320-point screen needs about three quarters).
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
-                        .minimumScaleFactor(0.85)
+                        .minimumScaleFactor(0.7)
                         .multilineTextAlignment(.leading)
                     Text(animal.group.title)
                         .font(.caption.weight(.medium))
@@ -97,16 +98,28 @@ private struct BookmarkCard: View {
             .accessibilityLabel("\(animal.name), bookmarked")
     }
 
-    /// 19 points, or smaller on a card too narrow for the name's longest word: two columns on a
-    /// 320-point screen leave 107 points, and "Hippopotamus" is 134 at 19 points.
-    private var nameSize: CGFloat {
+    /// The title style at accessibility sizes, else 19 points; smaller when the name's longest word
+    /// is wider than the card, so no name breaks mid-word. Two columns on a 320-point screen leave
+    /// 107 points, and "Hippopotamus" is 134 at 19 points; at AX4 and AX5 the one column is too
+    /// narrow for it too.
+    private var nameFont: Font {
+        let ax = dynamicTypeSize.isAccessibilitySize
+        let standard = ax ? FaunaFont.display(.title3) : FaunaFont.display(19)
         let room = cardWidth - 28
-        guard room > 0 else { return 19 }
-        let base = UIFont.systemFont(ofSize: 19, weight: legibilityWeight == .bold ? .heavy : .bold)
-        let font = base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: 19) } ?? base
-        let widest = animal.name.replacingOccurrences(of: "-", with: "- ").split(separator: " ")
-            .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
-        // A point of slack when shrinking, so tracking at the smaller size can't tip it back over.
-        return widest > room ? floor(19 * (room - 1) / widest) : 19
+        guard room > 0 else { return standard }
+        let full: CGFloat = ax ? UIFont.preferredFont(forTextStyle: .title3, compatibleWith:
+            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))).pointSize : 19
+        let words = animal.name.replacingOccurrences(of: "-", with: "- ").split(separator: " ").map(String.init)
+        func widest(_ size: CGFloat) -> CGFloat {
+            let base = UIFont.systemFont(ofSize: size, weight: legibilityWeight == .bold ? .heavy : .bold)
+            let font = base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? base
+            return words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        }
+        guard widest(full) > room else { return standard }
+        // Scaled down with a point of slack, then a point at a time while still too wide: the serif
+        // is drawn a little wider at smaller sizes (optical size, tracking).
+        var size = floor(full * (room - 1) / widest(full))
+        while size > 11, widest(size) > room { size -= 1 }
+        return FaunaFont.display(size)
     }
 }
