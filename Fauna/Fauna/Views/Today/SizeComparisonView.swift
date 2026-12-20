@@ -127,9 +127,9 @@ struct SizeComparisonView: View {
                     Spacer(minLength: 0)
                 }
                 .background(alignment: .topLeading) {
-                    // The stack also spaces its trailing Spacer, so with a column held at its 90-point minimum
-                    // it is wider than the card; end the line where a width-bound picture's line ends.
-                    Rectangle().fill(.tertiary).frame(height: 1.5).frame(maxWidth: geo.size.width + 6).offset(y: 180)
+                    // The fixed-width columns (and the stack's spacing before its trailing Spacer) can make the
+                    // stack wider than the card; the line ends at the content's edge.
+                    Rectangle().fill(.tertiary).frame(height: 1.5).frame(maxWidth: geo.size.width).offset(y: 180)
                 })
             }
             let labelWidth: CGFloat = 112
@@ -218,12 +218,18 @@ struct SizeComparisonView: View {
                     .frame(height: 16, alignment: .topLeading)
                     .foregroundStyle(.secondary)
                 }
-                Text(value).font(.subheadline.weight(.semibold))
-                Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(nameLines)
+                // Labels keep wrapping at 90 points, however wide the drawing above them.
+                Group {
+                    Text(value).font(.subheadline.weight(.semibold))
+                    Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(nameLines)
+                }
+                .frame(maxWidth: 90, alignment: .leading)
             }
             .padding(.top, 6)
         }
-        .frame(minWidth: 90, alignment: .leading)
+        // A fixed width, never narrower than the drawing and its arrow: a frame with only a minimum width
+        // takes a smaller offer (down to 90) as its own width, and the stack then draws the next column over it.
+        .frame(width: max(90, vertical ? w + 22 : max(w, span, 8)), alignment: .leading)
     }
 
     /// One item with its measurement drawn on it: the shape spans exactly the measured length,
