@@ -218,12 +218,13 @@ struct SizeComparisonView: View {
                     .frame(height: 16, alignment: .topLeading)
                     .foregroundStyle(.secondary)
                 }
-                // Labels keep wrapping at 90 points, however wide the drawing above them.
+                // Labels wrap at 90 points up to the default sizes, however wide the drawing above them; above
+                // that they take the column's width, so long names (Chimpanzee, Hippopotamus) don't break mid-word.
                 Group {
                     Text(value).font(.subheadline.weight(.semibold))
                     Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(nameLines)
                 }
-                .frame(maxWidth: 90, alignment: .leading)
+                .frame(maxWidth: dynamicTypeSize > .large ? CGFloat.infinity : 90, alignment: .leading)
             }
             .padding(.top, 6)
         }

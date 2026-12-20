@@ -718,6 +718,8 @@ struct AnimalArticleView: View {
                     .frame(maxHeight: .infinity, alignment: .top)
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
                     .font(.footnote.weight(.bold))
+                    // A round badge of a fixed size: its symbol stops growing before it outgrows the circle.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(.white)
                     .frame(width: 32, height: 32)
                     .background(.ultraThinMaterial, in: Circle())
