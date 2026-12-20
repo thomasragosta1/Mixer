@@ -104,10 +104,14 @@ struct SizeComparisonView: View {
                 // can only be drawn at a share of it (arms raised, on all fours).
                 let animalRise = CGFloat(figure.span)
                 var sideScale = min((geo.size.width - gap - 70) / (max(aw, animalSpan) + rw), 170 / max(ah, rh, animalRise))
-                // A thin animal's column still takes 90 points for its labels (standing's minWidth), so a
-                // wide object beside it (a truck beside a tube worm) gets only what's left, or it runs off the card.
+                // Each column still takes 90 points for its labels (standing's minWidth), so when one is held
+                // there the other gets only what's left, or it runs off the card: a truck beside a tube worm,
+                // an adult person's label beside a moose.
+                let refArrow: CGFloat = ref.upright ? 22 : 0
                 if max(aw, animalSpan) * sideScale + 22 < 90 {
-                    sideScale = min(sideScale, (geo.size.width - gap - 90 - (ref.upright ? 22 : 0)) / rw)
+                    sideScale = min(sideScale, (geo.size.width - gap - 90 - refArrow) / rw)
+                } else if rw * sideScale + refArrow < 90 {
+                    sideScale = min(sideScale, (geo.size.width - gap - 90 - 22) / max(aw, animalSpan))
                 }
                 return AnyView(HStack(alignment: .top, spacing: gap) {
                     standing(drawW: aw * sideScale, drawH: ah * sideScale, span: animalSpan * sideScale,
@@ -123,7 +127,9 @@ struct SizeComparisonView: View {
                     Spacer(minLength: 0)
                 }
                 .background(alignment: .topLeading) {
-                    Rectangle().fill(.tertiary).frame(height: 1.5).offset(y: 180)
+                    // The stack also spaces its trailing Spacer, so with a column held at its 90-point minimum
+                    // it is wider than the card; end the line where a width-bound picture's line ends.
+                    Rectangle().fill(.tertiary).frame(height: 1.5).frame(maxWidth: geo.size.width + 6).offset(y: 180)
                 })
             }
             let labelWidth: CGFloat = 112
