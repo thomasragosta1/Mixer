@@ -1015,10 +1015,11 @@ struct FactGrid: View {
     @State private var gridWidth: CGFloat = 349
 
     var body: some View {
-        // Two to a row, or one at the largest text sizes, so every value has the full width to
-        // itself. A row stands as tall as its taller tile: a value that needs a third line makes
-        // both tiles of its row grow, and the grid stays even.
-        let perRow = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        // Two to a row, or one at the largest text sizes or when a word can't fit half the width
+        // ("Phytoplankton", "CHROMOSOMES" above the default size), so every value has the full
+        // width to itself. A row stands as tall as its taller tile: a value that needs a third line
+        // makes both tiles of its row grow, and the grid stays even.
+        let perRow = dynamicTypeSize.isAccessibilitySize || hasWordTooWideForHalf ? 1 : 2
         let rows = stride(from: 0, to: facts.count, by: perRow).map { Array($0..<min($0 + perRow, facts.count)) }
         VStack(spacing: 12) {
             ForEach(rows, id: \.first) { row in
@@ -1031,6 +1032,31 @@ struct FactGrid: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
+    }
+
+    /// Above the default size, whether any value or label has a word wider than half the grid:
+    /// two to a row it would break mid-word.
+    private var hasWordTooWideForHalf: Bool {
+        guard dynamicTypeSize > .large else { return false }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        let weight: UIFont.Weight = legibilityWeight == .bold ? .bold : .semibold
+        let valueSize = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits).pointSize
+        let plain = UIFont.systemFont(ofSize: valueSize, weight: weight)
+        let value = plain.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: valueSize) } ?? plain
+        let label = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: traits).pointSize,
+                                      weight: weight)
+        // Two tiles to a row, 12 points apart, each with 14 points of padding either side.
+        let half = (gridWidth - 12) / 2 - 28
+        func widest(_ text: String, _ attributes: [NSAttributedString.Key: Any]) -> CGFloat {
+            text.replacingOccurrences(of: "-", with: "- ").replacingOccurrences(of: "–", with: "– ")
+                .split(separator: " ")
+                .map { (String($0) as NSString).size(withAttributes: attributes).width }
+                .max() ?? 0
+        }
+        return facts.contains {
+            widest($0.value, [.font: value]) > half
+                || widest($0.label.uppercased(), [.font: label, .kern: 0.8]) > half
+        }
     }
 
     /// At ordinary text sizes a value keeps to two lines, drawn up to a fifth smaller to fit.
@@ -1168,6 +1194,7 @@ private struct DidYouKnowCard: View {
 private struct HelpSection: View {
     let animal: Animal
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -1196,7 +1223,12 @@ private struct HelpSection: View {
                 Button {
                     openURL(charity.url)
                 } label: {
-                    HStack(alignment: .top, spacing: 14) {
+                    // Side by side, or the letter tile above the words at accessibility sizes, where
+                    // beside it a word of the name ("Conservancy") breaks mid-word.
+                    let row = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                        : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+                    row {
                         Text(String(charity.name.prefix(1)))
                             .font(FaunaFont.display(20))
                             .foregroundStyle(.white)
@@ -1213,14 +1245,20 @@ private struct HelpSection: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: 4) {
                                 Text("Donate at \(charity.host)")
+                                    // A web address is one word: rather than break it mid-word, the
+                                    // line draws a little smaller, keeping to "Donate at" and the
+                                    // address. Accessibility sizes still wrap.
+                                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                                    .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.5)
                                 Image(systemName: "arrow.up.right")
                             }
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.pink)
                             .padding(.top, 4)
                         }
-                        Spacer(minLength: 0)
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
                     .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }

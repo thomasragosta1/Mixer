@@ -143,6 +143,9 @@ struct SelectChip: View {
                     .font(.subheadline.weight(.semibold))
                     .multilineTextAlignment(.leading)
             }
+            // Beyond AX2, "Invertebrates" (and at AX5 "Amphibians") no longer fits a line of the Focus
+            // card, even alone, and breaks mid-word; the chips stop growing there, like the highlight pill.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .foregroundStyle(isOn ? onTint : .primary)

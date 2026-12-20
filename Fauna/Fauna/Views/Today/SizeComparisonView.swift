@@ -134,7 +134,9 @@ struct SizeComparisonView: View {
                     Rectangle().fill(.tertiary).frame(height: 1.5).frame(maxWidth: geo.size.width).offset(y: 180)
                 })
             }
-            let labelWidth: CGFloat = 112
+            // Above the default sizes, at least the longest word of either name, so "Hippopotamus"
+            // (xxxLarge and up) doesn't break mid-word; the drawing gives up the few points.
+            let labelWidth = max(112, widestWord(animal.name), widestWord(capitalised(ref.name)))
             let drawWidth = geo.size.width - labelWidth - 12
             // Where both arrows start: in from the animal's left end when its arrow measures a part
             // of the picture further along (a tail laid out to the left).
@@ -293,7 +295,9 @@ struct SizeComparisonView: View {
             .frame(width: drawWidth, alignment: .bottomLeading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(value).font(.subheadline.weight(.semibold))
-                Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(nameLines)
+                // A fourth line above the default sizes, for a name that wraps at its hyphens
+                // ("Rabbs' / Fringe- / limbed / Treefrog") rather than being cut short.
+                Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(dynamicTypeSize > .large ? 4 : nameLines)
             }
             .frame(width: labelWidth, alignment: .leading)
         }
@@ -337,7 +341,9 @@ struct SizeComparisonView: View {
         if legibilityWeight == .bold, let bold = font.fontDescriptor.withSymbolicTraits(.traitBold) {
             font = UIFont(descriptor: bold, size: 0)
         }
-        return name.split(separator: " ").map { ceil((String($0) as NSString).size(withAttributes: [.font: font]).width) + 1 }.max() ?? 0
+        // Lines break after spaces and hyphens, so measure the pieces between them.
+        return name.replacingOccurrences(of: "-", with: "- ").split(separator: " ")
+            .map { ceil((String($0) as NSString).size(withAttributes: [.font: font]).width) + 1 }.max() ?? 0
     }
 
     private func weightRow<S: View>(name: String, value: String, fraction: Double, color: Color,

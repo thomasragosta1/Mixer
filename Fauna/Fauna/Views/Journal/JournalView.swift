@@ -4,6 +4,9 @@ import SwiftUI
 struct JournalView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    /// How wide the stats card's content is, to tell whether its three tiles fit side by side.
+    @State private var statsWidth: CGFloat = 0
     /// Two cards across; one at accessibility text sizes, where two leave the captions a few letters wide.
     private var columns: [GridItem] {
         dynamicTypeSize.isAccessibilitySize
@@ -115,9 +118,14 @@ struct JournalView: View {
         // of the library, and counting it here would disagree with the cards and the filters.
         let met = store.journalAnimals.count
         let total = store.library.count
-        // Side by side, or one under the other at the largest text sizes, where a third of the
-        // width is too narrow for a number and its label.
+        // The seven groups Focus filters by (mammals, birds, fish, insects...).
+        let groups = Set(store.journalAnimals.map { $0.animal.group }).count
+        // Side by side, or one under the other at the largest text sizes, or wherever a third of the
+        // width is too narrow for a number and its label (above the default size on a 320-point
+        // screen, or a long count at xxxLarge).
         let tiles = dynamicTypeSize.isAccessibilitySize
+            || statTilesTooNarrow(["\(store.streak)", "\(store.quizzesCompleted.count)/\(met)",
+                                   "\(groups)/\(AnimalGroup.allCases.count)"])
             ? AnyLayout(VStackLayout(spacing: 12))
             : AnyLayout(HStackLayout(spacing: 12))
         // The count and its words on one baseline, or the words under the count at the largest
@@ -147,16 +155,34 @@ struct JournalView: View {
                 StatTile(value: "\(store.quizzesCompleted.count)/\(met)", label: "quizzes passed",
                          symbol: "checkmark.seal.fill", tint: .faunaMoss,
                          spoken: "\(store.quizzesCompleted.count) of \(met)")
-                // The seven groups Focus filters by (mammals, birds, fish, insects...), so say so.
-                let groups = Set(store.journalAnimals.map { $0.animal.group }).count
+                // The seven groups Focus filters by, so say so.
                 StatTile(value: "\(groups)/\(AnimalGroup.allCases.count)",
                          label: "groups, like birds or fish",
                          symbol: "square.grid.2x2.fill", tint: .blue,
                          spoken: "\(groups) of \(AnimalGroup.allCases.count)")
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { statsWidth = $0 }
         .padding(20)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+    }
+
+    /// Above the default size a third of the card can be too narrow for "quizzes", "groups," or a
+    /// count at its smallest (on a 320-point screen; on wider ones a long count at xxxLarge).
+    private func statTilesTooNarrow(_ counts: [String]) -> Bool {
+        guard dynamicTypeSize > .large, statsWidth > 0 else { return false }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        let bold = legibilityWeight == .bold
+        let caption = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits).pointSize,
+                                        weight: bold ? .bold : .regular)
+        // The count draws down to six tenths of its size before it would be cut short.
+        let size = UIFont.preferredFont(forTextStyle: .title2, compatibleWith: traits).pointSize * 0.6
+        let base = UIFont.systemFont(ofSize: size, weight: bold ? .heavy : .bold)
+        let count = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? base
+        // Three tiles 12 points apart, each with 12 points of padding either side.
+        let room = (statsWidth - 24) / 3 - 24
+        let words = ["streak", "quizzes", "passed", "groups,", "birds"].map { ($0 as NSString).size(withAttributes: [.font: caption]).width }
+        return (words + counts.map { ($0 as NSString).size(withAttributes: [.font: count]).width }).contains { $0 > room }
     }
 }
 
@@ -203,17 +229,20 @@ private struct JournalCard: View {
     /// At accessibility text sizes the grid has one column: the card is about twice as wide, so
     /// it takes the larger photo, and the name grows with the text so it stays above the caption.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    @State private var cardWidth: CGFloat = 0
 
     var body: some View {
         AnimalPhoto(animal: animal, size: dynamicTypeSize.isAccessibilitySize ? .hero : .card)
             .aspectRatio(0.78, contentMode: .fit)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { cardWidth = $0 }
             .overlay {
                 LinearGradient(colors: [.clear, .clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
             }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(animal.name)
-                        .font(dynamicTypeSize.isAccessibilitySize ? FaunaFont.display(.title3) : FaunaFont.display(19))
+                        .font(dynamicTypeSize.isAccessibilitySize ? FaunaFont.display(.title3) : FaunaFont.display(nameSize))
                         .foregroundStyle(.white)
                         // Room for the longest names ("Christmas Island Forest Skink"), and a
                         // long word draws a little smaller rather than being cut short.
@@ -252,6 +281,19 @@ private struct JournalCard: View {
             .shadow(color: .black.opacity(0.12), radius: 10, y: 6)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(animal.name), met \(date.formatted(date: .abbreviated, time: .omitted))\(passed ? ", quiz passed" : "")")
+    }
+
+    /// 19 points, or smaller on a card too narrow for the name's longest word: two columns on a
+    /// 320-point screen leave 107 points, and "Hippopotamus" is 134 at 19 points.
+    private var nameSize: CGFloat {
+        let room = cardWidth - 28
+        guard room > 0 else { return 19 }
+        let base = UIFont.systemFont(ofSize: 19, weight: legibilityWeight == .bold ? .heavy : .bold)
+        let font = base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: 19) } ?? base
+        let widest = animal.name.replacingOccurrences(of: "-", with: "- ").split(separator: " ")
+            .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        // A point of slack when shrinking, so tracking at the smaller size can't tip it back over.
+        return widest > room ? floor(19 * (room - 1) / widest) : 19
     }
 }
 

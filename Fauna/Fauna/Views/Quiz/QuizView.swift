@@ -186,7 +186,12 @@ struct QuizView: View {
         return Button {
             choose(i, in: item)
         } label: {
-            HStack(spacing: 14) {
+            // The letter beside the answer, or above it at accessibility sizes, where beside it a long
+            // word ("Parthenogenesis") breaks mid-word.
+            let row = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout(spacing: 14))
+            row {
                 ZStack {
                     Circle()
                         .fill(revealedState.map { AnyShapeStyle($0) } ?? AnyShapeStyle(Color.white.opacity(0.12)))
@@ -207,11 +212,11 @@ struct QuizView: View {
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 60)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(.ultraThinMaterial)
