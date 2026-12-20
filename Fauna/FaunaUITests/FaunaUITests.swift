@@ -124,12 +124,27 @@ final class FaunaUITests: XCTestCase {
         let pill = unlockPill(app)
         XCTAssertTrue(pill.waitForExistence(timeout: 15), "no quiz button on Today")
         XCTAssertTrue(scroll(app, to: pill, maxSwipes: 40), "the quiz is at the end of the article")
-        // The button breathes and the page may still be settling: wait, and retry a missed tap.
-        for _ in 0..<3 {
-            tapWhenReady(pill)
-            if app.staticTexts["1 of 3"].waitForExistence(timeout: 5) { break }
+        // The button breathes and the page may still be gliding: wait until it has stopped moving,
+        // and retry a missed tap.
+        let opened = app.staticTexts["1 of 3"]
+        for attempt in 1...3 {
+            let deadline = Date().addingTimeInterval(10)
+            var lastY = CGFloat.infinity
+            while Date() < deadline {
+                if pill.exists && pill.isHittable {
+                    let y = pill.frame.midY
+                    if abs(y - lastY) < 1 { break }
+                    lastY = y
+                }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            }
+            if pill.exists { pill.tap() }
+            if opened.waitForExistence(timeout: 8) { return }
+            // Shown in the CI log, to tell a tap that never landed from a quiz that was slow to appear.
+            print("QUIZ-OPEN miss \(attempt): exists=\(pill.exists) hittable=\(pill.isHittable) frame=\(pill.frame) "
+                  + "window=\(app.windows.firstMatch.frame) buttons=\(app.buttons.allElementsBoundByIndex.prefix(12).map(\.label))")
         }
-        XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 5), "quiz didn't open")
+        XCTAssertTrue(opened.waitForExistence(timeout: 5), "quiz didn't open")
     }
 
     /// Answers the open quiz; `wrong` lists the questions (0-based) to get wrong.

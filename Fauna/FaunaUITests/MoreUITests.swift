@@ -66,13 +66,31 @@ final class MoreUITests: XCTestCase {
     /// last swipe, and a tap then only stops it: wait until the button can be reached, and retry a
     /// missed tap.
     private func tapOpensQuiz(_ app: XCUIApplication, _ button: XCUIElement) {
-        for _ in 0..<3 {
-            let deadline = Date().addingTimeInterval(10)
-            while !button.isHittable && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+        let opened = app.staticTexts["1 of 3"]
+        for attempt in 1...3 {
+            settle(button)
             if button.exists { button.tap() }
-            if app.staticTexts["1 of 3"].waitForExistence(timeout: 5) { break }
+            if opened.waitForExistence(timeout: 8) { return }
+            // Shown in the CI log, to tell a tap that never landed from a quiz that was slow to appear.
+            print("QUIZ-OPEN miss \(attempt): exists=\(button.exists) hittable=\(button.isHittable) frame=\(button.frame) "
+                  + "window=\(app.windows.firstMatch.frame) buttons=\(app.buttons.allElementsBoundByIndex.prefix(12).map(\.label))")
         }
-        XCTAssertTrue(app.staticTexts["1 of 3"].waitForExistence(timeout: 5), "quiz didn't open")
+        XCTAssertTrue(opened.waitForExistence(timeout: 5), "quiz didn't open")
+    }
+
+    /// Waits until the element can be reached and has stopped moving (the page can still be gliding
+    /// from the last swipe), so a tap isn't spent only stopping the scroll.
+    private func settle(_ element: XCUIElement, timeout: TimeInterval = 10) {
+        let deadline = Date().addingTimeInterval(timeout)
+        var lastY = CGFloat.infinity
+        while Date() < deadline {
+            if element.exists && element.isHittable {
+                let y = element.frame.midY
+                if abs(y - lastY) < 1 { return }
+                lastY = y
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        }
     }
 
     private func answerCorrectly(_ app: XCUIApplication, questions: Int = 3) {
