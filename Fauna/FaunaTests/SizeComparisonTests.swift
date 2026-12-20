@@ -93,6 +93,41 @@ final class SizeComparisonTests: XCTestCase {
         XCTAssertEqual(bonobo?.reference.measure, "tall")
     }
 
+    /// A tester, on a perched Grey Parrot's length measured up its side beside a cat's measured
+    /// along the ground: "Doesn't make sense". A length drawn upright is set against heights, so
+    /// both arrows run up the picture, and the sentence says so.
+    func testALengthDrawnUprightIsSetAgainstHeights() throws {
+        let parrot = SizeComparison.make(for: fact("Length", "About 33 cm"), region: "US", standing: true)!
+        XCTAssertTrue(parrot.reference.upright)
+        XCTAssertEqual(parrot.reference.name, "a house cat")
+        XCTAssertEqual(parrot.reference.measure, "tall")
+        XCTAssertEqual(parrot.sentence(animal: "Grey Parrot"), "The Grey Parrot is about 1.3 times as long as a house cat is tall.")
+        XCTAssertEqual(SizeComparison.make(for: fact("Length", "Up to 3 m"), region: "US", standing: true)?
+                        .sentence(animal: "Giant Tube Worm"), "The Giant Tube Worm is about as long as a truck is tall.")
+        XCTAssertEqual(SizeComparison.make(for: fact("Length", "14 cm"), region: "GB", standing: true)?
+                        .sentence(animal: "Superb Fairywren"), "The Superb Fairywren is about as long as a phone is tall.")
+        // Heights and wingspans read as before.
+        XCTAssertEqual(SizeComparison.make(for: fact("Height", "Up to 5.5 m"), region: "US", standing: true)?
+                        .sentence(animal: "Giraffe"), "The Giraffe is about two-thirds as tall as a two-story house.")
+        XCTAssertFalse(SizeComparison.make(for: fact("Wingspan", "2 m"), region: "US", standing: true)!.reference.upright)
+
+        // The animal's own picture decides: every length drawn upright, and only those.
+        var standing = 0
+        for animal in AnimalLibrary.load() {
+            for item in animal.facts {
+                guard let c = SizeComparison.make(for: item, of: animal), c.kind == .length, c.dimension == .long else { continue }
+                XCTAssertEqual(c.reference.upright, c.figure(for: animal).vertical, "\(animal.name): \(item.value)")
+                if c.reference.upright { standing += 1 }
+            }
+        }
+        XCTAssertGreaterThan(standing, 0)
+        let library = AnimalLibrary.load()
+        let grey = try XCTUnwrap(library.first { $0.id == "grey-parrot" })
+        XCTAssertTrue(SizeComparison.make(for: grey.facts.first { $0.label == "Length" }!, of: grey)!.reference.upright)
+        let cheetah = try XCTUnwrap(library.first { $0.id == "cheetah" })
+        XCTAssertFalse(SizeComparison.make(for: cheetah.facts.first { $0.label == "Length" }!, of: cheetah)!.reference.upright)
+    }
+
     func testHeightsCompareWithHeightsAndLengthsWithLengths() {
         for f in ["Length", "Body length", "Wingspan", "Shell length"] {
             for v in ["2 cm", "30 cm", "1.2 m", "6 m", "20 m"] {

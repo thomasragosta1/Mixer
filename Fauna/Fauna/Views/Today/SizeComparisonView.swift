@@ -12,13 +12,7 @@ struct SizeComparisonView: View {
     let comparison: SizeComparison
 
     private var tint: Color { animal.group.color }
-    /// The animal's picture: for a wingspan, one with its wings open where there is one, so the
-    /// arrow runs from wingtip to wingtip.
-    private var silhouetteID: String {
-        let wings = Silhouettes.wingsID(for: animal.id)
-        // Every bundled picture has its credit, so the credit list says whether there is one.
-        return comparison.dimension == .wingspan && Silhouettes.credits[wings] != nil ? wings : animal.id
-    }
+    private var silhouetteID: String { comparison.silhouetteID(for: animal) }
     private var silhouette: UIImage? { Silhouettes.image(for: silhouetteID) }
 
     var body: some View {
@@ -85,16 +79,7 @@ struct SizeComparisonView: View {
         }
     }
 
-    /// The animal's silhouette against its measuring arrow: which way it's posed decides the axis.
-    private var figure: SizeComparison.Figure {
-        func metres(_ labels: Set<String>) -> Double? {
-            animal.facts.first { labels.contains($0.label.lowercased()) }
-                .flatMap { SizeComparison.parse($0.value, kind: .length) }
-        }
-        return comparison.figure(aspect: Double(animalAspect), pose: Silhouettes.pose(for: silhouetteID),
-                                 bodyLength: metres(["length", "body length", "total length", "head-body length"]),
-                                 wingspan: metres(["wingspan"]))
-    }
+    private var figure: SizeComparison.Figure { comparison.figure(for: animal) }
 
     /// The animal above the familiar object, both starting from the same edge at the same scale,
     /// each with a measuring arrow and its measurement on the right.
@@ -378,16 +363,48 @@ struct SizeComparisonView: View {
         }
     }
 
-    /// Width over height of the animal's silhouette as bundled. Very long or thin ones are drawn
-    /// in a slightly roomier frame so they stay visible.
-    private var animalAspect: CGFloat {
-        // No silhouette: the group's symbol stands in, so its own shape sets the frame, or the
-        // guides and arrow would end in the empty margins beside it.
-        guard let s = silhouette ?? UIImage(systemName: animal.group.symbol), s.size.height > 0 else { return 1.6 }
-        return min(max(s.size.width / s.size.height, 0.125), 8)
+    private func capitalised(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+}
+
+extension SizeComparison {
+    /// The comparison for one of an animal's facts, as its sheet draws it. A length the animal's
+    /// picture can only show upright (a perched bird, a tube worm) is set against things standing
+    /// up, so both arrows run up the picture: a tester found a perched parrot's length, measured up
+    /// its side, beside a cat's measured along the ground, made no sense.
+    static func make(for fact: Fact, of animal: Animal) -> SizeComparison? {
+        guard let plain = make(for: fact) else { return nil }
+        guard plain.kind == .length, plain.dimension == .long, plain.figure(for: animal).vertical else { return plain }
+        return make(for: fact, standing: true)
     }
 
-    private func capitalised(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+    /// The animal's picture: for a wingspan, one with its wings open where there is one, so the
+    /// arrow runs from wingtip to wingtip.
+    func silhouetteID(for animal: Animal) -> String {
+        let wings = Silhouettes.wingsID(for: animal.id)
+        // Every bundled picture has its credit, so the credit list says whether there is one.
+        return dimension == .wingspan && Silhouettes.credits[wings] != nil ? wings : animal.id
+    }
+
+    /// The animal's silhouette against its measuring arrow: which way it's posed decides the axis.
+    func figure(for animal: Animal) -> Figure {
+        func metres(_ labels: Set<String>) -> Double? {
+            animal.facts.first { labels.contains($0.label.lowercased()) }
+                .flatMap { SizeComparison.parse($0.value, kind: .length) }
+        }
+        let id = silhouetteID(for: animal)
+        return figure(aspect: Self.aspect(of: animal, picture: id), pose: Silhouettes.pose(for: id),
+                      bodyLength: metres(["length", "body length", "total length", "head-body length"]),
+                      wingspan: metres(["wingspan"]))
+    }
+
+    /// Width over height of the animal's silhouette as bundled. Very long or thin ones are drawn
+    /// in a slightly roomier frame so they stay visible.
+    private static func aspect(of animal: Animal, picture id: String) -> Double {
+        // No silhouette: the group's symbol stands in, so its own shape sets the frame, or the
+        // guides and arrow would end in the empty margins beside it.
+        guard let s = Silhouettes.image(for: id) ?? UIImage(systemName: animal.group.symbol), s.size.height > 0 else { return 1.6 }
+        return Double(min(max(s.size.width / s.size.height, 0.125), 8))
+    }
 }
 
 /// A line through the middle of its frame: vertical by default, or horizontal.

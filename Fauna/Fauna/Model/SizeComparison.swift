@@ -108,8 +108,10 @@ struct SizeComparison: Equatable, Identifiable {
                                                      "head-body length", "head and body"]
 
     /// A comparison for a fact, or nil when it isn't a length or weight with a readable number.
-    /// `fact` must be the original, metric fact.
-    static func make(for fact: Fact, region: String? = Locale.current.region?.identifier) -> SizeComparison? {
+    /// `fact` must be the original, metric fact. `standing`: the animal's length can only be drawn
+    /// upright (a perched bird), so it's set against things standing up and their heights.
+    static func make(for fact: Fact, region: String? = Locale.current.region?.identifier,
+                     standing: Bool = false) -> SizeComparison? {
         let label = fact.label.lowercased()
         let kind: Kind
         if label == "weight" { kind = .weight } else if lengthLabels.contains(label) { kind = .length } else { return nil }
@@ -121,8 +123,10 @@ struct SizeComparison: Equatable, Identifiable {
                       plural: r.plural.replacingOccurrences(of: "storey", with: "story"),
                       symbol: r.symbol, size: r.size, upright: r.upright, aspect: r.aspect, measuresAcross: r.measuresAcross)
         } : heightReferences
-        // Like with like: a height against heights, a length against lengths.
-        let refs = kind == .length && dimension == .tall ? heights : references(kind, region: region)
+        // Like with like: a height against heights, a length against lengths, and a length drawn
+        // upright against heights, so both arrows run up the picture.
+        let upright = dimension == .tall || (standing && dimension == .long)
+        let refs = kind == .length && upright ? heights : references(kind, region: region)
         // The familiar object closest in size, so the picture stays readable.
         let reference = refs.min { abs(log($0.size / value)) < abs(log($1.size / value)) }!
         return SizeComparison(kind: kind, dimension: dimension, value: value, reference: reference)
@@ -174,9 +178,11 @@ struct SizeComparison: Equatable, Identifiable {
             return "The \(animal)'s wingspan is about \(Self.fraction(r)) the length of \(reference.name)."
         case (.length, _):
             let adjective = dimension == .tall ? "tall" : "long"
-            if close { return "The \(animal) is about as \(adjective) as \(reference.name)." }
-            if r > 1.2 { return "The \(animal) is about \(Self.times(r)) times as \(adjective) as \(reference.name)." }
-            return "The \(animal) is about \(Self.fraction(r)) as \(adjective) as \(reference.name)."
+            // A length set against a height says so: "as long as a house cat is tall".
+            let other = dimension == .long && reference.upright ? "\(reference.name) is tall" : reference.name
+            if close { return "The \(animal) is about as \(adjective) as \(other)." }
+            if r > 1.2 { return "The \(animal) is about \(Self.times(r)) times as \(adjective) as \(other)." }
+            return "The \(animal) is about \(Self.fraction(r)) as \(adjective) as \(other)."
         case (.weight, _):
             if close { return "The \(animal) is about as heavy as \(reference.name)." }
             if r > 1.2 {
