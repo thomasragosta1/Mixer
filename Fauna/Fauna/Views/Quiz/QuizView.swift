@@ -8,6 +8,7 @@ struct QuizView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
     let animal: Animal
     /// Practice quizzes (from the Journal) test you without unlocking a new animal.
     var practice = false
@@ -342,9 +343,22 @@ struct QuizView: View {
 
     private var showsCards: Bool { !toQuiz.isEmpty && onRead != nil }
 
-    /// The "not quizzed yet" cards' width: wider at accessibility text sizes, where a name
-    /// wouldn't fit in 132 points even on four lines.
-    private var cardWidth: CGFloat { dynamicTypeSize.isAccessibilitySize ? 240 : 132 }
+    /// The "not quizzed yet" cards' width: 132 points, 240 at accessibility text sizes, where a name
+    /// wouldn't fit in 132 even on four lines. Above the default size a card is widened to its name's
+    /// longest word, so no name breaks mid-word ("Hippopotam|us").
+    private func cardWidth(for name: String) -> CGFloat {
+        let base: CGFloat = dynamicTypeSize.isAccessibilitySize ? 240 : 132
+        guard dynamicTypeSize > .large else { return base }
+        let size = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith:
+            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))).pointSize
+        let font = UIFont.systemFont(ofSize: size, weight: legibilityWeight == .bold ? .bold : .semibold)
+        // Lines break after spaces and hyphens, so each piece must fit a line of its own.
+        let widest = name.replacingOccurrences(of: "-", with: "- ").split(separator: " ")
+            .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
+            .max() ?? 0
+        // 10 points of padding either side, and a point to spare.
+        return max(base, ceil(widest) + 21)
+    }
 
     /// Animals already met whose quiz is still to take, as cards: tap one to read it.
     private var unquizzedCards: some View {
@@ -364,7 +378,7 @@ struct QuizView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 0) {
                                 AnimalPhoto(animal: other, size: .card)
-                                    .frame(width: cardWidth, height: 96)
+                                    .frame(width: cardWidth(for: other.name), height: 96)
                                     .clipped()
                                 Text(other.name)
                                     .font(.subheadline.weight(.semibold))
@@ -376,7 +390,7 @@ struct QuizView: View {
                                     .minimumScaleFactor(0.85)
                                     .multilineTextAlignment(.leading)
                                     .padding(10)
-                                    .frame(width: cardWidth, alignment: .leading)
+                                    .frame(width: cardWidth(for: other.name), alignment: .leading)
                             }
                             .background(.ultraThinMaterial)
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))

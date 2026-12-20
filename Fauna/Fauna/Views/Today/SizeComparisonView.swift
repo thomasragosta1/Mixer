@@ -8,6 +8,8 @@ struct SizeComparisonView: View {
     @Environment(\.dismiss) private var dismiss
     /// Read outside the length picture's cap, so it still tells the reader's own text size.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Bold Text widens every word; a label's minimum width is measured with it.
+    @Environment(\.legibilityWeight) private var legibilityWeight
     let animal: Animal
     let comparison: SizeComparison
 
@@ -224,7 +226,8 @@ struct SizeComparisonView: View {
                     Text(value).font(.subheadline.weight(.semibold))
                     Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(nameLines)
                 }
-                .frame(maxWidth: dynamicTypeSize > .large ? CGFloat.infinity : 90, alignment: .leading)
+                .frame(minWidth: widestWord(name), maxWidth: dynamicTypeSize > .large ? CGFloat.infinity : 90,
+                       alignment: .leading)
             }
             .padding(.top, 6)
         }
@@ -323,6 +326,19 @@ struct SizeComparisonView: View {
     /// Lines for a name under its bar: two hold every name at the default size, three at larger
     /// sizes (the picture's text stops growing at xxxLarge).
     private var nameLines: Int { dynamicTypeSize > .large ? 3 : 2 }
+
+    /// Above the default sizes: the widest word of a name at the picture's caption size (capped at
+    /// xxxLarge), so a column narrower than it doesn't break the word ("Hippopotamu/s" beside a big dog
+    /// on a 320-point screen); the label runs a few points into the gap instead.
+    private func widestWord(_ name: String) -> CGFloat {
+        guard dynamicTypeSize > .large else { return 0 }
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(min(dynamicTypeSize, DynamicTypeSize.xxxLarge)))
+        var font = UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits)
+        if legibilityWeight == .bold, let bold = font.fontDescriptor.withSymbolicTraits(.traitBold) {
+            font = UIFont(descriptor: bold, size: 0)
+        }
+        return name.split(separator: " ").map { ceil((String($0) as NSString).size(withAttributes: [.font: font]).width) + 1 }.max() ?? 0
+    }
 
     private func weightRow<S: View>(name: String, value: String, fraction: Double, color: Color,
                                     @ViewBuilder icon: () -> S) -> some View {
