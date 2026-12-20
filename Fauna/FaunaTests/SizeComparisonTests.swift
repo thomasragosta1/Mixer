@@ -111,17 +111,20 @@ final class SizeComparisonTests: XCTestCase {
                         .sentence(animal: "Giraffe"), "The Giraffe is about two-thirds as tall as a two-story house.")
         XCTAssertFalse(SizeComparison.make(for: fact("Wingspan", "2 m"), region: "US", standing: true)!.reference.upright)
 
-        // The animal's own picture decides: every length drawn upright, and only those.
-        var standing = 0
-        for animal in AnimalLibrary.load() {
+        // The animal's own picture decides: every length drawn upright, and only those. The list is
+        // pinned so a pose edit (or a group symbol's shape) can't quietly move another sheet.
+        let library = AnimalLibrary.load()
+        var standing = Set<String>()
+        for animal in library {
             for item in animal.facts {
                 guard let c = SizeComparison.make(for: item, of: animal), c.kind == .length, c.dimension == .long else { continue }
                 XCTAssertEqual(c.reference.upright, c.figure(for: animal).vertical, "\(animal.name): \(item.value)")
-                if c.reference.upright { standing += 1 }
+                if c.reference.upright { standing.insert(animal.id) }
             }
         }
-        XCTAssertGreaterThan(standing, 0)
-        let library = AnimalLibrary.load()
+        XCTAssertEqual(standing, ["atlantic-puffin", "great-grey-owl", "adelie-penguin", "burrowing-owl", "giant-tube-worm",
+                                  "grey-parrot", "hyacinth-macaw", "koala", "philippine-eagle", "meerkat", "common-hoopoe",
+                                  "superb-fairywren", "scarlet-macaw", "sea-angel"])
         let grey = try XCTUnwrap(library.first { $0.id == "grey-parrot" })
         XCTAssertTrue(SizeComparison.make(for: grey.facts.first { $0.label == "Length" }!, of: grey)!.reference.upright)
         let cheetah = try XCTUnwrap(library.first { $0.id == "cheetah" })

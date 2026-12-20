@@ -103,7 +103,12 @@ struct SizeComparisonView: View {
                 // How high the animal's arrow reaches: its picture's height, except where the picture
                 // can only be drawn at a share of it (arms raised, on all fours).
                 let animalRise = CGFloat(figure.span)
-                let sideScale = min((geo.size.width - gap - 70) / (max(aw, animalSpan) + rw), 170 / max(ah, rh, animalRise))
+                var sideScale = min((geo.size.width - gap - 70) / (max(aw, animalSpan) + rw), 170 / max(ah, rh, animalRise))
+                // A thin animal's column still takes 90 points for its labels (standing's minWidth), so a
+                // wide object beside it (a truck beside a tube worm) gets only what's left, or it runs off the card.
+                if max(aw, animalSpan) * sideScale + 22 < 90 {
+                    sideScale = min(sideScale, (geo.size.width - gap - 90 - (ref.upright ? 22 : 0)) / rw)
+                }
                 return AnyView(HStack(alignment: .top, spacing: gap) {
                     standing(drawW: aw * sideScale, drawH: ah * sideScale, span: animalSpan * sideScale,
                              rise: animalRise * sideScale, vertical: animalVertical, guides: figure.guides,
