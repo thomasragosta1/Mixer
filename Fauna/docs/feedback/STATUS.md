@@ -1,6 +1,6 @@
 # Status of TestFlight feedback
 
-Updated 23 December 2026 (checked against App Store Connect: 19 items, no crash reports). Newest first, matching `README.md` (which CI regenerates; this file is kept by hand).
+Updated 23 December 2026 (checked against App Store Connect: 19 items, no crash reports). Newest first. This file is kept by hand. `README.md` is an older copy that stops at 11 December: builds no longer save testers' comments here, because this repository is public.
 
 "Live" means the change is in `animals.json`, which the app downloads from this branch, so testers already see it. "Next build" means it's in the app itself and reaches testers with the next TestFlight build.
 
