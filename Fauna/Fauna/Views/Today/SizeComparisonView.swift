@@ -78,10 +78,10 @@ struct SizeComparisonView: View {
 
     // MARK: Length
 
-    /// What the animal's figure measures, in words: "long", "tall", "wingspan".
+    /// What the animal's figure measures, in words: "long", "shell", "tall", "wingspan".
     private var animalMeasure: String {
         switch comparison.dimension {
-        case .long: "long"
+        case .long: comparison.isShell ? "shell" : "long"
         case .tall: "tall"
         case .wingspan: "wingspan"
         }

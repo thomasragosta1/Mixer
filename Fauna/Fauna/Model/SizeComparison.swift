@@ -29,6 +29,18 @@ struct SizeComparison: Equatable, Identifiable {
     /// The animal's size: metres or kilograms (the upper end of a range).
     let value: Double
     let reference: Reference
+    /// The length is a shell's, not the whole animal's.
+    var isShell = false
+    /// Said first where the number isn't the whole animal as its picture shows it ("Not counting its
+    /// tail"): the arrow stops where the tail starts, so without it the sentence and the picture disagree.
+    var opening: String? = nil
+
+    private static let openings: [(sign: String, words: String)] = [
+        ("head and body", "Not counting its tail"), ("+ tail", "Not counting its tail"),
+        ("snout–vent", "Not counting its tail"), ("+ tusk", "Not counting its tusk"),
+        ("plus tentacles", "Not counting its tentacles"), ("without bill", "Not counting its bill"),
+        ("upright", "Standing upright"),
+    ]
 
     /// Things whose length (end to end) is familiar. All lie along the same axis as the animal.
     static let lengthReferences: [Reference] = [
@@ -129,7 +141,13 @@ struct SizeComparison: Equatable, Identifiable {
         let refs = kind == .length && upright ? heights : references(kind, region: region)
         // The familiar object closest in size, so the picture stays readable.
         let reference = refs.min { abs(log($0.size / value)) < abs(log($1.size / value)) }!
-        return SizeComparison(kind: kind, dimension: dimension, value: value, reference: reference)
+        var made = SizeComparison(kind: kind, dimension: dimension, value: value, reference: reference)
+        if kind == .length {
+            made.isShell = label == "shell length"
+            let text = label + " " + fact.value.lowercased()
+            made.opening = openings.first { text.contains($0.sign) }?.words
+        }
+        return made
     }
 
     /// The biggest number in the first measurement, in metres or kilograms.
@@ -180,9 +198,11 @@ struct SizeComparison: Equatable, Identifiable {
             let adjective = dimension == .tall ? "tall" : "long"
             // A length set against a height says so: "as long as a house cat is tall".
             let other = dimension == .long && reference.upright ? "\(reference.name) is tall" : reference.name
-            if close { return "The \(animal) is about as \(adjective) as \(other)." }
-            if r > 1.2 { return "The \(animal) is about \(Self.times(r)) times as \(adjective) as \(other)." }
-            return "The \(animal) is about \(Self.fraction(r)) as \(adjective) as \(other)."
+            let who = isShell ? "\(animal)'s shell" : animal
+            let start = opening.map { "\($0), the \(who)" } ?? "The \(who)"
+            if close { return "\(start) is about as \(adjective) as \(other)." }
+            if r > 1.2 { return "\(start) is about \(Self.times(r)) times as \(adjective) as \(other)." }
+            return "\(start) is about \(Self.fraction(r)) as \(adjective) as \(other)."
         case (.weight, _):
             if close { return "The \(animal) is about as heavy as \(reference.name)." }
             if r > 1.2 {

@@ -33,20 +33,19 @@ def get(url, raw=False):
 
 # Animals PhyloPic has nothing for (or nothing close): a similar-shaped relative to stand in.
 STAND_INS = {
-    "blandings-turtle": "Emys orbicularis", "indian-star-tortoise": "Testudo graeca",
-    "peacock-mantis-shrimp": "Squilla mantis", "pistol-shrimp": "Alpheus",
+    "indian-star-tortoise": "Testudo graeca", "peacock-mantis-shrimp": "Squilla mantis",
     "thorny-devil": "Phrynosoma cornutum", "madagascan-sunset-moth": "Actias luna",
     "orange-oakleaf": "Vanessa atalanta", "orchid-mantis": "Mantis religiosa",
-    "christmas-island-red-crab": "Carcinus maenas", "red-king-crab": "Lithodes maja",
+    "christmas-island-red-crab": "Carcinus maenas",
     "boomslang": "Natrix natrix", "gaboon-viper": "Vipera berus", "banded-archerfish": "Perca fluviatilis",
-    "desert-locust": "Locusta migratoria", "humboldt-squid": "Loligo vulgaris",
+    "humboldt-squid": "Loligo vulgaris",
     "bigfin-reef-squid": "Loligo vulgaris", "giant-pacific-octopus": "Octopus vulgaris",
     "burchells-army-ant": "Formica rufa", "asian-weaver-ant": "Formica rufa",
     "wandering-glider": "Anax imperator", "giant-oarfish": "Trachipterus",
     "devils-hole-pupfish": "Cyprinodon variegatus", "mekong-giant-catfish": "Silurus glanis",
-    "red-bellied-piranha": "Colossoma macropomum", "indri": "Propithecus verreauxi",
+    "indri": "Propithecus verreauxi",
     "philippine-eagle": "Aquila chrysaetos", "harpy-eagle": "Aquila chrysaetos", "saola": "Oryx gazella",
-    "takahe": "Porphyrio porphyrio", "giant-isopod": "Ligia oceanica", "darwins-frog": "Rana temporaria",
+    "giant-isopod": "Ligia oceanica", "darwins-frog": "Rana temporaria",
     "andean-flamingo": "Phoenicopterus roseus", "arctic-woolly-bear-moth": "Lymantria dispar",
     "colossal-squid": "Architeuthis dux", "snow-petrel": "Fulmarus glacialis",
     "bogong-moth": "Agrotis ipsilon", "blackfin-icefish": "Champsocephalus gunnari",
@@ -156,6 +155,22 @@ PINNED = {
     "beluga-whale": ("f1367ab1-40cf-4e9a-a84b-37508f11a7c7", "species"),
     # The node's picture walks on its knuckles, which can't show a standing height: a bonobo standing.
     "chimpanzee": ("9cc16c5e-cba4-43ce-93d2-0e042139dcd2", "genus"),
+    # Every emu on PhyloPic crouches or holds its head down at its back, which can't show its height:
+    # an extinct emu, neck up.
+    "emu": ("91a77c47-7bcc-469f-ab55-4d28daf7ac7e", "relative (Casuariidae)"),   # Emuarius gidju
+    # PhyloPic has nothing for these by name, and the group's symbol stood in: a frog as a water drop,
+    # a turtle as a lizard, a shrimp as waves.
+    "rabbs-fringe-limbed-treefrog": ("3e64396a-fd11-4f2b-8a29-d4dbeab1c447", "relative (Hylidae)"),   # Charadrahyla nephila
+    "blandings-turtle": ("e41e2b1c-61a8-4e62-9b65-00a44e9a7035", "relative (Emydidae)"),   # Chrysemys picta
+    "bramble-cay-melomys": ("992652aa-f8ab-4c83-9cd1-f776d1f53353", "relative (Muridae)"),   # Rattus rattus
+    "pistol-shrimp": ("0ea8e976-df74-4306-8d3d-a81093a287b3", "relative (Caridea)"),   # Caridina multidentata
+    "desert-locust": ("e7ba011c-6172-47ca-84bf-0dfc87b47a32", "relative (Acrididae)"),   # Trimerotropis maritima
+    "ambush-bug": ("92df0fcd-0dce-46a0-98e1-d4e2476f4f3b", "relative (Reduviidae)"),   # Arilus cristatus
+    "red-king-crab": ("203ca6d9-5e6c-4556-a64c-da0d40232265", "stand-in (Chionoecetes opilio)"),
+    "chinese-paddlefish": ("9b80988a-0a9e-48d6-ba07-256796677d4e", "relative (Polyodontidae)"),   # Polyodon spathula
+    "red-bellied-piranha": ("acea0c6f-35a9-495f-966f-53fc201a0981", "relative (Serrasalmidae)"),
+    "takahe": ("d5194798-0b50-4a79-8b3d-e6efe468c5ab", "relative (Rallidae)"),   # Gallirallus australis
+    "christmas-island-forest-skink": ("cd79ed22-02ce-4ea5-86a2-fe4733bc1ff0", "relative (Eugongylinae)"),
     # The node's pictures are seen half from the front, so they were drawn at half their length beside
     # the arrow (a hippo "1.1 times as long as a car" at three-fifths of the car): these are side on.
     "hippopotamus": ("d74455cd-daac-41f6-9e2a-195a07b472eb", "species"),
@@ -206,21 +221,26 @@ WINGS = {
 # id -> (PhyloPic image uuid, how it matches the animal, the snake's thickness for lay_out or None).
 ADDER = [3, 13, 22, 31, 36, 41, 44, 46, 47, 49, 48, 43, 48, 48, 47, 49, 49, 46, 41, 40, 40, 37, 32, 33, 28, 25, 38, 40, 34, 26, 20, 14]
 TIGER_SNAKE = [3, 10, 18, 25, 27, 30, 33, 35, 36, 36, 36, 35, 34, 35, 35, 39, 41, 41, 38, 37, 37, 37, 37, 35, 31, 29, 28, 27, 27, 23, 15, 11]
+def slender(profile):
+    """For the long, slim snakes: their stand-ins are about twice as thick as an animal of that length
+    and weight is (a 6.5 m python would weigh 300 kg). The head, the last four numbers, stays near its
+    size: slimmed as much as the body, the snake reads as a wavy line on a phone."""
+    return [t * 0.6 for t in profile[:-4]] + [t * 0.9 for t in profile[-4:]]
 LENGTHS = {
     "adder": ("a1cd1814-e0b4-409c-af18-8cb2f841569c", "species", ADDER),
     "gaboon-viper": ("a1cd1814-e0b4-409c-af18-8cb2f841569c", "stand-in (Vipera berus)", ADDER),
     "sidewinder": ("b58a7ca7-8d14-4d7b-88a5-f2b05de79c85", "genus",   # Crotalus viridis
                    [3, 10, 23, 40, 44, 46, 47, 50, 50, 50, 47, 43, 43, 42, 40, 39, 40, 38, 36, 33, 30, 26, 25, 24, 22, 19, 17, 22, 33, 25, 16, 12]),
-    "inland-taipan": ("b294378c-0b6c-426e-aed4-999b90ad4ee9", "relative (Elapidae)", TIGER_SNAKE),
-    "king-cobra": ("b294378c-0b6c-426e-aed4-999b90ad4ee9", "relative (Elapidae)", TIGER_SNAKE),
+    "inland-taipan": ("b294378c-0b6c-426e-aed4-999b90ad4ee9", "relative (Elapidae)", slender(TIGER_SNAKE)),
+    "king-cobra": ("b294378c-0b6c-426e-aed4-999b90ad4ee9", "relative (Elapidae)", slender(TIGER_SNAKE)),
     "yellow-bellied-sea-snake": ("93d6ca5a-96b2-4243-8424-100925e970bb", "genus",   # Hydrophis elegans
                                  [3, 7, 11, 14, 15, 17, 19, 21, 18, 17, 17, 17, 17, 16, 15, 14, 13, 13, 12, 12, 11, 11, 11, 10, 10, 9, 10, 9, 10, 10, 7, 4]),
     "black-mamba": ("f8674c18-e271-4302-8d3c-8df9aa6de619", "stand-in (Zamenis longissimus)",
-                    [2, 6, 10, 15, 18, 21, 24, 24, 25, 26, 29, 31, 30, 29, 32, 35, 33, 34, 29, 28, 27, 29, 24, 22, 23, 24, 21, 23, 20, 18, 14, 9]),
+                    slender([2, 6, 10, 15, 18, 21, 24, 24, 25, 26, 29, 31, 30, 29, 32, 35, 33, 34, 29, 28, 27, 29, 24, 22, 23, 24, 21, 23, 20, 18, 14, 9])),
     "boomslang": ("1da15fb6-e1f2-4122-b5ae-dbdaa7ef7525", "stand-in (Natrix natrix)",
-                  [3, 7, 9, 11, 19, 20, 22, 24, 23, 24, 20, 21, 25, 27, 26, 28, 30, 28, 25, 24, 23, 25, 26, 25, 22, 21, 20, 21, 27, 27, 17, 11]),
+                  slender([3, 7, 9, 11, 19, 20, 22, 24, 23, 24, 20, 21, 25, 27, 26, 28, 30, 28, 25, 24, 23, 25, 26, 25, 22, 21, 20, 21, 27, 27, 17, 11])),
     "reticulated-python": ("0376a292-2e17-4978-b859-6fbf9bea6c67", "relative (Pythonidae)",
-                           [3, 10, 14, 28, 39, 39, 41, 41, 42, 44, 50, 52, 47, 44, 44, 48, 47, 44, 40, 36, 35, 34, 33, 25, 26, 25, 26, 32, 24, 19, 10, 3]),
+                           slender([3, 10, 14, 28, 39, 39, 41, 41, 42, 44, 50, 52, 47, 44, 44, 48, 47, 44, 40, 36, 35, 34, 33, 25, 26, 25, 26, 32, 24, 19, 10, 3])),
     "common-slow-worm": ("3dd275e2-3ae8-4e24-86f7-a5db129897ce", "species",
                          [3, 20, 20, 27, 28, 28, 33, 40, 38, 36, 37, 39, 41, 43, 43, 39, 39, 40, 40, 40, 40, 41, 42, 43, 44, 43, 41, 39, 34, 27, 17, 11]),
     # Lizards with the tail curled round, a hellbender likewise, and a lyrebird with its tail raised.
@@ -355,8 +375,10 @@ def usable(image):
     # Largest raster up to 512 px wide (plenty for a phone, and keeps the app small).
     def width(f): return int(f["sizes"].split("x")[0])
     pick = sorted((f for f in raster if width(f) <= 512), key=width)[-1] if any(width(f) <= 512 for f in raster) else raster[-1]
+    author = image.get("attribution") or image["_links"].get("contributor", {}).get("title", "Unknown")
+    if author.endswith(")."): author = author[:-1]   # the credit goes on after it with a comma
     return {"url": pick["href"], "license": licence_name(lic), "licenseURL": lic,
-            "author": image.get("attribution") or image["_links"].get("contributor", {}).get("title", "Unknown"),
+            "author": author,
             "page": "https://www.phylopic.org" + image["_links"]["self"]["href"].split("?")[0],
             "taxon": image["_links"].get("specificNode", {}).get("title", ""),
             "node": image["_links"].get("specificNode", {}).get("href", "").split("/nodes/")[-1].split("?")[0]}

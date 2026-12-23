@@ -23,6 +23,10 @@
   "arrow": 0.15,
   "length": 1.75
  },
+ "ambush-bug": {
+  "arrow": 1,
+  "length": 1.56
+ },
  "american-bullfrog": {
   "arrow": 1,
   "length": {
@@ -110,6 +114,9 @@
  "black-mamba-long": {
   "length": "h"
  },
+ "blandings-turtle": {
+  "length": 1.2
+ },
  "blue-dragon": {
   "length": "turn"
  },
@@ -133,6 +140,9 @@
  },
  "bornean-orangutan": {
   "height": 1.4
+ },
+ "bramble-cay-melomys": {
+  "length": 2.1
  },
  "brown-throated-sloth": {
   "arrow": 0.15,
@@ -234,12 +244,16 @@
  "deaths-head-hawkmoth": {
   "wingspan": 0.7
  },
+ "desert-locust": {
+  "arrow": 1,
+  "length": 1.25
+ },
  "desert-tortoise": {
   "arrow": 0.25,
   "length": 1.35
  },
  "dhole": {
-  "length": 1.0
+  "length": 0.75
  },
  "dingo": {
   "length": 0.85
@@ -251,7 +265,7 @@
   "length": "turn"
  },
  "emu": {
-  "height": 0.55
+  "height": 0.8
  },
  "eurasian-beaver": {
   "length": 1.3
@@ -344,6 +358,7 @@
   "wingspan": 0.85
  },
  "great-white-pelican": {
+  "arrow": 0.16,
   "wingspan": 0.7
  },
  "greater-roadrunner": {
@@ -548,6 +563,9 @@
  "philippine-eagle-wings": {
   "wingspan": "h"
  },
+ "pistol-shrimp": {
+  "length": 1.2
+ },
  "plain-tiger-wings": {
   "wingspan": "h"
  },
@@ -559,6 +577,9 @@
  },
  "quokka": {
   "length": 1.25
+ },
+ "rabbs-fringe-limbed-treefrog": {
+  "length": 1.28
  },
  "razorbill": {
   "length": 0.75
@@ -692,6 +713,7 @@
   "length": "h"
  },
  "sword-billed-hummingbird": {
+  "arrow": 1,
   "length": 1.4
  },
  "swordfish": {

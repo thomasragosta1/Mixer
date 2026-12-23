@@ -62,6 +62,39 @@ final class SizeComparisonTests: XCTestCase {
                        "The Przewalski's Horse is about three-quarters as tall as an adult person.")
     }
 
+    /// Where the number leaves out a tail or a tusk that the picture shows, or is a shell's, the sentence
+    /// says so: "about as long as a bicycle" over a cheetah drawn a quarter longer doesn't add up.
+    func testASentenceSaysWhatItsNumberLeavesOut() throws {
+        func sentence(_ label: String, _ value: String, _ name: String) -> String? {
+            SizeComparison.make(for: fact(label, value), region: "US")?.sentence(animal: name)
+        }
+        XCTAssertEqual(sentence("Length", "1.1–1.5 m + tail", "Cheetah"),
+                       "Not counting its tail, the Cheetah is about as long as a bicycle.")
+        XCTAssertEqual(sentence("Head and body", "Up to 1.6 m (males)", "Red Kangaroo"),
+                       "Not counting its tail, the Red Kangaroo is about as long as a bicycle.")
+        XCTAssertEqual(sentence("Length", "4–5.5 m + tusk", "Narwhal"),
+                       "Not counting its tusk, the Narwhal is about 1.2 times as long as a car.")
+        XCTAssertEqual(sentence("Shell length", "20–36 cm", "Common Snapping Turtle"),
+                       "The Common Snapping Turtle's shell is about three-quarters as long as a house cat.")
+        XCTAssertEqual(sentence("Height", "About 1.7 m (males upright)", "Mountain Gorilla"),
+                       "Standing upright, the Mountain Gorilla is about as tall as an adult person.")
+        // A length that includes the tail, and a weight, read as before.
+        XCTAssertEqual(sentence("Length", "1–1.35 m with tail", "Coyote"), "The Coyote is about three-quarters as long as a bicycle.")
+        XCTAssertNil(SizeComparison.make(for: fact("Weight", "55–90 kg (males)"))?.opening)
+        // Every fact that names a part it leaves out is caught, and no animal without a tail loses one.
+        let library = AnimalLibrary.load()
+        for animal in library {
+            for item in animal.facts {
+                guard let c = SizeComparison.make(for: item, of: animal), c.kind == .length else { continue }
+                if item.value.contains("+ ") || item.value.contains("without") {
+                    XCTAssertNotNil(c.opening, "\(animal.name): \(item.value)")
+                }
+            }
+        }
+        let bat = try XCTUnwrap(library.first { $0.id == "honduran-white-bat" })
+        XCTAssertFalse(bat.facts.contains { $0.label == "Head and body" }, "it has no tail")
+    }
+
     func testTheCoinIsOneYouKnow() {
         let tiny = fact("Length", "35 mm")
         XCTAssertEqual(SizeComparison.make(for: tiny, region: "US")?.reference.name, "a US quarter")

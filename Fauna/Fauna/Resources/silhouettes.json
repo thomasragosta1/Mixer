@@ -104,6 +104,14 @@
   "page": "https://www.phylopic.org/images/f36c9daa-a102-42dd-88ac-a126753943d2",
   "taxon": "Inia geoffrensis"
  },
+ "ambush-bug": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Reduviidae)",
+  "page": "https://www.phylopic.org/images/92df0fcd-0dce-46a0-98e1-d4e2476f4f3b",
+  "taxon": "Arilus cristatus"
+ },
  "american-alligator": {
   "author": "Ferran Sayol",
   "license": "CC0",
@@ -585,6 +593,14 @@
   "page": "https://www.phylopic.org/images/90839fda-8f63-4609-abed-25a7fb73c39c",
   "taxon": "Diceros bicornis"
  },
+ "blandings-turtle": {
+  "author": "Edwin Price",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Emydidae)",
+  "page": "https://www.phylopic.org/images/e41e2b1c-61a8-4e62-9b65-00a44e9a7035",
+  "taxon": "Chrysemys picta"
+ },
  "blue-dragon": {
   "author": "Joseba Iza",
   "license": "CC0",
@@ -681,6 +697,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/63c557ce-d82c-42e6-a26a-a9f0f05c2c18",
   "taxon": "Pongo pygmaeus"
+ },
+ "bramble-cay-melomys": {
+  "author": "Kawinwit Kittipalawattanapol",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Muridae)",
+  "page": "https://www.phylopic.org/images/992652aa-f8ab-4c83-9cd1-f776d1f53353",
+  "taxon": "Rattus rattus"
  },
  "brown-throated-sloth": {
   "author": "Sarah Werning",
@@ -833,6 +857,22 @@
   "match": "genus",
   "page": "https://www.phylopic.org/images/44ae7508-bc8e-42c7-9270-925a1d3be65a",
   "taxon": "Andrias matthewi"
+ },
+ "chinese-paddlefish": {
+  "author": "Olivia Fitch",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Polyodontidae)",
+  "page": "https://www.phylopic.org/images/9b80988a-0a9e-48d6-ba07-256796677d4e",
+  "taxon": "Polyodon spathula"
+ },
+ "christmas-island-forest-skink": {
+  "author": "Michael Scroggie",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Eugongylinae)",
+  "page": "https://www.phylopic.org/images/cd79ed22-02ce-4ea5-86a2-fe4733bc1ff0",
+  "taxon": "Lampropholis guichenoti"
  },
  "christmas-island-red-crab": {
   "author": "Mario Quevedo",
@@ -1083,6 +1123,14 @@
   "page": "https://www.phylopic.org/images/dd150b9b-9592-4df2-bcf6-da7f6e282314",
   "taxon": "Acherontia atropos"
  },
+ "desert-locust": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Acrididae)",
+  "page": "https://www.phylopic.org/images/e7ba011c-6172-47ca-84bf-0dfc87b47a32",
+  "taxon": "Trimerotropis maritima"
+ },
  "desert-tortoise": {
   "author": "Andrew A. Farke",
   "license": "CC BY 3.0",
@@ -1172,12 +1220,12 @@
   "taxon": "Aptenodytes patagonicus"
  },
  "emu": {
-  "author": "Darren Naish (vectorize by T. Michael Keesey)",
+  "author": "Darren Naish, Nemo, and T. Michael Keesey",
   "license": "CC BY 3.0",
   "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
-  "match": "species",
-  "page": "https://www.phylopic.org/images/35947c43-1e5c-4003-bbaa-d352530b5af7",
-  "taxon": "Dromaius novaehollandiae novaehollandiae"
+  "match": "relative (Casuariidae)",
+  "page": "https://www.phylopic.org/images/91a77c47-7bcc-469f-ab55-4d28daf7ac7e",
+  "taxon": "Emuarius gidju"
  },
  "ethiopian-wolf": {
   "author": "Margot Michaud",
@@ -1869,7 +1917,7 @@
   "taxon": "Propithecus verreauxi"
  },
  "inland-taipan": {
-  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain).",
+  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain)",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "relative (Elapidae)",
@@ -1877,7 +1925,7 @@
   "taxon": "Notechis ater niger"
  },
  "inland-taipan-long": {
-  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain).",
+  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain)",
   "edited": true,
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -1975,7 +2023,7 @@
   "taxon": "Ophiophagus hannah"
  },
  "king-cobra-long": {
-  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain).",
+  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain)",
   "edited": true,
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -2607,6 +2655,14 @@
   "page": "https://www.phylopic.org/images/760cced8-4303-49b4-bc4c-bf74ec652304",
   "taxon": "Chelonoidis carbonarius"
  },
+ "pistol-shrimp": {
+  "author": "Douglas Teles da Rosa",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "relative (Caridea)",
+  "page": "https://www.phylopic.org/images/0ea8e976-df74-4306-8d3d-a81093a287b3",
+  "taxon": "Caridina multidentata"
+ },
  "plain-tiger": {
   "author": "Andy Wilson",
   "license": "CC0",
@@ -2735,6 +2791,14 @@
   "page": "https://www.phylopic.org/images/09d67876-90f7-4db2-a8ca-b786701f4c4e",
   "taxon": "Thylogale billardierii"
  },
+ "rabbs-fringe-limbed-treefrog": {
+  "author": "Carlos A. Flores",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Hylidae)",
+  "page": "https://www.phylopic.org/images/3e64396a-fd11-4f2b-8a29-d4dbeab1c447",
+  "taxon": "Charadrahyla nephila"
+ },
  "razorbill": {
   "author": "John James Audubon (Modified)",
   "license": "Public domain",
@@ -2742,6 +2806,14 @@
   "match": "relative (Alcini)",
   "page": "https://www.phylopic.org/images/1eb2195d-8035-4d59-bfe2-ee7af9ca0132",
   "taxon": "Pinguinus impennis"
+ },
+ "red-bellied-piranha": {
+  "author": "Melo-Ortiz O.E.; Herrera-R G.A. and Prada-Pedreros S",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "relative (Serrasalmidae)",
+  "page": "https://www.phylopic.org/images/acea0c6f-35a9-495f-966f-53fc201a0981",
+  "taxon": "Serrasalmus altuvei"
  },
  "red-billed-quelea": {
   "author": "Andrew Butko (modified)",
@@ -2766,6 +2838,14 @@
   "match": "relative (Macropodina)",
   "page": "https://www.phylopic.org/images/eccfc4b3-faee-4384-b35b-64c788f30846",
   "taxon": "Wallabia bicolor"
+ },
+ "red-king-crab": {
+  "author": "Fisheries and Oceans Canada",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "stand-in (Chionoecetes opilio)",
+  "page": "https://www.phylopic.org/images/203ca6d9-5e6c-4556-a64c-da0d40232265",
+  "taxon": "Chionoecetes opilio"
  },
  "red-knot": {
   "author": "Richard Rich",
@@ -3296,6 +3376,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/c892eff7-52de-46cf-b056-5cd4496ed47f",
   "taxon": "Xiphias gladius"
+ },
+ "takahe": {
+  "author": "T. Michael Keesey (vectorization) and HuttyMcphoo (photography)",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "match": "relative (Rallidae)",
+  "page": "https://www.phylopic.org/images/d5194798-0b50-4a79-8b3d-e6efe468c5ab",
+  "taxon": "Gallirallus australis"
  },
  "tasmanian-devil": {
   "author": "Sarah Werning",
