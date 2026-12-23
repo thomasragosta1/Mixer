@@ -1,7 +1,12 @@
 name: Fauna tests
+run-name: ${{ inputs.group && format('Fauna tests, {0}', inputs.group) || '' }}
 
 # Logic tests (store, units, content) and UI tests (onboarding, quiz, journal, focus) on an
 # iPhone simulator. Runs when the tests change, or by hand from the Actions tab.
+#
+# That run checks the photos and starts four more runs of this workflow, one for each group of tests.
+# It puts a group back in the queue when GitHub drops it for lack of a Mac, and passes only when all
+# four have. Cancel or re-run that first run, not the others: they follow it.
 on:
   push:
     # Branches only: a tag or a GitHub Release must not start a build, an upload or a paid draft run.
@@ -10,15 +15,24 @@ on:
       - "Fauna/FaunaTests/**"
       - "Fauna/FaunaUITests/**"
       - "Fauna/Fauna/Resources/animals.json"
+      - Fauna/scripts/run_test_group.py
       - .github/workflows/fauna-tests.yml
   workflow_dispatch:
+    inputs:
+      group:
+        description: "One group on its own: logic, ui-main, ui-long or ui-more. Empty runs everything."
+      commit:
+        description: "The commit to test. Empty takes the branch's latest."
+
+permissions:
+  contents: read
 
 concurrency:
-  group: fauna-tests-${{ github.ref }}
+  group: fauna-tests-${{ github.ref }}-${{ inputs.group || 'all' }}
   cancel-in-progress: true
 
 env:
-  # The longest tests of the FaunaUITests class, run as a shard of their own. The "ui-main" shard
+  # The longest tests of the FaunaUITests class, run as a group of their own. The "ui-main" group
   # runs the rest of the class, so a test that isn't listed here (a new or renamed one) still runs.
   LONG_TESTS: >-
     testThreeUnlocksInARow testRapidQuizOpenAndClose testRapidTabSwitching
@@ -31,10 +45,13 @@ jobs:
     # Finds every photo and credit again and checks them as the content tests check the bundled
     # ones. On Linux beside the tests: the 12 minutes it takes needn't hold one of the few Macs.
     name: Photos and credits
+    if: ${{ !inputs.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
 
       - name: Resolve photos and credits
         run: python3 Fauna/scripts/fetch_photos.py
@@ -58,22 +75,52 @@ jobs:
           sys.exit("\n".join(bad) if bad else 0)
           PY
 
-  test:
+  groups:
     # Every test runs, split over four simulators side by side: one after another they took over an hour.
-    name: Tests (${{ matrix.shard }})
-    runs-on: macos-15
-    timeout-minutes: 60
+    name: Tests (${{ matrix.group }})
+    if: ${{ !inputs.group }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        shard: [logic, ui-main, ui-long, ui-more]
+        group: [logic, ui-main, ui-long, ui-more]
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ inputs.commit || github.sha }}
+    steps:
+      # Not the commit to test: this job may start and stop runs, so it only runs the branch's own script.
+      - uses: actions/checkout@v4
+
+      - name: Run the group on a Mac
+        # "exec", so that a cancelled run stops the script and not just the shell around it.
+        run: |
+          export RUN_FILE="$RUNNER_TEMP/test-run.txt"
+          exec python3 Fauna/scripts/run_test_group.py ${{ matrix.group }}
+
+      - name: Stop the group
+        if: cancelled()
+        run: |
+          [ ! -f "$RUNNER_TEMP/test-run.txt" ] ||
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$(cat "$RUNNER_TEMP/test-run.txt")/cancel"
+
+  test:
+    name: On a Mac
+    if: ${{ inputs.group }}
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
 
       - name: Resolve photos and credits of new animals
         # The content tests need an entry for every animal and none besides. The "photos" job
         # checks them all; here only an animal added or taken out calls for the 12 minutes.
-        if: matrix.shard == 'logic'
+        if: inputs.group == 'logic'
         run: |
           python3 - <<'PY' || python3 Fauna/scripts/fetch_photos.py
           import json, sys
@@ -95,10 +142,12 @@ jobs:
           xcodebuild -version
 
       - name: Run tests
+        env:
+          GROUP: ${{ inputs.group }}
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']))")
           only=(); skip=()
-          case "${{ matrix.shard }}" in
+          case "$GROUP" in
             logic) only=(-only-testing:FaunaTests) ;;
             ui-main)
               only=(-only-testing:FaunaUITests/FaunaUITests)
@@ -106,6 +155,7 @@ jobs:
             ui-long) for t in $LONG_TESTS; do only+=("-only-testing:FaunaUITests/FaunaUITests/$t"); done ;;
             # Everything else in the UI test target, any new class included.
             ui-more) only=(-only-testing:FaunaUITests); skip=(-skip-testing:FaunaUITests/FaunaUITests) ;;
+            *) echo "No such group: $GROUP"; exit 1 ;;
           esac
           set +e
           xcodebuild test "${only[@]}" ${skip[@]+"${skip[@]}"} \
@@ -128,7 +178,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fauna-test-results-${{ matrix.shard }}
+          name: fauna-test-results-${{ inputs.group }}
           path: |
             TestResults.xcresult
             test.log

@@ -18,6 +18,7 @@ on:
       - "!Fauna/Fauna/Resources/photos.json"
       - "!Fauna/scripts/new_animals/*.json"
       - "!Fauna/scripts/plan/**"
+      - "!Fauna/scripts/run_test_group.py"
   workflow_dispatch:
 
 concurrency:
