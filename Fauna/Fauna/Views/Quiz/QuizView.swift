@@ -143,6 +143,8 @@ struct QuizView: View {
             Text(phase == .results ? "Done" : "\(index + 1) of \(items.count)")
                 .font(.footnote.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.white.opacity(0.7))
+                // Always on one line: the capsules give way, not the count.
+                .fixedSize()
                 .frame(minWidth: 44, alignment: .trailing)
         }
     }
@@ -150,12 +152,14 @@ struct QuizView: View {
     // MARK: Question
 
     private func question(_ item: Item) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // As wide as an answer button: its inside and the 16 points of padding either side.
+        let room = choiceWidth > 0 ? choiceWidth + 32 : 0
+        return VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 20)
-            Eyebrow("About the \(animal.name)", color: .faunaGold)
+            Eyebrow("About the \(animal.name)", color: .faunaGold, room: room)
                 .padding(.bottom, 12)
             Text(item.prompt)
-                .displayFont(30)
+                .displayFont(30, wholeWords: item.prompt, in: room)
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityFocused($focusedHeadline, equals: item.id.uuidString)
@@ -241,8 +245,13 @@ struct QuizView: View {
     }
 
     private func feedback(_ item: Item, wasRight: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
+        // The symbol beside the words, or above them at accessibility sizes, like an answer's letter:
+        // beside it a long word ("temperatures") breaks mid-word.
+        let row = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return VStack(alignment: .leading, spacing: 16) {
+            row {
                 Image(systemName: wasRight ? "checkmark.circle.fill" : "info.circle.fill")
                     .font(.title3)
                     .foregroundStyle(wasRight ? .green : .orange)
@@ -251,8 +260,7 @@ struct QuizView: View {
                     Text(wasRight ? "Exactly right." : "Not quite.")
                         .font(.headline)
                         .foregroundStyle(.white)
-                    Text(item.explanation)
-                        .font(.subheadline)
+                    WholeWordsText(text: item.explanation, style: .subheadline, font: .subheadline)
                         .foregroundStyle(.white.opacity(0.78))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -302,8 +310,7 @@ struct QuizView: View {
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .accessibilityFocused($focusedHeadline, equals: Self.resultsFocus)
-                Text(successMessage)
-                    .font(.callout)
+                WholeWordsText(text: successMessage, style: .callout, font: .callout, alignment: .center)
                     .foregroundStyle(.white.opacity(0.75))
                     .multilineTextAlignment(.center)
             }

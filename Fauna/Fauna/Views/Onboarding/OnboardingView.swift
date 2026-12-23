@@ -4,6 +4,7 @@ import SwiftUI
 struct OnboardingView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var step = 0
     @State private var groups: Set<AnimalGroup> = []
     @State private var regions: Set<Region> = []
@@ -184,7 +185,8 @@ struct OnboardingView: View {
                         .multilineTextAlignment(.center)
                         // Wraps onto as many lines as it needs rather than being cut short.
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 36)
+                        // Closer to the edges at accessibility sizes, so "notification" fits a 320-point screen.
+                        .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 20 : 36)
                         .padding(.top, 8)
                     DatePicker("Reminder time", selection: $reminderTime, displayedComponents: .hourAndMinute)
                         .datePickerStyle(.wheel)
@@ -246,9 +248,15 @@ private struct PromiseRow: View {
     let symbol: String
     let title: String
     let text: String
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        // The symbol beside the words, or above them at accessibility sizes, where beside it a long
+        // word ("condensed") breaks on a 320-point screen.
+        let row = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+        row {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Color.faunaGold)

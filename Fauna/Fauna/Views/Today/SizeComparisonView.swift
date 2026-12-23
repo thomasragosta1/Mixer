@@ -12,6 +12,8 @@ struct SizeComparisonView: View {
     @Environment(\.legibilityWeight) private var legibilityWeight
     /// How wide the weight picture is, to tell whether a name and its weight fit side by side.
     @State private var weightsWidth: CGFloat = 0
+    /// How wide the sheet is, to keep the words of its sentence whole.
+    @State private var sheetWidth: CGFloat = 0
     let animal: Animal
     let comparison: SizeComparison
 
@@ -23,8 +25,9 @@ struct SizeComparisonView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    Text(comparison.sentence(animal: animal.name))
-                        .displayFont(26)
+                    let sentence = comparison.sentence(animal: animal.name)
+                    Text(sentence)
+                        .displayFont(26, wholeWords: sentence, in: sheetWidth - 44)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("size.sentence")
@@ -45,6 +48,7 @@ struct SizeComparisonView: View {
                     .multilineTextAlignment(.center)
                 }
                 .padding(22)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { sheetWidth = $0 }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -398,7 +402,9 @@ struct SizeComparisonView: View {
                 row {
                     Text(name).font(font.weight(.semibold))
                     if !stacked { Spacer() }
-                    Text(store.measured(value)).font(font).foregroundStyle(.secondary)
+                    // The weight takes its one line first and the name wraps in what is left, as
+                    // `breaksBesideWeight` counts on.
+                    Text(store.measured(value)).font(font).foregroundStyle(.secondary).layoutPriority(1)
                 }
                 GeometryReader { geo in
                     Capsule().fill(Color(.tertiarySystemFill))

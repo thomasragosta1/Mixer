@@ -180,7 +180,7 @@ struct StatusPill: View {
         } else {
             label
                 .foregroundStyle(.primary)
-                .background(status.color.opacity(0.14), in: Capsule())
+                .background(status.color.opacity(0.14), in: WrappingCapsule())
         }
     }
 
@@ -224,6 +224,24 @@ struct ConservationScale: View {
     @State private var explored: ConservationStatus? = nil
     @AccessibilityFocusState private var voiceOverHere: Bool
     @State private var rowWidth: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
+
+    /// The headline, or at accessibility sizes a little smaller where a category ("Endangered" at AX4 on
+    /// a 320-point screen) is wider than the card: sized for all of them, so it doesn't change as the
+    /// finger slides.
+    private var titleFont: Font {
+        // The row's width is 1 until it has been measured.
+        guard dynamicTypeSize.isAccessibilitySize, rowWidth > 1 else { return .headline }
+        let fitted = WholeWords.size(ConservationStatus.scale.map(\.title) + [status.title],
+                                     full: WholeWords.pointSize(.headline, at: dynamicTypeSize), room: rowWidth) {
+            WholeWords.font($0, WholeWords.measuring(.semibold, bold: legibilityWeight == .bold))
+        }
+        return fitted.map { Font.system(size: $0, weight: .semibold) } ?? .headline
+    }
+
+    /// "Least concern" and "Extinct" share a line, which at AX5 a 320-point screen can't fit whole.
+    private var endsLargest: DynamicTypeSize { rowWidth > 1 && rowWidth < 290 ? .accessibility3 : .accessibility5 }
 
     /// The step being held, else this animal's own category (on the scale or not).
     private var shown: ConservationStatus { held ?? explored ?? status }
@@ -233,7 +251,7 @@ struct ConservationScale: View {
             // The full name of this animal's category (or of the step being held). Categories off
             // the scale, like Not Evaluated, show in plain black.
             Text(shown.title)
-                .font(.headline)
+                .font(titleFont)
                 .foregroundStyle(shown.scaleIndex == nil ? Color.primary : shown.textColor)
                 .contentTransition(.opacity)
                 .animation(.easeInOut(duration: 0.15), value: shown)
@@ -280,6 +298,7 @@ struct ConservationScale: View {
                 Text("Extinct")
             }
             .font(.caption2)
+            .dynamicTypeSize(...endsLargest)
             .foregroundStyle(.secondary)
             if status.scaleIndex == nil {
                 Text(isGroup ? "The IUCN has not placed this group on the scale."

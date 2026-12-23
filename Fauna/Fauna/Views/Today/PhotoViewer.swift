@@ -92,10 +92,10 @@ struct PhotoViewer: View {
                     }
                     Spacer()
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(animal.name)
-                            .font(.system(.title3, design: .serif).weight(.semibold))
-                        Text(animal.scientificName)
-                            .font(.subheadline.italic())
+                        WholeWordsText(text: animal.name, style: .title3, font: .system(.title3, design: .serif).weight(.semibold),
+                                       weight: .semibold, design: .serif, evenly: true)
+                        WholeWordsText(text: animal.scientificName, style: .subheadline, font: .subheadline.italic(),
+                                       italic: true, evenly: true)
                             .foregroundStyle(.white.opacity(0.7))
                         PhotoCreditLine(animal: animal, onDark: true, lineLimit: 3)
                             .padding(.top, 2)

@@ -24,10 +24,11 @@ struct JournalView: View {
                         VStack(alignment: .leading, spacing: 14) {
                             Eyebrow("Animals you've met")
                                 .accessibilityAddTraits(.isHeader)
+                            let names = filterNames
                             Picker("Show", selection: $filter) {
                                 Text("All").tag(JournalFilter.all)
-                                Text("Quiz needed (\(store.quizzesToTake.count))").tag(JournalFilter.quizToTake)
-                                Text("Completed (\(store.quizzesCompleted.count))").tag(JournalFilter.completed)
+                                Text(names.toTake).tag(JournalFilter.quizToTake)
+                                Text(names.passed).tag(JournalFilter.completed)
                             }
                             .pickerStyle(.segmented)
                             .accessibilityIdentifier("journal.filter")
@@ -98,6 +99,20 @@ struct JournalView: View {
         }
     }
 
+    /// The filter's names, shorter where a segment would cut them: a segment neither wraps nor shrinks
+    /// its name, drawn at 13 points at every text size. "Quiz needed (6)" is wider than a third of a
+    /// 320-point screen, and with a three-figure count wider than a third of a 375-point one.
+    private var filterNames: (toTake: String, passed: String) {
+        let toTake = store.quizzesToTake.count, passed = store.quizzesCompleted.count
+        let full = (toTake: "Quiz needed (\(toTake))", passed: "Completed (\(passed))")
+        guard statsWidth > 0 else { return full }
+        let font = WholeWords.font(13, legibilityWeight == .bold ? .bold : .medium)
+        // As wide as the stats card, whose content is 20 points in from either edge.
+        let room = (statsWidth + 40) / 3 - 2
+        let fits = [full.toTake, full.passed].allSatisfy { ($0 as NSString).size(withAttributes: [.font: font]).width <= room }
+        return fits ? full : (toTake: "To quiz (\(toTake))", passed: "Passed (\(passed))")
+    }
+
     private var shownItems: [AppStore.JournalItem] {
         switch filter {
         case .all: store.journalAnimals
@@ -121,7 +136,7 @@ struct JournalView: View {
         // The seven groups Focus filters by (mammals, birds, fish, insects...).
         let groups = Set(store.journalAnimals.map { $0.animal.group }).count
         // Side by side, or one under the other at the largest text sizes, or wherever a third of the
-        // width is too narrow for a number and its label (above the default size on a 320-point
+        // width is too narrow for a number and its label (larger text or a long count on a 320-point
         // screen, or a long count at xxxLarge).
         let tiles = dynamicTypeSize.isAccessibilitySize
             || statTilesTooNarrow(["\(store.streak)", "\(store.quizzesCompleted.count)/\(met)",
@@ -138,8 +153,8 @@ struct JournalView: View {
                 Text("\(met)")
                     .font(FaunaFont.display(54))
                     .contentTransition(.numericText())
-                Text("of \(total) animals discovered")
-                    .font(.system(.headline, design: .serif))
+                WholeWordsText(text: "of \(total) animals discovered", style: .headline, font: .system(.headline, design: .serif),
+                               weight: .semibold, design: .serif)
                     .foregroundStyle(.secondary)
             }
             // One line for VoiceOver, not the number and then its words.
@@ -167,10 +182,10 @@ struct JournalView: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
-    /// Above the default size a third of the card can be too narrow for "quizzes", "groups," or a
-    /// count at its smallest (on a 320-point screen; on wider ones a long count at xxxLarge).
+    /// A third of the card can be too narrow for "quizzes", "groups," or a count at its smallest (on a
+    /// 320-point screen, a count from "100/100" at the default size; on wider ones a long count at xxxLarge).
     private func statTilesTooNarrow(_ counts: [String]) -> Bool {
-        guard dynamicTypeSize > .large, statsWidth > 0 else { return false }
+        guard statsWidth > 0 else { return false }
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
         let bold = legibilityWeight == .bold
         let caption = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: traits).pointSize,
@@ -377,6 +392,10 @@ private struct LockedCard: View {
                         .background(.ultraThinMaterial, in: Circle())
                     Label(animal.group.singular, systemImage: animal.group.symbol)
                         .font(.caption.weight(.semibold))
+                        // "Sea invertebrate" takes two lines at most: on a 320-point screen it draws a touch
+                        // smaller at the largest text sizes rather than break "invertebrate" onto a third.
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
                         .foregroundStyle(.white.opacity(0.9))
                     Text(animal.regions.first?.shortTitle ?? "")
                         .font(.caption2)

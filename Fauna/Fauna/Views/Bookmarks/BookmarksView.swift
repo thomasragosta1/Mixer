@@ -78,6 +78,10 @@ private struct BookmarkCard: View {
                         .multilineTextAlignment(.leading)
                     Text(animal.group.title)
                         .font(.caption.weight(.medium))
+                        // "Sea / Invertebrates": two lines at most, a touch smaller rather than breaking the
+                        // word onto a third (xxxLarge on a 320-point screen).
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.9)
                         .foregroundStyle(.white.opacity(0.75))
                 }
                 .padding(14)

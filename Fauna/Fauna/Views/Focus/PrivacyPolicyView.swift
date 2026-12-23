@@ -54,8 +54,7 @@ struct PrivacyPolicyView: View {
             ForEach(PrivacyPolicy.parts) { part in
                 Section {
                     ForEach(part.paragraphs, id: \.self) { paragraph in
-                        Text(paragraph)
-                            .font(.subheadline)
+                        WholeWordsText(text: paragraph, style: .subheadline, font: .subheadline)
                     }
                 } header: {
                     Text(part.title)

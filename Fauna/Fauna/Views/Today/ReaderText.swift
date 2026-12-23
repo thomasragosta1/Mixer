@@ -101,6 +101,15 @@ struct ReaderText: View {
     /// Find's marks: the current match, and every other one.
     var match: Color = .orange
     var otherMatch: Color = Color.orange.opacity(0.3)
+    /// The font again as UIKit measures it, to draw a word a little smaller where large text makes it
+    /// wider than the line: its text style, or its size where that isn't a style's own, and its weight.
+    var style: UIFont.TextStyle = .body
+    var size: CGFloat? = nil
+    var weight: Font.Weight = .regular
+    /// How wide a line is.
+    @State private var room: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -123,6 +132,8 @@ struct ReaderText: View {
                     .id(FindMatch.paragraphID(section, i))
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
     }
 
     private func attributed(_ sentences: [String], paragraph: Int) -> AttributedString {
@@ -130,6 +141,11 @@ struct ReaderText: View {
         let showHighlights = store.state.showHighlights
         for (i, sentence) in sentences.enumerated() {
             var piece = AttributedString(store.measured(sentence))
+            // "conservationists" is wider than the line at AX4 on a 393-point screen, and would break mid-word.
+            if dynamicTypeSize > .large {
+                WholeWords.shrinkWideWords(in: &piece, full: size ?? WholeWords.pointSize(style, at: dynamicTypeSize), room: room,
+                                           weight: weight, design: .serif, bold: legibilityWeight == .bold)
+            }
             if showHighlights, store.isHighlighted(reader.animal, section: section, sentence: sentence),
                !sentence.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 piece.backgroundColor = highlight

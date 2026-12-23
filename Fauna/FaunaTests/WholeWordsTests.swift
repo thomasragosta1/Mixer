@@ -102,6 +102,80 @@ final class WholeWordsTests: XCTestCase {
         }
     }
 
+    /// The article's title, section headings and tagline, and the quiz's questions, at the default size:
+    /// 22 points of page either side, and 38 for a heading's symbol.
+    func testDisplayTextIsUnchangedAtTheDefaultSize() {
+        let headings = animals.flatMap { ["Help the \($0.name)", "People and the \($0.name)"] } + ["What makes it remarkable"]
+        XCTAssertLessThanOrEqual(WholeWords.widest(animals.map(\.name), font: heading(44, bold: false)), 331)
+        XCTAssertLessThanOrEqual(WholeWords.widest(headings, font: heading(22, bold: true)), 293)
+        XCTAssertLessThanOrEqual(WholeWords.widest(animals.map { "“\($0.tagline)”" }, font: WholeWords.font(27, .bold, .serif)), 331)
+        XCTAssertLessThanOrEqual(WholeWords.widest(animals.flatMap(\.quiz).map(\.prompt), font: heading(30, bold: true)), 331)
+    }
+
+    /// The same texts at the largest size (the title's 44 points become about 78), where long words are shrunk.
+    func testLongWordsInDisplayTextShrinkToTheirLine() {
+        let words = Set((animals.map(\.name) + animals.flatMap(\.quiz).map(\.prompt))
+            .flatMap { $0.split(separator: " ").map { String($0) } }.filter { $0.count >= 11 })
+        XCTAssertTrue(words.contains("Hippopotamus"))
+        for word in words {
+            for (full, room) in [(78, 276), (78, 349), (62, 276), (56, 238)] as [(CGFloat, CGFloat)] {
+                let drawn = WholeWords.size([word], full: full, room: room) { heading($0, bold: true) } ?? full
+                XCTAssertLessThanOrEqual(WholeWords.widest([word], font: heading(drawn, bold: true)), room, word)
+                XCTAssertGreaterThanOrEqual(drawn, 26, "\(word): larger than the largest ordinary text size")
+            }
+        }
+    }
+
+    func testOnlyAWordTooWideForItsLineIsDrawnSmaller() throws {
+        let text = "Few conservationists expected it, but conservation worked."
+        let full = WholeWords.pointSize(.body, at: .accessibility5)
+        var shown = AttributedString(text)
+        WholeWords.shrinkWideWords(in: &shown, full: full, room: 0, design: .serif, bold: false)
+        XCTAssertEqual(shown, AttributedString(text), "not measured yet")
+        WholeWords.shrinkWideWords(in: &shown, full: 17, room: 331, design: .serif, bold: true)
+        XCTAssertEqual(shown, AttributedString(text), "everything fits at the default size")
+
+        WholeWords.shrinkWideWords(in: &shown, full: full, room: 331, design: .serif, bold: false)
+        XCTAssertEqual(String(shown.characters), text)
+        let long: Font? = shown[try XCTUnwrap(shown.range(of: "conservationists"))].font
+        let short: Font? = shown[try XCTUnwrap(shown.range(of: "expected"))].font
+        XCTAssertNotNil(long)
+        XCTAssertNil(short)
+
+        // A web address wraps, as it always has, rather than shrink until it can't be read.
+        var address = AttributedString("From raw.githubusercontent.com today.")
+        let before = address
+        WholeWords.shrinkWideWords(in: &address, full: full, room: 256, bold: true)
+        XCTAssertEqual(address, before)
+    }
+
+    /// At the largest size every long word of every article is drawn whole, on the narrowest screen too.
+    func testNoArticleWordIsLeftBroken() {
+        let full = WholeWords.pointSize(.body, at: .accessibility5)
+        let words = Set(animals.flatMap { a in ArticleReader.sections(of: a).flatMap { $0.text.split(whereSeparator: \.isWhitespace) } }
+            .map { String($0) }.filter { $0.count >= 14 })
+        XCTAssertGreaterThan(words.count, 100)
+        for word in words {
+            let drawn = WholeWords.size([word], full: full, room: 276) { WholeWords.font($0, .regular, .serif) } ?? full
+            XCTAssertGreaterThanOrEqual(drawn, full * 0.45, word)
+        }
+    }
+
+    /// Italics are measured as italics: New York's are narrower than its upright letters.
+    func testItalicsAreMeasuredAsDrawn() {
+        let upright = WholeWords.font(43, .regular, .serif), italic = WholeWords.font(43, .regular, .serif, italic: true)
+        XCTAssertTrue(italic.fontDescriptor.symbolicTraits.contains(.traitItalic))
+        XCTAssertNotEqual(WholeWords.widest(["Hyalinobatrachium"], font: upright), WholeWords.widest(["Hyalinobatrachium"], font: italic))
+    }
+
+    func testACapsuleStopsRoundingAroundWrappedLabels() {
+        let line = CGRect(x: 0, y: 0, width: 200, height: 52)
+        XCTAssertEqual(WrappingCapsule().path(in: line), Capsule().path(in: line), "one line is a plain capsule")
+        let wrapped = CGRect(x: 0, y: 0, width: 241, height: 165)
+        XCTAssertTrue(WrappingCapsule().path(in: wrapped).contains(CGPoint(x: 12, y: 12)))
+        XCTAssertFalse(Capsule().path(in: wrapped).contains(CGPoint(x: 12, y: 12)))
+    }
+
     /// Focus chips: the row in Settings (72 points narrower than the screen) and in onboarding (48).
     @MainActor func testFocusChipsFitTheirRow() {
         let titles = AnimalGroup.allCases.map { ($0.title, $0.symbol) } + Region.allCases.map { ($0.title, $0.symbol) }

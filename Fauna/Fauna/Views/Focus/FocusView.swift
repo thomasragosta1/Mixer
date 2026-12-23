@@ -139,12 +139,12 @@ struct FocusView: View {
                 .foregroundStyle(pool.isEmpty ? .orange : Color.faunaMoss)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(pool.isEmpty ? "No animals match yet" : pool.count == 1 ? "1 animal matches" : "\(pool.count) animals match")
-                    .font(.subheadline.weight(.semibold))
+                WholeWordsText(text: pool.isEmpty ? "No animals match yet" : pool.count == 1 ? "1 animal matches" : "\(pool.count) animals match",
+                               style: .subheadline, font: .subheadline.weight(.semibold), weight: .semibold)
                     .contentTransition(.numericText())
-                Text(pool.isEmpty ? "We'll pick from everywhere until more are added." :
-                        "\(unmet) you haven't met. When they run out, Fauna picks from anywhere.")
-                    .font(.caption)
+                WholeWordsText(text: pool.isEmpty ? "We'll pick from everywhere until more are added." :
+                        "\(unmet) you haven't met. When they run out, Fauna picks from anywhere.",
+                               style: .caption1, font: .caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -159,9 +159,9 @@ struct FocusView: View {
             Toggle(isOn: Binding(get: { store.state.reminderEnabled }, set: setReminder)) {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Daily animal").font(.headline)
-                        Text("A notification with the name of each new animal.")
-                            .font(.caption).foregroundStyle(.secondary)
+                        WholeWordsText(text: "Daily animal", style: .headline, font: .headline, weight: .semibold)
+                        WholeWordsText(text: "A notification with the name of each new animal.", style: .caption1, font: .caption)
+                            .foregroundStyle(.secondary)
                     }
                 } icon: {
                     Image(systemName: "bell.badge.fill").foregroundStyle(.red)
@@ -181,8 +181,12 @@ struct FocusView: View {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 } label: {
-                    Label("Notifications are off for Fauna. Turn them on in Settings.", systemImage: "gear")
-                        .font(.footnote)
+                    Label {
+                        WholeWordsText(text: "Notifications are off for Fauna. Turn them on in Settings.", style: .footnote, font: .footnote)
+                    } icon: {
+                        Image(systemName: "gear")
+                    }
+                    .font(.footnote)
                 }
             }
         }
@@ -198,8 +202,8 @@ struct FocusView: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Units").font(.headline).accessibilityAddTraits(.isHeader)
-                    Text(unitsCaption)
-                        .font(.caption).foregroundStyle(.secondary)
+                    WholeWordsText(text: unitsCaption, style: .caption1, font: .caption)
+                        .foregroundStyle(.secondary)
                 }
             } icon: {
                 Image(systemName: "ruler.fill").foregroundStyle(.blue)
@@ -245,8 +249,8 @@ struct FocusView: View {
             Label {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("About Fauna").font(.headline).accessibilityAddTraits(.isHeader)
-                    Text("Articles are adapted from Wikipedia under CC BY-SA 4.0. Photos come from Wikimedia Commons, each under its own license. Donation links go straight to each organization's own website; Fauna never handles money.")
-                        .font(.caption)
+                    WholeWordsText(text: "Articles are adapted from Wikipedia under CC BY-SA 4.0. Photos come from Wikimedia Commons, each under its own license. Donation links go straight to each organization's own website; Fauna never handles money.",
+                                   style: .caption1, font: .caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

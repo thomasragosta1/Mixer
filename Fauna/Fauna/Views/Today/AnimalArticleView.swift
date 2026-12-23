@@ -21,7 +21,6 @@ struct AnimalArticleView: View {
     var mode: Mode = .today
     /// Starts the unlock quiz; Today supplies it so the quiz outlives this view when the next animal arrives.
     var onStartQuiz: (() -> Void)? = nil
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 44
     /// True once the photo has scrolled away, to fade in a frosted bar behind the status bar.
     @State private var pastHero = false
     /// The photo's position before any scrolling.
@@ -104,6 +103,12 @@ struct AnimalArticleView: View {
     /// buttons sit on a soft blur of the photo instead of covering the animal.
     private let controlsHeight: CGFloat = 50
     private var accent: Color { animal.group.color }
+    /// The width of the page's text, 22 points in from either edge.
+    private var textWidth: CGFloat { viewSize.width - 44 }
+    private var tagline: String { "“\(store.measured(animal.tagline))”" }
+    /// The text size the pills and chips stop growing at: on a 320-point screen "invertebrate" and
+    /// "Antarctica" are wider than their line at the largest sizes.
+    private var pillsLargest: DynamicTypeSize { viewSize.width < 375 ? .accessibility3 : .accessibility5 }
 
     var body: some View {
         // No bar across the top: the photo runs up under the status bar, and the one button
@@ -517,9 +522,9 @@ struct AnimalArticleView: View {
     private var findBar: some View {
         @Bindable var bindable = reader
         let term = reader.query.trimmingCharacters(in: .whitespaces)
-        // At the largest text sizes the buttons drop to a row of their own, so the field keeps
-        // its width and Done stays on screen.
-        let layout = dynamicTypeSize.isAccessibilitySize
+        // At the largest text sizes, and above the default size on a 320-point screen, the buttons drop
+        // to a row of their own, so the field keeps its width, the count is whole and Done stays on screen.
+        let layout = dynamicTypeSize.isAccessibilitySize || (dynamicTypeSize > .large && viewSize.width < 375)
             ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4))
             : AnyLayout(HStackLayout(spacing: 0))
         return layout {
@@ -755,17 +760,17 @@ struct AnimalArticleView: View {
 
     private var heroTitle: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Eyebrow(eyebrowText, color: animal.group.textColor)
+            Eyebrow(eyebrowText, color: animal.group.textColor, room: textWidth)
             Text(animal.name)
                 .accessibilityIdentifier("article.title")
                 // The page's main heading, so VoiceOver's headings rotor can jump back to the top.
                 .accessibilityAddTraits(.isHeader)
-                .font(FaunaFont.display(titleSize))
+                .displayFont(44, relativeTo: .largeTitle, wholeWords: animal.name, in: textWidth)
                 // The animal's name is never cut short: at accessibility sizes it wraps as far as it needs.
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
                 .minimumScaleFactor(0.7)
-            Text(animal.scientificName)
-                .font(.system(.title3, design: .serif).italic())
+            WholeWordsText(text: animal.scientificName, style: .title3, font: .system(.title3, design: .serif).italic(),
+                           design: .serif, italic: true, evenly: true)
                 .foregroundStyle(.secondary)
             // Side by side; at the largest text sizes the second goes under the first rather
             // than both being squeezed until their words break.
@@ -775,9 +780,10 @@ struct AnimalArticleView: View {
                     .foregroundStyle(animal.group.textColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(animal.group.color.opacity(0.13), in: Capsule())
+                    .background(animal.group.color.opacity(0.13), in: WrappingCapsule())
                 StatusPill(status: animal.status)
             }
+            .dynamicTypeSize(...pillsLargest)
             .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -813,12 +819,13 @@ struct AnimalArticleView: View {
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
 
-                Text("“\(store.measured(animal.tagline))”")
-                    .displayFont(27, weight: .semibold)
+                Text(tagline)
+                    .displayFont(27, weight: .semibold, wholeWords: tagline, in: textWidth)
                     .foregroundStyle(animal.group.textColor)
                     .fixedSize(horizontal: false, vertical: true)
 
-                ReaderText(section: "lede", text: animal.lede, font: FaunaFont.lede, color: .primary, lineSpacing: 6)
+                ReaderText(section: "lede", text: animal.lede, font: FaunaFont.lede, color: .primary, lineSpacing: 6,
+                           style: .title3)
             }
 
             FactGrid(facts: animal.facts.map { Fact(label: $0.label, value: store.measured($0.value)) }, tint: accent,
@@ -836,6 +843,9 @@ struct AnimalArticleView: View {
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.white)
                                     .lineLimit(4)
+                                    // Above the default size on a 320-point screen a long range needs five or six
+                                    // lines: it draws a little smaller there rather than lose its end.
+                                    .minimumScaleFactor(0.65)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 8)
                                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -849,10 +859,14 @@ struct AnimalArticleView: View {
                     // At the largest text sizes the caption can't fit on the map without being cut
                     // short and hiding it, so it sits under the map in full instead.
                     if dynamicTypeSize.isAccessibilitySize {
-                        Label(store.measured(animal.range), systemImage: "location.fill")
-                            .font(.footnote.weight(.semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Image(systemName: "location.fill")
+                                .font(.footnote.weight(.semibold))
+                            WholeWordsText(text: store.measured(animal.range), style: .footnote,
+                                           font: .footnote.weight(.semibold), weight: .semibold)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityHidden(true)
                     }
                     ReaderText(section: "home", text: animal.home)
                     FlowLayout(spacing: 6) {
@@ -863,9 +877,10 @@ struct AnimalArticleView: View {
                                 .foregroundStyle(animal.group.textColor)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(accent.opacity(0.12), in: Capsule())
+                                .background(accent.opacity(0.12), in: WrappingCapsule())
                         }
                     }
+                    .dynamicTypeSize(...pillsLargest)
                 }
             }
 
@@ -945,21 +960,27 @@ struct AnimalArticleView: View {
             Button {
                 openURL(animal.wikipediaURL)
             } label: {
-                HStack {
+                // Side by side, or the symbol above the words at accessibility sizes, where beside it
+                // "contributors," breaks mid-word.
+                let large = dynamicTypeSize.isAccessibilitySize
+                let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+                row {
                     Image(systemName: "w.circle.fill")
                         .font(.title2)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Read the full article on Wikipedia")
                             .font(.subheadline.weight(.semibold))
-                        Text("This article is adapted and condensed from the Wikipedia article \u{201C}\(animal.wikipediaTitle)\u{201D} by its contributors, under CC BY-SA 4.0. Changes were made. This text is available under the same license.")
-                            .font(.caption)
+                        WholeWordsText(text: "This article is adapted and condensed from the Wikipedia article \u{201C}\(animal.wikipediaTitle)\u{201D} by its contributors, under CC BY-SA 4.0. Changes were made. This text is available under the same license.",
+                                       style: .caption1, font: .caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
                     }
-                    Spacer()
-                    Image(systemName: "arrow.up.right")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(.tertiary)
+                    if !large {
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(.tertiary)
+                    }
                 }
                 .foregroundStyle(.primary)
             }
@@ -970,12 +991,41 @@ struct AnimalArticleView: View {
                 PhotoCreditLine(animal: animal)
             }
             .font(.caption2)
-            .padding(.leading, 36)
+            .padding(.leading, dynamicTypeSize.isAccessibilitySize ? 0 : 36)
         }
     }
 }
 
 // MARK: - Pieces
+
+/// A section's heading: its symbol on a small tile, then its words.
+private struct SectionHeading: View {
+    let title: String
+    let symbol: String
+    let tint: Color
+    @State private var rowWidth: CGFloat = 0
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(tint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                // Decoration: the heading is its words, not "Map, Where it lives".
+                .accessibilityHidden(true)
+            Text(title)
+                // The room beside the 28-point tile and the 10 points after it.
+                .displayFont(22, relativeTo: .title2, wholeWords: title, in: rowWidth - 38)
+        }
+        // One heading, not the icon and the words as a heading each.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        // After the heading itself, so VoiceOver's outline stays around the words.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
+    }
+}
 
 private struct ArticleSection<Content: View>: View {
     let title: String
@@ -985,19 +1035,7 @@ private struct ArticleSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 28, height: 28)
-                    .background(tint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    // Decoration: the heading is its words, not "Map, Where it lives".
-                    .accessibilityHidden(true)
-                Text(title)
-                    .displayFont(22, relativeTo: .title2)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            SectionHeading(title: title, symbol: symbol, tint: tint)
             content
         }
     }
@@ -1182,7 +1220,7 @@ private struct DidYouKnowCard: View {
             // Orange marks vanish on the orange and yellow cards: other matches show as a darker band.
             ReaderText(section: "didYouKnow", text: text, font: FaunaFont.display(textSize, weight: .medium),
                        color: textColor, lineSpacing: 4, highlight: Color.white.opacity(0.3),
-                       otherMatch: Color.black.opacity(0.25))
+                       otherMatch: Color.black.opacity(0.25), size: textSize, weight: .medium)
         }
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1212,24 +1250,13 @@ private struct HelpSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                Image(systemName: "hands.and.sparkles.fill")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 28, height: 28)
-                    .background(Color.pink, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .accessibilityHidden(true)
-                Text(animal.status == .EX ? "Help its relatives" : "Help the \(animal.name)")
-                    .displayFont(22, relativeTo: .title2)
-            }
-            // One heading, not the icon and the words as a heading each.
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            SectionHeading(title: animal.status == .EX ? "Help its relatives" : "Help the \(animal.name)",
+                           symbol: "hands.and.sparkles.fill", tint: .pink)
 
-            Text(animal.status == .EX
+            WholeWordsText(text: animal.status == .EX
                  ? "The \(animal.name) is gone, but these groups protect its surviving relatives and the places it lived. Fauna takes no cut; donations go straight to them."
-                 : "These groups work to protect the \(animal.name) and its home. Fauna takes no cut; donations go straight to them.")
-                .font(.subheadline)
+                 : "These groups work to protect the \(animal.name) and its home. Fauna takes no cut; donations go straight to them.",
+                 style: .subheadline, font: .subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -1252,8 +1279,7 @@ private struct HelpSection: View {
                             Text(charity.name)
                                 .font(nameFont(charity.name))
                                 .foregroundStyle(.primary)
-                            Text(charity.blurb)
-                                .font(.subheadline)
+                            WholeWordsText(text: charity.blurb, style: .subheadline, font: .subheadline)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -1321,8 +1347,8 @@ private struct UnlockCard: View {
                     .displayFont(30)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                Text(message(inFocus: inFocus, anywhere: anywhere))
-                    .font(.callout)
+                WholeWordsText(text: message(inFocus: inFocus, anywhere: anywhere), style: .callout, font: .callout,
+                               alignment: .center)
                     .foregroundStyle(.white.opacity(0.82))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1453,10 +1479,15 @@ private struct QuizCard: View {
     let onRead: (Animal) -> Void
     @State private var showQuiz = false
     @State private var pendingRead: Animal?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Button { showQuiz = true } label: {
-            HStack(spacing: 14) {
+            // Side by side, or the symbol above the words at accessibility sizes, as on the charity
+            // rows: beside it "questions" breaks mid-word.
+            let large = dynamicTypeSize.isAccessibilitySize
+            let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 14))
+            row {
                 Image(systemName: passed ? "arrow.counterclockwise.circle.fill" : "questionmark.circle.fill")
                     .font(.system(size: 28))
                     .foregroundStyle(Color.faunaMoss)
@@ -1465,17 +1496,20 @@ private struct QuizCard: View {
                     Text(passed ? "Retake the quiz" : "Take the quiz")
                         .font(.headline)
                         .foregroundStyle(.primary)
-                    Text(passed ? "You passed this one. See if it stuck."
-                                : "\(min(3, animal.quiz.count)) quick questions about the \(animal.name).")
-                        .font(.subheadline)
+                    WholeWordsText(text: passed ? "You passed this one. See if it stuck."
+                                   : "\(min(3, animal.quiz.count)) quick questions about the \(animal.name).",
+                                   style: .subheadline, font: .subheadline)
                         .foregroundStyle(.secondary)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
+                if !large {
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
@@ -1510,8 +1544,7 @@ struct HiddenAnimalTile: View {
                 // A dark disc, as on the Journal's locked cards: in light mode the light material
                 // (opaque with Reduce Transparency) left the white lock unreadable.
                 .environment(\.colorScheme, .dark)
-            Text(caption)
-                .font(.headline)
+            WholeWordsText(text: caption, style: .headline, font: .headline, weight: .semibold, evenly: true, alignment: .center)
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

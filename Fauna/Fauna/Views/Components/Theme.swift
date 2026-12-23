@@ -129,10 +129,22 @@ enum WholeWords {
             UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(textSize))).pointSize
     }
 
-    static func font(_ size: CGFloat, _ weight: UIFont.Weight, _ design: UIFontDescriptor.SystemDesign = .default) -> UIFont {
+    static func font(_ size: CGFloat, _ weight: UIFont.Weight, _ design: UIFontDescriptor.SystemDesign = .default,
+                     italic: Bool = false) -> UIFont {
         let plain = UIFont.systemFont(ofSize: size, weight: weight)
-        guard design != .default else { return plain }
-        return plain.fontDescriptor.withDesign(design).map { UIFont(descriptor: $0, size: size) } ?? plain
+        var drawn = plain.fontDescriptor
+        if design != .default, let designed = drawn.withDesign(design) { drawn = designed }
+        if italic, let slanted = drawn.withSymbolicTraits(drawn.symbolicTraits.union(.traitItalic)) { drawn = slanted }
+        return design == .default && !italic ? plain : UIFont(descriptor: drawn, size: size)
+    }
+
+    /// The weight to measure a SwiftUI weight with. Bold Text draws text heavier: measured a step
+    /// heavier than that, it fits either way.
+    static func measuring(_ weight: Font.Weight, bold: Bool) -> UIFont.Weight {
+        if weight == .bold { return bold ? .heavy : .bold }
+        if bold { return .bold }
+        if weight == .semibold { return .semibold }
+        return weight == .medium ? .medium : .regular
     }
 
     /// The width of the longest word. Lines break after spaces, hyphens and dashes, so each piece
@@ -158,30 +170,114 @@ enum WholeWords {
         while size > 11, widest(texts, font: font(size), kern: kern) > room { size -= 1 }
         return size
     }
+
+    /// For running text: draws each word that is wider than the room a little smaller and leaves the
+    /// rest as it is. Such a word fills its line, so it never sits beside full-size ones. One that would
+    /// need less than 45% of the size (a web address) stays as it is and wraps.
+    static func shrinkWideWords(in text: inout AttributedString, full: CGFloat, room: CGFloat, weight: Font.Weight = .regular,
+                                design: Font.Design = .default, bold: Bool) {
+        guard room > 0 else { return }
+        let system: UIFontDescriptor.SystemDesign = design == .serif ? .serif : .default
+        func measure(_ size: CGFloat) -> UIFont { font(size, measuring(weight, bold: bold), system) }
+        let standard = measure(full)
+        let pieces = String(text.characters).replacingOccurrences(of: "-", with: "- ").replacingOccurrences(of: "–", with: "– ")
+        // Four letters always fit, so short words aren't measured.
+        let words = Set(pieces.split(whereSeparator: \.isWhitespace).filter { $0.count > 4 }.map { String($0) })
+        // Shortest first: a word found inside a longer one ("conservation" in "conservationists") then
+        // takes the longer one's size.
+        for word in words.sorted(by: { $0.count < $1.count }) where widest([word], font: standard) > room {
+            guard let smaller = size([word], full: full, room: room, font: measure), smaller >= full * 0.45 else { continue }
+            var start = text.startIndex
+            while start < text.endIndex, let found = text[start...].range(of: word) {
+                text[found].font = Font.system(size: smaller, weight: weight, design: design)
+                start = found.upperBound
+            }
+        }
+    }
+}
+
+/// Text that keeps its words whole at accessibility sizes, where a long one can be wider than the
+/// line. At every other size it is a plain `Text` in `font`.
+struct WholeWordsText: View {
+    let text: String
+    /// The text style as UIKit measures it, and the font as SwiftUI draws it.
+    let style: UIFont.TextStyle
+    let font: Font
+    var weight: Font.Weight = .regular
+    var design: Font.Design = .default
+    var italic = false
+    /// Every word drawn smaller alike, for a name or a heading; otherwise only the word that's too wide.
+    var evenly = false
+    /// Where the text sits in the width it is offered.
+    var alignment: Alignment = .leading
+    @State private var room: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            fitted
+                // As wide as it is offered, so this measures the room and not the words.
+                .frame(maxWidth: .infinity, alignment: alignment)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
+        } else {
+            Text(text).font(font)
+        }
+    }
+
+    private var fitted: Text {
+        let full = WholeWords.pointSize(style, at: dynamicTypeSize)
+        let bold = legibilityWeight == .bold
+        if evenly {
+            let size = WholeWords.size([text], full: full, room: room) {
+                WholeWords.font($0, WholeWords.measuring(weight, bold: bold), design == .serif ? .serif : .default, italic: italic)
+            }
+            guard let size else { return Text(text).font(font) }
+            let smaller = Font.system(size: size, weight: weight, design: design)
+            return Text(text).font(italic ? smaller.italic() : smaller)
+        }
+        var shown = AttributedString(text)
+        WholeWords.shrinkWideWords(in: &shown, full: full, room: room, weight: weight, design: design, bold: bold)
+        return Text(shown).font(font)
+    }
 }
 
 /// The display face at an exact size that still follows the reader's text size: it is `size`
 /// points at the default setting and grows or shrinks from there along with `style`.
 private struct ScaledDisplayFont: ViewModifier {
     @ScaledMetric private var size: CGFloat
+    @Environment(\.legibilityWeight) private var legibilityWeight
     private let weight: Font.Weight
+    /// The text whose words are kept whole, and the width it has (0 before that is known).
+    private let words: String
+    private let room: CGFloat
 
-    init(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle) {
+    init(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle, words: String, room: CGFloat) {
         _size = ScaledMetric(wrappedValue: size, relativeTo: style)
         self.weight = weight
+        self.words = words
+        self.room = room
     }
 
     func body(content: Content) -> some View {
-        content.font(.system(size: size, weight: weight, design: .serif))
+        content.font(.system(size: fitted ?? size, weight: weight, design: .serif))
+    }
+
+    private var fitted: CGFloat? {
+        guard room > 0 else { return nil }
+        return WholeWords.size([words], full: size, room: room) {
+            WholeWords.font($0, WholeWords.measuring(weight, bold: legibilityWeight == .bold), .serif)
+        }
     }
 }
 
 extension View {
     /// Use in place of `.font(FaunaFont.display(size))` for text that carries content, so the
-    /// design is unchanged at the default text size but larger settings are respected.
-    func displayFont(_ size: CGFloat, weight: Font.Weight = .bold,
-                     relativeTo style: Font.TextStyle = .title) -> some View {
-        modifier(ScaledDisplayFont(size: size, weight: weight, relativeTo: style))
+    /// design is unchanged at the default text size but larger settings are respected. Given the
+    /// text and the width it has, it is drawn a little smaller where a word would break mid-word.
+    func displayFont(_ size: CGFloat, weight: Font.Weight = .bold, relativeTo style: Font.TextStyle = .title,
+                     wholeWords words: String = "", in room: CGFloat = 0) -> some View {
+        modifier(ScaledDisplayFont(size: size, weight: weight, relativeTo: style, words: words, room: room))
     }
 }
 
@@ -189,15 +285,28 @@ extension View {
 struct Eyebrow: View {
     let text: String
     var color: Color = .secondary
-    init(_ text: String, color: Color = .secondary) {
+    /// The width the label has, given where a word in it can be too long for the line.
+    var room: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    init(_ text: String, color: Color = .secondary, room: CGFloat = 0) {
         self.text = text
         self.color = color
+        self.room = room
     }
     var body: some View {
         Text(text.uppercased())
-            .font(FaunaFont.eyebrow)
+            .font(labelFont)
             .tracking(1.4)
             .foregroundStyle(color)
+    }
+    /// A little smaller at accessibility sizes where a word is wider than the room ("HIPPOPOTAMUS").
+    private var labelFont: Font {
+        guard room > 0, dynamicTypeSize.isAccessibilitySize else { return FaunaFont.eyebrow }
+        let fitted = WholeWords.size([text.uppercased()], full: WholeWords.pointSize(.caption1, at: dynamicTypeSize), room: room, kern: 1.4) {
+            WholeWords.font($0, WholeWords.measuring(.bold, bold: legibilityWeight == .bold), .rounded)
+        }
+        return fitted.map { Font.system(size: $0, weight: .bold, design: .rounded) } ?? FaunaFont.eyebrow
     }
 }
 
@@ -211,6 +320,18 @@ struct PressableStyle: ButtonStyle {
     }
 }
 
+/// A capsule whose corners stop at `largest` points. Around a label that large text has wrapped onto
+/// more lines, a capsule's round ends would cut across its words.
+struct WrappingCapsule: Shape {
+    var largest: CGFloat = 26
+
+    func path(in rect: CGRect) -> Path {
+        min(rect.width, rect.height) / 2 <= largest
+            ? Capsule().path(in: rect)
+            : RoundedRectangle(cornerRadius: largest, style: .continuous).path(in: rect)
+    }
+}
+
 /// The big, pill-shaped primary action.
 struct ProminentPillStyle: ButtonStyle {
     var tint: Color = .accentColor
@@ -221,7 +342,7 @@ struct ProminentPillStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 17)
             .background(
-                Capsule().fill(tint)
+                WrappingCapsule(largest: 32).fill(tint)
             )
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
