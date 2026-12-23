@@ -217,6 +217,20 @@ final class SizeComparisonTests: XCTestCase {
         XCTAssertEqual(SizeComparison.text(0.035, kind: .weight), "35 g")
     }
 
+    /// The sheet opens from a fact, so the animal's size reads as it does there.
+    func testAnimalSizeKeepsTheDigitsOfItsFact() {
+        func text(_ label: String, _ value: String) -> String? { SizeComparison.make(for: fact(label, value), region: "GB")?.valueText }
+        XCTAssertEqual(text("Length", "About 1.15 m, up to 1.8 m"), "1.15 m")
+        XCTAssertEqual(text("Length", "Up to 16.5 cm"), "16.5 cm")
+        XCTAssertEqual(text("Wingspan", "105 cm"), "1.05 m")
+        XCTAssertEqual(text("Height", "2.1–2.75 m"), "2.75 m")
+        XCTAssertEqual(text("Length", "57 cm"), "57 cm")
+        XCTAssertEqual(text("Weight", "Up to 18.5 kg"), "18.5 kg")
+        XCTAssertEqual(text("Weight", "Up to 1,300 kg"), "1.3 tonnes")
+        // The familiar thing's size stays round.
+        XCTAssertEqual(SizeComparison.text(1.75, kind: .length), "1.8 m")
+    }
+
     func testMostAnimalsHaveAComparison() {
         let animals = AnimalLibrary.load()
         let comparable = animals.filter { $0.facts.contains { SizeComparison.make(for: $0) != nil } }

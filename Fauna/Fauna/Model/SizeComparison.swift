@@ -397,16 +397,22 @@ struct SizeComparison: Equatable, Identifiable {
     /// The animal's size and the familiar thing's as metric text ("6 m", "35 g"), for the
     /// reader's units to convert. Both in the same unit, the one that suits the bigger of the
     /// two, so they read against each other: never "30 oz" beside "2.2 lb", or "85 cm" beside "1.8 m".
-    var valueText: String { Self.text(value, kind: kind, scale: max(value, reference.size)) }
+    /// The animal's keeps the digits of the fact it was opened from: "1.15 m", not "1.1 m".
+    var valueText: String { Self.text(value, kind: kind, scale: max(value, reference.size), asInFact: true) }
     var referenceText: String { Self.text(reference.size, kind: kind, scale: max(value, reference.size)) }
 
     /// - scale: the size that picks the unit (by default, the size itself).
-    static func text(_ v: Double, kind: Kind, scale: Double? = nil) -> String {
+    /// - asInFact: up to two decimals below 10 and one below 100, as in the articles' facts ("16.5 cm").
+    static func text(_ v: Double, kind: Kind, scale: Double? = nil, asInFact: Bool = false) -> String {
         let s = scale ?? v
         func n(_ x: Double) -> String {
             // Below 1 (the smaller of two sizes in the bigger one's unit): two significant figures.
             if x > 0, x < 1 { return x.formatted(.number.precision(.significantDigits(1...2)).locale(Locale(identifier: "en_US"))) }
-            return x >= 100 ? Int(x.rounded()).formatted() : trimmed(String(format: x < 10 ? "%.1f" : "%.0f", x))
+            if x >= 100 { return Int(x.rounded()).formatted() }
+            if asInFact {
+                return x.formatted(.number.precision(.fractionLength(0...(x < 10 ? 2 : 1))).locale(Locale(identifier: "en_US")))
+            }
+            return trimmed(String(format: x < 10 ? "%.1f" : "%.0f", x))
         }
         // The steps sit a little below 1 m and 1 kg: in US units, inches turn to feet at 36 (91 cm)
         // and ounces to pounds at 32 (907 g), and both sizes must stay on the same side of that.
