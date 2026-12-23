@@ -82,6 +82,12 @@ struct AnimalArticleView: View {
         Haptics.success()
         withAnimation(.smooth) { _ = store.unlockReservedNow(after: animal) }
         Task { await Reminders.reschedule(store) }
+        // The whole page is another animal's now, and the button that brought it is gone: VoiceOver
+        // starts again from the top. Does nothing without it.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            UIAccessibility.post(notification: .screenChanged, argument: nil)
+        }
     }
 
     /// On Today, once this animal's quiz is passed and the reader chose to wait: the next animal.
@@ -1254,15 +1260,21 @@ private struct HelpSection: View {
     /// How wide a charity row is: at accessibility sizes the words take all of it, under the letter tile.
     @State private var rowWidth: CGFloat = 0
 
+    /// Many animals have a single group rather than two.
+    private var introduction: String {
+        let one = animal.charities.count == 1
+        let who = animal.status == .EX
+            ? "The \(animal.name) is gone, but \(one ? "this group protects" : "these groups protect") its surviving relatives and the places it lived."
+            : "\(one ? "This group works" : "These groups work") to protect the \(animal.name) and its home."
+        return who + " Fauna takes no cut; donations go straight to \(one ? "the group" : "them")."
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeading(title: animal.status == .EX ? "Help its relatives" : "Help the \(animal.name)",
                            symbol: "hands.and.sparkles.fill", tint: .pink)
 
-            WholeWordsText(text: animal.status == .EX
-                 ? "The \(animal.name) is gone, but these groups protect its surviving relatives and the places it lived. Fauna takes no cut; donations go straight to them."
-                 : "These groups work to protect the \(animal.name) and its home. Fauna takes no cut; donations go straight to them.",
-                 style: .subheadline, font: .subheadline)
+            WholeWordsText(text: introduction, style: .subheadline, font: .subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 

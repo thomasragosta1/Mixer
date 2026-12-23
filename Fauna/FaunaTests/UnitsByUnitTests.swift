@@ -19,7 +19,7 @@ final class UnitsByUnitTests: XCTestCase {
     func testOneTonne() { XCTAssertEqual(imperial("1 tonne"), "1.1 tons") }
     func testTonnesPlural() { XCTAssertEqual(imperial("5 tonnes"), "5.5 tons") }
     func testTonnesSymbol() { XCTAssertEqual(imperial("6 t"), "6.6 tons") }
-    func testMillimetresWord() { XCTAssertEqual(imperial("6 millimetres"), "0.24 in") }
+    func testMillimetresWord() { XCTAssertEqual(imperial("6 millimetres"), "0.24 inches") }
     func testCentimetresWordSmall() { XCTAssertEqual(imperial("2 centimetres"), "0.79 inches") }
     func testCentimetresWordMedium() { XCTAssertEqual(imperial("40 centimetres"), "16 inches") }
     func testMetreSingular() { XCTAssertEqual(imperial("1 metre"), "3.3 feet") }

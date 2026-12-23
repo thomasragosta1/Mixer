@@ -18,6 +18,9 @@ struct PhotoViewer: View {
     @State private var panStart: CGPoint?
     @State private var panned: CGSize = .zero
     @State private var dismissDrag: CGFloat = 0
+    /// The drag being followed is part of a pinch on a zoomed photo: pinching back to fit never
+    /// swipes the photo away.
+    @State private var pinched = false
     @State private var chromeVisible = true
     /// The whole screen, which the photo is fitted into.
     @State private var screen: CGSize = .zero
@@ -137,6 +140,7 @@ struct PhotoViewer: View {
     private var zoom: some Gesture {
         MagnifyGesture()
             .onChanged { value in
+                if lastScale > 1 || scale > 1 { pinched = true }
                 scale = min(5, max(1, lastScale * value.magnification))
                 // Zooming out brings the photo's edges in: don't let it be left off screen.
                 offset = clamped(offset, scale: scale)
@@ -154,6 +158,7 @@ struct PhotoViewer: View {
                     // A new drag. (The last may have been taken by the system without ending.)
                     panStart = value.startLocation
                     panned = .zero
+                    pinched = false
                 }
                 if scale > 1 {
                     // A pinch usually starts out as a drag at 1x: undo the swipe-to-close
@@ -165,7 +170,7 @@ struct PhotoViewer: View {
                     offset = clamped(CGSize(width: offset.width + value.translation.width - panned.width,
                                             height: offset.height + value.translation.height - panned.height),
                                      scale: scale)
-                } else {
+                } else if !pinched {
                     dismissDrag = value.translation.height
                 }
                 panned = value.translation
@@ -174,7 +179,7 @@ struct PhotoViewer: View {
                 panStart = nil
                 if scale > 1 {
                     if dismissDrag != 0 { withAnimation(.spring) { dismissDrag = 0 } }
-                } else if abs(value.translation.height) > 120 || abs(value.predictedEndTranslation.height) > 300 {
+                } else if !pinched, abs(value.translation.height) > 120 || abs(value.predictedEndTranslation.height) > 300 {
                     dismiss()
                 } else {
                     withAnimation(.spring) { dismissDrag = 0 }

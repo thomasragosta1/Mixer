@@ -93,7 +93,7 @@ final class UnitsTests: XCTestCase {
     /// number, whether it follows a space, a hyphen ("9-metre") or nothing at all.
     func testWholeLibraryConvertsCleanly() throws {
         let leftover = try NSRegularExpression(
-            pattern: #"\d(?:\s(?:million|billion|thousand))?[\s\-]?(km/h|km|kg|cm|mm|m|g|t|ha|hectares?|square metres?|kilometres?|metres?|centimetres?|millimetres?|grams?|kilograms?|tonnes?)(?![A-Za-z])"#)
+            pattern: #"\d(?:\s(?:million|billion|thousand))?[\s\-]?(km/h|km|kg|cm|mm|m|g|t|ha|hectares?|square (?:centi)?metres?|kilometres?|metres?|centimetres?|millimetres?|grams?|kilograms?|tonnes?)(?![A-Za-z])"#)
         for a in AnimalLibrary.load() {
             var texts = [a.tagline, a.lede, a.home, a.life, a.remarkable, a.outlook, a.didYouKnow, a.range,
                          a.anatomy ?? "", a.family ?? "", a.people ?? "", a.relatives ?? ""]
@@ -115,6 +115,7 @@ final class UnitsTests: XCTestCase {
         XCTAssertEqual(imperial("territories of 6 to 10 hectares"), "territories of 15 to 25 acres")
         XCTAssertEqual(imperial("across 2.3 million hectares"), "across 5.7 million acres")
         XCTAssertEqual(imperial("over 120 square metres"), "over 1,300 square feet")
+        XCTAssertEqual(imperial("about 160 square centimetres"), "about 25 square inches")
         XCTAssertEqual(imperial("within about 1 square metre"), "within about 11 square feet")
         XCTAssertEqual(imperial("a 2-hectare plot"), "a 4.9-acre plot")
         // No number right before the unit, or "ha" inside a word: nothing to convert.
@@ -122,6 +123,19 @@ final class UnitsTests: XCTestCase {
         XCTAssertEqual(imperial("5 hares and 3 hatchlings"), "5 hares and 3 hatchlings")
         XCTAssertEqual(UnitText.localize("About 2 ha of island", imperial: [.length, .weight]), "About 2 ha of island",
                        "areas follow the distance setting")
+    }
+
+    func testARangeThatRoundsToOneNumberShowsItOnce() {
+        XCTAssertEqual(imperial("32–34 cm"), "13 in")
+        XCTAssertEqual(imperial("37 to 39 centimetres long"), "15 inches long")
+        XCTAssertEqual(imperial("28 to 29 millimetres"), "1.1 inches")
+        XCTAssertEqual(imperial("10 and 10.1 cm"), "3.9 and 4 in")
+    }
+
+    func testInchesAreSpelledOutBeforeTheWordIn() {
+        XCTAssertEqual(imperial("Over 15 cm in the largest"), "Over 5.9 inches in the largest")
+        XCTAssertEqual(imperial("20 to 25 mm in summer"), "0.79 to 0.98 inches in summer")
+        XCTAssertEqual(imperial("15 cm indoors"), "5.9 in indoors")
     }
 
     func testScaleWordsStayWithTheirNumber() {

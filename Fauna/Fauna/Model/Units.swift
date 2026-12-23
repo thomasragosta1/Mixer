@@ -87,11 +87,13 @@ enum UnitText {
         let sqft = Rule(factor: 10.7639, unit: "square foot", unitPlural: "square feet", kind: .distance)
         let inWord = Rule(factor: 1 / 2.54, unit: "inch", unitPlural: "inches",
                           promote: (36, 1 / 12, "foot", "feet"))
+        let mmWord = Rule(factor: 1 / 25.4, unit: "inch", unitPlural: "inches")
+        let sqin = Rule(factor: 0.155, unit: "square inch", unitPlural: "square inches", kind: .distance)
         return [
             "km/h": mph, "m/s": mps,
             "mm": mm, "cm": inch, "m": ft, "km": mi, "g": oz, "kg": lb,
             "t": tons, "tonne": tons, "tonnes": tons,
-            "millimetre": mm, "millimetres": mm,
+            "millimetre": mmWord, "millimetres": mmWord,
             "centimetre": inWord, "centimetres": inWord,
             "metre": feetWord, "metres": feetWord, "meter": feetWord, "meters": feetWord,
             "kilometre": miWord, "kilometres": miWord, "kilometer": miWord, "kilometers": miWord,
@@ -102,6 +104,8 @@ enum UnitText {
             "square kilometer": sqmiWord, "square kilometers": sqmiWord,
             "ha": acres, "hectare": acres, "hectares": acres,
             "square metre": sqft, "square metres": sqft, "square meter": sqft, "square meters": sqft,
+            "square centimetre": sqin, "square centimetres": sqin,
+            "square centimeter": sqin, "square centimeters": sqin,
         ]
     }()
 
@@ -148,8 +152,17 @@ enum UnitText {
                 factor *= p.factor
                 unit = hyphenated ? p.unit : p.plural
             }
-            var out = format(a * factor)
-            if let b, let joiner { out += joiner + format(b * factor) }
+            // "7.9 in in males": the unit is spelled out when the next word is "in".
+            if unit == "in", !hyphenated,
+               ns.substring(from: match.range.location + match.range.length).hasPrefix(" in ") {
+                unit = format((b ?? a) * factor) == "1" ? "inch" : "inches"
+            }
+            let low = format(a * factor)
+            var out = low
+            // 32–34 cm is 13 in at both ends: one number, not "13–13 in". "x and y" keeps both.
+            if let b, let joiner, format(b * factor) != low || joiner.contains("and") {
+                out += joiner + format(b * factor)
+            }
             out += (hyphenated ? "-" : scaled ? gap : " ") + unit
 
             result += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))

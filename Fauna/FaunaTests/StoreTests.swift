@@ -224,6 +224,35 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(store.state, AppState())
     }
 
+    /// Started by iOS before the phone is first unlocked after a restart, the app can see its saved
+    /// file but not read it. It must not take that for a first launch and write over the journal.
+    func testProgressLockedAtLaunchIsReadLaterAndNeverOverwritten() throws {
+        let url = tempURL()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let before = onboarded(fileURL: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path)
+
+        let store = AppStore(fileURL: url)
+        XCTAssertTrue(store.savedStateLocked)
+        store.completeOnboarding()
+        store.readLockedState()
+        XCTAssertTrue(store.savedStateLocked, "still locked: nothing to read yet")
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        store.readLockedState()
+        XCTAssertFalse(store.savedStateLocked)
+        XCTAssertEqual(saved(store.state), saved(before.state))
+        // Saving works again.
+        store.unlockNext(for: store.currentAnimal!, allowOutsideFocus: true)
+        XCTAssertEqual(saved(AppStore(fileURL: url).state), saved(store.state))
+    }
+
+    func testANewReaderHasNothingLocked() {
+        let url = tempURL()
+        XCTAssertFalse(AppStore(fileURL: url).savedStateLocked)
+        XCTAssertFalse(AppStore(fileURL: nil).savedStateLocked)
+    }
+
     func testOldOrPartialSaveFilesStillLoad() throws {
         let json = #"{"hasOnboarded":true,"queue":["axolotl"],"focusGroups":["dragon"],"units":"furlongs"}"#
         let state = try JSONDecoder.fauna.decode(AppState.self, from: Data(json.utf8))

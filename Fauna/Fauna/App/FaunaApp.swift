@@ -56,14 +56,23 @@ struct RootView: View {
             if store.state.hasOnboarded {
                 MainTabs()
                     .transition(.opacity)
+            } else if store.savedStateLocked {
+                // Only until the saved progress is read, as the app comes on screen.
+                Color(.systemBackground).ignoresSafeArea()
             } else {
                 OnboardingView()
                     .transition(.opacity)
             }
         }
         .animation(.smooth(duration: 0.6), value: store.state.hasOnboarded)
+        // On screen, so the phone is unlocked: read the saved progress if it was locked at launch.
+        .onAppear { store.readLockedState() }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
+            store.readLockedState()
+            // The app is open, so the reminders already delivered have done their job. Left in
+            // Notification Center, "Meet the Okapi" would open another animal on a later day.
+            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
             store.refreshDay()
             Task {
                 await Reminders.reschedule(store)

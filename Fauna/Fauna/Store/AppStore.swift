@@ -108,6 +108,10 @@ final class AppStore {
     private(set) var library: [Animal]
     private var byID: [String: Animal]
     private let fileURL: URL?
+    /// The saved progress is there but can't be read yet: iOS may start the app early after a
+    /// restart, before the phone is first unlocked, while its files are still locked. Until it has
+    /// been read, nothing is written over it.
+    private(set) var savedStateLocked = false
 
     private var stateStorage: AppState
 
@@ -152,12 +156,24 @@ final class AppStore {
         self.library = library
         self.byID = Dictionary(uniqueKeysWithValues: library.map { ($0.id, $0) })
         self.fileURL = fileURL
-        if let fileURL, let data = try? Data(contentsOf: fileURL),
-           let saved = try? JSONDecoder.fauna.decode(AppState.self, from: data) {
-            stateStorage = saved
-        } else {
-            stateStorage = AppState()
-        }
+        let data = fileURL.flatMap { try? Data(contentsOf: $0) }
+        stateStorage = data.flatMap { try? JSONDecoder.fauna.decode(AppState.self, from: $0) } ?? AppState()
+        if data == nil, let fileURL { savedStateLocked = FileManager.default.fileExists(atPath: fileURL.path) }
+        bringStateUpToDate()
+    }
+
+    /// Reads the saved progress once the phone is unlocked, if it was still locked at launch.
+    func readLockedState() {
+        guard savedStateLocked, let fileURL, let data = try? Data(contentsOf: fileURL) else { return }
+        // A downloaded library was locked along with it.
+        library = ContentSync.initialLibrary()
+        byID = Dictionary(uniqueKeysWithValues: library.map { ($0.id, $0) })
+        stateStorage = (try? JSONDecoder.fauna.decode(AppState.self, from: data)) ?? AppState()
+        bringStateUpToDate()
+        savedStateLocked = false
+    }
+
+    private func bringStateUpToDate() {
         // A bundle with corrected text (an app update) keeps the reader's highlights too.
         stateStorage.highlights = Self.reanchoredHighlights(stateStorage.highlights, in: byID)
         // Day keys saved in the phone's own calendar by earlier versions, now in Gregorian.
@@ -172,7 +188,7 @@ final class AppStore {
     }
 
     private func persist() {
-        guard let fileURL, let data = try? JSONEncoder.fauna.encode(state) else { return }
+        guard !savedStateLocked, let fileURL, let data = try? JSONEncoder.fauna.encode(state) else { return }
         try? data.write(to: fileURL, options: [.atomic])
     }
 

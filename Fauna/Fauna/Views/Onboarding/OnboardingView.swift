@@ -10,6 +10,9 @@ struct OnboardingView: View {
     @State private var regions: Set<Region> = []
     @State private var reminderTime = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: .now) ?? .now
     @State private var appeared = false
+    /// VoiceOver's place, moved to the new step's heading: the button that brought it goes away
+    /// with the old step, and it would otherwise arrive unannounced.
+    @AccessibilityFocusState private var focusedStep: Int?
 
     /// How a step arrives: sliding in from the side, or a plain fade when Reduce Motion is on.
     private var stepTransition: AnyTransition {
@@ -110,6 +113,7 @@ struct OnboardingView: View {
                     Text("What would you like to meet?")
                         .font(FaunaFont.display(36))
                         .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($focusedStep, equals: 1)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Pick as many as you like, or none for a surprise from anywhere. You can change this any time.")
@@ -177,6 +181,7 @@ struct OnboardingView: View {
                     Text("A daily hello")
                         .font(FaunaFont.display(36))
                         .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($focusedStep, equals: 2)
                         .foregroundStyle(.white)
                         .padding(.top, 40)
                     Text("We'll tell you which animal is waiting each morning. One notification a day, never more.")
@@ -224,6 +229,11 @@ struct OnboardingView: View {
     private func go(to next: Int) {
         Haptics.tap()
         withAnimation(.spring(response: 0.55, dampingFraction: 0.88)) { step = next }
+        // Once the step has slid in, as in the quiz. Does nothing without VoiceOver.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(600))
+            focusedStep = next
+        }
     }
 
     private func finish(withReminder: Bool) {
