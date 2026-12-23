@@ -27,6 +27,37 @@ env:
     testReadItAgainGoesBackToTheArticle testHighlighting
 
 jobs:
+  photos:
+    # Finds every photo and credit again and checks them as the content tests check the bundled
+    # ones. On Linux beside the tests: the 12 minutes it takes needn't hold one of the few Macs.
+    name: Photos and credits
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve photos and credits
+        run: python3 Fauna/scripts/fetch_photos.py
+
+      - name: Check the entries
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          res = "Fauna/Fauna/Resources/"
+          titles = {a["wikipediaTitle"] for a in json.load(open(res + "animals.json"))}
+          photos = json.load(open(res + "photos.json"))
+          bad = [f"{t}: no entry" for t in sorted(titles - photos.keys())]
+          bad += [f"{t}: no such animal" for t in sorted(photos.keys() - titles)]
+          for t, p in sorted(photos.items()):
+              c = p["credit"]; lic = (c["license"] or "").lower()
+              if not p["original"].startswith("https://upload.wikimedia.org/wikipedia/commons/"): bad.append(f"{t}: {p['original']}")
+              if not lic or "fair use" in lic or "non-free" in lic: bad.append(f"{t}: license {lic!r}")
+              if not p["width"] > 0: bad.append(f"{t}: width {p['width']}")
+              if not c["pageURL"].startswith("https://commons.wikimedia.org/"): bad.append(f"{t}: {c['pageURL']}")
+          print(f"{len(photos)} photos checked, {len(bad)} problems")
+          sys.exit("\n".join(bad) if bad else 0)
+          PY
+
   test:
     # Every test runs, split over four simulators side by side: one after another they took over an hour.
     name: Tests (${{ matrix.shard }})
@@ -39,11 +70,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Resolve photos and credits
-        # New animals need their photo entries before the content tests check them. (About 12
-        # minutes; the UI tests do with the entries in the repository.)
+      - name: Resolve photos and credits of new animals
+        # The content tests need an entry for every animal. The "photos" job checks all of them;
+        # here only a new animal without an entry in the repository calls for the 12 minutes.
         if: matrix.shard == 'logic'
-        run: python3 Fauna/scripts/fetch_photos.py
+        run: |
+          python3 - <<'PY' || python3 Fauna/scripts/fetch_photos.py
+          import json, sys
+          res = "Fauna/Fauna/Resources/"
+          titles = {a["wikipediaTitle"] for a in json.load(open(res + "animals.json"))}
+          missing = sorted(titles - json.load(open(res + "photos.json")).keys())
+          print("New animals:", ", ".join(missing) or "none")
+          sys.exit(1 if missing else 0)
+          PY
 
       - name: Select Xcode
         run: |
