@@ -16,8 +16,8 @@ One remarkable animal, every day. A native SwiftUI iPhone app that turns Wikiped
 
 ## Content updates and offline reading
 
-- **The library is two JSON files**, `Fauna/Resources/animals.json` and `photos.json`. They're bundled in the app, and the app also checks for newer copies of the same files in this public repository every few hours (`Services/ContentSync.swift`). Downloads are conditional (ETag), validated before use (a truncated or broken file is ignored), and saved to Application Support. So publishing new animals is just pushing an updated `animals.json`; no App Store update needed. A plain file beats a hosted database here: the content is read-only, a few megabytes even at 365 animals, and needs no server, accounts or cost.
-- **Offline:** every animal's text is always on the device. Photos and range maps need the network, so `Services/OfflineLibrary.swift` keeps the next 40 animals the reader is likely to meet (today's, then the daily queue, then the rest of their focus) ready with card and hero photos and maps saved to disk. That keeps at least 30 unmet animals fully readable offline. Focus › About shows how many are ready.
+- **The library is two JSON files**, `Fauna/Resources/animals.json` and `photos.json`. They're bundled in the app, and the app also checks for newer copies of the same files in this public repository every few hours (`Services/ContentSync.swift`). Downloads are conditional (ETag), validated before use (a truncated or broken file is ignored), and saved to Application Support. So publishing new animals is just pushing an updated `animals.json`; no App Store update needed. A plain file beats a hosted database here: the content is read-only, about three megabytes at 411 animals, and needs no server, accounts or cost.
+- **Offline:** every animal's text is always on the device. Photos and range maps need the network, so `Services/OfflineLibrary.swift` keeps the next 40 animals the reader is likely to meet (today's, then the daily queue, then the rest of their focus) ready with card and hero photos and maps saved to disk. That keeps at least 30 unmet animals fully readable offline. Settings (the gear in the Journal) shows how many are ready, under About Fauna.
 - Content is served from the `claude/wizardly-cray-v2bapl` branch for now; point `ContentSync.baseURL` at a dedicated branch before release.
 
 ## Run it
@@ -26,7 +26,7 @@ One remarkable animal, every day. A native SwiftUI iPhone app that turns Wikiped
 2. Pick your team under **Signing & Capabilities** and change the bundle ID (placeholder: `com.fauna.daily`).
 3. Run on an iPhone or simulator (iOS 17+). Photos need a network connection the first time; upcoming animals' photos are saved for offline reading.
 
-Launch arguments for demos and screenshots: `-FaunaDemo` (sample history), `-FaunaTab journal|focus`, `-FaunaQuiz`, `-FaunaScrollTo facts|didYouKnow|help|unlock`, `-FaunaOnboarding`.
+Launch arguments for demos and screenshots: `-FaunaDemo` (sample history), `-FaunaTab journal|bookmarks|settings`, `-FaunaActions` (the article's menu open), `-FaunaQuiz`, `-FaunaScrollTo facts|didYouKnow|help|unlock`, `-FaunaOnboarding`.
 
 CI (`.github/workflows/fauna.yml`) validates the content, checks every Wikipedia title still has a photo, builds for the simulator, and commits fresh screenshots to `Fauna/docs/screenshots/`.
 
@@ -39,24 +39,22 @@ Fauna/
   Store/        AppStore: daily rollover, queue, unlocks, journal, streak, JSON persistence
   Services/     WikiImages (Wikipedia REST → Wikimedia thumbnails, cached), Reminders (notifications)
   Views/        Today (article), Quiz, Journal, Focus, Onboarding, Components (theme, chips, map, scale)
-  Resources/    animals.json (68 animals, ~4-minute articles, 204 questions), assets, privacy manifest
-scripts/        validate_content.py, make_icon.py, merge_longreads.py (+ longreads/: the longer sections)
+  Resources/    animals.json (411 animals, ~4-minute articles, 1,233 questions), assets, privacy manifest
+scripts/        validate_content.py, add_animals.py, draft_animals.py (drafts new entries from Wikipedia for human review, run by fauna-draft.yml), make_icon.py, merge_longreads.py (+ longreads/: the longer sections as first written)
 ```
 
 ## Decisions I made without asking
 
 - **Name:** Fauna. **Platform:** iOS 17+, iPhone, SwiftUI, no third-party code, no backend, no accounts, no analytics.
 - **Look:** serif headlines and reading text with SF for interface labels, iOS system colors, flat fills (no gradients beyond photo scrims), and one calm green. The icon is an amber animal eye with a slit pupil, with dark and tinted variants (`scripts/make_icon.py`).
-- **Content is bundled, photos are live.** Wikipedia articles are condensed by hand into `animals.json` (about 300 words each, plus facts, questions, and charities), because generating readable summaries and fair quiz questions on-device isn't reliable. Lead photos come from the Wikipedia REST API at a standard Wikimedia width and are cached on disk. Adding an animal is a JSON edit; `scripts/validate_content.py` checks it.
+- **Content is bundled, photos are live.** Wikipedia articles are condensed by hand into `animals.json` (about 830 words each, plus facts, questions, and charities), because generating readable summaries and fair quiz questions on-device isn't reliable. Lead photos come from the Wikipedia REST API at a standard Wikimedia width and are cached on disk. Adding an animal is a JSON edit; `scripts/validate_content.py` checks it.
 - **The quiz requires all answers right**, since the point is proving you read it. Retries are unlimited and reshuffled. Questions are written to be answerable from the article alone.
 - **One daily animal, unlimited bonus animals** as long as you keep passing quizzes. Bonus animals come from the same queue, so the notification schedule is rebuilt after each unlock.
 - **"Day" is the device's local calendar day.** The app rolls over at midnight, on launch, and when it returns to the foreground.
 - **Donations open in Safari** rather than in-app, to stay clearly inside App Store rules for charitable giving.
-- **Licensing:** article text is adapted from Wikipedia under CC BY-SA 4.0 and is shared under the same license (credited at the end of every article, with the license linked). Photos are used only if they're freely licensed files on Wikimedia Commons; each shows its author and license on the photo, in the full-screen viewer and under Focus > Sources & Licenses. Wikipedia 'fair use' lead images are skipped in favour of the article's next Commons photo. Maps are credited to Apple.
+- **Licensing:** article text is adapted from Wikipedia under CC BY-SA 4.0 and is shared under the same license (credited at the end of every article, with the license linked). Photos are used only if they're freely licensed files on Wikimedia Commons; each shows its author and license on the photo, in the full-screen viewer and under Settings > Sources & Licenses. Wikipedia 'fair use' lead images are skipped in favour of the article's next Commons photo. Maps are credited to Apple.
 
 ## Next steps
 
 - A home-screen widget showing today's animal.
-- Per-photo author and license credits from the Commons API.
 - More animals (the format is designed for hundreds), especially fish, insects and regional sets like the Great Lakes or the Maritimes.
-- A server-side pipeline that drafts new entries from Wikipedia for human review.

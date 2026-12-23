@@ -14,7 +14,8 @@ order = ["id", "name", "scientificName", "wikipediaTitle", "group", "regions", "
          "didYouKnow", "facts", "quiz", "charities"]
 out = []
 for a in animals:
-    a.update(extra.get(a["id"], {}))
+    # Fill gaps only: the published text has been corrected since these were written.
+    for k, v in extra.get(a["id"], {}).items(): a.setdefault(k, v)
     out.append({k: a[k] for k in order if k in a})
 path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
 print(f"merged {len(extra)} long reads; {sum(1 for a in out if 'anatomy' in a)}/{len(out)} animals have them")

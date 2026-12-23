@@ -1,8 +1,8 @@
 # Fauna roadmap
 
-## Done: the library has 365 animals
+## Done: the library has 411 animals
 
-365 animals across all seven groups and every region, worldwide. Written in the Claude Code session from each animal's Wikipedia article (no API cost), in
+411 animals across all seven groups and every region, worldwide. Written in the Claude Code session from each animal's Wikipedia article (no API cost), in
 batches, using `scripts/plan/plan.json` (species chosen and checked by `scripts/plan/verify.py`).
 Each batch: write `scripts/new_animals/batch_NN.json`, run `scripts/add_animals.py BATCH.json` and
 `scripts/validate_content.py`, push. Phones pick new animals up via ContentSync.

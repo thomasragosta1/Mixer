@@ -476,8 +476,11 @@ final class FaunaUITests: XCTestCase {
     func testUnlockCardAtTheEndOfTheArticle() {
         let app = launch("-FaunaDemo")
         XCTAssertTrue(app.staticTexts["Red Panda"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Unlock the next animal'")).firstMatch.exists,
-                       "no floating quiz button while reading")
+        // The card's own button is already there, far down the page (the article isn't lazy), but
+        // no quiz button may be on screen yet.
+        XCTAssertTrue(unlockPill(app).waitForExistence(timeout: 10))
+        let quizButtons = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Take the quiz'")).allElementsBoundByIndex
+        XCTAssertFalse(quizButtons.contains { $0.isHittable }, "no floating quiz button while reading")
         let card = element(app, containing: "Ready for your quiz?")
         XCTAssertTrue(scroll(app, to: card, maxSwipes: 40))
         button(app, containing: "Take the quiz").tap()

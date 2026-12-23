@@ -239,7 +239,7 @@ final class MoreUITests: XCTestCase {
         XCTAssertTrue(app.buttons["article.more"].waitForExistence(timeout: 10), "the article didn't open")
         let take = button(app, "Take the quiz")
         XCTAssertTrue(scroll(app, to: take, maxSwipes: 40), "every journal article ends with its quiz")
-        XCTAssertFalse(button(app, "Unlock the next animal").exists, "no floating button outside Today")
+        XCTAssertFalse(pill(app).exists, "the quiz that unlocks animals is only on Today")
         tapOpensQuiz(app, take)
         answerCorrectly(app)
         XCTAssertTrue(app.buttons["quiz.notNow"].waitForExistence(timeout: 10))
@@ -255,7 +255,8 @@ final class MoreUITests: XCTestCase {
         XCTAssertTrue(toTake.waitForExistence(timeout: 10), "the filter sits above the journal")
         toTake.tap()
         XCTAssertTrue(scroll(app, to: button(app, "Atlantic Puffin,")), "an untaken quiz stays listed")
-        for _ in 0..<8 { app.swipeUp() }
+        // Checked here, not further down: unfiltered, the axolotl sits beside the puffin, and the
+        // lazy grid drops cards that are far off screen.
         XCTAssertFalse(button(app, "Axolotl,").exists, "a passed quiz is hidden")
         for _ in 0..<12 { app.swipeDown() }
         app.buttons["All"].tap()
@@ -270,7 +271,7 @@ final class MoreUITests: XCTestCase {
         let axolotl = button(app, "Axolotl,")
         XCTAssertTrue(scroll(app, to: axolotl), "a passed quiz is listed")
         XCTAssertTrue(axolotl.label.contains("quiz passed"), "and announced as passed")
-        for _ in 0..<8 { app.swipeUp() }
+        // Checked here, not further down: unfiltered, the puffin sits beside the axolotl.
         XCTAssertFalse(button(app, "Atlantic Puffin,").exists, "an untaken quiz is hidden")
     }
 

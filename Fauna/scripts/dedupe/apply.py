@@ -15,7 +15,8 @@ for f in sorted(glob.glob(str(root / "scripts/dedupe/edits_*.py"))):
     for aid, sec, old, new in m.E:
         text = by[aid][sec]
         if old == "":  # append a new paragraph
-            if new in text: continue
+            # Already there, even if it has been corrected or split into paragraphs since.
+            if any(s in text for s in re.split(r"(?<=[.!?])\s+", new)): continue
             by[aid][sec] = text.rstrip() + "\n\n" + new
             print(f"++ {aid}.{sec}: {new[:70]}")
             continue

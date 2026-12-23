@@ -160,7 +160,7 @@
           "To soak up warmth from the sun",
           "To hide among autumn leaves"
         ],
-        "explanation": "Toxins from milkweed make monarchs taste bad, and their orange wings advertise it."
+        "explanation": "Toxins stored in their bodies make monarchs taste bad, and their orange wings advertise it."
       }
     ],
     "charities": [
@@ -286,7 +286,7 @@
     "remarkable": "Those long hindwing tails are a defence against bats. As the moth flies, the twisting tails scatter the bat's sonar echoes, so the bat strikes the tail instead of the body.",
     "outlook": "Luna moths are still widespread, but like many night insects they are affected by pesticides, habitat loss and artificial light, which draws them away from mating, wastes their precious time and energy, and makes them easier for birds and bats to catch.",
     "people": "The luna moth was named in the 1700s after the Roman moon goddess Luna, for its pale colour and night flights. It has become one of the most recognisable moths in North America and a favourite of photographers and nature lovers, appearing on a 1987 US postage stamp.\n\nBecause the adults fly only at night and for so short a time, seeing one is often a memorable event. To help them, many conservation groups now recommend turning off unnecessary outdoor lights or using warm, shielded bulbs. Keeping the native trees their caterpillars feed on, and leaving fallen leaves under them over the winter, protects the cocoons that are resting there until spring.",
-    "relatives": "The luna moth belongs to the family Saturniidae, the giant silk moths, which include the largest moths in the world. Its close relatives in the genus Actias, the moon moths, live in Asia, Europe and Africa, among them the Indian moon moth and the spectacular Madagascan comet moth, whose tails can reach 15 centimetres.\n\nNorth American relatives include the cecropia, polyphemus and promethea moths, all of which have big, plump caterpillars and adults that cannot eat. Many silk moths have eyespots on their wings, and research on the luna moth showed that its twisting tails evolved several times in the family, a sign that deflecting bat attacks is a powerful advantage. The domestic silkworm, used to make silk for thousands of years, belongs to a related family.\n\nLike all moths and butterflies, luna moths go through complete metamorphosis, with egg, larva, pupa and adult stages.",
+    "relatives": "The luna moth belongs to the family Saturniidae, the giant silk moths, which include the largest moths in the world. Its close relatives, the moon moths of the genera Actias and Argema, live in Asia, Europe and Africa, among them the Indian moon moth and the spectacular Madagascan comet moth, whose tails can reach 15 centimetres.\n\nNorth American relatives include the cecropia, polyphemus and promethea moths, all of which have big, plump caterpillars and adults that cannot eat. Many silk moths have eyespots on their wings, and research on the luna moth showed that its twisting tails evolved several times in the family, a sign that deflecting bat attacks is a powerful advantage. The domestic silkworm, used to make silk for thousands of years, belongs to a related family.\n\nLike all moths and butterflies, luna moths go through complete metamorphosis, with egg, larva, pupa and adult stages.",
     "didYouKnow": "A luna caterpillar can make a clicking sound with its mandibles (jaws) and spit a bitter fluid when it is disturbed.",
     "facts": [
       {
@@ -335,7 +335,7 @@
           "Just one day",
           "Three months"
         ],
-        "explanation": "With no way to eat, the adult lives for roughly seven to ten days."
+        "explanation": "The adult lives for roughly seven to ten days, just long enough to find a mate."
       }
     ],
     "charities": [
@@ -1654,7 +1654,7 @@
     "life": "Kākāpō eat leaves, seeds, roots and fruit. Instead of flying, they climb trees and use their wings like parachutes to glide down.",
     "family": "Kākāpō breed only in years when certain trees, especially rimu, produce a huge crop of fruit, which may happen every two to four years. Males gather at traditional sites called leks, often on hilltops, each digging a bowl-shaped hollow in the ground and linking bowls with tracks.\n\nNight after night for months, they inflate air sacs in their chests and boom, a deep sound that can carry for kilometres, followed by a high 'ching'. Females walk long distances to listen and choose a mate, then raise the chicks alone.\n\nA female lays one to four eggs in a nest on the ground. She must leave the nest each night to feed, which once exposed eggs and chicks to predators. Chicks grow slowly and stay with their mother for months. Today rangers watch every nest with cameras and sometimes hand-rear chicks.",
     "remarkable": "As a defence, kākāpō freeze when threatened, relying on their green camouflage. That strategy worked well against the birds of prey they evolved alongside, but not against introduced mammals.",
-    "outlook": "By 1995 only about 50 kākāpō were left. An intense recovery programme, with supplementary feeding and veterinary care, has slowly lifted numbers to a couple of hundred. Each breeding season is followed closely across New Zealand.",
+    "outlook": "By 1995 only about 50 kākāpō were left. An intense recovery programme, with supplementary feeding and veterinary care, has slowly lifted numbers, which reached 325 after a record breeding season in 2026. Each breeding season is followed closely across New Zealand.",
     "people": "Its name means 'night parrot' in Māori. For Māori, the kākāpō was hunted for food and its feathers were woven into prized cloaks. After European settlement, introduced cats, rats and stoats devastated the birds, and by the 1970s the kākāpō was feared extinct, until small populations were found in Fiordland and on Stewart Island.\n\nAll surviving birds were moved to predator-free islands, and the Kākāpō Recovery programme, run by the Department of Conservation with Ngāi Tahu, the main Māori tribe, or iwi, of the South Island, now cares for each one. Every bird is fitted with a radio transmitter so rangers can track it and given health checks, and its genome has been sequenced to help plan matings.\n\nA kākāpō called Sirocco, raised by people, became famous after a 2009 video and served as an official 'spokesbird' for New Zealand conservation. The kākāpō was voted New Zealand's Bird of the Year in 2008, and again in 2020.",
     "relatives": "The kākāpō belongs to a very old family of parrots found only in New Zealand, Strigopoidea, along with the kea, a clever mountain parrot famous for pulling apart cars, and the kākā, a forest parrot.\n\nThese parrots split from all other parrots tens of millions of years ago, possibly when New Zealand separated from the ancient supercontinent Gondwana. Without native land mammals to hunt them, New Zealand's birds evolved unusual ways of life: flightlessness, nesting on the ground and living a long time. The kākāpō is one example, along with the kiwi and the extinct moa.\n\nIts slow breeding was a safe strategy until people arrived and brought predators. A fossil relative, Heracles inexpectatus, nicknamed 'Squawkzilla', was a giant parrot about a metre tall that lived around 19 million years ago.",
     "didYouKnow": "Kākāpō are thought to live for 60 years or more, one of the longest lifespans of any bird.",
@@ -1870,12 +1870,12 @@
       {
         "prompt": "Why is sea ice so important to polar bears?",
         "choices": [
-          "It's their platform for hunting seals",
+          "It's their platform for hunting",
           "They drink it as fresh water",
           "It keeps them hidden from orcas",
           "They sleep inside it all summer"
         ],
-        "explanation": "Without sea ice, polar bears can't reach the seals they depend on."
+        "explanation": "Without sea ice, polar bears can't reach the prey they depend on."
       }
     ],
     "charities": [
@@ -2036,7 +2036,7 @@
           "Through its blowhole, which works like a sieve",
           "By straining water through its gills like a shark"
         ],
-        "explanation": "Baleen plates trap krill while water is pushed out."
+        "explanation": "Baleen plates trap the food while the water is pushed out."
       },
       {
         "prompt": "Since when have blue whales been protected from hunting?",
@@ -2216,12 +2216,12 @@
       {
         "prompt": "Why are plastic bags dangerous to leatherbacks?",
         "choices": [
-          "They look like jellyfish and get eaten",
+          "They look like food and get eaten",
           "They block their nesting beaches",
           "They scare away their mates during the breeding season",
           "They warm the water on nesting beaches"
         ],
-        "explanation": "Floating plastic bags are easily mistaken for jellyfish."
+        "explanation": "Leatherbacks easily mistake floating plastic bags for their prey."
       }
     ],
     "charities": [
@@ -3410,7 +3410,7 @@
           "It has a sharp, curved claw like a cat's",
           "It is twice as thick as the others"
         ],
-        "explanation": "The skeletal middle finger taps, probes and scoops out food."
+        "explanation": "The skeletal middle finger hooks out grubs and scoops out coconut pulp."
       },
       {
         "prompt": "Why have aye-ayes sometimes been killed in Madagascar?",
@@ -3671,12 +3671,12 @@
       {
         "prompt": "Why is the hoatzin nicknamed the 'stinkbird'?",
         "choices": [
-          "Fermenting leaves make it smell like manure",
+          "Its digestion makes it smell like manure",
           "It lives in caves full of bat dung",
           "It eats rotten fish from the river",
           "It sprays a smelly musk at its enemies"
         ],
-        "explanation": "Its fermenting diet gives it a strong, musty smell."
+        "explanation": "Its food gives off a strong, musty smell as it is digested."
       }
     ],
     "charities": [
@@ -3846,7 +3846,7 @@
           "In South American forests",
           "Only on Borneo and Java"
         ],
-        "explanation": "Fossas, like lemurs, are found only on Madagascar."
+        "explanation": "The fossa's whole family, Eupleridae, is found only on Madagascar."
       }
     ],
     "charities": [
@@ -3904,14 +3904,14 @@
     ],
     "quiz": [
       {
-        "prompt": "What unusual sound do dholes use to regroup?",
+        "prompt": "What unusual sound are dholes famous for?",
         "choices": [
           "A whistle",
           "A loud roar",
-          "They're silent",
+          "A deep purr",
           "A low hoot"
         ],
-        "explanation": "Their whistle-like call helps scattered packs find each other."
+        "explanation": "They are also known as whistling hunters, and can scream, cluck and mew as well."
       },
       {
         "prompt": "How do dholes usually hunt?",
@@ -4347,7 +4347,7 @@
           "Making buzzing sounds and bubbles",
           "Stabbing rivals in fights over females",
           "Digging nests in the sandbanks along the river",
-          "Storing fish to eat in the dry season"
+          "Storing food to last the dry season"
         ],
         "explanation": "It works as a resonator during courtship."
       },
@@ -4422,7 +4422,7 @@
           "Grooves in its skin carry water to its mouth",
           "It laps water from desert pools",
           "It chews juicy cactus for water",
-          "It gets all the water it needs from the ants it eats"
+          "It gets all the water it needs from its food"
         ],
         "explanation": "Capillary channels between its scales move water to its mouth."
       },
@@ -4431,7 +4431,7 @@
         "choices": [
           "A decoy when the real head is tucked away",
           "Squirting blood from it at hungry predators",
-          "Hearing the footsteps of ants",
+          "Hearing the footsteps of its prey",
           "Attracting mates by flashing it in spring"
         ],
         "explanation": "It tucks its real head down and presents the spiky lump."
@@ -5109,9 +5109,9 @@
         "prompt": "How long can Greenland sharks live?",
         "choices": [
           "Possibly around 400 years",
-          "Probably 30 years",
-          "Possibly about 60 years",
-          "Only about 5 years"
+          "Possibly around 200 years",
+          "Possibly around 1,000 years",
+          "Possibly around 2,000 years"
         ],
         "explanation": "They are the longest-lived vertebrates known."
       },
@@ -5422,7 +5422,7 @@
     "tagline": "The giant crab that climbs trees",
     "lede": "The coconut crab is the largest land-living arthropod in the world, with a leg span of up to a metre. Its name gives away its favourite trick, and it is a skilled tree climber too.",
     "home": "Coconut crabs live on tropical islands across the Indian and Pacific Oceans, from Zanzibar to the Pacific islands, as far east as the Gambier and Pitcairn Islands.\n\nThey are most common on remote islands with few people, such as Christmas Island and parts of the Cook Islands and Tuamotus. They live in burrows and rock crevices near the coast and in forests.",
-    "anatomy": "Coconut crabs can weigh over 4 kilograms, with bodies up to 40 centimetres long, and males are generally larger than females. The left claw is bigger than the right. Their bodies come in a range of colours, from orange-red to purplish-blue. Their huge front claws are immensely strong: a study measured a pinching force of over 3,000 newtons, among the strongest of any animal.\n\nAdults breathe air using special branchiostegal lungs, and they would drown if kept underwater for long. Unlike other hermit crabs, adults carry no shell; instead their abdomen is hardened with chitin and chalk and tucked under the body. They have a keen sense of smell, which helps them find food from far away.",
+    "anatomy": "Coconut crabs can weigh over 4 kilograms, with bodies up to 40 centimetres long, and males are generally larger than females. The left claw is bigger than the right. Their bodies come in a range of colours, from orange-red to purplish-blue. Their huge front claws are immensely strong: a study measured pinching forces of up to 1,765 newtons and calculated that the biggest crabs could exceed 3,000, which would be among the strongest grips of any animal.\n\nAdults breathe air using special branchiostegal lungs, and they would drown if kept underwater for long. Unlike other hermit crabs, adults carry no shell; instead their abdomen is hardened with chitin and chalk and tucked under the body. They have a keen sense of smell, which helps them find food from far away.",
     "life": "Coconut crabs are mostly active at night. They eat fruit, nuts, seeds, the pith of fallen trees, and carrion, as well as other crabs and occasionally small animals. They can climb trees and open coconuts by tearing off the husk and hammering at the shell. They often hoard food in their burrows.\n\nBy day they hide in burrows or crevices to avoid heat and predators. They climb as high as 10 metres and often drop back to the ground from high branches, surviving falls of at least 4.5 metres unhurt. Their burrows are lined with fine coconut husk fibres, and a resting crab plugs the entrance with a claw to keep the air inside humid for its breathing organs.\n\nLike all arthropods, coconut crabs must shed their hard outer skeleton to grow. Before moulting, a crab hides away in a burrow, and afterwards it often eats its old exoskeleton, recycling the calcium. They grow slowly and may take decades to reach full size. Although they are mostly scavengers, they can also hunt: in the Chagos Islands, a scientist watched a coconut crab climb to a sleeping red-footed booby at night, break its wing and drag it to the ground.",
     "family": "Coconut crabs mate on land, and the female carries her fertilised eggs under her abdomen for weeks. She then goes to the shore and releases them into the sea at high tide, where they hatch into tiny larvae that drift in the ocean for about a month.\n\nShe usually does this on rocky shores at dusk, and afterwards eats the empty egg cases left on her body. The young then settle on the shore and, like hermit crabs, live in snail shells for protection before growing a hard shell of their own and moving inland.",
     "remarkable": "Coconut crabs can live for 60 years or more, a remarkable age for an arthropod. Some scientists have suggested coconut crabs may have scavenged the remains of the aviator Amelia Earhart on Nikumaroro Island, though there is no proof.",
@@ -5620,14 +5620,14 @@
     ],
     "quiz": [
       {
-        "prompt": "What does the orchid mantis mimic?",
+        "prompt": "How long are male orchid mantises compared with females?",
         "choices": [
-          "A flower",
-          "A leaf",
-          "A stick",
-          "A bird dropping"
+          "Less than half as long",
+          "Exactly the same length",
+          "Only a little shorter",
+          "About twice as long"
         ],
-        "explanation": "Its petal-shaped legs and colours make it look like a flower."
+        "explanation": "Females reach 6 to 7 centimetres and can catch butterflies; males stay under 3 centimetres and take mostly small flies."
       },
       {
         "prompt": "What do pollinators do when they see an orchid mantis?",
@@ -5978,12 +5978,12 @@
       {
         "prompt": "How do Canada lynx numbers change over the years?",
         "choices": [
-          "They rise and fall with snowshoe hare numbers",
+          "They rise and fall with the numbers of their main prey",
           "They stay steady from year to year, whatever the weather",
           "They climb steadily each year, now that trapping has stopped",
           "They drop sharply every winter and recover each summer"
         ],
-        "explanation": "Hares follow an 8 to 11 year cycle, and lynx numbers rise and fall in step."
+        "explanation": "Their main prey follows an 8 to 11 year cycle, and lynx numbers rise and fall in step."
       },
       {
         "prompt": "How can you tell a Canada lynx from a bobcat?",
@@ -6203,7 +6203,7 @@
     "outlook": "As a species, the beluga is listed as Least Concern, with well over 100,000 animals. Some populations are in serious trouble, though.\n\nThe St. Lawrence belugas, hunted down to a few hundred, have been slow to recover and are endangered in Canada, harmed by past pollution, shipping noise and declining prey. Cook Inlet belugas in Alaska are critically endangered.",
     "people": "Inuit and other Arctic peoples have hunted belugas for centuries for their meat, blubber and skin, called muktuk, which is still an important traditional food. Commercial hunting in the 19th and 20th centuries caused steep declines in some regions.\n\nToday, beluga watching is popular in Churchill, Manitoba, where visitors kayak among them, and around Tadoussac, where researchers have photographed and named individual St. Lawrence belugas for decades.",
     "relatives": "The beluga is one of only two members of the family Monodontidae. Its sole relative is the narwhal, and the two can interbreed: a skull found in Greenland belonged to a beluga and narwhal hybrid. Their closest relatives beyond that are the dolphins and porpoises.\n\nIts scientific name, Delphinapterus leucas, means 'white dolphin without a fin'. Fossils show the family was once more widespread: an extinct relative, Denebola, lived in the warm waters off Baja California, Mexico, millions of years ago.",
-    "didYouKnow": "Unlike other whales, belugas shed their skin each year, rubbing themselves on the gravel of river beds in summer to scrape off the old layer.",
+    "didYouKnow": "Unlike most other whales, belugas shed their skin each year, rubbing themselves on the gravel of river beds in summer to scrape off the old layer.",
     "facts": [
       {
         "label": "Length",
@@ -6463,10 +6463,10 @@
     "life": "Gannets feed by day, mostly on schooling fish such as mackerel, herring, capelin and sand eels. They often hunt in groups, circling high above a shoal and diving one after another. Most dives are shallow, but a gannet can swim deeper using its wings and feet.\n\nParents feeding chicks may travel up to 320 kilometres from the colony in search of fish. After breeding, adults spread out over the ocean, and many from European colonies winter off West Africa and in the Mediterranean. At the colony, gannets greet and challenge each other with a harsh 'urrah-urrah'.",
     "family": "Gannets usually pair for life and return to the same nest each year, a heap of seaweed, grass and debris. Pairs greet each other with an elaborate display, standing breast to breast, raising their bills skyward and 'fencing' them together.\n\nThe female lays a single egg, and both parents incubate it under their webbed feet, which are richly supplied with blood, for about 44 days. The chick is fed for around three months. Then, still unable to fly well, it jumps off the cliff, swims away from the colony and lives on its fat for a couple of weeks while it learns to fish.",
     "remarkable": "Diving gannets are protected by a spongy plate of bone at the base of the bill, strong neck muscles, and air sacs under the skin of the chest and shoulders that cushion the impact. Their nostrils are inside the bill and can be closed, and their eyes are protected by a see-through extra eyelid.",
-    "outlook": "The northern gannet is listed as Least Concern, and its numbers grew strongly through the 20th century.\n\nIn 2022, though, an outbreak of bird flu killed thousands of adults at colonies including Bass Rock and Bonaventure Island, and scientists are watching closely to see how quickly they recover. Plastic rope and fishing line woven into nests also entangle many birds.",
+    "outlook": "The northern gannet is listed as Least Concern, and its numbers grew strongly through the 20th century.\n\nIn 2022, though, an outbreak of bird flu killed thousands of adults at colonies including Bass Rock and Bonaventure Island, and scientists are watching closely to see how quickly they recover; in 2025 Bass Rock still had about 30% fewer nests than before the outbreak. Plastic rope and fishing line woven into nests also entangle many birds.",
     "people": "Gannet colonies have been used by people for centuries: there is a written record of one on Lundy, an island off Devon, from 1274.\n\nOn St. Kilda and in the Outer Hebrides, young gannets, called gugas, were harvested for food, a tradition that continues under licence on the island of Sula Sgeir. Bonaventure Island is now a national park, where visitors can walk among the nests.",
     "relatives": "The northern gannet is the largest member of the family Sulidae, which includes two other gannets, in southern Africa and Australasia, and the boobies of tropical seas, such as the blue-footed booby. Its species name, bassanus, honours the Bass Rock, where 16th-century naturalists such as Conrad Gessner first described it.",
-    "didYouKnow": "The Bass Rock in Scotland holds about 75,000 pairs of gannets, so many that the whole island looks white from the mainland.",
+    "didYouKnow": "The Bass Rock in Scotland holds more than 50,000 pairs of gannets, so many that the whole island looks white from the mainland.",
     "facts": [
       {
         "label": "Length",
@@ -6487,14 +6487,14 @@
     ],
     "quiz": [
       {
-        "prompt": "How does a northern gannet catch fish?",
+        "prompt": "How fast can a diving northern gannet hit the water?",
         "choices": [
-          "It plunges headfirst into the sea from high up",
-          "It skims the surface with its open bill",
-          "It steals fish from other seabirds",
-          "It walks along the shore at low tide looking for stranded fish"
+          "Up to 85 km/h",
+          "Up to 25 km/h",
+          "Up to 45 km/h",
+          "Up to 200 km/h"
         ],
-        "explanation": "Gannets dive from up to 30 metres, hitting the water at up to 85 km/h."
+        "explanation": "It plunges headfirst from up to 30 metres and can hit the water at 85 km/h."
       },
       {
         "prompt": "What helps protect a gannet when it hits the water?",
@@ -6946,7 +6946,7 @@
           "Myxomatosis",
           "Chytrid fungus"
         ],
-        "explanation": "Plague, introduced from Asia, kills both ferrets and the prairie dogs they depend on."
+        "explanation": "Plague, introduced from Asia, kills both the ferrets and the prey they depend on."
       }
     ],
     "charities": [
@@ -7062,7 +7062,7 @@
     "tagline": "The thickest fur in the animal kingdom",
     "lede": "Floating on its back in a kelp forest, the sea otter looks as if it is on permanent holiday. In fact this furry diver of the North Pacific leads a demanding life, and whole coastal ecosystems depend on it.",
     "home": "Sea otters live along the coasts of the North Pacific, from northern Japan and Russia's Kuril and Commander Islands through the Aleutian Islands and Alaska, down British Columbia and Washington to California.\n\nThey stay close to shore, usually within a kilometre or two, in water shallow enough to dive to the seafloor. Many live in kelp forests, where they wrap themselves in kelp fronds to keep from drifting away while they sleep.",
-    "anatomy": "Sea otters are the heaviest members of the weasel family but among the smallest marine mammals. Males weigh 22 to 45 kg and are 1.2 to 1.5 metres long; females are smaller. Instead of blubber, they are kept warm by the densest fur of any animal, with 100,000 to 400,000 hairs per square centimetre, trapping a layer of air against the skin. They must groom constantly to keep it clean and waterproof.\n\nTheir hind feet are broad, webbed flippers, and their front paws have retractable claws and tough pads for gripping slippery prey. Under each foreleg is a loose pouch of skin where they store food and a favourite rock.",
+    "anatomy": "Sea otters are the heaviest members of the weasel family but among the smallest marine mammals. Males weigh 22 to 45 kg and are 1.2 to 1.5 metres long; females are smaller. Instead of blubber, they are kept warm by the densest fur of any animal, with 100,000 to 160,000 hairs per square centimetre, trapping a layer of air against the skin. They must groom constantly to keep it clean and waterproof.\n\nTheir hind feet are broad, webbed flippers, and their front paws have retractable claws and tough pads for gripping slippery prey. Under each foreleg is a loose pouch of skin where they store food and a favourite rock.",
     "life": "Sea otters feed in short dives to the seafloor, usually lasting about a minute, though they can hold their breath for up to five. They eat sea urchins, clams, mussels, crabs, snails and some fish, and they can flip over rocks with their paws to find them.\n\nTo open hard shells, an otter floats on its back with a rock balanced on its chest and bashes the prey against it, making it one of the few animals that use tools. To stay warm in cold water, it has to eat about a quarter of its body weight every day. Otters feed in the morning and afternoon, rest at midday and often feed again around midnight.",
     "family": "Males defend territories and mate with the females that live there. After mating, a female gives birth to a single pup, usually in the water.\n\nThe pup's fur is so fluffy and full of air that it can't dive; it floats like a cork while its mother hunts. The mother carries the pup on her chest, grooms it and nurses it for about six months, teaching it to dive and use tools.",
     "remarkable": "Sea otters are a keystone species: like the keystone that holds an arch together, they hold their whole habitat together. By eating sea urchins, they stop urchins from grazing kelp forests down to bare rock.\n\nWhere otters disappeared, kelp forests collapsed into 'urchin barrens'; where they returned, the kelp, and the fish and other life it shelters, came back.",
@@ -7097,7 +7097,7 @@
           "It basks on rocks all day",
           "It sleeps in dry burrows dug above the tideline"
         ],
-        "explanation": "Its fur, with up to 400,000 hairs per square centimetre, traps a layer of insulating air."
+        "explanation": "Its fur, with up to 160,000 hairs per square centimetre, traps a layer of insulating air."
       },
       {
         "prompt": "How do sea otters help kelp forests?",
@@ -9208,14 +9208,14 @@
     ],
     "quiz": [
       {
-        "prompt": "Where did the wētāpunga survive after dying out on the mainland?",
+        "prompt": "Why does the wētāpunga grow so much bigger than its relatives?",
         "choices": [
-          "Little Barrier Island",
-          "Rakiura, or Stewart Island",
-          "Kapiti Island near Wellington",
-          "The Waitomo glow-worm caves"
+          "It has an extra growth stage",
+          "It eats insects as well as leaves",
+          "It lives for up to twenty years",
+          "It feeds both day and night"
         ],
-        "explanation": "It survived only on Hauturu, or Little Barrier Island, until translocations began."
+        "explanation": "It goes through ten growth stages, called instars, one more than other members of its genus."
       },
       {
         "prompt": "Removing which predator led to a fourfold rise in wētāpunga numbers?",
@@ -9296,7 +9296,7 @@
         "prompt": "What gives the binturong its popcorn smell?",
         "choices": [
           "A chemical in its urine",
-          "The figs it eats",
+          "The fruit it eats",
           "Bacteria in its fur",
           "Resin from the trees it climbs"
         ],
@@ -9705,7 +9705,7 @@
     "home": "The alligator snapping turtle is found only in the United States, mainly in the fresh waters of the southeast. Its range runs from the Florida Panhandle west to East Texas and north to southeastern Kansas, Missouri, southeastern Iowa, western Illinois, southern Indiana, western Kentucky and western Tennessee. It lives almost entirely in rivers and lakes that drain into the Gulf of Mexico, and is rarely found in isolated ponds or wetlands.\n\nWithin its rivers it keeps to favourite spots with plenty of cover: undercut banks, root balls, sunken trees and beaver lodges under overhanging trees and shrubs. An individual's home range averages about 750 metres, and females roam more widely than males. Only nesting females usually venture onto dry land.",
     "anatomy": "This is the largest freshwater turtle in North America and one of the heaviest in the world. Adults usually have a shell 35 to 81 centimetres long and weigh 8 to 80 kg, with males larger than females, and they keep growing throughout life.\n\nOne kept at the Shedd Aquarium in Chicago weighed 113 kg, and an unverified giant of 183 kg was reported from Kansas in 1937. Among freshwater turtles, only a few giant softshells of Asia reach similar sizes.\n\nIts head is huge and heavy, and its long, thick shell carries three ridges of large spiked plates, giving it a look reminiscent of an armoured dinosaur. The spikes flatten out with age. It is grey, brown, black or olive-green, often coated in algae, with a yellow starburst pattern and a ring of fleshy, fringed 'eyelashes' around each eye that help break up its outline.",
     "life": "The alligator snapping turtle is an opportunist that will eat almost anything it can catch or find dead. Fish are its most frequent food, along with molluscs, crayfish, amphibians, snakes, water birds, carrion and other turtles; in one Louisiana study, other turtles made up nearly 80% of adults' stomach contents.\n\nIt sometimes grabs muskrats, squirrels, raccoons or opossums that come too near the water, and has even killed small alligators. It also eats a surprising amount of plant food.\n\nIn one study, acorns of water, overcup and willow oaks made up 56% of the diet by volume, and willow oak acorns sprouted faster after passing through a turtle, so it may help spread oak trees upstream. It hunts mostly at night, and rarely basks, instead controlling its temperature by moving up or down in the water.",
-    "family": "Alligator snappers mature at around 12 years old. They mate once a year in spring, and about two months later the female crawls ashore and digs a nest, often well away from the water so that floods will not drown the eggs.\n\nShe lays 10 to 50 eggs, some females every year and others every other year. The temperature of the nest decides the sex of the young, with warmer nests producing more males. The eggs take 100 to 140 days to hatch, and the young emerge in early autumn. Eggs are eaten by birds and mammals, and young turtles are taken mainly by northern river otters, but big adults have few enemies.\n\nTheir lifespan in the wild is unknown: 80 to 120 years is thought likely, and some believe they could reach 200. In captivity they usually live 20 to 70 years.",
+    "family": "Alligator snappers mature at around 12 years old. They mate once a year in spring, and about two months later the female crawls ashore and digs a nest, often well away from the water so that floods will not drown the eggs.\n\nShe lays 10 to 50 eggs, some females every year and others every other year. The temperature of the nest decides the sex of the young, with warmer nests producing mostly females. The eggs take 100 to 140 days to hatch, and the young emerge in early autumn. Eggs are eaten by birds and mammals, and young turtles are taken mainly by northern river otters, but big adults have few enemies.\n\nTheir lifespan in the wild is unknown: 80 to 120 years is thought likely, and some believe they could reach 200. In captivity they usually live 20 to 70 years.",
     "remarkable": "The turtle's tongue has a worm-shaped pink appendage on its tip, which it wiggles to lure fish into its open mouth, a trick called aggressive mimicry. Its bite is formidable: one study measured forces of up to 1,872 newtons in large turtles, and it can bite through a broom handle.",
     "outlook": "The IUCN (International Union for Conservation of Nature) lists the alligator snapping turtle as Endangered, and wild populations in the United States are at historic lows. The main cause is harvesting for meat, and harvest rates have risen by 209% since 1998. Rules set a minimum size for turtles that can be taken but no maximum, so the largest breeding adults can be removed.\n\nCollection for the pet trade and habitat destruction add to the pressure. Several states, including Indiana, Illinois, Kentucky and Missouri, now protect it, and international trade has been regulated under CITES, the international treaty on the wildlife trade, since 2023. In 2024, turtles bred in Oklahoma were announced for release into Kansas's Neosho River to restore them there.",
     "people": "Its name comes from its immensely powerful jaws and the rough ridges on its shell, which recall an alligator's skin; it is also called the loggerhead snapper. Despite its reputation, it is not usually quick to bite, but if provoked it can sever fingers, and handlers grip large ones by the shell behind the head and above the tail.\n\nNo human deaths have been recorded. It is bred for the exotic pet trade, and released pets have turned up far from home. Escapees have been caught in Germany, Hungary and the Czech Republic, they are now considered invasive in Italy, and established populations exist in South Africa. In 2024 a male nicknamed Fluffy was found in a tarn in Cumbria, England.",
@@ -9748,7 +9748,7 @@
           "The day it hatches",
           "Its mother's body size"
         ],
-        "explanation": "Sex depends on incubation temperature, with warmer nests producing more males."
+        "explanation": "Sex depends on incubation temperature, with warmer nests producing mostly females."
       },
       {
         "prompt": "Which plant food can make up a large share of its diet?",
@@ -10323,7 +10323,7 @@
     "family": "Breeding begins in spring. The female builds a mound of plants, sticks, leaves and mud near the water and lays 20 to 50 white eggs about the size of a goose egg.\n\nThe rotting vegetation keeps them warm, and the temperature decides the hatchlings' sex: warmer nests on levees produce males, cooler marsh nests produce females. She guards the nest for the 65-day incubation, digs the young out when she hears them yelp, and carries them to the water in her mouth.\n\nHatchlings are striped with yellow bands for camouflage and stay in pods near their mother, who may protect them for a year or longer. Males mature at about 11.6 years and females at about 15.8, and alligators typically live to 50, possibly beyond 70.",
     "remarkable": "Alligators are among the first reptiles recorded using tools. In Florida and Louisiana they have been seen balancing sticks on their heads in the nesting season, apparently luring birds that come looking for building material.\n\nA later experiment failed to show that they do this more often near bird colonies, so the purpose of the trick is still debated.",
     "outlook": "From the 19th to the mid-20th century, alligators were hunted and poached so heavily that their survival was in doubt. Alabama banned hunting them in 1938, and in 1967 the US government listed the species as endangered.\n\nWith federal and state protection it recovered so well that it was taken off the endangered list in 1987, and it is now rated Least Concern by the IUCN (International Union for Conservation of Nature). Trade in alligators is still regulated, partly so that skins of threatened crocodilians can't be passed off as alligator.",
-    "people": "The name comes from the Spanish el lagarto, 'the lizard'. Fatal attacks on people are rare but do happen as homes spread into low-lying land: Florida has documented 257 attacks since 1948, an estimated 23 of them deadly. Alligator farming is a growing industry in Georgia, Florida, Texas and Louisiana, which together produce some 45,000 hides a year.\n\nAlligator wrestling, first practised by the Miccosukee and Seminole peoples of Florida to catch food, became a tourist show from the late 1880s. The alligator is the state reptile of Florida, Louisiana and Mississippi, and the University of Florida's teams have been the Gators since 1911, after a printer put an alligator emblem on a batch of football pennants.",
+    "people": "The name comes from the Spanish el lagarto, 'the lizard'. Fatal attacks on people are rare but do happen as homes spread into low-lying land: Florida has documented about 500 attacks since 1948, around 30 of them deadly. Alligator farming is a growing industry in Georgia, Florida, Texas and Louisiana, which together produce some 45,000 hides a year.\n\nAlligator wrestling, first practised by the Miccosukee and Seminole peoples of Florida to catch food, became a tourist show from the late 1880s. The alligator is the state reptile of Florida, Louisiana and Mississippi, and the University of Florida's teams have been the Gators since 1911, after a printer put an alligator emblem on a batch of football pennants.",
     "relatives": "The American alligator is one of only two living alligators; the other is the much smaller Chinese alligator. Together they form the subfamily Alligatorinae, the sister group of the caimans.\n\nIt was first described in 1801 by the French zoologist François Marie Daudin, and Georges Cuvier created the genus Alligator for it in 1807. Fossils identical to the modern species appear throughout the Pleistocene, though how far back its lineage stretches is still debated.",
     "didYouKnow": "American alligators bellow in B flat, at a frequency of about 58 Hz.",
     "facts": [
@@ -10908,9 +10908,9 @@
         "prompt": "What does the genus name Rupicola mean?",
         "choices": [
           "Rock-dweller",
-          "Red crest",
-          "Fruit eater",
-          "Cloud dancer"
+          "Rock-hopper",
+          "Rock-breaker",
+          "Rock-dancer"
         ],
         "explanation": "It comes from Latin words meaning 'rock' and 'inhabiting', after its rock-wall nests."
       }
@@ -11171,7 +11171,7 @@
           "By touch",
           "By sensing heat"
         ],
-        "explanation": "It finds insects mainly by sound, walking slowly with its ears tilted forward."
+        "explanation": "It hunts mainly by sound, walking slowly with its ears tilted forward."
       },
       {
         "prompt": "What makes up most of the bat-eared fox's diet?",
@@ -11899,14 +11899,14 @@
         "explanation": "Its tongue forms a tube against the roof of its mouth, and closing the gill covers forces water out."
       },
       {
-        "prompt": "What does the genus name Toxotes mean?",
+        "prompt": "What does the species name jaculatrix mean?",
         "choices": [
-          "Archer",
-          "Spitter",
-          "Striped one",
-          "Silver fish"
+          "She who throws",
+          "She who hides",
+          "She who leaps",
+          "She who shines"
         ],
-        "explanation": "Toxotes is Greek for 'bowman' or 'archer', referring to Sagittarius."
+        "explanation": "It refers to casting a dart; the genus name, Toxotes, is Greek for 'archer'."
       },
       {
         "prompt": "What is the banded archerfish's main habitat?",
@@ -14726,14 +14726,14 @@
     ],
     "quiz": [
       {
-        "prompt": "What does a pair of these beetles do with a small carcass?",
+        "prompt": "What does a pair of these beetles do with a carcass once it is buried?",
         "choices": [
-          "Bury it as food for their young",
-          "Eat it on the spot before rivals arrive",
-          "Drag it up a tree out of reach of foxes",
-          "Leave it for flies and feed on the maggots"
+          "Strip it and shape it into a ball",
+          "Eat it all before laying any eggs",
+          "Cut it up and store it in many holes",
+          "Leave it until it has rotted away"
         ],
-        "explanation": "They bury it, strip it, roll it into a ball and coat it with antimicrobials for their larvae."
+        "explanation": "They strip off its fur or feathers, roll it into a ball and coat it with antimicrobials for their larvae."
       },
       {
         "prompt": "What colour are this beetle's antennae?",
@@ -17159,8 +17159,8 @@
         "prompt": "What did a 2020 study find about the megamouth's white lip band?",
         "choices": [
           "It reflects light but doesn't glow",
-          "It glows to lure plankton into its open mouth",
-          "It gets its colour from the krill it eats",
+          "It glows to lure prey into its open mouth",
+          "It gets its colour from the food it eats",
           "It changes colour during the breeding season"
         ],
         "explanation": "The band produces no light; it is simply highly reflective."
@@ -17762,14 +17762,14 @@
     ],
     "quiz": [
       {
-        "prompt": "What makes up most of the fishing cat's diet?",
+        "prompt": "In India's Keoladeo National Park, about how much of the fishing cat's diet is fish?",
         "choices": [
-          "Fish",
-          "Rats",
-          "Birds",
-          "Shellfish"
+          "About three-quarters",
+          "Only about a quarter",
+          "Slightly under half",
+          "Less than a tenth"
         ],
-        "explanation": "Fish made up about three-quarters of its diet in Keoladeo National Park."
+        "explanation": "In the Godavari River delta the share is lower, at about three-fifths."
       },
       {
         "prompt": "Which Indian state has the fishing cat as its state animal?",
@@ -18158,9 +18158,9 @@
           "Cicadas emerged a year early",
           "The nymphs all died underground",
           "Nothing changed in their timing",
-          "The cicadas switched to a 13-year cycle"
+          "Cicadas emerged a year late"
         ],
-        "explanation": "Cicadas feeding on those trees emerged after 16 years instead of 17, suggesting they count the trees' seasons."
+        "explanation": "Cicadas feeding on those trees came out a year before they were due, suggesting they count the trees' seasons."
       }
     ],
     "charities": [
@@ -18401,7 +18401,7 @@
           "Fish",
           "Ducks"
         ],
-        "explanation": "Adults are toothless herbivores that graze algae from submerged rocks."
+        "explanation": "Adults are herbivores that graze algae from submerged rocks."
       },
       {
         "prompt": "What happens to a young catfish's teeth and barbels?",
@@ -18656,7 +18656,7 @@
     ],
     "quiz": [
       {
-        "prompt": "How do blind cave tetras find their way?",
+        "prompt": "How do cave-dwelling tetras find their way in the dark?",
         "choices": [
           "With their lateral line",
           "By echolocation",
@@ -19077,7 +19077,7 @@
     "life": "Hippos spend the day in water or mud to keep cool, then leave at dusk to graze, walking 3 to 5 km a night and eating around 40 kg of grass before returning by dawn.\n\nWhether they can truly swim is debated: they move by walking or bouncing along the bottom, and adults must surface at least every 6 minutes, even rising to breathe in their sleep without seeming to wake. Pods can hold over 100 animals, yet adults form almost no social bonds. A territorial bull controls a stretch of water and the cows in it, tolerating younger males that defer to him. Hippos 'yawn' as a threat, and spin their tails while defecating to spray dung around.\n\nTheir best-known call, the 'wheeze honk', carries a long way, and a hippo can call with its head half above water so the sound travels through air and water at once.",
     "family": "Cows mature at 5 to 6 years and bulls at around 7.5. Mating takes place in the water, and after a pregnancy of about 8 months the cow gives birth alone, on land or in shallow water, returning to the group within 10 to 14 days.\n\nCalves weigh about 50 kg at birth and suckle on land or underwater. Mothers are fiercely protective, and in deep water calves ride on their backs.\n\nYoung may be left in nurseries watched by a few adults, where they play together. Calves are weaned by about a year, and a cow usually has a single calf every couple of years. Lions, spotted hyenas and Nile crocodiles take young hippos. Hippos typically live 40 to 50 years, and two in captivity reached 65.",
     "remarkable": "For a long time hippos were classified alongside pigs. Blood proteins, DNA and fossils have since shown that their closest living relatives are whales, dolphins and porpoises.\n\nThe two lineages came from a shared semiaquatic (part-water, part-land) ancestor, and hippos still have some whale-like traits: their vocal folds sit horizontally, much like those of baleen whales, and they make clicks underwater that may work like echolocation, finding things by bouncing sound off them as dolphins do.",
-    "outlook": "The hippo is listed as Vulnerable, with a population estimated in 2017 at 115,000 to 130,000. Loss of access to fresh water and poaching for meat and for the canine teeth, used as a substitute for elephant ivory, are the main threats.\n\nThe steepest collapse was in the Democratic Republic of the Congo, where numbers in Virunga National Park fell from around 29,000 in the mid-1970s to under 1,000 by 2005 during the Second Congo War, before beginning to recover under ranger protection. In an odd twist, Colombia now has a wild herd of around 100 hippos, descended from animals that escaped from Pablo Escobar's estate after his death, and ecologists want them removed.",
+    "outlook": "The hippo is listed as Vulnerable, with a population estimated in 2017 at 115,000 to 130,000. Loss of access to fresh water and poaching for meat and for the canine teeth, used as a substitute for elephant ivory, are the main threats.\n\nThe steepest collapse was in the Democratic Republic of the Congo, where numbers in Virunga National Park fell from around 29,000 in the mid-1970s to under 1,000 by 2005 during the Second Congo War, before beginning to recover under ranger protection. In an odd twist, Colombia now has a wild herd of about 200 hippos, descended from animals that escaped from Pablo Escobar's estate after his death, and ecologists want them removed.",
     "people": "The name comes from the Ancient Greek for 'river horse'. Hippos are notoriously aggressive, and among the most dangerous animals in Africa, charging boats and capsizing them; in 2014 a hippo overturned a boat in Niger and 13 people died. They also raid crops, bringing them into conflict with farmers.\n\nIn ancient Egypt the god Set took the form of a red hippo, while the goddess Taweret, with a hippo's head on a pregnant woman's body, stood for fierce maternal love. The Behemoth of the Book of Job is thought to be a hippo. In 1850 a hippo named Obaysch arrived at London Zoo, drew up to 10,000 visitors a day and inspired a dance tune, the 'Hippopotamus Polka'.",
     "relatives": "The hippo is one of only two living members of the family Hippopotamidae; the other is the much smaller pygmy hippopotamus. Both belong to the even-toed hoofed mammals, and their ancestors are thought to have entered Africa from Asia around 35 million years ago.\n\nMany other hippos have vanished. Hippopotamus gorgops, of the Early Pleistocene, weighed over 4 tonnes, dwarf hippos lived on Mediterranean islands such as Cyprus, Crete and Malta, and three small species survived on Madagascar until within the last 1,000 years.",
     "didYouKnow": "Hippos sometimes visit cleaning stations, opening their mouths wide to invite small fish to pick parasites off them.",
@@ -23863,9 +23863,9 @@
         "prompt": "What does the name Ensifera mean?",
         "choices": [
           "Sword-bearer",
-          "Nectar-drinker",
-          "Cloud-dweller",
-          "Flower-kisser"
+          "Sword-dancer",
+          "Sword-maker",
+          "Sword-fighter"
         ],
         "explanation": "It comes from the Latin ensis, sword, and ferre, to carry."
       }
@@ -24586,7 +24586,7 @@
         "explanation": "The shrimp digs the burrow and the sharp-eyed goby keeps watch."
       },
       {
-        "prompt": "What does the collapsing bubble briefly give off?",
+        "prompt": "Besides a loud noise, what does the shrimp's attack briefly give off?",
         "choices": [
           "A flash of light",
           "A puff of ink",
@@ -25019,14 +25019,14 @@
     ],
     "quiz": [
       {
-        "prompt": "What do female stalk-eyed flies look for in a mate?",
+        "prompt": "Why does a female stalk-eyed fly choose a male with wide-set eyes?",
         "choices": [
-          "Long eyestalks",
-          "Bright wings",
-          "A loud buzz",
-          "A food gift"
+          "They show he has good genes",
+          "They help him feed his young",
+          "They let him fly after dark",
+          "They make him a faster flier"
         ],
-        "explanation": "Females prefer males with the widest eye spans."
+        "explanation": "Some males grow wide eyes whatever the conditions, so a female choosing them is choosing good genes."
       },
       {
         "prompt": "How does a newly emerged fly lengthen its eyestalks?",
@@ -25628,7 +25628,7 @@
     "life": "Manatees are strict herbivores, eating more than 60 kinds of aquatic plants, with seagrass as a staple. They graze for five or more hours a day and eat 4 to 10% of their body weight daily, using flexible, grasping lips to pull in food.\n\nDigestion is slow: food takes about seven days to pass through a gut whose contents make up nearly a quarter of the animal's weight. Outside their winter gatherings they are often solitary. Having evolved without natural predators, they never developed escape behaviour, and they swim slowly.\n\nThey communicate with squeaks and screeches that differ with age and sex, and may recognise one another's voices, especially mothers and calves. Their hearing is broad, from 0.25 to 90.5 kHz, but it is easily drowned out by background noise such as snapping shrimp.",
     "family": "Males mature at 3 to 4 years and females at 3 to 5, though most females first breed successfully at 7 to 9. When a female comes into season, several males gather around her in a mating herd that can last 2 to 4 weeks, and larger, older males usually win.\n\nPregnancy lasts 12 to 14 months and produces one calf, rarely twins. Calves are born 1.2 to 1.4 metres long and weigh 27 to 32 kg, and they suckle from teats under their mother's flippers for one to two years.\n\nDuring that time they learn where to find warm water in winter and which routes to travel in summer. Females calve every two to three years and can breed into their late 30s. Manatees can live 50 years or more; a captive manatee named Snooty lived to 69.",
     "remarkable": "A manatee's whiskers are not just on its face. Sensory hairs called vibrissae cover its entire body, each set in a blood-filled capsule packed with nerve endings, and those on the face are about 30 times denser than elsewhere.\n\nThey are sensitive enough to tell textures apart, and they let manatees detect movements in the water, much as fish do with their lateral line (a row of pressure-sensing organs along their sides), which helps them navigate murky rivers.",
-    "outlook": "In late 2023 the IUCN (International Union for Conservation of Nature) assessed the West Indian manatee and its Florida subspecies as Vulnerable, and the Antillean subspecies as Endangered. In the 1970s only several hundred were left in the United States; decades of protection led the US to downgrade it from endangered to threatened in 2017, though a petition to restore endangered status began in 2025.\n\nBoat strikes cause over 20% of deaths each year, and 96% of adult Florida manatee carcasses bear scars from collisions, which is why Florida created new slow-speed boating zones in 2004. Manatees also die from red tide algal blooms, from cold as old power plants that provide warm refuges close, and from entanglement in fishing line and crab traps. The Antillean subspecies faces habitat fragmentation and illegal hunting.",
+    "outlook": "In late 2023 the IUCN (International Union for Conservation of Nature) assessed the West Indian manatee and its Florida subspecies as Vulnerable, and the Antillean subspecies as Endangered. In the 1970s only several hundred were left in the United States; decades of protection led the US to downgrade it from endangered to threatened in 2017, though a petition to restore endangered status was filed in 2022, and in 2025 the government proposed it for the Antillean manatee only.\n\nBoat strikes cause over 20% of deaths each year, and 96% of adult Florida manatee carcasses bear scars from collisions, which is why Florida created new slow-speed boating zones in 2004. Manatees also die from red tide algal blooms, from cold as old power plants that provide warm refuges close, and from entanglement in fishing line and crab traps. The Antillean subspecies faces habitat fragmentation and illegal hunting.",
     "people": "People have long hunted manatees. In Brazil, hides were exported from 1935 to make heavy-duty leather, and until hunting was banned there in 1973 more than 1,000 manatees a year were killed.\n\nIn the United States the species is protected by the Marine Mammal Protection Act of 1972 and the Florida Manatee Sanctuary Act of 1978. Large numbers gather each winter around Crystal River and Blue Spring in central and north Florida. Manatees poisoned by red tide can survive if they are rescued and rehabilitated in time, and during one outbreak in 1996 more than 150 died.",
     "relatives": "The West Indian manatee belongs to the order Sirenia, which also includes the dugong, the other manatees and the extinct Steller's sea cow. It has two subspecies: the Florida manatee, Trichechus manatus latirostris, and the Antillean manatee, T. m. manatus. Genetic studies point to three main groups: Florida and the Greater Antilles; Mexico, Central America and northern South America; and north-eastern South America. Manatees are related to elephants.\n\nLike an elephant, a manatee has a grasping snout, and the female's reproductive anatomy is most like an elephant's. During the Pleistocene the species ranged more widely across North America, with fossils found in Texas and along the Mississippi and Ohio rivers.",
     "didYouKnow": "In February 2026 a 71-year-old captive manatee called Romeo, living in Fort Walton Beach, was recognised as the world's oldest.",
@@ -25742,7 +25742,7 @@
       {
         "prompt": "Why was the cane toad introduced to Australia?",
         "choices": [
-          "To eat cane beetles",
+          "To control beetles",
           "As a garden pet",
           "To control rabbits",
           "To feed farmed crocodiles"
@@ -27714,7 +27714,7 @@
     "life": "Adult arowanas hunt other fish, while juveniles feed on insects. They take most of their food near the surface, cruising the upper part of the water column.\n\nThey are territorial towards their own kind, which is why aquarists keep them only with fish of similar size and only in very large tanks. Unlike most fish, they are slow to mature, reaching breeding age only after 3 or 4 years.",
     "family": "Females produce only 30 to 100 eggs, but each is quite large. Once the eggs are fertilised, the father takes over: he broods both the eggs and the newly hatched young inside his mouth, an investment in a few well-protected offspring rather than thousands of tiny ones left to chance.",
     "remarkable": "Arowanas are freshwater fish that cannot survive in the sea, so how did they reach so many islands?\n\nGenetic studies show that the ancestors of Asian arowanas split from those of Australian arowanas about 140 million years ago, before the supercontinent Gondwana, a giant landmass made up of today's southern continents and India, had fully broken up. They are thought to have reached Asia riding on the Indian subcontinent or smaller drifting landmasses, and they have changed little since.",
-    "outlook": "The IUCN (International Union for Conservation of Nature) lists the Asian arowana as Endangered. It was placed on CITES Appendix I (CITES is the international treaty on the wildlife trade; Appendix I is its strictest list, which bans commercial trade) in 1975 and is one of only eight fish species there.\n\nHabitat destruction is probably a greater threat than collecting; the fish is now uncommon in the Malay Peninsula, where it was once widespread. The red and gold varieties, rarer and more in demand, are thought to be the most endangered.\n\nSince 1989, CITES has allowed trade in fish bred on farms for at least two generations. Each legal fish comes with certificates and an implanted microchip. The United States lists it under its Endangered Species Act, and keeping one is banned in Florida and New Mexico.",
+    "outlook": "The IUCN (International Union for Conservation of Nature) lists the Asian arowana as Endangered. It was placed on CITES Appendix I (CITES is the international treaty on the wildlife trade; Appendix I is its strictest list, which bans commercial trade) in 1975 and is one of the few fish species there.\n\nHabitat destruction is probably a greater threat than collecting; the fish is now uncommon in the Malay Peninsula, where it was once widespread. The red and gold varieties, rarer and more in demand, are thought to be the most endangered.\n\nSince 1989, CITES has allowed trade in fish bred on farms for at least two generations. Each legal fish comes with certificates and an implanted microchip. The United States lists it under its Endangered Species Act, and keeping one is banned in Florida and New Mexico.",
     "people": "In Chinese culture the arowana is a symbol of good luck and prosperity, thanks to its likeness to the Chinese dragon: the big metallic scales and double barbels match, and the large pectoral fins are said to make it look like 'a dragon in full flight'. In feng shui, its association with water and with the colours red and gold makes it a favourite for home aquariums, and some believe a fish can save its owner from death by dying in their place.\n\nIts popularity has soared since the late 1970s, and hobbyists may pay thousands of US dollars for one. There are over 150 registered farms, and the trade is worth over 200 million US dollars a year. According to author Emily Voigt, the fish has even been the cause of kidnappings and murder.",
     "relatives": "The Asian arowana belongs to the bonytongues, family Osteoglossidae, and is also called the Asian bonytongue. It was first described in 1840 by Salomon Müller and Hermann Schlegel.\n\nIts closest relatives are the two Australian arowanas, which have 32 to 36 lateral line scales compared with its 21 to 26. A 2003 study proposed splitting it into four species by colour, but most researchers reject this and treat it as one species.",
     "didYouKnow": "DNA markers have been found that reveal the sex and colour strain of an immature arowana, helping fish farmers manage their stock.",
@@ -27828,14 +27828,14 @@
     ],
     "quiz": [
       {
-        "prompt": "What does the orange oakleaf resemble with its wings closed?",
+        "prompt": "What do the dark dots on the underside of the butterfly's wings mimic?",
         "choices": [
-          "A dry leaf",
-          "A wasp",
-          "A snake's head",
-          "A blue flower"
+          "Fungus and lichen",
+          "Holes eaten by insects",
+          "Bird droppings",
+          "Drops of dew"
         ],
-        "explanation": "The underside mimics a dead leaf, complete with midrib, veins and spots."
+        "explanation": "The underside mimics a dead leaf, complete with midrib, veins and spots of fungus and lichen."
       },
       {
         "prompt": "What does the butterfly do when chased by a bird?",
@@ -28950,10 +28950,10 @@
     "life": "Star tortoises are mostly vegetarian, grazing on grasses and eating fallen fruit, flowers and the leaves of succulent plants, with the occasional meal of carrion. They spend much of their time resting in the shade of grass and low vegetation.\n\nThere, the starry pattern works as camouflage. Although the colours are bold, the radiating lines break up the tortoise's outline, so a resting animal blends into the stripes of light and shadow among the stems.",
     "family": "Males compete for mates by ramming each other and trying to flip a rival onto its back. Some 60 to 90 days after mating, the female digs a nest, lays her eggs and covers them with sand. She can lay up to nine clutches a year, each with 1 to 10 eggs.\n\nThe brittle-shelled eggs weigh 12 to 21 grams each and start out a translucent pink, turning white after 2 to 3 weeks. Incubation takes anywhere from 50 to 180 days, and temperature decides the sex of the young: at 28 to 30 °C mostly males hatch, while at 31 to 32 °C mostly females do. Hatchlings have no stars yet, just yellow rectangular blotches on black or brown.\n\nMales mature at around 6 to 8 years old, and females at 8 to 12.",
     "remarkable": "The star tortoise may have a shell shaped to set itself right. The mathematicians who designed the gömböc, a solid object with just one stable and one unstable balance point that always rocks back upright, noticed its resemblance to this tortoise. When they turned 30 of them upside down, many of them righted themselves.",
-    "outlook": "The species has been listed as Vulnerable on the IUCN (International Union for Conservation of Nature) Red List since 2016; it probably numbers more than 10,000 animals, but is declining. Habitat loss is one threat, but the main one is the illegal pet trade. Roughly 10,000 to 20,000 are taken from the wild each year, and only about 3,000 are rescued.\n\nIn 2017 alone, more than 6,000 were seized across India, Thailand and Bangladesh. Smugglers tape the tortoises' legs and cram them into bags and boxes, and many die of stress, suffocation or cracked shells before they are sold. Stressed animals are also very prone to pneumonia and other respiratory diseases.\n\nIn 2019 the species was moved to CITES Appendix I (CITES is the international treaty on the wildlife trade; Appendix I is its strictest list, which bans commercial trade) by full consensus, yet more than 3,500 were seized in 2020 and 2021.",
+    "outlook": "The species has been listed as Vulnerable on the IUCN (International Union for Conservation of Nature) Red List since 2016; it probably numbers more than 10,000 animals, but is declining. Habitat loss is one threat, but the main one is the illegal pet trade. Roughly 10,000 to 20,000 are taken from the wild each year, and only about 3,000 are rescued.\n\nIn 2017 alone, more than 6,000 were seized across India, Thailand and Bangladesh. Smugglers tape the tortoises' legs and cram them into bags and boxes, and many die of stress, suffocation or cracked shells before they are sold. Stressed animals are also very prone to pneumonia and other respiratory diseases.\n\nIn 2019 the species was moved to CITES Appendix I (the treaty's strictest list, which bans commercial trade) by full consensus, yet more than 3,500 were seized in 2020 and 2021.",
     "people": "This is the most widely trafficked tortoise of all, and it now turns up in Southeast Asia, Europe, the United States and many other places far from home.\n\nIts quietness, and its ability to go many days without food, make it easy to smuggle. The tortoises are now commonly bred in many countries for the pet market. Keepers are advised never to feed them meat.",
     "relatives": "No subspecies are formally recognised, but a 2006 genetic study by Gaur showed that the tortoises of India and Sri Lanka form distinct populations, matching the differences in size and pattern between them. Its scientific name, Geochelone elegans, nods to its handsome shell: elegans is Latin for elegant.",
-    "didYouKnow": "CITES, the convention that gave this tortoise its strictest protection, covers more than 38,000 species in all.",
+    "didYouKnow": "CITES, the international treaty on the wildlife trade that gave this tortoise its strictest protection, covers more than 38,000 species in all.",
     "facts": [
       {
         "label": "Length",
@@ -29955,9 +29955,9 @@
         "prompt": "How does the Iberian ribbed newt defend itself when it cannot escape?",
         "choices": [
           "It pushes its ribs through its skin",
-          "It sheds its tail and wriggles it as a decoy",
-          "It plays dead until left alone",
-          "It puffs up its throat and screams at the attacker"
+          "It rattles its ribs as a warning",
+          "It flattens its ribs to squeeze into cracks",
+          "It locks its ribs so it can't be swallowed"
         ],
         "explanation": "Its poison-coated rib tips pierce the skin and sting the predator's mouth."
       },
@@ -31272,7 +31272,7 @@
     "anatomy": "The scarlet macaw is about 84 centimetres long, and more than half of that is its pointed, graduated tail, a larger share than in other big macaws. It weighs about 1 kg. Most of the plumage is scarlet, with yellow on the upper wing, dark blue flight feathers and a light blue rump. Underneath, the wing and tail feathers are dark red with a metallic golden sheen.\n\nThe face has a patch of bare white skin dotted with tiny white feathers, and the upper bill is pale horn-coloured while the lower is black. Young birds have dark eyes; adults' eyes are pale yellow. The Central American subspecies is larger, averaging 89 centimetres, and shows blue rather than green on its wings.",
     "life": "Wild scarlet macaws eat fruits, nuts, seeds, flowers and nectar, and only rarely insects or snails. Seeds of Cnidoscolus and Schizolobium are thought to supply most of the protein for nestlings. In Costa Rica's Central Pacific region, they have learned to feed on introduced teak and beach almond trees, and local groups have planted hundreds of these along the coast, helping numbers grow.\n\nThey are usually seen alone or in pairs, though flocks gather in some areas, especially at clay licks, where they eat mineral-rich soil that aids digestion and supplies sodium and calcium. Their loud, throaty squawks and screams carry for kilometres, and in captivity they can be skilled mimics of human speech.",
     "family": "Scarlet macaws stay with one partner throughout their lives, and although docile for most of the year, they can become fiercely aggressive when breeding. The female lays 2 or 3 white eggs in a large tree cavity and incubates them for about 5 weeks.\n\nThe chicks fledge around 90 days after hatching and stay with their parents for about another year, reaching maturity at 5 years old. Snakes, monkeys and small carnivores may raid nests, while jaguars, eagles and hawks take adults and fledglings. In captivity these macaws can live 75 or even 90 years, though 40 to 50 is more typical.",
-    "remarkable": "People were breeding scarlet macaws long before modern aviculture, the keeping and breeding of birds. Breeding pens, perches, bones and eggshell fragments uncovered at Paquimé in northern Mexico show the birds were raised there in the 11th century, and their plumes were traded north to the Colorado Plateau for use in religious rites.\n\nFeathers from a tomb near Pachacamac also reveal trade across the Andes between about 1000 and 1470.",
+    "remarkable": "People were breeding scarlet macaws long before modern aviculture, the keeping and breeding of birds. Breeding pens, perches, bones and eggshell fragments uncovered at Paquimé in northern Mexico show the birds were raised there from about 1250 to 1450, and their plumes were traded north to the Colorado Plateau for use in religious rites.\n\nFeathers from a tomb near Pachacamac also reveal trade across the Andes between about 1000 and 1470.",
     "outlook": "The scarlet macaw has the widest north-to-south range of any Ara macaw, and because it remains numerous across much of South America it is listed as Least Concern by the IUCN (International Union for Conservation of Nature), with an estimated 50,000 to 499,999 wild birds. In Mexico and Central America, however, habitat destruction and capture for the pet trade have left only small, scattered populations.\n\nThe northern subspecies is listed as endangered by the US Fish and Wildlife Service, which estimates just 2,000 to 3,000 remain. International commercial trade is banned under CITES, the international treaty on the wildlife trade. In Costa Rica, where adults sometimes kill their own chicks when food and nest sites are scarce, conservationists now rescue vulnerable chicks, hand-rear them and release them back into the wild.",
     "people": "The scarlet macaw is the national bird of Honduras. Its striking colours have made it a favourite in aviculture, and it is the third most common macaw kept in captivity, though stricter laws have made it rarer and more expensive in recent years.\n\nIn 2013, a team at Texas A&M University sequenced the scarlet macaw's complete genome, creating genetic markers that let researchers identify individual wild birds from the DNA in a feather. Ecotourism helps too: tour companies along Costa Rica's Tárcoles River promote birdwatching, giving local people a reason to protect the macaws.",
     "relatives": "The scarlet macaw belongs to the genus Ara, one of six genera of Central and South American macaws, and its relatives include the blue-and-yellow macaw. Two subspecies are recognised: the South American nominate form and the larger North Central American form, described in 1995.\n\nIt is often confused with the slightly larger green-winged macaw, which has distinct red lines on its face and no yellow on its wings. Carl Linnaeus first described the species in 1758, under the name Psittacus macao.",
@@ -31548,7 +31548,7 @@
     "life": "Lions are inactive for about 20 hours a day, and most hunting happens around dawn. An average pride holds around 15 animals: several related females, up to 4 males and their cubs.\n\nFemales usually stay in the pride they were born into and refuse to tolerate outside females, while young males leave and spend years as nomads before winning a pride of their own. Lionesses often hunt as a team, each with a favoured role, some circling out on the wings while others wait in the centre to catch fleeing prey.\n\nTheir main targets are wildebeest, zebra, buffalo, gemsbok and giraffe. A lion's heart is under 0.6% of its body weight, so it cannot chase for long; instead it creeps close and relies on a sudden acceleration that outstrips a gazelle's, then kills with a bite to the throat or muzzle that it can hold for up to 13 minutes. They roar mostly at night, a sound that carries 8 km.",
     "family": "Lions breed at any time of year. After a pregnancy of about 110 days, the lioness gives birth to 1 to 4 cubs in a hidden den such as a thicket, reed-bed or cave, away from the pride. The cubs are born blind and weigh 1.2 to 2.1 kg.\n\nSo that scent does not build up and draw predators, she moves them to a new den several times a month, carrying them one at a time by the scruff. She usually brings them to meet the pride at 6 to 8 weeks old. Lionesses in a pride often give birth around the same time, and the cubs suckle from any nursing female. Weaning comes at 6 or 7 months.\n\nWhen new males take over a pride they often kill the young cubs, and mothers rarely stop them unless 3 or 4 join forces. Lions live 12 to 17 years in the wild and can pass 20 in captivity.",
     "remarkable": "Lions and spotted hyenas are fierce rivals whose diets overlap by 58.6%, and who robs whom depends on where you look. In Ngorongoro Crater, lions live largely on kills stolen from hyenas.\n\nIn Botswana's Chobe National Park, the reverse is true: hyenas take food from 63% of lion kills. Lions can cause up to 71% of hyena deaths in Etosha National Park, and hyenas have answered by mobbing lions that wander into their ranges.",
-    "outlook": "The lion has been listed as Vulnerable since 1996, after populations in African countries fell by about 43% from the early 1990s. Habitat loss and conflict with people are the biggest worries, and lions can no longer hold on outside protected areas. The isolated West African population, about 400 animals in 2015, is listed as Critically Endangered.\n\nIn India, numbers in and around Gir rose from roughly 180 in 1974 to about 650 counted in 2017, though a single isolated population risks inbreeding. Herders who keep livestock in improved enclosures lose far fewer animals to lions, which eases the conflict.",
+    "outlook": "The lion has been listed as Vulnerable since 1996, after populations in African countries fell by about 43% from the early 1990s. Habitat loss and conflict with people are the biggest worries, and lions can no longer hold on outside protected areas. The isolated West African population, about 400 animals in 2015, is listed as Critically Endangered.\n\nIn India, numbers in and around Gir rose from roughly 180 in 1974 to 891 counted in 2025, though a single isolated population risks inbreeding. Herders who keep livestock in improved enclosures lose far fewer animals to lions, which eases the conflict.",
     "people": "Lions have stood for power and kingship for thousands of years. An Egyptian inscription from around 1380 BC credits Pharaoh Amenhotep III with killing 102 lions in ten years with his own arrows, and lions decorate the Processional Way to Babylon's Ishtar Gate.\n\nIn Swahili, simba also means 'king' and 'strong', and the Sumerians, who lived in what is now Iraq, recognised the constellation Leo about 4,000 years ago. The relationship has a darker side: in 1898, lions took 28 officially recorded workers building the Uganda Railway near Tsavo, in Kenya.",
     "relatives": "The lion belongs to the big-cat genus Panthera, and the earliest fossils recognisable as lions come from Olduvai Gorge in Tanzania and are up to 2 million years old.\n\nToday two subspecies are recognised: a northern one that includes the Asiatic lion and the lions of West and Central Africa, and a southern one in East and Southern Africa. The cave lion of Ice Age Eurasia and the American lion were close prehistoric relatives. In zoos, lions have been crossed with tigers to produce the liger, which grows bigger than either parent.",
     "didYouKnow": "White lions, a rare pale form found mainly around Timbavati and Kruger National Park in South Africa, are not albinos: they carry a recessive gene for leucism, a condition that reduces the pigment in the coat, and have normally coloured eyes and skin. A cub is born white only if it inherits the gene from both parents.",
@@ -32215,7 +32215,7 @@
           "Colobus",
           "Vervets"
         ],
-        "explanation": "Wolves hunting inside gelada troops catch rodents far more successfully."
+        "explanation": "Wolves hunting inside gelada troops catch prey far more successfully."
       },
       {
         "prompt": "Where do Ethiopian wolves sleep at night?",
@@ -32232,7 +32232,7 @@
         "choices": [
           "Mole-rats",
           "Rock hyraxes",
-          "Gelada monkeys",
+          "Sheep and goats",
           "Nyala calves"
         ],
         "explanation": "The big-headed African mole-rat is its staple food in Bale."
@@ -32662,12 +32662,12 @@
       {
         "prompt": "Which predator can eat rough-skinned newts and survive?",
         "choices": [
-          "Toxin-resistant garter snakes",
+          "Some garter snake populations",
           "Pacific giant salamanders",
           "Herons and kingfishers",
           "Bullfrogs that swallow them whole"
         ],
-        "explanation": "Some garter snake populations have evolved nerves the newt's toxin cannot block."
+        "explanation": "These snakes have evolved nerves the newt's toxin cannot block."
       },
       {
         "prompt": "Which other animal carries the same toxin as this newt?",
@@ -32680,14 +32680,14 @@
         "explanation": "Tetrodotoxin is also found in pufferfish and several other marine animals."
       },
       {
-        "prompt": "How can a newt tell that a dangerous snake is nearby?",
+        "prompt": "How can a newt tell that a dangerous predator is nearby?",
         "choices": [
           "It smells chemicals from a digested newt",
-          "It feels the snake's body heat",
-          "It spots the snake's flicking tongue",
-          "It feels the ground tremble as the snake slides past"
+          "It feels the predator's body heat",
+          "It spots the predator's eyes in the dark",
+          "It feels the ground tremble as the predator comes past"
         ],
-        "explanation": "Snakes that have digested a newt release a chemical signature that other newts avoid."
+        "explanation": "A predator that has digested a newt gives off a chemical signature that other newts avoid."
       }
     ],
     "charities": [
@@ -34117,7 +34117,7 @@
         "prompt": "What does a frozen wood frog have none of?",
         "choices": [
           "A heartbeat",
-          "Glucose",
+          "Urea",
           "Ice crystals",
           "Living cells"
         ],
@@ -34222,7 +34222,7 @@
           "Their antennae",
           "Ears on the abdomen"
         ],
-        "explanation": "They feel ground vibrations through sensory organs in all six legs."
+        "explanation": "Sensory organs in all six legs pick up the signals."
       },
       {
         "prompt": "What does the Spanish name niño de la tierra mean?",
@@ -34728,7 +34728,7 @@
     "family": "Breeding is seasonal. Pairs mate at the start of the rainy season, and 3 to 5 months later, at its end, the female lays a single clutch of 20 to 60 eggs, burying them in a hole about 30 centimetres deep. A female can breed once a year but often skips a season.\n\nOne female laid eggs several years running after mating only once, which strongly suggests she can store sperm for a long time. The eggs usually take 400 to 660 days to hatch, and one healthy youngster emerged after 781 days.\n\nWarmer weather shortens the wait. Hatchlings are only 7 to 11 centimetres long, and they mature at about 3 years old, though anywhere from 2 to 5. Wild males have reached at least 9 years and females at least 8, and wild lifespan is estimated at 10 to 12 years.",
     "remarkable": "It may be the longest-lived chameleon of all. Individuals in captivity have reached 14 years, older than any other chameleon species on record, and some might live as long as 20.",
     "outlook": "Parson's chameleon is listed as Near Threatened by the IUCN (International Union for Conservation of Nature). Its main threat is the ongoing loss of forest, above all to slash-and-burn farming but also to logging, because it is largely restricted to primary forest.\n\nA second danger is unregulated collection for the pet trade, which a species that breeds this slowly cannot easily absorb.",
-    "people": "The species name parsonii was coined in 1824 by the naturalist Georges Cuvier, in honour of the British physician James Parsons. This chameleon was historically collected in large numbers for the international pet trade, which may have hurt some populations.\n\nLike almost all chameleons, it has been listed since 1995 on Appendix II of CITES, the international treaty on the wildlife trade, so legal international trade needs a permit, and Madagascar now limits exports to a set number each year. Even so, in years when the quota was zero, some illegal trade is known to have continued.",
+    "people": "The species name parsonii was coined in 1824 by the naturalist Georges Cuvier, in honour of the British physician James Parsons. This chameleon was historically collected in large numbers for the international pet trade, which may have hurt some populations.\n\nLike almost all chameleons, it has been listed since the 1970s on Appendix II of CITES, the international treaty on the wildlife trade, so legal international trade needs a permit, and Madagascar now limits exports to a set number each year. Even so, in years when the quota was zero, some illegal trade is known to have continued.",
     "relatives": "Parson's chameleon belongs to the genus Calumma in the chameleon family, Chamaeleonidae. It has 2 recognised subspecies, the nominate parsonii and cristifer. Whether the 4 male colour forms of the nominate subspecies are simply morphs or deserve to be subspecies of their own is still unclear; most experts treat them as morphs, despite their separate ranges.\n\nUnlike them, cristifer males do not come in distinct forms: they are green or turquoise, usually with a yellow-orange or rusty patch on the side. Despite its bulk, it is not the longest chameleon. That title goes to another Madagascar native, the Malagasy giant chameleon, which has also been confirmed to eat plants.",
     "didYouKnow": "Young Parson's chameleons of both sexes look alike and can be brown, orangish or green.",
     "facts": [
@@ -34771,12 +34771,12 @@
         "explanation": "Slash-and-burn farming and logging destroy the primary forest it depends on."
       },
       {
-        "prompt": "Who is the species named after?",
+        "prompt": "Who was James Parsons, after whom the species is named?",
         "choices": [
-          "James Parsons, a British physician",
-          "Radama I, a nineteenth-century Malagasy king",
-          "Georges Cuvier",
-          "A ship's captain who brought one to Europe"
+          "A British physician",
+          "A French naturalist",
+          "A colonial governor",
+          "A ship's captain"
         ],
         "explanation": "Georges Cuvier named it in 1824 in honour of James Parsons."
       }
@@ -35082,7 +35082,7 @@
     "home": "Sunflower sea stars live in the northeast Pacific, from Alaska to southern California. They were once common along this whole coast and dominant in Puget Sound, British Columbia, northern California and southern Alaska.\n\nThey live in low intertidal and subtidal areas down to 435 metres, on bottoms rich in seaweed and kelp or covered in sand, mud, shells, gravel or rock. They stay out of the mid and high tide zones, because their heavy bodies need water to hold them up.",
     "anatomy": "Its arm span can reach 1 metre, and at about 5 kg it is the heaviest sea star known. Only the little-known deep-water Midgardia xandaros has a wider span, at 134 centimetres, though its body is just 2.6 centimetres across.\n\nAdults usually have 16 to 24 arms armed with powerful suckers, and colours range from bright orange and yellow-red to brown, sometimes purple. The body is soft, with a velvety texture. Growth is fast at first, about 8 centimetres a year in the first few years of life, then slows to about 2.5 centimetres a year later on.",
     "life": "It moves at up to 1 metre a minute on about 15,000 tube feet on its underside. Sea urchins are a favourite food, and it is often found around urchin barrens, but it also eats mussels, clams, abalone and other sea snails, crabs, barnacles, fish, sea cucumbers, sand dollars, other sea stars, and occasionally algae and sponges.\n\nWhat it eats depends on climate, the amount of prey around and latitude. It can open its mouth wide for big prey, or push its stomach out through its mouth to digest prey such as abalone outside its body.\n\nIt is easily stressed by predators such as large fish and other sea stars, and it can shed arms to escape, growing them back within a few weeks. King crabs also prey on it.",
-    "family": "The sexes are separate, and they breed from May to June by broadcast spawning. To spawn, a sea star arches up on about a dozen arms, lifting its fleshy central body clear of the seabed, and releases eggs or sperm into the water, where fertilisation takes place.\n\nThe larvae drift and feed near the surface for 2 to 10 weeks before settling to the bottom and growing into juveniles. Juveniles start life with just 5 arms and add the rest as they grow. Most sunflower sea stars live 3 to 5 years.",
+    "family": "The sexes are separate, and they breed from May to June by broadcast spawning. To spawn, a sea star arches up on about a dozen arms, lifting its fleshy central body clear of the seabed, and releases eggs or sperm into the water, where fertilisation takes place.\n\nThe larvae drift and feed near the surface for 2 to 10 weeks before settling to the bottom and growing into juveniles. Juveniles start life with just 5 arms and add the rest as they grow. How long sunflower sea stars live is uncertain: older sources say 3 to 5 years, but a 2025 Canadian assessment thought 11 to 14 more likely, and some estimates run to about 65.",
     "remarkable": "The sunflower sea star is one of the main predators of sea urchins, and by keeping urchins in check it helps keep kelp forests healthy. With the sea stars gone, urchin numbers have been rising, and the growing herds of grazing urchins now threaten the kelp forests and the wealth of life they support.",
     "outlook": "The sunflower sea star is listed as Critically Endangered by the IUCN (International Union for Conservation of Nature), which first assessed it in 2020. Between 2013 and 2015, sea star wasting disease, helped along by warmer water linked to climate change, swept through its range.\n\nIt disappeared from the waters off California and Oregon, and near Washington its numbers fell by 99.2%. Studies combining shallow-water observations with deep offshore trawl surveys found its mean biomass fell by 80 to 100% between 2004 and 2017.\n\nThe disease causes lesions and changes in behaviour, then the arms fall off and the animal decays and dies. It was long blamed on a virus, but in 2025 a bacterium, Vibrio pectenicida, which also infects scallops, was identified as a cause. The disease is more common and more harmful in warmer water.",
     "people": "Efforts to bring the species back have begun. The Nature Conservancy, the University of Washington and partner institutions are working on captive breeding, studying how to produce young each season, how the larvae develop, and how juveniles grow and feed.\n\nThe species has also gained legal attention. In August 2021 the Center for Biological Diversity petitioned for it to be protected under the US Endangered Species Act, and in March 2023 the National Marine Fisheries Service proposed listing it as threatened.",
@@ -35103,7 +35103,7 @@
       },
       {
         "label": "Lifespan",
-        "value": "3–5 years"
+        "value": "Perhaps 11–14 years"
       }
     ],
     "quiz": [
@@ -36028,12 +36028,12 @@
         "explanation": "Its larvae needed Lotus, which could not survive in soil disturbed by development; lupin was unsuitable for them."
       },
       {
-        "prompt": "Which organisation is named after the Xerces blue?",
+        "prompt": "What does the society named after the Xerces blue work to protect?",
         "choices": [
-          "The Xerces Society",
-          "The Presidio Land Trust",
-          "The Sierra Club",
-          "Butterfly Conservation"
+          "Invertebrates",
+          "Wetland birds",
+          "Marine mammals",
+          "Redwood trees"
         ],
         "explanation": "The Xerces Society for Invertebrate Conservation was named in honour of the extinct butterfly."
       }
@@ -36093,14 +36093,14 @@
     ],
     "quiz": [
       {
-        "prompt": "What kind of plant was this limpet's only home and food?",
+        "prompt": "What is eelgrass, the limpet's only home and food?",
         "choices": [
-          "A seagrass",
-          "Giant kelp",
-          "Bladderwrack",
-          "Sargassum weed"
+          "A flowering plant",
+          "A green seaweed",
+          "An underwater moss",
+          "A soft coral"
         ],
-        "explanation": "It lived on the blades of the seagrass Zostera marina, which was also its only food."
+        "explanation": "It is the seagrass Zostera marina, whose ancestors moved from land back into the sea."
       },
       {
         "prompt": "How did eelgrass survive the 1930s wasting disease when the limpet did not?",

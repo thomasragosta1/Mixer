@@ -62,6 +62,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # A count of 0 drafts nothing and leaves no folder.
+          [ -d Fauna/scripts/new_animals/drafts ] || exit 0
           git add Fauna/scripts/new_animals/drafts
           git diff --cached --quiet && exit 0
           git commit -m "Fauna: draft new animals for review [skip ci]"
