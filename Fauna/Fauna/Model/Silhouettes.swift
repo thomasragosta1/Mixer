@@ -49,6 +49,10 @@ enum Silhouettes {
     /// wingspan: the main one is usually perched or folded, which can't show a wingspan.
     static func wingsID(for id: String) -> String { id + "-wings" }
 
+    /// A second picture of a snake or lizard stretched out (`sil-<id>-long`), for its length: a coiled
+    /// one is drawn far smaller than the thing it's said to be longer than.
+    static func longID(for id: String) -> String { id + "-long" }
+
     static func image(for id: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: "sil-\(id)", withExtension: "png"),
               let image = UIImage(contentsOfFile: url.path) else { return nil }

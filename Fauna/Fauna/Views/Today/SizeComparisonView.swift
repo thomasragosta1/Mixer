@@ -456,11 +456,17 @@ extension SizeComparison {
     }
 
     /// The animal's picture: for a wingspan, one with its wings open where there is one, so the
-    /// arrow runs from wingtip to wingtip.
+    /// arrow runs from wingtip to wingtip; for a length, one stretched out where the main picture is
+    /// coiled up (a tester, on a coiled adder "1.3 times as long as a house cat": "Makes no sense").
     func silhouetteID(for animal: Animal) -> String {
-        let wings = Silhouettes.wingsID(for: animal.id)
+        let posed: String
+        switch (kind, dimension) {
+        case (.length, .wingspan): posed = Silhouettes.wingsID(for: animal.id)
+        case (.length, .long): posed = Silhouettes.longID(for: animal.id)
+        default: return animal.id
+        }
         // Every bundled picture has its credit, so the credit list says whether there is one.
-        return dimension == .wingspan && Silhouettes.credits[wings] != nil ? wings : animal.id
+        return Silhouettes.credits[posed] != nil ? posed : animal.id
     }
 
     /// The animal's silhouette against its measuring arrow: which way it's posed decides the axis.

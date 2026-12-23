@@ -124,7 +124,7 @@ final class SizeComparisonTests: XCTestCase {
         }
         XCTAssertEqual(standing, ["atlantic-puffin", "great-grey-owl", "adelie-penguin", "burrowing-owl", "giant-tube-worm",
                                   "grey-parrot", "hyacinth-macaw", "koala", "philippine-eagle", "meerkat", "common-hoopoe",
-                                  "superb-fairywren", "scarlet-macaw", "sea-angel"])
+                                  "superb-fairywren", "scarlet-macaw", "sea-angel", "resplendent-quetzal"])
         let grey = try XCTUnwrap(library.first { $0.id == "grey-parrot" })
         XCTAssertTrue(SizeComparison.make(for: grey.facts.first { $0.label == "Length" }!, of: grey)!.reference.upright)
         let cheetah = try XCTUnwrap(library.first { $0.id == "cheetah" })
@@ -432,8 +432,9 @@ final class SilhouetteTests: XCTestCase {
         XCTAssertEqual(Silhouettes.poses.count, poses.count, "the app reads the same table")
         let ids = Set(AnimalLibrary.load().map(\.id))
         for (id, pose) in poses {
-            // A wings-open picture's pose is under "<animal>-wings".
-            let animal = id.hasSuffix("-wings") ? String(id.dropLast("-wings".count)) : id
+            // A wings-open picture's pose is under "<animal>-wings", a stretched-out one's under "<animal>-long".
+            let suffix = ["-wings", "-long"].first { id.hasSuffix($0) } ?? ""
+            let animal = String(id.dropLast(suffix.count))
             XCTAssertTrue(ids.contains(animal), "\(id) isn't an animal")
             XCTAssertNotNil(Silhouettes.image(for: id), "\(id) has a pose but no silhouette")
             XCTAssertTrue(pose.length != nil || pose.wingspan != nil || pose.height != nil, "\(id) has an empty pose")
@@ -465,6 +466,41 @@ final class SilhouetteTests: XCTestCase {
             XCTAssertNotNil(Silhouettes.image(for: wings), "\(wings) has a credit but no picture")
             XCTAssertNotNil(Silhouettes.pose(for: wings).wingspan, "\(wings) needs its wingspan pose")
             XCTAssertFalse(Silhouettes.credits[wings]?.licenseURL.lowercased().contains("/nc") ?? true, wings)
+        }
+    }
+
+    /// A tester, on a coiled adder drawn at half the width of the cat it's "about 1.3 times as long
+    /// as": "Makes no sense". A length's picture reaches most of the way along its arrow, and an
+    /// animal said to be longer than something is never drawn shorter than it.
+    func testLengthPicturesAgreeWithTheirSentences() throws {
+        let library = AnimalLibrary.load()
+        var checked = 0
+        for animal in library {
+            for item in animal.facts {
+                guard let c = SizeComparison.make(for: item, of: animal), c.kind == .length, c.dimension == .long else { continue }
+                let figure = c.figure(for: animal)
+                checked += 1
+                XCTAssertGreaterThan((figure.vertical ? figure.height : figure.width) / figure.span, 0.69,
+                                     "\(animal.name)'s picture stops far short of its length")
+                if c.ratio > 1.2, !figure.vertical {
+                    XCTAssertGreaterThan(figure.width, c.reference.size,
+                                         "\(animal.name) is longer than \(c.reference.name) but drawn shorter")
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 200)
+
+        // Snakes lie stretched out for their length and keep their own picture for their weight.
+        let adder = try XCTUnwrap(library.first { $0.id == "adder" })
+        let length = try XCTUnwrap(SizeComparison.make(for: adder.facts.first { $0.label == "Length" }!, of: adder))
+        XCTAssertEqual(length.silhouetteID(for: adder), "adder-long")
+        XCTAssertTrue(length.figure(for: adder).guides, "the arrow runs from its tail to its nose")
+        let weight = try XCTUnwrap(SizeComparison.make(for: adder.facts.first { $0.label == "Weight" }!, of: adder))
+        XCTAssertEqual(weight.silhouetteID(for: adder), "adder")
+        for id in Silhouettes.credits.keys where id.hasSuffix("-long") {
+            XCTAssertNotNil(Silhouettes.image(for: id), "\(id) has a credit but no picture")
+            XCTAssertNotNil(Silhouettes.pose(for: id).length, "\(id) needs its length pose")
+            XCTAssertFalse(Silhouettes.credits[id]?.licenseURL.lowercased().contains("/nc") ?? true, id)
         }
     }
 

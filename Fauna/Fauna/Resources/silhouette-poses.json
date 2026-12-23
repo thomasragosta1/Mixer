@@ -6,6 +6,9 @@
  "adder": {
   "length": 0.4
  },
+ "adder-long": {
+  "length": "h"
+ },
  "adelie-penguin": {
   "length": "v"
  },
@@ -104,11 +107,17 @@
  "black-mamba": {
   "length": 0.65
  },
+ "black-mamba-long": {
+  "length": "h"
+ },
  "blue-dragon": {
   "length": "turn"
  },
  "blue-footed-booby": {
   "length": 0.5
+ },
+ "blue-footed-booby-long": {
+  "length": 0.77
  },
  "blue-footed-booby-wings": {
   "wingspan": "turn"
@@ -118,6 +127,9 @@
  },
  "boomslang": {
   "length": 0.3
+ },
+ "boomslang-long": {
+  "length": "h"
  },
  "bornean-orangutan": {
   "height": 1.4
@@ -184,13 +196,16 @@
   "length": 0.8
  },
  "common-raven": {
-  "length": 0.65
+  "length": 0.87
  },
  "common-raven-wings": {
   "wingspan": "h"
  },
  "common-slow-worm": {
   "length": 0.3
+ },
+ "common-slow-worm-long": {
+  "length": "h"
  },
  "common-surinam-toad": {
   "arrow": 0.1,
@@ -208,7 +223,7 @@
   "wingspan": 0.7
  },
  "common-wombat": {
-  "length": 0.5
+  "length": "h"
  },
  "cone-snail": {
   "length": "turn"
@@ -224,10 +239,10 @@
   "length": 1.35
  },
  "dhole": {
-  "length": 0.65
+  "length": 1.0
  },
  "dingo": {
-  "length": 0.5
+  "length": 0.85
  },
  "domestic-silk-moth": {
   "wingspan": "h"
@@ -278,6 +293,9 @@
  "gaboon-viper": {
   "length": 0.4
  },
+ "gaboon-viper-long": {
+  "length": "h"
+ },
  "gelada": {
   "length": 1.4
  },
@@ -293,6 +311,9 @@
  },
  "gila-monster": {
   "length": 0.55
+ },
+ "gila-monster-long": {
+  "length": 0.9
  },
  "glasswing-butterfly": {
   "wingspan": 0.75
@@ -316,6 +337,9 @@
  "great-hornbill": {
   "length": 0.55
  },
+ "great-hornbill-long": {
+  "length": 0.89
+ },
  "great-hornbill-wings": {
   "wingspan": 0.85
  },
@@ -335,6 +359,9 @@
  "green-iguana": {
   "length": 0.5
  },
+ "green-iguana-long": {
+  "length": "h"
+ },
  "grey-parrot": {
   "length": "v"
  },
@@ -344,11 +371,14 @@
  "hellbender": {
   "length": 0.7
  },
+ "hellbender-long": {
+  "length": "turn"
+ },
  "hercules-beetle": {
   "length": "turn"
  },
  "hippopotamus": {
-  "length": 0.55
+  "length": "h"
  },
  "honduran-white-bat": {
   "arrow": 0.4,
@@ -359,6 +389,9 @@
  },
  "inland-taipan": {
   "length": 0.63
+ },
+ "inland-taipan-long": {
+  "length": "h"
  },
  "jaguar": {
   "arrow": 1,
@@ -381,6 +414,9 @@
  },
  "king-cobra": {
   "length": 0.2
+ },
+ "king-cobra-long": {
+  "length": "h"
  },
  "kinkajou": {
   "length": 0.8
@@ -425,6 +461,9 @@
  },
  "marine-iguana": {
   "length": 0.65
+ },
+ "marine-iguana-long": {
+  "length": "h"
  },
  "meerkat": {
   "length": "v"
@@ -475,6 +514,9 @@
  "olm": {
   "length": 0.7
  },
+ "olm-long": {
+  "length": "turn"
+ },
  "orange-oakleaf": {
   "wingspan": "h"
  },
@@ -522,7 +564,7 @@
   "length": 0.75
  },
  "red-fox": {
-  "length": 0.6
+  "length": 1.43
  },
  "red-kangaroo": {
   "length": 1.6
@@ -537,8 +579,14 @@
  "resplendent-quetzal": {
   "length": 0.25
  },
+ "resplendent-quetzal-long": {
+  "length": "v"
+ },
  "reticulated-python": {
   "length": 0.37
+ },
+ "reticulated-python-long": {
+  "length": "h"
  },
  "rock-ptarmigan": {
   "length": 0.85
@@ -586,6 +634,9 @@
  },
  "sidewinder": {
   "length": 0.35
+ },
+ "sidewinder-long": {
+  "length": "h"
  },
  "snapping-turtle": {
   "arrow": 0.15,
@@ -637,6 +688,9 @@
  "superb-lyrebird": {
   "length": 0.5
  },
+ "superb-lyrebird-long": {
+  "length": "h"
+ },
  "sword-billed-hummingbird": {
   "length": 1.4
  },
@@ -679,5 +733,8 @@
  },
  "yellow-bellied-sea-snake": {
   "length": 0.35
+ },
+ "yellow-bellied-sea-snake-long": {
+  "length": "h"
  }
 }

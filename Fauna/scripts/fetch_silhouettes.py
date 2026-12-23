@@ -5,7 +5,8 @@ licences that allow use in a free app are kept (public domain, CC0, CC BY, CC BY
 After adding one, look at it and record its pose in Fauna/Resources/silhouette-poses.json if its
 length doesn't run straight across the picture (see SizeComparison.Measure).
 Writes Fauna/Resources/Silhouettes/sil-<id>.png and Fauna/Resources/silhouettes.json (credits).
-Animals measured by wingspan also get a second, wings-open picture, sil-<id>-wings.png (see WINGS).
+Animals measured by wingspan also get a second, wings-open picture, sil-<id>-wings.png (see WINGS),
+and those whose own picture is coiled or curled up a stretched-out one, sil-<id>-long.png (see LENGTHS).
 Usage: fetch_silhouettes.py [--refresh | --check]"""
 import json, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -155,6 +156,15 @@ PINNED = {
     "beluga-whale": ("f1367ab1-40cf-4e9a-a84b-37508f11a7c7", "species"),
     # The node's picture walks on its knuckles, which can't show a standing height: a bonobo standing.
     "chimpanzee": ("9cc16c5e-cba4-43ce-93d2-0e042139dcd2", "genus"),
+    # The node's pictures are seen half from the front, so they were drawn at half their length beside
+    # the arrow (a hippo "1.1 times as long as a car" at three-fifths of the car): these are side on.
+    "hippopotamus": ("d74455cd-daac-41f6-9e2a-195a07b472eb", "species"),
+    "common-wombat": ("ee5c20bd-f70e-44be-a5f4-675592eb2694", "species"),
+    "dingo": ("22689036-9e7f-44b7-aab9-1436aa4de091", "species"),
+    # As above, and the node's picture was a Bengal fox; a jackal; an American crow.
+    "red-fox": ("d67d3bf6-3509-4ab6-819a-cd409985347e", "species"),
+    "dhole": ("1741f367-105d-433d-b566-3315f9f536ce", "species"),
+    "common-raven": ("d5ff5181-ce9a-4b3e-93a9-12d90cc91d73", "species"),
 }
 
 # A second picture with the wings spread, for the wingspan comparison: a perched or folded bird
@@ -190,6 +200,44 @@ WINGS = {
     "northern-gannet": ("220bd016-a556-4c57-835c-271abcc1bdda", "species"),   # Morus bassanus
 }
 
+# A second picture stretched out, for the length comparison: a coiled snake beside its length's arrow
+# is far smaller than the thing it's said to be longer than (beta feedback, 22 Dec 2026: an adder
+# "1.3 times as long as a house cat"). Credited as "<id>-long"; weights keep the main picture.
+# id -> (PhyloPic image uuid, how it matches the animal, the snake's thickness for lay_out or None).
+ADDER = [3, 13, 22, 31, 36, 41, 44, 46, 47, 49, 48, 43, 48, 48, 47, 49, 49, 46, 41, 40, 40, 37, 32, 33, 28, 25, 38, 40, 34, 26, 20, 14]
+TIGER_SNAKE = [3, 10, 18, 25, 27, 30, 33, 35, 36, 36, 36, 35, 34, 35, 35, 39, 41, 41, 38, 37, 37, 37, 37, 35, 31, 29, 28, 27, 27, 23, 15, 11]
+LENGTHS = {
+    "adder": ("a1cd1814-e0b4-409c-af18-8cb2f841569c", "species", ADDER),
+    "gaboon-viper": ("a1cd1814-e0b4-409c-af18-8cb2f841569c", "stand-in (Vipera berus)", ADDER),
+    "sidewinder": ("b58a7ca7-8d14-4d7b-88a5-f2b05de79c85", "genus",   # Crotalus viridis
+                   [3, 10, 23, 40, 44, 46, 47, 50, 50, 50, 47, 43, 43, 42, 40, 39, 40, 38, 36, 33, 30, 26, 25, 24, 22, 19, 17, 22, 33, 25, 16, 12]),
+    "inland-taipan": ("b294378c-0b6c-426e-aed4-999b90ad4ee9", "relative (Elapidae)", TIGER_SNAKE),
+    "king-cobra": ("b294378c-0b6c-426e-aed4-999b90ad4ee9", "relative (Elapidae)", TIGER_SNAKE),
+    "yellow-bellied-sea-snake": ("93d6ca5a-96b2-4243-8424-100925e970bb", "genus",   # Hydrophis elegans
+                                 [3, 7, 11, 14, 15, 17, 19, 21, 18, 17, 17, 17, 17, 16, 15, 14, 13, 13, 12, 12, 11, 11, 11, 10, 10, 9, 10, 9, 10, 10, 7, 4]),
+    "black-mamba": ("f8674c18-e271-4302-8d3c-8df9aa6de619", "stand-in (Zamenis longissimus)",
+                    [2, 6, 10, 15, 18, 21, 24, 24, 25, 26, 29, 31, 30, 29, 32, 35, 33, 34, 29, 28, 27, 29, 24, 22, 23, 24, 21, 23, 20, 18, 14, 9]),
+    "boomslang": ("1da15fb6-e1f2-4122-b5ae-dbdaa7ef7525", "stand-in (Natrix natrix)",
+                  [3, 7, 9, 11, 19, 20, 22, 24, 23, 24, 20, 21, 25, 27, 26, 28, 30, 28, 25, 24, 23, 25, 26, 25, 22, 21, 20, 21, 27, 27, 17, 11]),
+    "reticulated-python": ("0376a292-2e17-4978-b859-6fbf9bea6c67", "relative (Pythonidae)",
+                           [3, 10, 14, 28, 39, 39, 41, 41, 42, 44, 50, 52, 47, 44, 44, 48, 47, 44, 40, 36, 35, 34, 33, 25, 26, 25, 26, 32, 24, 19, 10, 3]),
+    "common-slow-worm": ("3dd275e2-3ae8-4e24-86f7-a5db129897ce", "species",
+                         [3, 20, 20, 27, 28, 28, 33, 40, 38, 36, 37, 39, 41, 43, 43, 39, 39, 40, 40, 40, 40, 41, 42, 43, 44, 43, 41, 39, 34, 27, 17, 11]),
+    # Lizards with the tail curled round, a hellbender likewise, and a lyrebird with its tail raised.
+    "green-iguana": ("9228882c-6f31-4038-b608-5191c5e74c96", "relative (Iguanidae)", None),   # Cyclura collei
+    "marine-iguana": ("9228882c-6f31-4038-b608-5191c5e74c96", "relative (Iguanidae)", None),
+    "gila-monster": ("a20e94ce-1bee-4b38-a753-03e264ba4db4", "genus", None),   # Heloderma charlesbogerti
+    "hellbender": ("44ae7508-bc8e-42c7-9270-925a1d3be65a", "relative (Cryptobranchidae)", None),   # Andrias matthewi
+    "superb-lyrebird": ("217b650d-edaa-4f21-ac5d-03908fd5eac4", "genus", None),   # Menura
+    "olm": ("b20ac6bd-5100-4e76-945c-1b896de1c406", "species", None),
+    # Birds perched almost upright, at half their length beside the arrow.
+    "blue-footed-booby": ("f7b6e10d-ca21-48a2-9fff-d64ebaa046a7", "relative (Sulidae)", None),   # Morus sectator
+    "great-hornbill": ("733c51ee-4ee3-45d0-a1e8-298d3db991c7", "relative (Bucerotidae)", None),   # Tockus deckeni
+    # Its length leaves out the male's tail streamers (up to a metre more), so it's shown by a relative
+    # without them, measured upright as it's drawn.
+    "resplendent-quetzal": ("5be84622-31ef-4cc7-ab04-3078d7fe9c8a", "relative (Trogonidae)", None),   # Trogon collaris
+}
+
 # Drawn as an outline with a hollow body, which reads as loose scraps once tinted one colour:
 # filled in solid after download (all CC0 or public domain, so they may be altered). Needs Pillow and numpy.
 SOLID = {"american-white-pelican", "sooty-shearwater", "devils-hole-pupfish", "tecopa-pupfish",
@@ -217,6 +265,34 @@ def fill_outline(path):
     pixels[:, :, 0][inside & ~opaque] = 0
     pixels[:, :, 1][inside] = 255
     Image.fromarray(pixels, "LA").save(path, optimize=True)
+
+def lay_out(path, profile, width=1024):
+    """Draws a snake lying stretched out, head to the right, in a gentle wave from the picture's left
+    end to its right. `profile` is its thickness from tail tip to snout in thousandths of its length,
+    measured along the middle of the credited silhouette, closer together towards the head."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    n, big = 1500, 4 * width
+    x = np.linspace(0, 1, n)
+    y = np.sin(4 * np.pi * x + 0.4) * (1 - 0.3 * x)
+    measured = 1 - (1 - np.linspace(0, 1, len(profile))) ** 1.6
+    def dots(rise):
+        reached = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(rise * y)))])
+        half = np.interp(reached / reached[-1], measured, profile) / 2000 * reached[-1]
+        return (0.02 + 0.96 * x) * big, (0.15 + 0.96 * rise * y) * big, np.maximum(0.96 * half * big, 5)
+    def draw(rise):
+        image = Image.new("L", (big, round(0.3 * big)), 0)
+        pen = ImageDraw.Draw(image)
+        for px, py, r in zip(*dots(rise)): pen.ellipse((px - r, py - r, px + r, py + r), fill=255)
+        return image.crop(image.getbbox())
+    # As tall as the app draws its thinnest pictures (an eighth of the length), so it isn't stretched.
+    low, high = 0.0, 0.08
+    for _ in range(9):
+        rise = (low + high) / 2
+        drawn = draw(rise)
+        low, high = (rise, high) if drawn.width / drawn.height > 8 else (low, rise)
+    alpha = drawn.resize((width, width // 8), Image.LANCZOS)
+    Image.merge("LA", (Image.new("L", alpha.size, 0), alpha)).save(path, optimize=True)
 
 def drop_specks(path, largest=40):
     import numpy as np
@@ -339,7 +415,7 @@ def check():
     build = get(API + "/")["build"]
     bad = 0
     for key, c in sorted(credits.items()):
-        aid = key.removesuffix("-wings")
+        aid = key.removesuffix("-wings").removesuffix("-long")
         image = get(f"{API}/images/{c['page'].rstrip('/').split('/')[-1]}?build={build}")
         href = ((image or {}).get("_links") or {}).get("specificNode", {}).get("href", "")
         node = href.split("/nodes/")[-1].split("?")[0]
@@ -396,8 +472,9 @@ def main():
             else:
                 missing.append(f"{aid}: {err}")
     by_id = {a["id"]: a for a in animals}
-    for aid, (uuid, how) in sorted(WINGS.items()):
-        key = aid + "-wings"
+    seconds = [(aid, aid + "-wings", uuid, how, None) for aid, (uuid, how) in sorted(WINGS.items())]
+    seconds += [(aid, aid + "-long", uuid, how, laid) for aid, (uuid, how, laid) in sorted(LENGTHS.items())]
+    for aid, key, uuid, how, laid in seconds:
         if aid not in by_id or (key in credits and (OUT / f"sil-{key}.png").exists()): continue
         hit = usable(get(f"{API}/images/{uuid}?build={build}"))
         if not hit: missing.append(f"{key}: pinned image {uuid} unavailable"); continue
@@ -409,15 +486,19 @@ def main():
         (OUT / f"sil-{key}.png").write_bytes(png)
         if key in SOLID: fill_outline(OUT / f"sil-{key}.png")
         if key in SPECKS: drop_specks(OUT / f"sil-{key}.png")
+        if laid:
+            lay_out(OUT / f"sil-{key}.png", laid)
+            hit["edited"] = True
         trim(OUT / f"sil-{key}.png")
         hit["match"] = how
         credits[key] = hit
         print(f"ok  {key:32} {how[:28]:28} {hit['license']:12} {hit['author'][:30]}", flush=True)
-    known = set(by_id) | {aid + "-wings" for aid in WINGS if aid in by_id}
+    known = set(by_id) | {key for aid, key, *_ in seconds if aid in by_id}
     credits = {k: v for k, v in credits.items() if k in known}
     path.write_text(json.dumps(credits, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     print(f"{sum(1 for k in credits if k in by_id)}/{len(animals)} silhouettes, "
-          f"{sum(1 for k in credits if k not in by_id)} wings-open")
+          f"{sum(1 for k in credits if k.endswith('-wings'))} wings-open, "
+          f"{sum(1 for k in credits if k.endswith('-long'))} stretched out")
     for m in missing: print("MISSING", m)
 
 if __name__ == "__main__":

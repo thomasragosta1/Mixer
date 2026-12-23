@@ -23,6 +23,15 @@
   "page": "https://www.phylopic.org/images/a1cd1814-e0b4-409c-af18-8cb2f841569c",
   "taxon": "Vipera berus"
  },
+ "adder-long": {
+  "author": "Beth Reinke",
+  "edited": true,
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/a1cd1814-e0b4-409c-af18-8cb2f841569c",
+  "taxon": "Vipera berus"
+ },
  "adelie-penguin": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -559,6 +568,15 @@
   "page": "https://www.phylopic.org/images/f8674c18-e271-4302-8d3c-8df9aa6de619",
   "taxon": "Zamenis longissimus"
  },
+ "black-mamba-long": {
+  "author": "Beth Reinke",
+  "edited": true,
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "stand-in (Zamenis longissimus)",
+  "page": "https://www.phylopic.org/images/f8674c18-e271-4302-8d3c-8df9aa6de619",
+  "taxon": "Zamenis longissimus"
+ },
  "black-rhinoceros": {
   "author": "Steven Traver",
   "license": "CC0",
@@ -582,6 +600,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/ce1deb29-e295-4b58-aab2-b8a6132cce53",
   "taxon": "Sula nebouxii"
+ },
+ "blue-footed-booby-long": {
+  "author": "Ferran Sayol",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Sulidae)",
+  "page": "https://www.phylopic.org/images/f7b6e10d-ca21-48a2-9fff-d64ebaa046a7",
+  "taxon": "Morus sectator"
  },
  "blue-footed-booby-wings": {
   "author": "T. Michael Keesey (vectorization) and Larry Loos (photography)",
@@ -633,6 +659,15 @@
  },
  "boomslang": {
   "author": "Danny S.",
+  "license": "Public domain",
+  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "match": "stand-in (Natrix natrix)",
+  "page": "https://www.phylopic.org/images/1da15fb6-e1f2-4122-b5ae-dbdaa7ef7525",
+  "taxon": "Natrix natrix"
+ },
+ "boomslang-long": {
+  "author": "Danny S.",
+  "edited": true,
   "license": "Public domain",
   "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
   "match": "stand-in (Natrix natrix)",
@@ -920,12 +955,12 @@
   "taxon": "Struthio camelus"
  },
  "common-raven": {
-  "author": "Peileppe",
+  "author": "Ferran Sayol",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (Corvus (Corvus))",
-  "page": "https://www.phylopic.org/images/2db31c7c-b0a9-460f-807e-da9181f21cf6",
-  "taxon": "Corvus brachyrhynchos"
+  "match": "species",
+  "page": "https://www.phylopic.org/images/d5ff5181-ce9a-4b3e-93a9-12d90cc91d73",
+  "taxon": "Corvus corax"
  },
  "common-raven-wings": {
   "author": "Richard Rich",
@@ -937,6 +972,15 @@
  },
  "common-slow-worm": {
   "author": "Steven Traver",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/3dd275e2-3ae8-4e24-86f7-a5db129897ce",
+  "taxon": "Anguis fragilis"
+ },
+ "common-slow-worm-long": {
+  "author": "Steven Traver",
+  "edited": true,
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
@@ -968,11 +1012,11 @@
   "taxon": "Desmodus rotundus"
  },
  "common-wombat": {
-  "author": "Sarah Werning",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "author": "Rachel T Mason",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/35fa51dc-e912-4158-97c4-d2088ea7abbc",
+  "page": "https://www.phylopic.org/images/ee5c20bd-f70e-44be-a5f4-675592eb2694",
   "taxon": "Vombatus ursinus"
  },
  "cone-snail": {
@@ -1056,19 +1100,19 @@
   "taxon": "Cyprinodon atrorus"
  },
  "dhole": {
-  "author": "Steven Traver",
+  "author": "Margot Michaud",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "match": "relative (Canina)",
-  "page": "https://www.phylopic.org/images/1e970fe5-61da-4082-b1c6-ff8dc31cd791",
-  "taxon": "Lupulella mesomelas"
+  "match": "species",
+  "page": "https://www.phylopic.org/images/1741f367-105d-433d-b566-3315f9f536ce",
+  "taxon": "Cuon alpinus"
  },
  "dingo": {
-  "author": "Sam Fraser-Smith (vectorized by T. Michael Keesey)",
-  "license": "CC BY 3.0",
-  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "author": "Margot Michaud",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/3c534a59-fd0c-41bb-80c7-1d18db9bae13",
+  "page": "https://www.phylopic.org/images/22689036-9e7f-44b7-aab9-1436aa4de091",
   "taxon": "Canis familiaris dingo"
  },
  "domestic-silk-moth": {
@@ -1279,6 +1323,15 @@
   "page": "https://www.phylopic.org/images/a1cd1814-e0b4-409c-af18-8cb2f841569c",
   "taxon": "Vipera berus"
  },
+ "gaboon-viper-long": {
+  "author": "Beth Reinke",
+  "edited": true,
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "stand-in (Vipera berus)",
+  "page": "https://www.phylopic.org/images/a1cd1814-e0b4-409c-af18-8cb2f841569c",
+  "taxon": "Vipera berus"
+ },
  "galapagos-tortoise": {
   "author": "Kai Caspar",
   "license": "CC0",
@@ -1390,6 +1443,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/9cae2028-126b-416f-9094-250782c5bc22",
   "taxon": "Heloderma suspectum"
+ },
+ "gila-monster-long": {
+  "author": "Gabriela Palomo-Munoz",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/a20e94ce-1bee-4b38-a753-03e264ba4db4",
+  "taxon": "Heloderma charlesbogerti"
  },
  "giraffe": {
   "author": "Bernard Dupont (photograph) and T. Michael Keesey (tracing)",
@@ -1511,6 +1572,14 @@
   "page": "https://www.phylopic.org/images/6c6ccca8-64e1-4cf0-914b-992ba77de847",
   "taxon": "Buceros rhinoceros"
  },
+ "great-hornbill-long": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Bucerotidae)",
+  "page": "https://www.phylopic.org/images/733c51ee-4ee3-45d0-a1e8-298d3db991c7",
+  "taxon": "Tockus deckeni"
+ },
  "great-hornbill-wings": {
   "author": "Rohit N",
   "license": "CC0",
@@ -1574,6 +1643,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/5dec03d9-66a2-4033-b1a9-6dbb3485199f",
   "taxon": "Iguana iguana"
+ },
+ "green-iguana-long": {
+  "author": "Sachin Bhardwaj Lock",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Iguanidae)",
+  "page": "https://www.phylopic.org/images/9228882c-6f31-4038-b608-5191c5e74c96",
+  "taxon": "Cyclura collei"
  },
  "green-sea-turtle": {
   "author": "James R. Spotila and Ray Chatterji",
@@ -1647,6 +1724,14 @@
   "page": "https://www.phylopic.org/images/00ddecf5-e95b-4898-be00-989a14ba175e",
   "taxon": "Cryptobranchus alleganiensis"
  },
+ "hellbender-long": {
+  "author": "Armin Reindl",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "relative (Cryptobranchidae)",
+  "page": "https://www.phylopic.org/images/44ae7508-bc8e-42c7-9270-925a1d3be65a",
+  "taxon": "Andrias matthewi"
+ },
  "hercules-beetle": {
   "author": "T. Michael Keesey",
   "license": "CC0",
@@ -1656,11 +1741,11 @@
   "taxon": "Allomyrina dichotoma"
  },
  "hippopotamus": {
-  "author": "Evan Boucher",
-  "license": "Public domain",
-  "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "author": "Ivan Iofrida",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/3769e205-b10c-4aab-affc-b4f0302f4eaa",
+  "page": "https://www.phylopic.org/images/d74455cd-daac-41f6-9e2a-195a07b472eb",
   "taxon": "Hippopotamus amphibius"
  },
  "hispaniolan-solenodon": {
@@ -1791,6 +1876,15 @@
   "page": "https://www.phylopic.org/images/b294378c-0b6c-426e-aed4-999b90ad4ee9",
   "taxon": "Notechis ater niger"
  },
+ "inland-taipan-long": {
+  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain).",
+  "edited": true,
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Elapidae)",
+  "page": "https://www.phylopic.org/images/b294378c-0b6c-426e-aed4-999b90ad4ee9",
+  "taxon": "Notechis ater niger"
+ },
  "jaguar": {
   "author": "Margot Michaud",
   "license": "CC0",
@@ -1879,6 +1973,15 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/7d7ef734-8a79-4dcf-ad8e-f2cbcd1bf43e",
   "taxon": "Ophiophagus hannah"
+ },
+ "king-cobra-long": {
+  "author": "Michael Scroggie, from original photograph by Gary M. Stolz, USFWS (original photograph in public domain).",
+  "edited": true,
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Elapidae)",
+  "page": "https://www.phylopic.org/images/b294378c-0b6c-426e-aed4-999b90ad4ee9",
+  "taxon": "Notechis ater niger"
  },
  "king-penguin": {
   "author": "Steven Traver",
@@ -2079,6 +2182,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/0da59be7-20cc-4bbe-ae22-41f169350adb",
   "taxon": "Amblyrhynchus cristatus"
+ },
+ "marine-iguana-long": {
+  "author": "Sachin Bhardwaj Lock",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Iguanidae)",
+  "page": "https://www.phylopic.org/images/9228882c-6f31-4038-b608-5191c5e74c96",
+  "taxon": "Cyclura collei"
  },
  "mayfly": {
   "author": "Nathan Jay Baker",
@@ -2360,6 +2471,14 @@
   "page": "https://www.phylopic.org/images/05497054-f1a2-47b7-945c-ac5ee871b895",
   "taxon": "Proteus anguinus"
  },
+ "olm-long": {
+  "author": "Guillaume Dera",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "species",
+  "page": "https://www.phylopic.org/images/b20ac6bd-5100-4e76-945c-1b896de1c406",
+  "taxon": "Proteus anguinus"
+ },
  "orange-oakleaf": {
   "author": "Wouter Koch",
   "license": "CC0",
@@ -2633,12 +2752,12 @@
   "taxon": "Passer domesticus"
  },
  "red-fox": {
-  "author": "Margot Michaud",
+  "author": "Anthony Caravaggi",
   "license": "CC0",
   "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
   "match": "species",
-  "page": "https://www.phylopic.org/images/a1116e25-7b50-4666-bef5-de18b6e2778c",
-  "taxon": "Vulpes bengalensis"
+  "page": "https://www.phylopic.org/images/d67d3bf6-3509-4ab6-819a-cd409985347e",
+  "taxon": "Vulpes vulpes"
  },
  "red-kangaroo": {
   "author": "Michael Scroggie",
@@ -2688,8 +2807,25 @@
   "page": "https://www.phylopic.org/images/8c7cb07b-dd3a-43d1-8487-e5d125395bb3",
   "taxon": "Pharomachrus mocinno"
  },
+ "resplendent-quetzal-long": {
+  "author": "Andy Wilson",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "relative (Trogonidae)",
+  "page": "https://www.phylopic.org/images/5be84622-31ef-4cc7-ab04-3078d7fe9c8a",
+  "taxon": "Trogon collaris"
+ },
  "reticulated-python": {
   "author": "DS Biswas",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "relative (Pythonidae)",
+  "page": "https://www.phylopic.org/images/0376a292-2e17-4978-b859-6fbf9bea6c67",
+  "taxon": "Python bivittatus"
+ },
+ "reticulated-python-long": {
+  "author": "DS Biswas",
+  "edited": true,
   "license": "CC BY 4.0",
   "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
   "match": "relative (Pythonidae)",
@@ -2912,6 +3048,15 @@
   "page": "https://www.phylopic.org/images/5f0a231c-f254-468b-a8c3-83a7ae6171b9",
   "taxon": "Crotalus oreganus oreganus"
  },
+ "sidewinder-long": {
+  "author": "Blair Perry",
+  "edited": true,
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/b58a7ca7-8d14-4d7b-88a5-f2b05de79c85",
+  "taxon": "Crotalus viridis"
+ },
  "sloth-bear": {
   "author": "Tracy A. Heath",
   "license": "CC0",
@@ -3127,6 +3272,14 @@
   "match": "species",
   "page": "https://www.phylopic.org/images/94b3f85c-02aa-4129-a5d3-9b7293c9400a",
   "taxon": "Menura novaehollandiae"
+ },
+ "superb-lyrebird-long": {
+  "author": "T. Michael Keesey",
+  "license": "CC0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/217b650d-edaa-4f21-ac5d-03908fd5eac4",
+  "taxon": "Menura"
  },
  "sword-billed-hummingbird": {
   "author": "Ernst Haeckel (vectorized by T. Michael Keesey)",
@@ -3346,6 +3499,15 @@
  },
  "yellow-bellied-sea-snake": {
   "author": "Dr Christina Zdenek",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
+  "match": "genus",
+  "page": "https://www.phylopic.org/images/93d6ca5a-96b2-4243-8424-100925e970bb",
+  "taxon": "Hydrophis elegans"
+ },
+ "yellow-bellied-sea-snake-long": {
+  "author": "Dr Christina Zdenek",
+  "edited": true,
   "license": "CC BY 4.0",
   "licenseURL": "https://creativecommons.org/licenses/by/4.0/",
   "match": "genus",
