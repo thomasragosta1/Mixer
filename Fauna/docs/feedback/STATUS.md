@@ -1,8 +1,8 @@
 # Status of TestFlight feedback
 
-Updated 23 December 2026 (checked against App Store Connect at 15:31 UTC: 19 items, none new since 22 December, no crash reports). Newest first. This file is kept by hand. `README.md` is an older copy that stops at 11 December: builds no longer save testers' comments here, because this repository is public.
+Updated 23 December 2026 (checked against App Store Connect at 21:27 UTC: 19 items, none new since 22 December, no crash reports). Newest first. This file is kept by hand. `README.md` is an older copy that stops at 11 December: builds no longer save testers' comments here, because this repository is public.
 
-"Live" means the change is in `animals.json`, which the app downloads from this branch, so testers already see it. "In build 100" means it's in the app itself, in the TestFlight build uploaded on 23 December 2026: update the app in TestFlight to see it.
+"Live" means the change is in `animals.json`, which the app downloads from this branch, so testers already see it. "In build 100" means it's in the app itself, in the TestFlight build uploaded on 23 December 2026 and in every later one: update the app in TestFlight to see it.
 
 | Date | Feedback | Status |
 |---|---|---|
