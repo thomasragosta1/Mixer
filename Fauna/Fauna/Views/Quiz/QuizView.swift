@@ -267,6 +267,7 @@ struct QuizView: View {
             }
             Button(action: advance) {
                 Text(index + 1 < items.count ? "Next question" : "See results")
+                    .foregroundStyle(wasRight ? Color.white : .onSystemColor)
             }
             .buttonStyle(ProminentPillStyle(tint: wasRight ? .faunaMoss : .orange))
         }

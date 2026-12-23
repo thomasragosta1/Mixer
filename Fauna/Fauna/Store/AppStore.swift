@@ -573,7 +573,11 @@ final class AppStore {
         }
         let known = Set(next.queue).union(next.journal.map(\.animalID)).union(next.todayChain)
         next.queue += animals.filter { !known.contains($0.id) && matchesFocus($0) }.map(\.id).shuffled()
-        next.queue = spread(next.queue, after: lastShown(in: next))
+        if let reserved, byID[reserved] != nil {
+            next.queue = [reserved] + spread(next.queue.filter { $0 != reserved }, after: byID[reserved])
+        } else {
+            next.queue = spread(next.queue, after: lastShown(in: next))
+        }
         next.highlights = Self.reanchoredHighlights(next.highlights, in: byID)
         state = next
         refreshDay()
@@ -636,13 +640,20 @@ final class AppStore {
     private func popNext(in s: inout AppState, allowOutsideFocus: Bool, unmetOnly: Bool = false) -> String? {
         let met = Set(s.journal.map(\.animalID)).union(s.todayChain)
         s.queue.removeAll { met.contains($0) || byID[$0] == nil }
+        // Once today's quiz is passed, the head of the queue is promised (shown blurred, named by
+        // tomorrow's reminder): it stays first even where it is of today's kind.
+        let promised = s.todayChain.last.map { s.quizPassedIDs.contains($0) } == true ? s.queue.first : nil
         if s.queue.isEmpty {
             let groups = Set(s.focusGroups), regions = Set(s.focusRegions)
             s.queue = library.filter { matchesFocus($0, groups: groups, regions: regions) && !met.contains($0.id) }
                 .map(\.id).shuffled()
         }
         let previous = lastShown(in: s)
-        s.queue = spread(s.queue, after: previous)
+        if let promised {
+            s.queue = [promised] + spread(Array(s.queue.dropFirst()), after: byID[promised])
+        } else {
+            s.queue = spread(s.queue, after: previous)
+        }
         if !s.queue.isEmpty { return s.queue.removeFirst() }
         guard allowOutsideFocus else { return nil }
         let unmet = library.filter { !met.contains($0.id) }

@@ -490,6 +490,7 @@ struct AnimalArticleView: View {
             Image(systemName: "highlighter")
                 .font(.body.weight(.bold))
                 .foregroundStyle(Color.faunaGold)
+                .accessibilityHidden(true)
             Text("Tap a sentence to highlight it. Tap it again to remove it.")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.white)
@@ -529,7 +530,7 @@ struct AnimalArticleView: View {
             : AnyLayout(HStackLayout(spacing: 0))
         return layout {
             HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
                 TextField("Find in article", text: $bindable.query)
                     .focused($findFocused)
                     .submitLabel(.search)
@@ -969,6 +970,7 @@ struct AnimalArticleView: View {
                 row {
                     Image(systemName: "w.circle.fill")
                         .font(.title2)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Read the full article on Wikipedia")
                             .font(.subheadline.weight(.semibold))
@@ -982,6 +984,7 @@ struct AnimalArticleView: View {
                         Image(systemName: "arrow.up.right")
                             .font(.footnote.weight(.bold))
                             .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                     }
                 }
                 .foregroundStyle(.primary)
@@ -1011,7 +1014,8 @@ private struct SectionHeading: View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(.white)
+                // Black on the insects' yellow, where white can hardly be read (as on the map's marker).
+                .foregroundStyle(tint == .yellow ? Color.black : .onSystemColor)
                 .frame(width: 28, height: 28)
                 .background(tint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 // Decoration: the heading is its words, not "Map, Where it lives".
@@ -1274,9 +1278,11 @@ private struct HelpSection: View {
                     row {
                         Text(String(charity.name.prefix(1)))
                             .font(FaunaFont.display(20))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.onSystemColor)
                             .frame(width: 44, height: 44)
                             .background(Color.pink, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            // Decoration: the name follows.
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(charity.name)
                                 .font(nameFont(charity.name))
@@ -1292,7 +1298,7 @@ private struct HelpSection: View {
                                     // address. Accessibility sizes still wrap.
                                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                                     .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.5)
-                                Image(systemName: "arrow.up.right")
+                                Image(systemName: "arrow.up.right").accessibilityHidden(true)
                             }
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.pink)
@@ -1593,6 +1599,8 @@ private struct TomorrowCard: View {
                 Label(armed ? "Tap again to unlock" : "Unlock it now",
                       systemImage: armed ? "lock.open.fill" : "lock.fill")
                     .contentTransition(.symbolEffect(.replace))
+                    // Black on the gold, as on the floating bar: white can hardly be read there.
+                    .foregroundStyle(armed ? Color.black : .white)
             }
             .buttonStyle(ProminentPillStyle(tint: armed ? .faunaGold : .faunaMoss))
             .accessibilityIdentifier("tomorrow.unlock")

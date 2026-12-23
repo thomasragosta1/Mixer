@@ -406,6 +406,8 @@ private struct LockedCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Undiscovered \(animal.group.singular.lowercased())")
+            // The place too, as printed on the card, in full ("Eastern North America", not "E.").
+            .accessibilityLabel("Undiscovered \(animal.group.singular.lowercased())"
+                                + (animal.regions.first.map { ", \($0.title)" } ?? ""))
     }
 }

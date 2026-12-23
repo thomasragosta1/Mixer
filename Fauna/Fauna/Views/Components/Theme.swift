@@ -16,7 +16,7 @@ extension AnimalGroup {
 
     /// For a label or symbol drawn on top of `color`: white, except on yellow, where white
     /// can hardly be read.
-    var onColor: Color { self == .insect ? .black : .white }
+    var onColor: Color { self == .insect ? .black : .onSystemColor }
 
     /// The group's colour for text on the page: in light mode a deeper shade of the same hue,
     /// since system yellow, orange, green and teal can hardly be read as text on white (the
@@ -66,7 +66,7 @@ extension ConservationStatus {
 
     /// For a label drawn on top of `color`: white, except on yellow, where white can hardly be
     /// read (the same rule as `AnimalGroup.onColor`).
-    var onColor: Color { self == .VU ? .black : .white }
+    var onColor: Color { self == .VU ? .black : .onSystemColor }
 }
 
 extension Color {
@@ -95,6 +95,12 @@ extension Color {
         return Color(red: r1 + (r2 - r1) * t, green: g1 + (g2 - g1) * t,
                      blue: b1 + (b2 - b1) * t, opacity: a1 + (a2 - a1) * t)
     }
+
+    /// For a label on a system colour: white, except in dark mode with Increase Contrast on, which
+    /// makes those colours too pale for it.
+    static let onSystemColor = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark && traits.accessibilityContrast == .high ? .black : .white
+    })
 
     /// Near-black surfaces for the onboarding and unlock card.
     static let faunaInk = Color(white: 0.06)
