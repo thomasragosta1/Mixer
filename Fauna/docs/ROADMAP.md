@@ -27,3 +27,8 @@ Each batch: write `scripts/new_animals/batch_NN.json`, run `scripts/add_animals.
    Debug and Release settings (`Fauna.xcodeproj/project.pbxproj`). Apple refuses new uploads for an
    approved version number, so until then every TestFlight upload from CI fails. Repeat after each
    approved version. Not before approval: a rejected 1.0 would otherwise have to be resubmitted as 1.0.1.
+
+Deadline to keep in mind: from April 2027 Apple only accepts uploads built with the iOS 27 SDK (Xcode 27 or
+later), as its warning on build 100 says (code 90725). The workflows build with Xcode 26.3 on `macos-15`.
+Before then, move `fauna.yml` and `fauna-tests.yml` to a runner that has Xcode 27 (their "Select Xcode"
+steps already prefer it), then look the whole app over: a new SDK can change how standard controls look.
