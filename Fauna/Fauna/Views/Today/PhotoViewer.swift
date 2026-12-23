@@ -70,7 +70,8 @@ struct PhotoViewer: View {
             }
             .ignoresSafeArea()
 
-            if chromeVisible {
+            // Also when one of them is turned on after a tap had hidden the controls.
+            if chromeVisible || voiceOver || switchControl {
                 VStack {
                     HStack {
                         Spacer()

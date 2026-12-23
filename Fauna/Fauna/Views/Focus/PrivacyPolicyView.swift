@@ -28,7 +28,7 @@ enum PrivacyPolicy {
             "These requests carry no information about you, but like any internet request they reach those services with your device's IP address, which they handle under their own privacy policies. Fauna never asks for or uses your location: maps show where the animal lives.",
         ]),
         Part(title: "Links and sharing", paragraphs: [
-            "Links to Wikipedia, photo pages, licences and conservation organizations open in your browser, where those websites' own policies apply. Donations go straight to each organization's website; Fauna never handles money.",
+            "Links to Wikipedia, photo pages, licenses and conservation organizations open in your browser, where those websites' own policies apply. Donations go straight to each organization's website; Fauna never handles money.",
             "When you share an animal, you choose what to send and to whom. Fauna doesn't see it.",
         ]),
         Part(title: "Crash reports", paragraphs: [
@@ -57,7 +57,8 @@ struct PrivacyPolicyView: View {
                         WholeWordsText(text: paragraph, style: .subheadline, font: .subheadline)
                     }
                 } header: {
-                    Text(part.title)
+                    // Not at the very largest size, where a heading's long word breaks on a 320-point screen.
+                    Text(part.title).dynamicTypeSize(...DynamicTypeSize.accessibility4)
                 }
             }
         }

@@ -249,6 +249,19 @@ final class StoreTests: XCTestCase {
         assertConsistent(store)
     }
 
+    /// The confirmation says "today's animal will change", also in a focus that holds only one or two.
+    func testResettingBringsADifferentAnimal() {
+        let store = onboarded(groups: [.insect], regions: [.arctic])
+        for _ in 0..<20 {
+            let before = store.currentAnimal?.id
+            XCTAssertNotNil(before)
+            store.resetProgress()
+            XCTAssertNotEqual(store.currentAnimal?.id, before)
+            XCTAssertEqual(store.state.journal.count, 1)
+            assertConsistent(store)
+        }
+    }
+
     // MARK: Journal, streaks, units
 
     func testStreakCountsConsecutiveDays() {

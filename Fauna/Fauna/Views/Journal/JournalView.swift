@@ -154,7 +154,7 @@ struct JournalView: View {
                     .font(FaunaFont.display(54))
                     .contentTransition(.numericText())
                 WholeWordsText(text: "of \(total) animals discovered", style: .headline, font: .system(.headline, design: .serif),
-                               weight: .semibold, design: .serif)
+                               weight: .semibold, design: .serif, evenly: true)
                     .foregroundStyle(.secondary)
             }
             // One line for VoiceOver, not the number and then its words.

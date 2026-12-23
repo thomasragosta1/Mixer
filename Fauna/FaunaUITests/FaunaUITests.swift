@@ -439,7 +439,7 @@ final class FaunaUITests: XCTestCase {
         let app = launch("-FaunaDemo")
         openQuiz(app)
         answer(app, wrong: [0, 1, 2])
-        XCTAssertTrue(app.staticTexts["0 of 3. So close."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["0 of 3. Not yet."].waitForExistence(timeout: 5))
         app.buttons["Read it again"].tap()
         XCTAssertTrue(app.staticTexts["Red Panda"].waitForExistence(timeout: 5))
         XCTAssertTrue(unlockPill(app).exists)

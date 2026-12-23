@@ -443,7 +443,7 @@ struct QuizView: View {
                 .symbolEffect(.bounce, value: phase)
                 .accessibilityHidden(true)
             VStack(spacing: 10) {
-                Text("\(correctCount) of \(items.count). So close.")
+                Text("\(correctCount) of \(items.count). " + (correctCount == items.count - 1 ? "So close." : "Not yet."))
                     .displayFont(30)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)

@@ -541,9 +541,10 @@ struct AnimalArticleView: View {
                     Text(reader.matches.isEmpty ? "None" : "\(reader.index + 1) of \(reader.matches.count)")
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(.secondary)
-                        // Gives way before the field does when there's little room.
+                        // Gives way before the field does when there's little room, and at the largest text
+                        // sizes shrinks a long way rather than lose its total ("12 of 104").
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.35)
                         .accessibilityIdentifier("find.count")
                 }
             }
@@ -630,7 +631,7 @@ struct AnimalArticleView: View {
             // the one that was already current: the reader may have scrolled away from it.
             .onChange(of: reader.scrollRequest) {
                 guard let match = reader.current else { return }
-                withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(match.paragraphID, anchor: findAnchor(for: match)) }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { proxy.scrollTo(match.paragraphID, anchor: findAnchor(for: match)) }
             }
         }
         // Measured as if the keyboard weren't there, so the photo keeps its height while find is open.
@@ -814,7 +815,8 @@ struct AnimalArticleView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "book.pages")
                         .accessibilityHidden(true)
-                    Text("\(animal.readingMinutes) min read · Condensed from Wikipedia")
+                    WholeWordsText(text: "\(animal.readingMinutes) min read · Condensed from Wikipedia", style: .footnote,
+                                   font: .footnote.weight(.medium), weight: .medium)
                 }
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)

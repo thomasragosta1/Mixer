@@ -20,6 +20,16 @@ struct SizeComparisonView: View {
     private var tint: Color { animal.group.color }
     private var silhouetteID: String { comparison.silhouetteID(for: animal) }
     private var silhouette: UIImage? { Silhouettes.image(for: silhouetteID) }
+    /// The silhouette's credit. At accessibility sizes a name wider than the line is drawn a little
+    /// smaller, to stay whole.
+    private var silhouetteCredit: AttributedString? {
+        guard var credit = Silhouettes.credit(for: silhouetteID) else { return nil }
+        if dynamicTypeSize.isAccessibilitySize {
+            WholeWords.shrinkWideWords(in: &credit, full: WholeWords.pointSize(.footnote, at: dynamicTypeSize),
+                                       room: sheetWidth - 44, bold: legibilityWeight == .bold)
+        }
+        return credit
+    }
 
     var body: some View {
         NavigationStack {
@@ -41,7 +51,7 @@ struct SizeComparisonView: View {
                     .accessibilityLabel(pictureLabel)
                     VStack(spacing: 6) {
                         Text("Sizes are approximate, using the top of the usual range.")
-                        if let credit = Silhouettes.credit(for: silhouetteID) { Text(credit) }
+                        if let credit = silhouetteCredit { Text(credit) }
                     }
                     .font(.footnote)
                     .foregroundStyle(.secondary)

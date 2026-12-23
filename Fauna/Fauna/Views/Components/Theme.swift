@@ -181,8 +181,9 @@ enum WholeWords {
         func measure(_ size: CGFloat) -> UIFont { font(size, measuring(weight, bold: bold), system) }
         let standard = measure(full)
         let pieces = String(text.characters).replacingOccurrences(of: "-", with: "- ").replacingOccurrences(of: "–", with: "– ")
-        // Four letters always fit, so short words aren't measured.
-        let words = Set(pieces.split(whereSeparator: \.isWhitespace).filter { $0.count > 4 }.map { String($0) })
+        // Letters average less than the text size in width, so only a word long enough to pass the room
+        // at that width is measured.
+        let words = Set(pieces.split(whereSeparator: \.isWhitespace).filter { CGFloat($0.count) * full > room }.map { String($0) })
         // Shortest first: a word found inside a longer one ("conservation" in "conservationists") then
         // takes the longer one's size.
         for word in words.sorted(by: { $0.count < $1.count }) where widest([word], font: standard) > room {

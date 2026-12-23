@@ -548,8 +548,7 @@ struct PhotoCreditLine: View {
         Button {
             if let credit { openURL(credit.pageURL) }
         } label: {
-            Text(credit?.line ?? "Photo: Wikimedia Commons")
-                .font(.caption2)
+            WholeWordsText(text: credit?.line ?? "Photo: Wikimedia Commons", style: .caption2, font: .caption2)
                 .lineLimit(lineLimit)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

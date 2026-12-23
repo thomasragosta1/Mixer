@@ -140,7 +140,7 @@ struct FocusView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 WholeWordsText(text: pool.isEmpty ? "No animals match yet" : pool.count == 1 ? "1 animal matches" : "\(pool.count) animals match",
-                               style: .subheadline, font: .subheadline.weight(.semibold), weight: .semibold)
+                               style: .subheadline, font: .subheadline.weight(.semibold), weight: .semibold, evenly: true)
                     .contentTransition(.numericText())
                 WholeWordsText(text: pool.isEmpty ? "We'll pick from everywhere until more are added." :
                         "\(unmet) you haven't met. When they run out, Fauna picks from anywhere.",
@@ -159,7 +159,7 @@ struct FocusView: View {
             Toggle(isOn: Binding(get: { store.state.reminderEnabled }, set: setReminder)) {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        WholeWordsText(text: "Daily animal", style: .headline, font: .headline, weight: .semibold)
+                        WholeWordsText(text: "Daily animal", style: .headline, font: .headline, weight: .semibold, evenly: true)
                         WholeWordsText(text: "A notification with the name of each new animal.", style: .caption1, font: .caption)
                             .foregroundStyle(.secondary)
                     }
@@ -267,8 +267,13 @@ struct FocusView: View {
             NavigationLink {
                 SourcesView()
             } label: {
-                Label("Sources & Licenses", systemImage: "doc.text.magnifyingglass")
-                    .font(.subheadline.weight(.semibold))
+                Label {
+                    WholeWordsText(text: "Sources & Licenses", style: .subheadline, font: .subheadline.weight(.semibold),
+                                   weight: .semibold, evenly: true)
+                } icon: {
+                    Image(systemName: "doc.text.magnifyingglass")
+                }
+                .font(.subheadline.weight(.semibold))
             }
             NavigationLink {
                 PrivacyPolicyView()

@@ -13,7 +13,7 @@ struct SourcesView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } header: {
-                Text("Article text")
+                SourcesHeading("Article text")
             }
 
             Section {
@@ -22,7 +22,7 @@ struct SourcesView: View {
                     PhotoSource(animal: animal)
                 }
             } header: {
-                Text("Photos")
+                SourcesHeading("Photos")
             } footer: {
                 Text("Credits for animals you haven't met yet appear here once you meet them.")
             }
@@ -30,19 +30,19 @@ struct SourcesView: View {
             Section {
                 WholeWordsText(text: "Range maps use Apple Maps imagery, © Apple and its data providers.", style: .subheadline, font: .subheadline)
             } header: {
-                Text("Maps")
+                SourcesHeading("Maps")
             }
 
             Section {
-                WholeWordsText(text: "Size comparisons use animal silhouettes from PhyloPic (phylopic.org), each under its own licence (public domain, CC0, CC BY or CC BY-SA), credited on the comparison. Some animals are shown with a close relative's silhouette.", style: .subheadline, font: .subheadline)
+                WholeWordsText(text: "Size comparisons use animal silhouettes from PhyloPic (phylopic.org), each under its own license (public domain, CC0, CC BY or CC BY-SA), credited on the comparison. Some animals are shown with a close relative's silhouette.", style: .subheadline, font: .subheadline)
             } header: {
-                Text("Silhouettes")
+                SourcesHeading("Silhouettes")
             }
 
             Section {
                 WholeWordsText(text: "New animals are published to Fauna's public library on GitHub, and the app checks for them every few hours. It downloads photos and maps for the animals you're likely to meet next, so you can keep reading offline. These downloads carry no information about you.", style: .subheadline, font: .subheadline)
             } header: {
-                Text("Updates")
+                SourcesHeading("Updates")
             }
 
             Section {
@@ -58,6 +58,13 @@ struct SourcesView: View {
     private var photoAnimals: [Animal] {
         store.journalAnimals.map(\.animal).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
+}
+
+/// A section's heading. Not at the very largest size, where "Silhouettes" breaks on a 320-point screen.
+private struct SourcesHeading: View {
+    let title: String
+    init(_ title: String) { self.title = title }
+    var body: some View { Text(title).dynamicTypeSize(...DynamicTypeSize.accessibility4) }
 }
 
 /// One animal's photo credit. Where Commons gives a link to the licence itself, the row links

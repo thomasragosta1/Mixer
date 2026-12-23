@@ -545,6 +545,8 @@ final class AppStore {
         fresh.highlights = keep.highlights
         fresh.showHighlights = keep.showHighlights
         fresh.seenHighlightTip = keep.seenHighlightTip
+        // "Today's animal will change": kept until the next one is picked, so it isn't picked again.
+        fresh.todayChain = Array(keep.todayChain.suffix(1))
         state = fresh
         rebuildQueue()
         refreshDay()

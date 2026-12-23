@@ -150,7 +150,7 @@ final class WholeWordsTests: XCTestCase {
     }
 
     /// At the largest size every long word of every article is drawn whole, on the narrowest screen too.
-    func testNoArticleWordIsLeftBroken() {
+    @MainActor func testNoArticleWordIsLeftBroken() {
         let full = WholeWords.pointSize(.body, at: .accessibility5)
         let words = Set(animals.flatMap { a in ArticleReader.sections(of: a).flatMap { $0.text.split(whereSeparator: \.isWhitespace) } }
             .map { String($0) }.filter { $0.count >= 14 })
