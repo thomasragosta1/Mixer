@@ -16,13 +16,12 @@ Each batch: write `scripts/new_animals/batch_NN.json`, run `scripts/add_animals.
    Pages) and paste that URL into App Store Connect. jsDelivr serves HTML as plain text, so it is not suitable.
 3. Prepare the App Store listing: description, keywords, Education category, age rating, screenshots.
 4. Public TestFlight link (up to 10,000 people; Apple beta review, usually a day). First, since this
-   repository is public: stop publishing tester feedback in it. Today the `feedback` job in
-   `.github/workflows/fauna.yml` prints every comment (with device and iOS version) into its public log and
-   commits comments and screenshots to `Fauna/docs/feedback`; `fauna-feedback.yml` prints comments and
+   repository is public: stop publishing tester feedback in it. The build workflow no longer fetches or
+   commits feedback (removed on 23 December 2026). Still to do: `fauna-feedback.yml` prints comments and
    screenshots into its public log and uploads them, with crash logs, as the downloadable `fauna-feedback`
-   artifact. That is only the owner's feedback now; with a public link it would be strangers'. Remove the
-   whole `feedback` job and `fauna-feedback.yml` (or limit both to the internal group's feedback) before
-   the link goes out.
+   artifact, and earlier comments and 13 screenshots are still in `Fauna/docs/feedback`. That is only the
+   owner's feedback now; with a public link it would be strangers'. Remove `fauna-feedback.yml` (or limit it
+   to the internal group's feedback) and the files in `Fauna/docs/feedback` before the link goes out.
 5. Submit to the App Store, after the owner approves.
 6. As soon as version 1.0 is approved, raise `MARKETING_VERSION` to 1.0.1 (or 1.1) in the Fauna target's
    Debug and Release settings (`Fauna.xcodeproj/project.pbxproj`). Apple refuses new uploads for an
