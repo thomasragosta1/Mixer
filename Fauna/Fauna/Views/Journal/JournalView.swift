@@ -290,23 +290,11 @@ private struct JournalCard: View {
     /// narrow for it too.
     private var nameFont: Font {
         let ax = dynamicTypeSize.isAccessibilitySize
-        let standard = ax ? FaunaFont.display(.title3) : FaunaFont.display(19)
-        let room = cardWidth - 28
-        guard room > 0 else { return standard }
-        let full: CGFloat = ax ? UIFont.preferredFont(forTextStyle: .title3, compatibleWith:
-            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))).pointSize : 19
-        let words = animal.name.replacingOccurrences(of: "-", with: "- ").split(separator: " ").map(String.init)
-        func widest(_ size: CGFloat) -> CGFloat {
-            let base = UIFont.systemFont(ofSize: size, weight: legibilityWeight == .bold ? .heavy : .bold)
-            let font = base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? base
-            return words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let fitted = WholeWords.size([animal.name], full: ax ? WholeWords.pointSize(.title3, at: dynamicTypeSize) : 19,
+                                     room: cardWidth - 28) {
+            WholeWords.font($0, legibilityWeight == .bold ? .heavy : .bold, .serif)
         }
-        guard widest(full) > room else { return standard }
-        // Scaled down with a point of slack, then a point at a time while still too wide: the serif
-        // is drawn a little wider at smaller sizes (optical size, tracking).
-        var size = floor(full * (room - 1) / widest(full))
-        while size > 11, widest(size) > room { size -= 1 }
-        return FaunaFont.display(size)
+        return fitted.map { FaunaFont.display($0) } ?? (ax ? FaunaFont.display(.title3) : FaunaFont.display(19))
     }
 }
 

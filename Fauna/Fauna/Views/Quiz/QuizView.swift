@@ -358,13 +358,8 @@ struct QuizView: View {
     private func cardWidth(for name: String) -> CGFloat {
         let base: CGFloat = dynamicTypeSize.isAccessibilitySize ? 240 : 132
         guard dynamicTypeSize > .large else { return base }
-        let size = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith:
-            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))).pointSize
-        let font = UIFont.systemFont(ofSize: size, weight: legibilityWeight == .bold ? .bold : .semibold)
-        // Lines break after spaces and hyphens, so each piece must fit a line of its own.
-        let widest = name.replacingOccurrences(of: "-", with: "- ").split(separator: " ")
-            .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
-            .max() ?? 0
+        let font = WholeWords.font(WholeWords.pointSize(.subheadline, at: dynamicTypeSize), legibilityWeight == .bold ? .bold : .semibold)
+        let widest = WholeWords.widest([name], font: font)
         // 10 points of padding either side, and a point to spare.
         return max(base, ceil(widest) + 21)
     }
@@ -377,19 +372,11 @@ struct QuizView: View {
         // At accessibility sizes the answer has the whole width under its letter; otherwise it sits
         // beside the 34-point circle, with 14 points of spacing either side (the row's Spacer too).
         let room = choiceWidth - (dynamicTypeSize.isAccessibilitySize ? 0 : 62)
-        let full = UIFont.preferredFont(forTextStyle: .body, compatibleWith:
-            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))).pointSize
-        let words = choices.flatMap { $0.replacingOccurrences(of: "-", with: "- ").split(separator: " ") }.map(String.init)
         // Bold Text draws the answers heavier: measured bold, they fit either way.
-        func widest(_ size: CGFloat) -> CGFloat {
-            let font = UIFont.systemFont(ofSize: size, weight: legibilityWeight == .bold ? .bold : .medium)
-            return words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let fitted = WholeWords.size(choices, full: WholeWords.pointSize(.body, at: dynamicTypeSize), room: room) {
+            WholeWords.font($0, legibilityWeight == .bold ? .bold : .medium)
         }
-        guard room > 0, widest(full) > room else { return standard }
-        // Scaled down, then a point at a time while still too wide: smaller sizes track a little looser.
-        var size = floor(full * (room - 1) / widest(full))
-        while size > 12, widest(size) > room { size -= 1 }
-        return .system(size: size, weight: .medium)
+        return fitted.map { Font.system(size: $0, weight: .medium) } ?? standard
     }
 
     /// Animals already met whose quiz is still to take, as cards: tap one to read it.

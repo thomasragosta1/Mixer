@@ -1037,25 +1037,37 @@ struct FactGrid: View {
     /// Whether any value or label has a word wider than half the grid: two to a row it would break
     /// mid-word ("Phytoplankton" at the default size on a 320-point screen, more above it).
     private var hasWordTooWideForHalf: Bool {
-        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
-        let weight: UIFont.Weight = legibilityWeight == .bold ? .bold : .semibold
-        let valueSize = UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits).pointSize
-        let plain = UIFont.systemFont(ofSize: valueSize, weight: weight)
-        let value = plain.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: valueSize) } ?? plain
-        let label = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: traits).pointSize,
-                                      weight: weight)
-        // Two tiles to a row, 12 points apart, each with 14 points of padding either side.
-        let half = (gridWidth - 12) / 2 - 28
-        func widest(_ text: String, _ attributes: [NSAttributedString.Key: Any]) -> CGFloat {
-            text.replacingOccurrences(of: "-", with: "- ").replacingOccurrences(of: "–", with: "– ")
-                .split(separator: " ")
-                .map { (String($0) as NSString).size(withAttributes: attributes).width }
-                .max() ?? 0
+        Self.hasWord(in: facts, widerThan: (gridWidth - 12) / 2 - 28, at: dynamicTypeSize, bold: legibilityWeight == .bold)
+    }
+
+    /// Whether any value or label, drawn in the tiles' fonts, has a word wider than a tile's text.
+    static func hasWord(in facts: [Fact], widerThan room: CGFloat, at textSize: DynamicTypeSize, bold: Bool) -> Bool {
+        let value = WholeWords.font(WholeWords.pointSize(.headline, at: textSize), bold ? .bold : .semibold, .rounded)
+        let label = WholeWords.font(WholeWords.pointSize(.caption2, at: textSize), bold ? .bold : .semibold)
+        return WholeWords.widest(facts.map(\.value), font: value) > room
+            || WholeWords.widest(facts.map { $0.label.uppercased() }, font: label, kern: 0.8) > room
+    }
+
+    /// At accessibility sizes even a whole row can be too narrow for a word ("Phytoplankton" at AX4
+    /// on a 375-point screen): that value draws a little smaller.
+    private func valueFont(_ value: String) -> Font {
+        let standard = Font.system(.headline, design: .rounded)
+        guard dynamicTypeSize.isAccessibilitySize else { return standard }
+        let fitted = WholeWords.size([value], full: WholeWords.pointSize(.headline, at: dynamicTypeSize), room: gridWidth - 28) {
+            WholeWords.font($0, legibilityWeight == .bold ? .bold : .semibold, .rounded)
         }
-        return facts.contains {
-            widest($0.value, [.font: value]) > half
-                || widest($0.label.uppercased(), [.font: label, .kern: 0.8]) > half
+        return fitted.map { Font.system(size: $0, weight: .semibold, design: .rounded) } ?? standard
+    }
+
+    /// The same for a label ("CHROMOSOMES" at AX5).
+    private func labelFont(_ label: String) -> Font {
+        let standard = Font.caption2.weight(.semibold)
+        guard dynamicTypeSize.isAccessibilitySize else { return standard }
+        let fitted = WholeWords.size([label], full: WholeWords.pointSize(.caption2, at: dynamicTypeSize), room: gridWidth - 28,
+                                     kern: 0.8) {
+            WholeWords.font($0, legibilityWeight == .bold ? .bold : .semibold)
         }
+        return fitted.map { Font.system(size: $0, weight: .semibold) } ?? standard
     }
 
     /// At ordinary text sizes a value keeps to two lines, drawn up to a fifth smaller to fit.
@@ -1117,7 +1129,7 @@ struct FactGrid: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(fact.value)
-                    .font(.system(.headline, design: .rounded))
+                    .font(valueFont(fact.value))
                     .foregroundStyle(.primary)
                     // Two lines, a touch smaller if need be, where the whole value fits that way;
                     // otherwise as many lines as it needs: a fact cut short isn't a fact.
@@ -1126,7 +1138,7 @@ struct FactGrid: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
                 Text(fact.label.uppercased())
-                    .font(.caption2.weight(.semibold))
+                    .font(labelFont(fact.label.uppercased()))
                     .tracking(0.8)
                     .foregroundStyle(.secondary)
             }
@@ -1274,20 +1286,12 @@ private struct HelpSection: View {
     /// The headline, or at accessibility sizes a little smaller for a name with a word wider than
     /// the row ("Conservancy" at AX5 on a 375-point screen), which would otherwise break mid-word.
     private func nameFont(_ name: String) -> Font {
-        guard dynamicTypeSize.isAccessibilitySize, rowWidth > 0 else { return .headline }
-        let full = UIFont.preferredFont(forTextStyle: .headline, compatibleWith:
-            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))).pointSize
-        let words = name.replacingOccurrences(of: "-", with: "- ").split(separator: " ").map(String.init)
+        guard dynamicTypeSize.isAccessibilitySize else { return .headline }
         // Bold Text draws the name heavier: measured bold, it fits either way.
-        func widest(_ size: CGFloat) -> CGFloat {
-            let font = UIFont.systemFont(ofSize: size, weight: legibilityWeight == .bold ? .bold : .semibold)
-            return words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let fitted = WholeWords.size([name], full: WholeWords.pointSize(.headline, at: dynamicTypeSize), room: rowWidth) {
+            WholeWords.font($0, legibilityWeight == .bold ? .bold : .semibold)
         }
-        guard widest(full) > rowWidth else { return .headline }
-        // Scaled down, then a point at a time while still too wide: smaller sizes track a little looser.
-        var size = floor(full * (rowWidth - 1) / widest(full))
-        while size > 12, widest(size) > rowWidth { size -= 1 }
-        return .system(size: size, weight: .semibold)
+        return fitted.map { Font.system(size: $0, weight: .semibold) } ?? .headline
     }
 }
 
@@ -1414,15 +1418,12 @@ private struct QuizButtonLabel: View {
         .frame(minHeight: 58)
         .background(shape.fill(LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom)))
         .overlay {
-            // One faint band of light, passing every few seconds.
-            GeometryReader { geo in
-                LinearGradient(colors: [.clear, .white.opacity(0.22), .clear], startPoint: .leading, endPoint: .trailing)
-                    .frame(width: geo.size.width * 0.3)
-                    .offset(x: geo.size.width * sheen)
-            }
-            .clipShape(shape)
-            .allowsHitTesting(false)
-            .opacity(reduceMotion ? 0 : 1)
+            // One faint band of light, passing every few seconds. The gradient moves within a view that
+            // stays put: a band slid past the edge stretched the button's outline in VoiceOver off the screen.
+            shape.fill(LinearGradient(colors: [.clear, .white.opacity(0.22), .clear],
+                                      startPoint: UnitPoint(x: sheen, y: 0.5), endPoint: UnitPoint(x: sheen + 0.3, y: 0.5)))
+                .allowsHitTesting(false)
+                .opacity(reduceMotion ? 0 : 1)
         }
         .overlay {
             // Hairline highlight on the top edge, fading out downwards.

@@ -119,6 +119,47 @@ enum FaunaFont {
     static let lede = Font.system(.title3, design: .serif)
 }
 
+/// Keeps words whole. A word wider than its line is broken in the middle ("Hippopotamu/s"), so
+/// where large text or a narrow screen leaves too little room for one, the text is drawn a little
+/// smaller or laid out another way. Measured with the fonts the screen uses, bold when Bold Text is on.
+enum WholeWords {
+    /// A text style's point size at the reader's text size.
+    static func pointSize(_ style: UIFont.TextStyle, at textSize: DynamicTypeSize) -> CGFloat {
+        UIFont.preferredFont(forTextStyle: style, compatibleWith:
+            UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(textSize))).pointSize
+    }
+
+    static func font(_ size: CGFloat, _ weight: UIFont.Weight, _ design: UIFontDescriptor.SystemDesign = .default) -> UIFont {
+        let plain = UIFont.systemFont(ofSize: size, weight: weight)
+        guard design != .default else { return plain }
+        return plain.fontDescriptor.withDesign(design).map { UIFont(descriptor: $0, size: size) } ?? plain
+    }
+
+    /// The width of the longest word. Lines break after spaces, hyphens and dashes, so each piece
+    /// between them has to fit on a line of its own.
+    static func widest(_ texts: [String], font: UIFont, kern: CGFloat = 0) -> CGFloat {
+        var attributes: [NSAttributedString.Key: Any] = [.font: font]
+        // Set only when asked for: a kern of 0 turns the font's own kerning off.
+        if kern != 0 { attributes[.kern] = kern }
+        return texts
+            .flatMap { $0.replacingOccurrences(of: "-", with: "- ").replacingOccurrences(of: "–", with: "– ").split(separator: " ") }
+            .map { (String($0) as NSString).size(withAttributes: attributes).width }
+            .max() ?? 0
+    }
+
+    /// The size to draw texts at so that every word fits the room, or nil when they fit at full size.
+    static func size(_ texts: [String], full: CGFloat, room: CGFloat, kern: CGFloat = 0,
+                     font: (CGFloat) -> UIFont) -> CGFloat? {
+        let width = widest(texts, font: font(full), kern: kern)
+        guard room > 0, width > room else { return nil }
+        // Scaled down with a point of slack, then a point at a time while still too wide: letters
+        // are drawn and spaced a little wider at smaller sizes.
+        var size = max(11, floor(full * (room - 1) / width))
+        while size > 11, widest(texts, font: font(size), kern: kern) > room { size -= 1 }
+        return size
+    }
+}
+
 /// The display face at an exact size that still follows the reader's text size: it is `size`
 /// points at the default setting and grows or shrinks from there along with `style`.
 private struct ScaledDisplayFont: ViewModifier {

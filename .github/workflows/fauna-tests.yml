@@ -17,16 +17,32 @@ concurrency:
   group: fauna-tests-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The longest tests of the FaunaUITests class, run as a shard of their own. The "ui-main" shard
+  # runs the rest of the class, so a test that isn't listed here (a new or renamed one) still runs.
+  LONG_TESTS: >-
+    testThreeUnlocksInARow testRapidQuizOpenAndClose testRapidTabSwitching
+    testSavingTheNextAnimalForTomorrowKeepsItHidden testPassingOffersAnimalsNotYetQuizzed
+    testPassingUnlocksTheNextAnimal testDoubleTappingNextQuestionAdvancesOnce
+    testReadItAgainGoesBackToTheArticle testHighlighting
+
 jobs:
   test:
-    name: Logic and UI tests
+    # Every test runs, split over four simulators side by side: one after another they took over an hour.
+    name: Tests (${{ matrix.shard }})
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [logic, ui-main, ui-long, ui-more]
     steps:
       - uses: actions/checkout@v4
 
       - name: Resolve photos and credits
-        # New animals need their photo entries before the content tests check them.
+        # New animals need their photo entries before the content tests check them. (About 12
+        # minutes; the UI tests do with the entries in the repository.)
+        if: matrix.shard == 'logic'
         run: python3 Fauna/scripts/fetch_photos.py
 
       - name: Select Xcode
@@ -42,8 +58,18 @@ jobs:
       - name: Run tests
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']))")
+          only=(); skip=()
+          case "${{ matrix.shard }}" in
+            logic) only=(-only-testing:FaunaTests) ;;
+            ui-main)
+              only=(-only-testing:FaunaUITests/FaunaUITests)
+              for t in $LONG_TESTS; do skip+=("-skip-testing:FaunaUITests/FaunaUITests/$t"); done ;;
+            ui-long) for t in $LONG_TESTS; do only+=("-only-testing:FaunaUITests/FaunaUITests/$t"); done ;;
+            # Everything else in the UI test target, any new class included.
+            ui-more) only=(-only-testing:FaunaUITests); skip=(-skip-testing:FaunaUITests/FaunaUITests) ;;
+          esac
           set +e
-          xcodebuild test \
+          xcodebuild test "${only[@]}" ${skip[@]+"${skip[@]}"} \
             -project Fauna/Fauna.xcodeproj \
             -scheme Fauna \
             -destination "id=$UDID" \
@@ -63,7 +89,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fauna-test-results
+          name: fauna-test-results-${{ matrix.shard }}
           path: |
             TestResults.xcresult
             test.log

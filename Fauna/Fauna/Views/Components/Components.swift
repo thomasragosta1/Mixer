@@ -122,6 +122,8 @@ struct SelectChip: View {
     let tint: Color
     /// The label's colour on the tint once selected. White reads on every fill but yellow.
     var onTint: Color = .white
+    /// The text size the chip stops growing at.
+    var largest: DynamicTypeSize = .accessibility2
     let isOn: Bool
     let action: () -> Void
 
@@ -144,8 +146,9 @@ struct SelectChip: View {
                     .multilineTextAlignment(.leading)
             }
             // Beyond AX2, "Invertebrates" (and at AX5 "Amphibians") no longer fits a line of the Focus
-            // card, even alone, and breaks mid-word; the chips stop growing there, like the highlight pill.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            // card, even alone, and breaks mid-word; the chips stop growing there, like the highlight pill
+            // (and at AX1 where the row is narrower still).
+            .dynamicTypeSize(...largest)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .foregroundStyle(isOn ? onTint : .primary)

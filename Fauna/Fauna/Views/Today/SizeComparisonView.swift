@@ -10,6 +10,8 @@ struct SizeComparisonView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Bold Text widens every word; a label's minimum width is measured with it.
     @Environment(\.legibilityWeight) private var legibilityWeight
+    /// How wide the weight picture is, to tell whether a name and its weight fit side by side.
+    @State private var weightsWidth: CGFloat = 0
     let animal: Animal
     let comparison: SizeComparison
 
@@ -106,7 +108,7 @@ struct SizeComparisonView: View {
                 // can only be drawn at a share of it (arms raised, on all fours).
                 let animalRise = CGFloat(figure.span)
                 var sideScale = min((geo.size.width - gap - 70) / (max(aw, animalSpan) + rw), 170 / max(ah, rh, animalRise))
-                // Each column still takes 90 points for its labels (standing's minWidth), so when one is held
+                // Each column still takes 90 points for its labels (standing's least width), so when one is held
                 // there the other gets only what's left, or it runs off the card: a truck beside a tube worm,
                 // an adult person's label beside a moose.
                 let refArrow: CGFloat = ref.upright ? 22 : 0
@@ -325,6 +327,42 @@ struct SizeComparisonView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        // The bars always fill the picture, so its width doesn't depend on the words.
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { weightsWidth = $0 }
+    }
+
+    /// The room beside a weight's 56-point icon and the 14 points after it.
+    private var weightRoom: CGFloat { weightsWidth - 70 }
+
+    /// Both names and weights, as (name, weight) rows.
+    private var weightLabels: [(name: String, value: String)] {
+        [(animal.name, store.measured(comparison.valueText)),
+         (capitalised(comparison.reference.name), store.measured(comparison.referenceText))]
+    }
+
+    /// Whether the names go above their weights: at accessibility sizes, and wherever beside its
+    /// weight a name has too little room for its longest word. Both rows go the same way.
+    private var stacksWeights: Bool {
+        dynamicTypeSize.isAccessibilitySize || (weightRoom > 0 && weightLabels.contains {
+            Self.breaksBesideWeight($0.name, weight: $0.value, room: weightRoom, at: dynamicTypeSize, bold: legibilityWeight == .bold)
+        })
+    }
+
+    static func breaksBesideWeight(_ name: String, weight: String, room: CGFloat, at textSize: DynamicTypeSize, bold: Bool) -> Bool {
+        let size = WholeWords.pointSize(.subheadline, at: textSize)
+        let value = (weight as NSString).size(withAttributes: [.font: WholeWords.font(size, bold ? .bold : .regular)]).width
+        // The weight keeps to one line; between them go the row's spacing and its Spacer, 24 points at most.
+        return WholeWords.widest([name], font: WholeWords.font(size, bold ? .bold : .semibold)) + 24 + value > room
+    }
+
+    /// At accessibility sizes a word can be wider than the whole row ("Hippopotamus" from AX3 on a
+    /// 393-point screen): both rows then draw a little smaller, alike. Nil for the usual size.
+    private var weightTextSize: CGFloat? {
+        guard dynamicTypeSize.isAccessibilitySize else { return nil }
+        return WholeWords.size(weightLabels.flatMap { [$0.name, $0.value] },
+                               full: WholeWords.pointSize(.subheadline, at: dynamicTypeSize), room: weightRoom) {
+            WholeWords.font($0, legibilityWeight == .bold ? .bold : .semibold)
+        }
     }
 
     /// Lines for a name under its bar: two hold every name at the default size, three at larger
@@ -341,9 +379,7 @@ struct SizeComparisonView: View {
         if legibilityWeight == .bold, let bold = font.fontDescriptor.withSymbolicTraits(.traitBold) {
             font = UIFont(descriptor: bold, size: 0)
         }
-        // Lines break after spaces and hyphens, so measure the pieces between them.
-        return name.replacingOccurrences(of: "-", with: "- ").split(separator: " ")
-            .map { ceil((String($0) as NSString).size(withAttributes: [.font: font]).width) + 1 }.max() ?? 0
+        return ceil(WholeWords.widest([name], font: font)) + 1
     }
 
     private func weightRow<S: View>(name: String, value: String, fraction: Double, color: Color,
@@ -352,15 +388,17 @@ struct SizeComparisonView: View {
             icon()
                 .frame(width: 56, height: 44)
             VStack(alignment: .leading, spacing: 6) {
-                // Name and weight side by side; one under the other at accessibility text sizes,
-                // where side by side they would break mid-word.
-                let row = dynamicTypeSize.isAccessibilitySize
+                // Name and weight side by side; one under the other where side by side they would
+                // break mid-word.
+                let stacked = stacksWeights
+                let row = stacked
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
                     : AnyLayout(HStackLayout())
+                let font = weightTextSize.map { Font.system(size: $0) } ?? .subheadline
                 row {
-                    Text(name).font(.subheadline.weight(.semibold))
-                    if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-                    Text(store.measured(value)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(name).font(font.weight(.semibold))
+                    if !stacked { Spacer() }
+                    Text(store.measured(value)).font(font).foregroundStyle(.secondary)
                 }
                 GeometryReader { geo in
                     Capsule().fill(Color(.tertiarySystemFill))

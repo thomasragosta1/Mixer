@@ -7,8 +7,11 @@ struct FocusPicker: View {
     @Binding var regions: Set<Region>
     var onDark = false
     @Environment(\.colorScheme) private var colorScheme
+    /// How wide a row of chips can be.
+    @State private var rowWidth: CGFloat = 0
 
     var body: some View {
+        let largest = Self.largestChipText(in: rowWidth)
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 10) {
                 Eyebrow("Kinds of animals", color: onDark ? .white.opacity(0.7) : .secondary)
@@ -16,7 +19,7 @@ struct FocusPicker: View {
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(AnimalGroup.allCases) { group in
                         SelectChip(title: group.title, symbol: group.symbol, tint: group.color, onTint: group.onColor,
-                                   isOn: groups.contains(group)) { toggle(group, in: &groups) }
+                                   largest: largest, isOn: groups.contains(group)) { toggle(group, in: &groups) }
                     }
                 }
             }
@@ -26,12 +29,19 @@ struct FocusPicker: View {
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(Region.allCases) { region in
                         SelectChip(title: region.title, symbol: region.symbol, tint: .faunaMoss,
-                                   isOn: regions.contains(region)) { toggle(region, in: &regions) }
+                                   largest: largest, isOn: regions.contains(region)) { toggle(region, in: &regions) }
                     }
                 }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
         .environment(\.colorScheme, onDark ? .dark : colorScheme)
+    }
+
+    /// The text size chips stop growing at. "Invertebrates" and its wave need about 259 points at AX2
+    /// in bold text, and the card in Settings has 248 on a 320-point screen: there it's a size earlier.
+    static func largestChipText(in row: CGFloat) -> DynamicTypeSize {
+        row > 0 && row < 262 ? .accessibility1 : .accessibility2
     }
 
     private func toggle<T: Hashable>(_ value: T, in set: inout Set<T>) {
