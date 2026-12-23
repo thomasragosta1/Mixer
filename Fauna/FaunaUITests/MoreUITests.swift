@@ -46,7 +46,16 @@ final class MoreUITests: XCTestCase {
     private func setUnits(_ app: XCUIApplication, _ name: String) {
         tab(app, "Journal")
         let gear = app.navigationBars["Journal"].buttons["Settings"]
-        XCTAssertTrue(gear.waitForExistence(timeout: 10))
+        let journal = app.tabBars.buttons["Journal"]
+        // A slow simulator can lose a tap made while the app is still starting. Only a tab that
+        // never opened is tapped again: a Journal without its button is the app's fault, and fails.
+        if !gear.waitForExistence(timeout: 10) {
+            // Shown in the CI log, to tell the two apart.
+            print("TAB-TAP miss: selected=\(journal.isSelected) hittable=\(journal.isHittable) frame=\(journal.frame) "
+                  + "buttons=\(app.buttons.allElementsBoundByIndex.prefix(12).map(\.label))")
+            if !journal.isSelected { journal.tap() }
+        }
+        XCTAssertTrue(gear.waitForExistence(timeout: 10), "no settings button in the Journal")
         gear.tap()
         let seg = app.buttons[name]
         XCTAssertTrue(scroll(app, to: seg))
