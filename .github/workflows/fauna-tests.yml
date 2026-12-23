@@ -71,17 +71,17 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Resolve photos and credits of new animals
-        # The content tests need an entry for every animal. The "photos" job checks all of them;
-        # here only a new animal without an entry in the repository calls for the 12 minutes.
+        # The content tests need an entry for every animal and none besides. The "photos" job
+        # checks them all; here only an animal added or taken out calls for the 12 minutes.
         if: matrix.shard == 'logic'
         run: |
           python3 - <<'PY' || python3 Fauna/scripts/fetch_photos.py
           import json, sys
           res = "Fauna/Fauna/Resources/"
           titles = {a["wikipediaTitle"] for a in json.load(open(res + "animals.json"))}
-          missing = sorted(titles - json.load(open(res + "photos.json")).keys())
-          print("New animals:", ", ".join(missing) or "none")
-          sys.exit(1 if missing else 0)
+          changed = sorted(titles ^ json.load(open(res + "photos.json")).keys())
+          print("Animals added or removed:", ", ".join(changed) or "none")
+          sys.exit(1 if changed else 0)
           PY
 
       - name: Select Xcode
