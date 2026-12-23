@@ -101,7 +101,7 @@ final class SizeComparisonTests: XCTestCase {
             return try XCTUnwrap(SizeComparison.make(for: item, of: animal), id).opening
         }
         for id in ["common-vampire-bat", "honduran-white-bat", "western-barn-owl", "snow-petrel", "common-swift",
-                   "great-white-pelican", "snowy-owl"] {
+                   "great-white-pelican", "snowy-owl", "barn-swallow"] {
             XCTAssertEqual(try opening(id), "Not counting its wings", id)
         }
         XCTAssertEqual(try opening("american-lobster"), "Not counting its claws")

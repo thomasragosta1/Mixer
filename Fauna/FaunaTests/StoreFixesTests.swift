@@ -142,7 +142,8 @@ final class StoreFixesTests: XCTestCase {
         XCTAssertTrue(reserved.isSameKind(as: today))
 
         store.setFocus(groups: [], regions: [])
-        store.applyLibrary(store.library)
+        // One animal fewer, so it counts as an update.
+        store.applyLibrary(store.library.filter { $0.id != "red-panda" })
         XCTAssertEqual(store.reservedNext?.id, reserved.id, "an update doesn't move it either")
         store.refreshDay(now: day(1))
         XCTAssertEqual(store.currentAnimal?.id, reserved.id)

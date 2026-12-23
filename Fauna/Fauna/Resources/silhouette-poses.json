@@ -97,7 +97,8 @@
  },
  "barn-swallow": {
   "arrow": 1,
-  "length": 1.2
+  "length": 1.2,
+  "wingspan": "h"
  },
  "barn-swallow-wings": {
   "wingspan": "h"
