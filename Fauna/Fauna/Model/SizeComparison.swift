@@ -39,7 +39,7 @@ struct SizeComparison: Equatable, Identifiable {
         ("head and body", "Not counting its tail"), ("+ tail", "Not counting its tail"),
         ("snout–vent", "Not counting its tail"), ("+ tusk", "Not counting its tusk"),
         ("plus tentacles", "Not counting its tentacles"), ("without bill", "Not counting its bill"),
-        ("upright", "Standing upright"),
+        ("without claws", "Not counting its claws"), ("upright", "Standing upright"),
     ]
 
     /// Things whose length (end to end) is familiar. All lie along the same axis as the animal.

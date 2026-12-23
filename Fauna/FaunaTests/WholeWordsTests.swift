@@ -115,7 +115,7 @@ final class WholeWordsTests: XCTestCase {
     /// The same texts at the largest size (the title's 44 points become about 78), where long words are shrunk.
     func testLongWordsInDisplayTextShrinkToTheirLine() {
         let words = Set((animals.map(\.name) + animals.flatMap(\.quiz).map(\.prompt))
-            .flatMap { $0.split(separator: " ").map { String($0) } }.filter { $0.count >= 11 })
+            .flatMap { $0.components(separatedBy: " ") }.filter { $0.count >= 11 })
         XCTAssertTrue(words.contains("Hippopotamus"))
         for word in words {
             for (full, room) in [(78, 276), (78, 349), (62, 276), (56, 238)] as [(CGFloat, CGFloat)] {
@@ -152,8 +152,8 @@ final class WholeWordsTests: XCTestCase {
     /// At the largest size every long word of every article is drawn whole, on the narrowest screen too.
     @MainActor func testNoArticleWordIsLeftBroken() {
         let full = WholeWords.pointSize(.body, at: .accessibility5)
-        let words = Set(animals.flatMap { a in ArticleReader.sections(of: a).flatMap { $0.text.split(whereSeparator: \.isWhitespace) } }
-            .map { String($0) }.filter { $0.count >= 14 })
+        let texts: [String] = animals.flatMap { a in ArticleReader.sections(of: a).map { $0.text } }
+        let words = Set(texts.flatMap { $0.components(separatedBy: .whitespacesAndNewlines) }.filter { $0.count >= 14 })
         XCTAssertGreaterThan(words.count, 100)
         for word in words {
             let drawn = WholeWords.size([word], full: full, room: 276) { WholeWords.font($0, .regular, .serif) } ?? full

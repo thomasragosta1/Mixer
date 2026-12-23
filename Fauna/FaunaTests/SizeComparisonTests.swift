@@ -93,6 +93,23 @@ final class SizeComparisonTests: XCTestCase {
         }
         let bat = try XCTUnwrap(library.first { $0.id == "honduran-white-bat" })
         XCTAssertFalse(bat.facts.contains { $0.label == "Head and body" }, "it has no tail")
+
+        // Where only the picture shows the difference, the sentence made for the animal says why.
+        func opening(_ id: String, _ label: String = "Length") throws -> String? {
+            let animal = try XCTUnwrap(library.first { $0.id == id }, id)
+            let item = try XCTUnwrap(animal.facts.first { $0.label == label }, id)
+            return try XCTUnwrap(SizeComparison.make(for: item, of: animal), id).opening
+        }
+        for id in ["common-vampire-bat", "honduran-white-bat", "western-barn-owl", "snow-petrel", "common-swift",
+                   "great-white-pelican", "snowy-owl"] {
+            XCTAssertEqual(try opening(id), "Not counting its wings", id)
+        }
+        XCTAssertEqual(try opening("american-lobster"), "Not counting its claws")
+        XCTAssertEqual(try opening("tuatara"), "Stretched out")
+        XCTAssertEqual(try opening("seahorse", "Height"), "Stretched out")
+        // Drawn from end to end, there's nothing to explain.
+        XCTAssertNil(try opening("green-darner"))
+        XCTAssertNil(try opening("stellers-sea-eagle"))
     }
 
     func testTheCoinIsOneYouKnow() {
@@ -515,6 +532,9 @@ final class SilhouetteTests: XCTestCase {
                 checked += 1
                 XCTAssertGreaterThan((figure.vertical ? figure.height : figure.width) / figure.span, 0.69,
                                      "\(animal.name)'s picture stops far short of its length")
+                if (figure.vertical ? figure.height : figure.width) < figure.span * 0.84 {
+                    XCTAssertNotNil(c.opening, "\(animal.name)'s picture stops short of its arrow and the sentence doesn't say why")
+                }
                 if c.ratio > 1.2, !figure.vertical {
                     XCTAssertGreaterThan(figure.width, c.reference.size,
                                          "\(animal.name) is longer than \(c.reference.name) but drawn shorter")

@@ -466,9 +466,19 @@ extension SizeComparison {
     /// up, so both arrows run up the picture: a tester found a perched parrot's length, measured up
     /// its side, beside a cat's measured along the ground, made no sense.
     static func make(for fact: Fact, of animal: Animal) -> SizeComparison? {
-        guard let plain = make(for: fact) else { return nil }
-        guard plain.kind == .length, plain.dimension == .long, plain.figure(for: animal).vertical else { return plain }
-        return make(for: fact, standing: true)
+        guard var made = make(for: fact), made.kind == .length, made.dimension != .wingspan else { return make(for: fact) }
+        if made.dimension == .long, made.figure(for: animal).vertical { made = make(for: fact, standing: true) ?? made }
+        guard made.opening == nil else { return made }
+        // Where the picture and its arrow still disagree, say why.
+        let drawn = made.figure(for: animal)
+        if (drawn.vertical ? drawn.height : drawn.width) < drawn.span * 0.84 {
+            // Curled up, perched or lying at a slant, it stops well short of its arrow.
+            made.opening = "Stretched out"
+        } else if made.dimension == .long, !drawn.guides, Silhouettes.pose(for: animal.id).wingspan != nil {
+            // Its only picture has the wings open, reaching past the arrow under the body.
+            made.opening = "Not counting its wings"
+        }
+        return made
     }
 
     /// The animal's picture: for a wingspan, one with its wings open where there is one, so the

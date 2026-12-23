@@ -1,4 +1,7 @@
 {
+ "aardvark": {
+  "length": 1.12
+ },
  "aardwolf": {
   "arrow": 1,
   "length": 1.1
@@ -107,6 +110,9 @@
  },
  "bengal-tiger": {
   "length": 0.85
+ },
+ "binturong": {
+  "length": 1.12
  },
  "black-mamba": {
   "length": 0.65
@@ -253,7 +259,7 @@
   "length": 1.35
  },
  "dhole": {
-  "length": 0.75
+  "length": 0.9
  },
  "dingo": {
   "length": 0.85
@@ -265,7 +271,7 @@
   "length": "turn"
  },
  "emu": {
-  "height": 0.8
+  "height": 0.9
  },
  "eurasian-beaver": {
   "length": 1.3
@@ -397,7 +403,8 @@
  },
  "honduran-white-bat": {
   "arrow": 0.4,
-  "length": 4
+  "length": 4,
+  "wingspan": 0.7
  },
  "hyacinth-macaw": {
   "length": "v"
@@ -688,7 +695,7 @@
   "length": 1.4
  },
  "stellers-sea-eagle": {
-  "arrow": 0.3,
+  "length": "turn",
   "wingspan": "h"
  },
  "stoat": {
@@ -722,6 +729,9 @@
  "tasmanian-devil": {
   "length": 1.45
  },
+ "texas-horned-lizard": {
+  "length": 1.1
+ },
  "thorny-devil": {
   "length": 0.75
  },
@@ -746,6 +756,9 @@
  },
  "western-barn-owl": {
   "wingspan": 0.6
+ },
+ "wolverine": {
+  "length": 1.12
  },
  "wood-frog": {
   "arrow": 1,
