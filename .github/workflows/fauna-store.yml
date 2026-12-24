@@ -1,0 +1,81 @@
+name: Fauna App Store screenshots
+
+# Takes the pictures the App Store page is made from, at the sizes of the two iPhones it asks for.
+# They come out in the log, as text; captions are added afterwards. Start it by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - .github/workflows/fauna-store.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fauna-store-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Screenshots (${{ matrix.device }})
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [Pro Max, Pro]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XC=""
+          for v in 27 26; do
+            XC=$(ls -d /Applications/Xcode_$v*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+            [ -n "$XC" ] && break
+          done
+          sudo xcode-select -s "$XC/Contents/Developer"
+
+      - name: Build for the simulator
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,os,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone') and x['name'].endswith(' '+os.environ['DEVICE'])))")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" &
+          set -o pipefail
+          xcodebuild build -project Fauna/Fauna.xcodeproj -scheme Fauna -destination "id=$UDID" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
+
+      - name: Screenshots
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Fauna.app
+          mkdir -p shots
+          shot() {
+            name=$1; shift
+            xcrun simctl terminate "$UDID" com.fauna.daily 2>/dev/null || true
+            xcrun simctl launch "$UDID" com.fauna.daily -FaunaDemo "$@" >/dev/null
+            sleep 14
+            xcrun simctl io "$UDID" screenshot "shots/$name.png" >/dev/null 2>&1
+          }
+          shot today -FaunaStore red-panda
+          shot size -FaunaStore blue-whale -FaunaSize Length
+          shot map -FaunaStore snow-leopard -FaunaScrollTo facts
+          shot quiz -FaunaStore orca -FaunaQuiz
+          shot journal -FaunaStore red-panda -FaunaTab journal
+          shot focus -FaunaStore red-panda -FaunaTab focus
+          shot help -FaunaStore jaguar -FaunaScrollTo help
+          xcrun simctl ui "$UDID" appearance dark
+          shot dark -FaunaStore arctic-fox
+
+      - name: Print them
+        run: |
+          for f in shots/*.png; do
+            n=$(basename "$f" .png)
+            sips -s format jpeg -s formatOptions 90 "$f" --out "$n.jpg" >/dev/null
+            sips -g pixelWidth -g pixelHeight "$n.jpg" | tail -2 | tr '\n' ' '; echo "$n"
+            base64 -i "$n.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/SHOT $n /"; echo
+          done
