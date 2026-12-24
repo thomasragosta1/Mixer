@@ -488,7 +488,10 @@ struct QuizView: View {
     // MARK: Logic
 
     private func start() {
-        items = animal.quiz.prefix(3).shuffled().map { q in
+        var asked = animal.quiz.prefix(3).shuffled()
+        // The App Store's picture always shows the same question.
+        if ProcessInfo.processInfo.arguments.contains("-FaunaStore") { asked.sort { $0.prompt.count > $1.prompt.count } }
+        items = asked.map { q in
             let order = q.choices.indices.shuffled()
             return Item(prompt: store.measured(q.prompt),
                         choices: order.map { store.measured(q.choices[$0]) },
