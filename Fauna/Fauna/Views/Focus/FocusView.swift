@@ -281,6 +281,11 @@ struct FocusView: View {
                 Label("Privacy Policy", systemImage: "hand.raised")
                     .font(.subheadline.weight(.semibold))
             }
+            // Apple asks for an easy way to reach the developer in the app itself (guideline 1.5).
+            Link(destination: URL(string: "https://creaturelyapp.github.io/support/")!) {
+                Label("Contact support", systemImage: "envelope")
+                    .font(.subheadline.weight(.semibold))
+            }
             Divider()
             Button(role: .destructive) {
                 confirmReset = true

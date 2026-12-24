@@ -12,11 +12,11 @@ One remarkable animal a day
 
 ## Promotional text (170 at most, can be changed without a new version)
 
-Meet a new animal every day: a four-minute read, a three-question quiz and a journal that fills up with everyone you've met. 411 animals are waiting. No ads, no account.
+Meet a new animal every day: a short read, a three-question quiz and a journal that fills up with everyone you've met. 411 animals are waiting. No ads, no account.
 
 ## Description (4,000 at most)
 
-Every day, one remarkable animal. Read its story in about four minutes, answer three quick questions, and it joins your journal.
+Every day, one remarkable animal. Read its story in a few minutes, answer three quick questions, and it joins your journal.
 
 You'll meet the red panda, who was called a panda decades before the giant panda was. You'll meet snow leopards and sea angels, a shrimp whose punch makes water boil, and many more you may never have heard of.
 
@@ -73,8 +73,9 @@ Answer "None" or "No" to every question. That should give 4+.
 
 ## Addresses
 
-- Privacy policy (required): the page made from `docs/privacy.html`, once it is published.
-- Support (required): a page with a way to reach you, such as an email address. It is public.
+- Privacy Policy URL (required): https://creaturelyapp.github.io/privacy/
+- Support URL (required): https://creaturelyapp.github.io/support/
+- Marketing URL (optional): https://creaturelyapp.github.io/
 
 ## Copyright
 

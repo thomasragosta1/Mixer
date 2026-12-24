@@ -16,10 +16,10 @@ targets, bundle ID, folders and workflows keep.
    repository's `library` branch. The "Fauna content" workflow puts `animals.json` and `photos.json` there once
    they have been checked. Published versions ask at that address for good: don't rename or delete the branch,
    rename the repository or make it private. Builds up to 101 still read the working branch.
-2. Host the privacy policy (the app collects no personal data). Written: it is in the app (Settings › About ›
-   Privacy Policy) and as `docs/privacy.html`, which `scripts/privacy_html.py` regenerates from the app's text
-   (CI fails if the two differ). Still to do: publish `docs/privacy.html` at a public URL (for example GitHub
-   Pages) and paste that URL into App Store Connect. jsDelivr serves HTML as plain text, so it is not suitable.
+2. The privacy policy and support pages live in the repository `creaturelyapp/creaturelyapp.github.io`:
+   https://creaturelyapp.github.io/privacy/ and https://creaturelyapp.github.io/support/. The policy's text is
+   the app's (`PrivacyPolicyView.swift`); after changing it, run `scripts/privacy_html.py` (CI fails if the two
+   differ) and copy `docs/privacy.html` to `privacy/index.html` there.
 3. Prepare the App Store listing: description, keywords, Education category, age rating, screenshots.
 4. Public TestFlight link (up to 10,000 people; Apple beta review, usually a day). This repository is public,
    so tester feedback must not be readable in it: since 24 December 2026 `fauna-feedback.yml` prints it only

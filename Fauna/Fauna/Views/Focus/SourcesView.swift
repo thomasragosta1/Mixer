@@ -40,7 +40,7 @@ struct SourcesView: View {
             }
 
             Section {
-                WholeWordsText(text: "New animals are published to Creaturely's public library on GitHub and delivered by jsDelivr. The app checks for them every few hours. It downloads photos and maps for the animals you're likely to meet next, so you can keep reading offline. These downloads carry no information about you.", style: .subheadline, font: .subheadline)
+                WholeWordsText(text: "New animals are published to Creaturely's public library on GitHub and delivered by jsDelivr. The app checks for them every few hours. It downloads photos and maps for the animals you're likely to meet next, so you can keep reading offline. The app adds nothing that identifies you to these downloads; the Privacy Policy says what each service can see.", style: .subheadline, font: .subheadline)
             } header: {
                 SourcesHeading("Updates")
             }

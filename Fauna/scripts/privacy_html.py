@@ -2,8 +2,8 @@
 """Builds docs/privacy.html from the policy in Fauna/Views/Focus/PrivacyPolicyView.swift.
 
 The App Store needs the privacy policy both inside the app and at a web address. The app's
-text is the source; run this after changing it and publish docs/privacy.html at the address
-given to App Store Connect. `--check` exits with an error if the HTML is out of date.
+text is the source; run this after changing it, then copy docs/privacy.html to privacy/index.html
+in the website's repository (creaturelyapp/creaturelyapp.github.io). `--check` exits with an error if the HTML is out of date.
 """
 import html
 import pathlib
@@ -21,6 +21,21 @@ def unescape(s: str) -> str:
     return s.encode().decode("unicode_escape").encode("latin-1").decode("utf-8")
 
 
+# Addresses named in the policy, which are links on the web page. The longest come first.
+LINKS = {
+    "foundation.wikimedia.org/wiki/Policy:Privacy_policy": "https://foundation.wikimedia.org/wiki/Policy:Privacy_policy",
+    "jsdelivr.com/terms/privacy-policy": "https://www.jsdelivr.com/terms/privacy-policy",
+    "creaturelyapp.github.io/privacy": "https://creaturelyapp.github.io/privacy/",
+    "creaturelyapp@gmail.com": "mailto:creaturelyapp@gmail.com",
+    "apple.com/legal/privacy": "https://www.apple.com/legal/privacy/",
+}
+
+
+def linked(paragraph: str) -> str:
+    names = "|".join(re.escape(html.escape(n)) for n in LINKS)
+    return re.sub(names, lambda m: f'<a href="{LINKS[m.group(0)]}">{m.group(0)}</a>', html.escape(paragraph))
+
+
 def build() -> str:
     src = SWIFT.read_text()
     updated = re.search(r"lastUpdated = " + STRING, src).group(1)
@@ -31,7 +46,7 @@ def build() -> str:
     if not parts:
         sys.exit("No policy sections found in " + str(SWIFT))
     body = "\n".join(
-        f"<h2>{html.escape(title)}</h2>\n" + "\n".join(f"<p>{html.escape(p)}</p>" for p in paragraphs)
+        f"<h2>{html.escape(title)}</h2>\n" + "\n".join(f"<p>{linked(p)}</p>" for p in paragraphs)
         for title, paragraphs in parts)
     return f"""<!doctype html>
 <html lang="en">
@@ -39,23 +54,17 @@ def build() -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Creaturely privacy policy</title>
-<style>
-:root {{ color-scheme: light dark; --ink: #1c1c1e; --muted: #6c6c70; --bg: #ffffff; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --ink: #f2f2f7; --muted: #aeaeb2; --bg: #000000; }} }}
-body {{ margin: 0; background: var(--bg); color: var(--ink);
-       font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }}
-main {{ max-width: 640px; margin: 0 auto; padding: 48px 16px 64px; }}
-h1 {{ font-size: 32px; line-height: 1.2; margin: 0 0 4px; }}
-h2 {{ font-size: 20px; margin: 32px 0 8px; }}
-p {{ margin: 0 0 12px; }}
-.updated {{ color: var(--muted); font-size: 15px; margin-bottom: 24px; }}
-</style>
+<meta name="description" content="What the Creaturely app keeps on your iPhone, and the services it downloads from.">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
-<h1>Creaturely privacy policy</h1>
-<p class="updated">Last updated {html.escape(updated)}</p>
+<p class="home"><a href="/"><img src="/icon.png" alt="" width="32" height="32"> Creaturely</a></p>
+<h1>Privacy policy</h1>
+<p class="muted">Last updated {html.escape(updated)}</p>
 {body}
+<footer><a href="/">Home</a> <a href="/support/">Support</a></footer>
 </main>
 </body>
 </html>
