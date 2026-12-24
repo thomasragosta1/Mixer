@@ -516,7 +516,7 @@ final class SilhouetteTests: XCTestCase {
     /// length." A wingspan is drawn with the wings open wherever the main picture has them folded.
     func testWingspansAreDrawnWithTheWingsOpen() {
         // PhyloPic has no wings-open picture of these, nor of a relative that reads as the same kind
-        // of animal (docs/feedback/STATUS.md, 13 Dec): their folded picture is kept on purpose.
+        // of animal: their folded picture is kept on purpose.
         let stillFolded: Set = ["secretarybird", "northern-lapwing", "rock-ptarmigan", "common-cuckoo",
                                 "lilac-breasted-roller", "common-kingfisher", "oilbird", "antlions"]
         for animal in AnimalLibrary.load() where animal.facts.contains(where: { $0.label.lowercased() == "wingspan" }) {

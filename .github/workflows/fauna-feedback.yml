@@ -1,14 +1,22 @@
 name: Fauna TestFlight feedback
 
-# Downloads the feedback testers sent from TestFlight (screenshot + comment, and any
-# shared crash reports) for Fauna, so it can be read and acted on outside App Store Connect.
+# Fetches the feedback testers sent from TestFlight (comments, screenshots, shared crash reports) so it
+# can be read outside App Store Connect. This repository is public, and so are its logs and artifacts:
+# nothing a tester wrote may be printed, uploaded or committed here in readable form. The log holds one
+# encrypted bundle that only whoever started the run can open. Start it by hand, with a new certificate:
+#
+#   openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=feedback -keyout key.pem -out cert.pem
+#   (run this workflow with certificate = the output of: base64 -w0 cert.pem)
+#   grep -o 'SEALED .*' log.txt | cut -d' ' -f2 | base64 -d > sealed.der
+#   openssl cms -decrypt -binary -inform DER -in sealed.der -inkey key.pem -recip cert.pem | tar xz
 on:
   workflow_dispatch:
-  push:
-    # Branches only: a tag or a GitHub Release must not start a build, an upload or a paid draft run.
-    branches: ["**"]
-    paths:
-      - .github/workflows/fauna-feedback.yml
+    inputs:
+      certificate:
+        description: "Certificate to encrypt the feedback for (PEM, in base64)"
+        required: true
+
+permissions: {}
 
 jobs:
   feedback:
@@ -21,6 +29,13 @@ jobs:
       FAUNA_BUNDLE_ID: ${{ secrets.FAUNA_BUNDLE_ID }}
       BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
     steps:
+      - name: Check the certificate
+        env:
+          CERTIFICATE: ${{ inputs.certificate }}
+        run: |
+          printf '%s' "$CERTIFICATE" | base64 -d > "$RUNNER_TEMP/cert.pem"
+          openssl x509 -in "$RUNNER_TEMP/cert.pem" -noout -checkend 0
+
       - name: Fetch feedback
         run: |
           python3 -m pip install --quiet pyjwt cryptography
@@ -42,7 +57,7 @@ jobs:
               try:
                   return json.load(urllib.request.urlopen(req))
               except urllib.error.HTTPError as e:
-                  print(f"{path} -> HTTP {e.code}: {e.read().decode()[:800]}")
+                  print(f"{path.split('?')[0].split('/')[-1]}: HTTP {e.code}")
                   return None
 
           # Same rule as the build workflow: FAUNA_BUNDLE_ID, else BUNDLE_ID with ".fauna" in place of its last part.
@@ -82,27 +97,23 @@ jobs:
                             "device": a.get("deviceModel"), "os": a.get("osVersion"), "log": f"crash-{s['id']}.txt"})
           json.dump(items, open("feedback/feedback.json", "w"), indent=1)
           print(f"{len(items)} feedback items")
-          for it in items:
-              print("-", it["date"], it["kind"], repr(it["comment"]))
           PY
-      - name: Print the newest screenshots (small JPEGs, base64) so they can be read from the log
+      - name: Print it encrypted
         run: |
           python3 -m pip install --quiet pillow
           python3 - <<'PY'
-          import base64, io, json, os
+          # The ten newest screenshots, made small enough for the log.
+          import json, os
           from PIL import Image
+          os.makedirs("sealed")
           items = [i for i in json.load(open("feedback/feedback.json")) if i.get("screenshots")]
-          for it in items[:3]:
-              for name in it["screenshots"][:1]:
-                  im = Image.open(os.path.join("feedback", name)).convert("RGB")
-                  im.thumbnail((600, 1300))
-                  buf = io.BytesIO(); im.save(buf, "JPEG", quality=70)
-                  b = base64.b64encode(buf.getvalue()).decode()
-                  print(f"SHOT-BEGIN {it['id']} {it['date']}")
-                  for i in range(0, len(b), 3000): print("SHOT " + b[i:i+3000])
-                  print("SHOT-END")
+          for name in [n for it in items for n in it["screenshots"]][:10]:
+              im = Image.open(os.path.join("feedback", name)).convert("RGB")
+              im.thumbnail((600, 1300))
+              im.save(os.path.join("sealed", name.replace(".png", ".jpg")), "JPEG", quality=70)
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fauna-feedback
-          path: feedback/
+          cp feedback/feedback.json sealed/
+          find feedback -name 'crash-*.txt' -exec cp {} sealed/ \;
+          tar cz -C sealed . |
+            openssl cms -encrypt -binary -aes-256-cbc -outform DER -out sealed.der "$RUNNER_TEMP/cert.pem"
+          base64 -w 3000 sealed.der | sed 's/^/SEALED /'
