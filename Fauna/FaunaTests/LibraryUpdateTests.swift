@@ -99,6 +99,36 @@ final class LibraryUpdateTests: XCTestCase {
         XCTAssertNotEqual(RangeSnapshots.key(animal, size), RangeSnapshots.key(animal, CGSize(width: 300, height: 210)))
     }
 
+    func testSavedMapsAreFreshForThirtyDays() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 24 * 60 * 60
+        XCTAssertTrue(RangeSnapshots.isFresh(savedAt: now, now: now))
+        XCTAssertTrue(RangeSnapshots.isFresh(savedAt: now - 29 * day, now: now))
+        XCTAssertFalse(RangeSnapshots.isFresh(savedAt: now - 30 * day, now: now))
+        XCTAssertTrue(RangeSnapshots.isFresh(savedAt: now + 60 * 60, now: now), "a clock set back an hour changes nothing")
+        XCTAssertFalse(RangeSnapshots.isFresh(savedAt: now + 40 * day, now: now), "saved while the clock was wrong")
+        XCTAssertLessThanOrEqual(OfflineLibrary.mapTarget, 7, "maps are fetched only a little way ahead")
+    }
+
+    func testOldMapsAreDeletedAndRecentOnesKept() async throws {
+        // Asked once first, so the folder exists.
+        await RangeSnapshots.shared.removeExpired()
+        let dir = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                              appropriateFor: nil, create: true)
+            .appendingPathComponent("RangeMaps", isDirectory: true)
+        let old = dir.appendingPathComponent("test-old@1.5,2.5,10.0-349x210-v1.jpg")
+        let recent = dir.appendingPathComponent("test-recent@1.5,2.5,10.0-349x210-v1.jpg")
+        defer { for file in [old, recent] { try? FileManager.default.removeItem(at: file) } }
+        for (file, days) in [(old, 31.0), (recent, 29.0)] {
+            try Data("map".utf8).write(to: file)
+            try FileManager.default.setAttributes([.modificationDate: Date.now - days * 24 * 60 * 60],
+                                                  ofItemAtPath: file.path)
+        }
+        await RangeSnapshots.shared.removeExpired()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: old.path), "a map from 31 days ago is deleted")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: recent.path), "one from 29 days ago is kept")
+    }
+
     func testRemovedAnimalsLeaveTheQueueButNotTheJournal() {
         let all = AnimalLibrary.load()
         let store = onboarded(all)
