@@ -9,19 +9,19 @@ Each batch: write `scripts/new_animals/batch_NN.json`, run `scripts/add_animals.
 
 ## Next: release to everyone
 
-1. Serve content through a free CDN (jsDelivr) from a stable branch, not the working branch.
+1. Done on 24 December 2026: the app fetches the library from jsDelivr, a free delivery network, out of this
+   repository's `library` branch. The "Fauna content" workflow puts `animals.json` and `photos.json` there once
+   they have been checked. Published versions ask at that address for good: don't rename or delete the branch,
+   rename the repository or make it private. Builds up to 101 still read the working branch.
 2. Host the privacy policy (Fauna collects no personal data). Written: it is in the app (Settings › About ›
    Privacy Policy) and as `docs/privacy.html`, which `scripts/privacy_html.py` regenerates from the app's text
    (CI fails if the two differ). Still to do: publish `docs/privacy.html` at a public URL (for example GitHub
    Pages) and paste that URL into App Store Connect. jsDelivr serves HTML as plain text, so it is not suitable.
 3. Prepare the App Store listing: description, keywords, Education category, age rating, screenshots.
-4. Public TestFlight link (up to 10,000 people; Apple beta review, usually a day). First, since this
-   repository is public: stop publishing tester feedback in it. The build workflow no longer fetches or
-   commits feedback (removed on 23 December 2026). Still to do: `fauna-feedback.yml` prints comments and
-   screenshots into its public log and uploads them, with crash logs, as the downloadable `fauna-feedback`
-   artifact, and earlier comments and 13 screenshots are still in `Fauna/docs/feedback`. That is only the
-   owner's feedback now; with a public link it would be strangers'. Remove `fauna-feedback.yml` (or limit it
-   to the internal group's feedback) and the files in `Fauna/docs/feedback` before the link goes out.
+4. Public TestFlight link (up to 10,000 people; Apple beta review, usually a day). This repository is public,
+   so tester feedback must not be readable in it: since 24 December 2026 `fauna-feedback.yml` prints it only
+   encrypted, for whoever starts the run, and the earlier comments and screenshots are no longer in the
+   repository's files. They are still in its history and in the logs and artifacts of older runs.
 5. Submit to the App Store, after the owner approves.
 6. As soon as version 1.0 is approved, raise `MARKETING_VERSION` to 1.0.1 (or 1.1) in the Fauna target's
    Debug and Release settings (`Fauna.xcodeproj/project.pbxproj`). Apple refuses new uploads for an

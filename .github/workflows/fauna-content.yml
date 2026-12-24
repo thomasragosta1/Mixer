@@ -2,7 +2,9 @@ name: Fauna content
 
 # New animals reach phones through ContentSync, so a content change doesn't need an app build.
 # This checks the library, resolves photo files and credits for any new animals, and commits
-# photos.json so the app can download it alongside animals.json.
+# photos.json. Then it publishes both files: it copies them to the "library" branch, which phones
+# read through jsDelivr (see ContentSync.swift). Commits marked [skip ci] don't reach phones until
+# the next push that changes animals.json without the mark, or until this is run by hand.
 on:
   push:
     # Branches only: a tag or a GitHub Release must not start a build, an upload or a paid draft run.
@@ -36,6 +38,11 @@ jobs:
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit $code
+      - name: Keep the checked files
+        # The next step may pull newer, unchecked commits into the checkout.
+        run: |
+          mkdir "$RUNNER_TEMP/checked"
+          cp Fauna/Fauna/Resources/animals.json Fauna/Fauna/Resources/photos.json "$RUNNER_TEMP/checked/"
       - name: Commit photos.json
         # Commit what resolved even when some animals didn't: the run still shows red, to be
         # re-run. Not after any other failure, such as a licensed photo with no author.
@@ -48,3 +55,31 @@ jobs:
           git commit -m "Fauna: photo credits for new animals [skip ci]"
           for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
           exit 1
+      - name: Publish to phones
+        # Only the branch the app is developed on: a side branch must not reach everyone's phone.
+        if: github.ref_name == 'claude/wizardly-cray-v2bapl'
+        run: |
+          git fetch --quiet --depth 1 origin library
+          git worktree add --quiet --detach "$RUNNER_TEMP/library" FETCH_HEAD
+          cd "$RUNNER_TEMP/library"
+          cp "$RUNNER_TEMP"/checked/*.json .
+          git add animals.json photos.json
+          if git diff --cached --quiet; then
+            echo "Already published"
+          else
+            git commit --quiet -m "Library of $(date -u +'%-d %B %Y, %H:%M UTC')"
+            git push --quiet origin HEAD:library
+          fi
+          # jsDelivr keeps a branch's files for up to 12 hours unless told that they changed.
+          for f in photos.json animals.json; do
+            curl -fsS --retry 3 "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@library/$f" >/dev/null || true
+          done
+          for i in $(seq 12); do
+            sleep 10
+            for f in photos.json animals.json; do
+              curl -fsS "https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@library/$f" | cmp -s - "$f" || continue 2
+            done
+            echo "jsDelivr serves the new library"
+            exit 0
+          done
+          echo "::warning::Published, but jsDelivr still serves the library before. It catches up within 12 hours."
