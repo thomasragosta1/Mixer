@@ -4,14 +4,17 @@ import UIKit
 ///
 /// Article text for every animal is always on the device (bundled, or a newer published
 /// library saved by ContentSync). Photos and range maps are the parts that need the network,
-/// so this prepares them ahead of time for the next `target` animals the reader is likely to
-/// meet: today's, then the queue, then the rest. That keeps at least 30 unmet animals fully
-/// readable offline at all times.
+/// so this prepares them ahead of time for the animals the reader is likely to meet next:
+/// today's, then the queue, then the rest. Photos for `target` of them, so at least 30 unmet
+/// animals can be read offline at all times; maps only for the first `mapTarget`.
 @MainActor
 enum OfflineLibrary {
     /// How many upcoming animals to keep ready. Comfortably above the 30-animal minimum, so a
     /// reader who unlocks several in a row offline still has plenty left.
     static let target = 40
+    /// How many of those get their map ahead of time: about a week of daily animals. Kept low
+    /// because Apple allows its maps to be fetched ahead and stored only to a limited extent.
+    static let mapTarget = 7
 
     private static var running: Task<Void, Never>?
     /// A request made while a run was going: the upcoming animals may have changed since it
@@ -36,8 +39,9 @@ enum OfflineLibrary {
         prepare(store)
     }
 
-    /// Downloads photos and maps for the upcoming animals that don't have them yet. Runs in the
-    /// background, one animal at a time; a call made while it runs is remembered and run after it.
+    /// Deletes maps kept long enough, then downloads photos and maps for the upcoming animals
+    /// that don't have them yet. Runs in the background, one animal at a time; a call made while
+    /// it runs is remembered and run after it.
     static func prepare(_ store: AppStore) {
         // Not before onboarding has built the queue: until then the upcoming animals are just
         // the first ones in the library. Today starts the run once the first animal is picked.
@@ -46,8 +50,10 @@ enum OfflineLibrary {
         let animals = store.upcomingForOffline(count: target)
         let mapSize = CGSize(width: UIScreen.main.bounds.width - 44, height: 210)
         running = Task(priority: .utility) {
+            // First, so it happens offline too, where the downloads can take a while to give up.
+            await RangeSnapshots.shared.removeExpired()
             await WikiImages.shared.makeAvailableOffline(animals.map(\.wikipediaTitle))
-            await RangeSnapshots.shared.prefetch(animals, size: mapSize)
+            await RangeSnapshots.shared.prefetch(Array(animals.prefix(mapTarget)), size: mapSize)
             // Last, so neither of those waits: saved photos that need fetching again.
             await WikiImages.shared.refetchCopies()
             running = nil

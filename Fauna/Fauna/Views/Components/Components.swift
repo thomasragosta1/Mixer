@@ -333,7 +333,7 @@ struct ConservationScale: View {
 /// A satellite picture of the animal's home range with a marker in the middle.
 ///
 /// A live 3D map loads slowly (especially zoomed out to a whole ocean), so this renders a flat
-/// snapshot once and caches it on disk; after that it appears instantly.
+/// snapshot and keeps it on disk for a month; meanwhile it appears instantly.
 struct RangeMap: View {
     let animal: Animal
     @State private var image: UIImage?
@@ -359,7 +359,7 @@ struct RangeMap: View {
                         .frame(width: geo.size.width, height: geo.size.height)
                         .transition(.opacity)
                 } else if unavailable {
-                    // Offline and never rendered before: say so instead of spinning forever.
+                    // Offline with no saved map: say so instead of spinning forever.
                     Label("Map appears when you're online", systemImage: "wifi.slash")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.7))
@@ -419,9 +419,12 @@ struct RangeMap: View {
     }
 }
 
-/// Renders and caches range map snapshots.
+/// Renders range map snapshots and keeps them for a while.
 actor RangeSnapshots {
     static let shared = RangeSnapshots()
+    /// How long a saved map may be used. Apple's terms allow map data to be stored only
+    /// temporarily, so an older one is deleted and drawn again when it's next needed.
+    static let lifetime: TimeInterval = 30 * 24 * 60 * 60
     /// A reader looks at one map at a time; a few are kept for going back and forth.
     private let memory: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
@@ -447,13 +450,42 @@ actor RangeSnapshots {
         return d
     }()
 
+    /// Whether a map saved then may still be shown. One dated well ahead of now was saved while
+    /// the clock was wrong: its age can't be known, so it isn't kept either.
+    static func isFresh(savedAt: Date, now: Date = .now) -> Bool {
+        let age = now.timeIntervalSince(savedAt)
+        return age < lifetime && age > -24 * 60 * 60
+    }
+
+    /// Deletes the saved maps that are too old to keep, whichever animal and size they're for.
+    func removeExpired(now: Date = .now) {
+        guard let dir, let files = try? FileManager.default.contentsOfDirectory(
+            at: dir, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
+        for file in files where !Self.isFresh(file, now: now) {
+            try? FileManager.default.removeItem(at: file)
+            memory.removeObject(forKey: file.deletingPathExtension().lastPathComponent as NSString)
+        }
+    }
+
+    private static func isFresh(_ file: URL, now: Date = .now) -> Bool {
+        guard let saved = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        else { return false }
+        return isFresh(savedAt: saved, now: now)
+    }
+
+    /// The map saved under this key, unless it's too old to use.
+    private func saved(_ key: String) -> UIImage? {
+        guard let file = file(key), Self.isFresh(file), let data = try? Data(contentsOf: file) else { return nil }
+        return UIImage(data: data)
+    }
+
     /// Renders maps ahead of time so they're there offline. They go to disk only: keeping each
-    /// one in memory as well would hold dozens of bitmaps nobody is looking at.
+    /// one in memory as well would hold bitmaps nobody is looking at.
     func prefetch(_ animals: [Animal], size: CGSize) async {
         for animal in animals {
             if Task.isCancelled { return }
             let key = Self.key(animal, size)
-            if let file = file(key), FileManager.default.fileExists(atPath: file.path) { continue }
+            if let file = file(key), Self.isFresh(file) { continue }
             _ = await render(animal, size: size, key: key)
         }
     }
@@ -461,17 +493,14 @@ actor RangeSnapshots {
     func image(for animal: Animal, size: CGSize) async -> UIImage? {
         let key = Self.key(animal, size)
         if let hit = memory.object(forKey: key as NSString) { return hit }
-        if let file = file(key), let data = try? Data(contentsOf: file), let img = UIImage(data: data) {
+        if let img = saved(key) {
             memory.setObject(img, forKey: key as NSString)
             return img
         }
         guard let img = await render(animal, size: size, key: key, current: true) else {
             // Offline, with the map saved only under the earlier key (from before an app update):
             // shown until it can be drawn again, rather than no map at all.
-            if let file = file(Self.earlierKey(animal, size)), let data = try? Data(contentsOf: file) {
-                return UIImage(data: data)
-            }
-            return nil
+            return saved(Self.earlierKey(animal, size))
         }
         memory.setObject(img, forKey: key as NSString)
         return img

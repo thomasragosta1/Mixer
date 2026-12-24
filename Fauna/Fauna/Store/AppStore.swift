@@ -600,7 +600,7 @@ final class AppStore {
     }
 
     /// The animals most likely to be read next, in order: today's, then the queue, then any
-    /// other unmet animals. Their photos and maps are prepared ahead so Fauna works offline.
+    /// other unmet animals. Their photos, and the first few maps, are prepared ahead so Fauna works offline.
     func upcomingForOffline(count: Int) -> [Animal] {
         var ids = Array(state.todayChain.suffix(1)) + state.queue
         let met = metIDs

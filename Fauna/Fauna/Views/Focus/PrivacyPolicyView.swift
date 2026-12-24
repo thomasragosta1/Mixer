@@ -19,10 +19,10 @@ enum PrivacyPolicy {
         ]),
         Part(title: "What stays on your iPhone", paragraphs: [
             "The app saves the animals you've met and when, the days you opened it, your quiz results, bookmarks and highlights, and your focus, units and reminder settings. They are kept only on your device and, like any app's data, in your iPhone's backups, which you control.",
-            "It also keeps downloaded articles, photos and maps, so you can read offline. Those are left out of backups.",
+            "It also keeps downloaded articles, photos and maps, so you can read offline. Those are left out of backups. Maps are deleted after 30 days, or when you next open the app if that's later.",
         ]),
         Part(title: "Keeping and deleting it", paragraphs: [
-            "This information stays until you delete it. Reset journal, in Settings, clears the animals you've met, your quiz results and your streak. Bookmarks, highlights, settings and downloaded photos and maps stay.",
+            "Apart from the maps, this information stays until you delete it. Reset journal, in Settings, clears the animals you've met, your quiz results and your streak. Bookmarks, highlights, settings and downloads stay.",
             "Deleting the app deletes everything it saved on your iPhone. Copies in your backups last as long as you keep those backups.",
         ]),
         Part(title: "Notifications", paragraphs: [
@@ -33,7 +33,7 @@ enum PrivacyPolicy {
             "Wikipedia and Wikimedia Commons, run by the Wikimedia Foundation, provide photos and their credits (en.wikipedia.org, commons.wikimedia.org and upload.wikimedia.org).",
             "Apple Maps provides the pictures of where each animal lives.",
             "Like any internet request, a download shows the service your IP address, which file is wanted, and basic details such as the app's name and version, your language and your iOS version. Maps are requested by Apple's own software, which may also tell Apple your iPhone model.",
-            "This can show which animal is being loaded. Most photos and maps are loaded in advance, but the larger photo you see full screen is downloaded when you open it.",
+            "This can show which animal is being loaded. Most photos and maps are loaded in advance. The larger photo you see full screen is downloaded when you open it, and so is any map that isn't saved.",
             "The app adds no name, account or identifier to these requests, and never sends back Wikimedia's cookies. It contains no advertising, analytics or other third-party code.",
             "Each service handles this under its own privacy policy: jsdelivr.com/terms/privacy-policy, foundation.wikimedia.org/wiki/Policy:Privacy_policy and apple.com/legal/privacy.",
             "The app never asks for your location. Maps show where the animal lives, not where you are.",
