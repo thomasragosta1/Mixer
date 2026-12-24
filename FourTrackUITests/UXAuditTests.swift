@@ -82,8 +82,13 @@ final class UXAuditTests: XCTestCase {
     }
 
     private func closeMenu() {
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
-        usleep(600_000)
+        // A tap beside the menu; if it's still up, one more.
+        for _ in 0..<2 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.55)).tap()
+            sleep(1)
+            if app.buttons["More"].firstMatch.isHittable { return }
+        }
+        say("MENU STILL OPEN")
     }
 
     private func back() {
@@ -111,8 +116,10 @@ final class UXAuditTests: XCTestCase {
         for label in ["Allow", "OK"] where prompt.buttons[label].exists { prompt.buttons[label].tap(); taps += 1; return }
     }
 
-    private func launch(_ arguments: [String]) {
-        app.launchArguments = arguments
+    /// The simulator has no microphone while echo cancellation is on, so it's
+    /// off here except where a test asks for the app's defaults.
+    private func launch(_ arguments: [String], defaults: Bool = false) {
+        app.launchArguments = arguments + (defaults ? [] : ["-speakerEchoCancellation", "<false/>"])
         app.launch()
         _ = app.buttons["New recording"].firstMatch.waitForExistence(timeout: 20)
     }
@@ -158,6 +165,12 @@ final class UXAuditTests: XCTestCase {
             sleep(8)
             shot("15-share-sheet")
             say("FIRST SONG TO SHARE SHEET taps=\(taps)")
+            // Did it fail without saying so? The project screen's alert only
+            // shows once the export sheet is gone.
+            if app.buttons["Export Mix"].firstMatch.exists {
+                tap("Done", timeout: 2)
+                if !alert("15b-export-problem") { shot("15b-export-nothing") }
+            }
         }
         app.terminate()
 
@@ -252,13 +265,13 @@ final class UXAuditTests: XCTestCase {
         tap("Done", timeout: 2)
         tap("808", timeout: 2)
         shot("22-drums-808")
-        find("Hide drum pads").tap()
+        tap("Hide drum pads")
         shot("23-pads-hidden", audit: true)
-        find("Show drum pads").tap()
+        tap("Show drum pads")
         sleep(1)
 
         XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(2)
+        sleep(4)
         shot("24-landscape-drums", audit: true)
         tap("Hide drum pads", timeout: 2)
         shot("25-landscape-tracks", audit: true)
@@ -291,13 +304,17 @@ final class UXAuditTests: XCTestCase {
         sleep(2)
         shot("02-simple", audit: true)
         tap("Add Track 3")
-        tap("Add Track 4")
+        sleep(1)
+        if !tap("Add Track 4", timeout: 2) {
+            app.scrollViews.firstMatch.swipeUp()
+            tap("Add Track 4")
+        }
         sleep(1)
         shot("03-four-tracks", audit: true)
         app.scrollViews.firstMatch.swipeUp()
         shot("04-four-tracks-scrolled")
         XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(2)
+        sleep(4)
         shot("05-landscape", audit: true)
         XCUIDevice.shared.orientation = .portrait
         sleep(20)
@@ -324,6 +341,7 @@ final class UXAuditTests: XCTestCase {
         app.swipeUp()
         app.swipeUp()
         shot("03-mixing-bottom", audit: true)
+        app.swipeUp()
         let advanced = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'advanced' OR label CONTAINS[c] 'detail'")).firstMatch
         if advanced.waitForExistence(timeout: 3), advanced.isHittable {
             advanced.tap()
@@ -350,5 +368,56 @@ final class UXAuditTests: XCTestCase {
         shot("09-settings", audit: true)
         app.swipeUp()
         shot("10-settings-bottom")
+    }
+
+    // MARK: 6. Leaving in the middle of a take
+
+    /// The take must be there when the project is opened again.
+    func test6LeaveWhileRecording() {
+        scene = "6leave"
+        launch([])
+        tap("New recording")
+        allowMicrophone("00-mic-prompt")
+        sleep(5)
+        shot("01-recording")
+        say("RECORDING \(app.buttons["Stop recording"].firstMatch.exists)")
+        back()
+        sleep(4)
+        shot("02-list")
+        let row = app.cells.firstMatch
+        guard row.waitForExistence(timeout: 5) else { say("NO ROW"); return }
+        say("ROW \(row.staticTexts.allElementsBoundByIndex.map(\.label)) \(row.label)")
+        row.tap()
+        sleep(3)
+        shot("03-reopened")
+        say("REOPENED empty=\(app.staticTexts["Ready to record"].firstMatch.exists) canPlay=\(app.buttons["Play"].firstMatch.isEnabled)")
+        back()
+        sleep(1)
+        app.cells.firstMatch.tap()
+        sleep(3)
+        shot("04-reopened-again")
+        say("REOPENED AGAIN empty=\(app.staticTexts["Ready to record"].firstMatch.exists) canPlay=\(app.buttons["Play"].firstMatch.isEnabled)")
+    }
+
+    // MARK: 7. A second part through the speaker, app defaults
+
+    func test7SpeakerOverdub() {
+        scene = "7overdub"
+        launch(["-hintsDisabled", "YES"], defaults: true)
+        tap("New recording")
+        allowMicrophone("00-mic-prompt")
+        sleep(4)
+        tap("Stop recording")
+        sleep(2)
+        tap("Add Track 2")
+        tap("Record")
+        sleep(4)
+        if !alert("01-problem") { shot("01-overdub") }
+        say("OVERDUBBING \(app.buttons["Stop recording"].firstMatch.exists)")
+        if app.buttons["Stop recording"].firstMatch.exists { tap("Stop recording") }
+        sleep(2)
+        tap("Record")
+        sleep(3)
+        if !alert("02-problem-again") { shot("02-second-try") }
     }
 }

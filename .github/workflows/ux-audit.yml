@@ -85,6 +85,8 @@ jobs:
             walk test2MicrophoneRefused
           fi
           xcrun simctl privacy "$UDID" grant microphone com.fourtrack.app || true
+          walk test6LeaveWhileRecording
+          if [ "${{ matrix.name }}" = "standard" ]; then walk test7SpeakerOverdub; fi
           walk test3FullProject
           walk test4SimpleProject
           walk test5DeveloperMode
