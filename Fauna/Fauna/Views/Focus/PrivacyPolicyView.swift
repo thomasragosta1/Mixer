@@ -4,7 +4,7 @@ import SwiftUI
 /// after changing the text, run `python3 scripts/privacy_html.py` to rebuild `docs/privacy.html`,
 /// the copy to publish at the address given to App Store Connect.
 enum PrivacyPolicy {
-    static let lastUpdated = "12 December 2026"
+    static let lastUpdated = "24 December 2026"
 
     struct Part: Identifiable {
         let title: String
@@ -24,7 +24,7 @@ enum PrivacyPolicy {
             "If you turn on the daily reminder, iOS schedules it on your iPhone. Fauna has no server and sends no push notifications.",
         ]),
         Part(title: "What Fauna downloads", paragraphs: [
-            "To show new animals, photos and maps, Fauna downloads them from: GitHub (raw.githubusercontent.com), for the animal library; Wikipedia and Wikimedia Commons (en.wikipedia.org, commons.wikimedia.org, upload.wikimedia.org), for photos and their credits; and Apple Maps, for range maps.",
+            "To show new animals, photos and maps, Fauna downloads them from: jsDelivr (cdn.jsdelivr.net), for the animal library; Wikipedia and Wikimedia Commons (en.wikipedia.org, commons.wikimedia.org, upload.wikimedia.org), for photos and their credits; and Apple Maps, for range maps.",
             "These requests carry no information about you, but like any internet request they reach those services with your device's IP address, which they handle under their own privacy policies. Fauna never asks for or uses your location: maps show where the animal lives.",
         ]),
         Part(title: "Links and sharing", paragraphs: [

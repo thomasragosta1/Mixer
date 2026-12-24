@@ -4,7 +4,7 @@ import Foundation
 /// Keeps the animal library current without an App Store update.
 ///
 /// The app ships with `animals.json` and `photos.json` in its bundle, so it always works
-/// offline. When online, it fetches the same two files from the project's public repository
+/// offline. When online, it fetches the same two files from jsDelivr, a free delivery network
 /// (one small conditional request each, at most every few hours). If the published library
 /// differs from what's installed, the new one is saved to disk and used from then on. Adding
 /// animals is therefore just a matter of publishing an updated `animals.json`.
@@ -19,8 +19,10 @@ import Foundation
 /// 3. With no usable download: the bundle, which is always there and needs no network.
 /// A download that doesn't decode, or looks incomplete, is never used and never replaces anything.
 enum ContentSync {
-    /// Where the published content lives: the files in this repository, served by GitHub.
-    static let baseURL = URL(string: "https://raw.githubusercontent.com/thomasragosta1/Mixer/claude/wizardly-cray-v2bapl/Fauna/Fauna/Resources/")!
+    /// Where the published content lives: this repository's `library` branch, served by jsDelivr.
+    /// The "Fauna content" workflow puts a library there once it has been checked. Every copy of
+    /// this version asks here, so the branch and the repository must keep their names.
+    static let baseURL = URL(string: "https://cdn.jsdelivr.net/gh/thomasragosta1/Mixer@library/")!
 
     /// How often to look for new content.
     static let checkInterval: TimeInterval = 6 * 60 * 60

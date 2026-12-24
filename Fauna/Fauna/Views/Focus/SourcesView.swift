@@ -40,7 +40,7 @@ struct SourcesView: View {
             }
 
             Section {
-                WholeWordsText(text: "New animals are published to Fauna's public library on GitHub, and the app checks for them every few hours. It downloads photos and maps for the animals you're likely to meet next, so you can keep reading offline. These downloads carry no information about you.", style: .subheadline, font: .subheadline)
+                WholeWordsText(text: "New animals are published to Fauna's public library on GitHub and delivered by jsDelivr. The app checks for them every few hours. It downloads photos and maps for the animals you're likely to meet next, so you can keep reading offline. These downloads carry no information about you.", style: .subheadline, font: .subheadline)
             } header: {
                 SourcesHeading("Updates")
             }

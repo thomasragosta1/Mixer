@@ -154,9 +154,11 @@ final class LibraryUpdateTests: XCTestCase {
         XCTAssertEqual(ContentSync.bundleHash(), ContentSync.bundleHash())
     }
 
-    func testPublishedFilesPointAtThisRepository() {
-        XCTAssertEqual(ContentSync.baseURL.host(), "raw.githubusercontent.com")
-        XCTAssertTrue(ContentSync.baseURL.absoluteString.hasSuffix("/Fauna/Fauna/Resources/"))
+    func testPublishedFilesComeFromTheLibraryBranch() {
+        XCTAssertEqual(ContentSync.baseURL.appendingPathComponent("animals.json").absoluteString,
+                       "https://cdn.jsdelivr.net/gh/thomasragosta1/Mixer@library/animals.json")
+        XCTAssertTrue(PrivacyPolicy.parts.flatMap(\.paragraphs).contains { $0.contains(ContentSync.baseURL.host()!) },
+                      "the privacy policy names the server the library comes from")
     }
 
     // MARK: Which library wins (see ContentSync)
