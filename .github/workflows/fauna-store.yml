@@ -54,6 +54,7 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/Fauna.app
           mkdir -p shots
+          # The map's animal can be any: that picture shows no photo.
           shot() {
             name=$1; shift
             xcrun simctl terminate "$UDID" com.fauna.daily 2>/dev/null || true
@@ -63,11 +64,10 @@ jobs:
           }
           shot today -FaunaStore red-panda
           shot size -FaunaStore blue-whale -FaunaSize Length
-          shot map -FaunaStore snow-leopard -FaunaScrollTo facts
+          shot map -FaunaStore axolotl -FaunaScrollTo facts
           shot quiz -FaunaStore orca -FaunaQuiz
           shot journal -FaunaStore red-panda -FaunaTab journal
           shot focus -FaunaStore red-panda -FaunaTab focus
-          shot help -FaunaStore jaguar -FaunaScrollTo help
           xcrun simctl ui "$UDID" appearance dark
           shot dark -FaunaStore arctic-fox
 

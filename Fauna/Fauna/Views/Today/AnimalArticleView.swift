@@ -181,7 +181,7 @@ struct AnimalArticleView: View {
             comparison = nil
             showPhoto = false
         }
-        .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents([.medium, .large]) }
+        .sheet(item: $comparison) { SizeComparisonView(animal: animal, comparison: $0).presentationDetents(Self.sizeDetents) }
         // Restarted when VoiceOver or Switch Control goes on or off too, so a bar armed with one
         // of them on starts its countdown as soon as neither is.
         .task(id: [unlockArmed, voiceOver, switchControl]) {
@@ -680,6 +680,10 @@ struct AnimalArticleView: View {
                 .presentationBackground(colorScheme == .dark ? Color.black : Color.white)
         }
     }
+
+    /// The App Store's picture of a size comparison shows all of it.
+    private static let sizeDetents: Set<PresentationDetent> =
+        ProcessInfo.processInfo.arguments.contains("-FaunaSize") ? [.large] : [.medium, .large]
 
     /// `-FaunaScrollTo <section>` scrolls on launch, `-FaunaActions` opens the actions under the
     /// "more" button and `-FaunaSize <fact>` a size comparison, for App Store screenshots.
