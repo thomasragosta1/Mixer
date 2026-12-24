@@ -7,7 +7,7 @@ struct SourcesView: View {
     var body: some View {
         List {
             Section {
-                WholeWordsText(text: "Fauna's articles are adapted and condensed from Wikipedia articles, written by Wikipedia's contributors and licensed under the Creative Commons Attribution-ShareAlike 4.0 license. Changes were made. Fauna's article text is shared under the same license, so you're free to reuse it with credit.", style: .subheadline, font: .subheadline)
+                WholeWordsText(text: "Creaturely's articles are adapted and condensed from Wikipedia articles, written by Wikipedia's contributors and licensed under the Creative Commons Attribution-ShareAlike 4.0 license. Changes were made. Creaturely's article text is shared under the same license, so you're free to reuse it with credit.", style: .subheadline, font: .subheadline)
                 Link("Creative Commons BY-SA 4.0", destination: URL(string: "https://creativecommons.org/licenses/by-sa/4.0/")!)
                 Text("Each article links to its original on Wikipedia at the end of the page.")
                     .font(.footnote)
@@ -17,7 +17,7 @@ struct SourcesView: View {
             }
 
             Section {
-                WholeWordsText(text: "Photos come from Wikimedia Commons. Each has its own author and license, shown under the photo and listed here. Fauna only uses freely licensed photos; images that Wikipedia uses under 'fair use' are skipped. Tap a credit to see the photo's page.", style: .subheadline, font: .subheadline)
+                WholeWordsText(text: "Photos come from Wikimedia Commons. Each has its own author and license, shown under the photo and listed here. Creaturely only uses freely licensed photos; images that Wikipedia uses under 'fair use' are skipped. Tap a credit to see the photo's page.", style: .subheadline, font: .subheadline)
                 ForEach(photoAnimals) { animal in
                     PhotoSource(animal: animal)
                 }
@@ -40,13 +40,13 @@ struct SourcesView: View {
             }
 
             Section {
-                WholeWordsText(text: "New animals are published to Fauna's public library on GitHub and delivered by jsDelivr. The app checks for them every few hours. It downloads photos and maps for the animals you're likely to meet next, so you can keep reading offline. These downloads carry no information about you.", style: .subheadline, font: .subheadline)
+                WholeWordsText(text: "New animals are published to Creaturely's public library on GitHub and delivered by jsDelivr. The app checks for them every few hours. It downloads photos and maps for the animals you're likely to meet next, so you can keep reading offline. These downloads carry no information about you.", style: .subheadline, font: .subheadline)
             } header: {
                 SourcesHeading("Updates")
             }
 
             Section {
-                WholeWordsText(text: "Wikipedia is a trademark of the Wikimedia Foundation. Fauna is an independent app and isn't affiliated with or endorsed by Wikipedia, the Wikimedia Foundation, or the conservation organizations it links to.",
+                WholeWordsText(text: "Wikipedia is a trademark of the Wikimedia Foundation. Creaturely is an independent app and isn't affiliated with or endorsed by Wikipedia, the Wikimedia Foundation, or the conservation organizations it links to.",
                                style: .footnote, font: .footnote)
                     .foregroundStyle(.secondary)
             }

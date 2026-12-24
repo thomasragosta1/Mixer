@@ -310,7 +310,9 @@ final class FaunaUITests: XCTestCase {
 
     func testOnboardingWelcome() {
         let app = launch("-FaunaOnboarding")
-        XCTAssertTrue(app.staticTexts["Fauna"].waitForExistence(timeout: 10))
+        let name = app.staticTexts["Creaturely"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        XCTAssertLessThan(name.frame.height, 100, "the name stays on one line")
         XCTAssertTrue(app.staticTexts["One remarkable animal, every day."].exists)
         XCTAssertTrue(app.buttons["Get started"].exists)
     }

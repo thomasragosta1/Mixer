@@ -38,7 +38,7 @@ def build() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fauna privacy policy</title>
+<title>Creaturely privacy policy</title>
 <style>
 :root {{ color-scheme: light dark; --ink: #1c1c1e; --muted: #6c6c70; --bg: #ffffff; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --ink: #f2f2f7; --muted: #aeaeb2; --bg: #000000; }} }}
@@ -53,7 +53,7 @@ p {{ margin: 0 0 12px; }}
 </head>
 <body>
 <main>
-<h1>Fauna privacy policy</h1>
+<h1>Creaturely privacy policy</h1>
 <p class="updated">Last updated {html.escape(updated)}</p>
 {body}
 </main>

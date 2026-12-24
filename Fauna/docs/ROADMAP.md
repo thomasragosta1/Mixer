@@ -9,11 +9,14 @@ Each batch: write `scripts/new_animals/batch_NN.json`, run `scripts/add_animals.
 
 ## Next: release to everyone
 
+The App Store name is Creaturely, chosen 24 December 2026. The working name was Fauna, which the project,
+targets, bundle ID, folders and workflows keep.
+
 1. Done on 24 December 2026: the app fetches the library from jsDelivr, a free delivery network, out of this
    repository's `library` branch. The "Fauna content" workflow puts `animals.json` and `photos.json` there once
    they have been checked. Published versions ask at that address for good: don't rename or delete the branch,
    rename the repository or make it private. Builds up to 101 still read the working branch.
-2. Host the privacy policy (Fauna collects no personal data). Written: it is in the app (Settings › About ›
+2. Host the privacy policy (the app collects no personal data). Written: it is in the app (Settings › About ›
    Privacy Policy) and as `docs/privacy.html`, which `scripts/privacy_html.py` regenerates from the app's text
    (CI fails if the two differ). Still to do: publish `docs/privacy.html` at a public URL (for example GitHub
    Pages) and paste that URL into App Store Connect. jsDelivr serves HTML as plain text, so it is not suitable.

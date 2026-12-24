@@ -309,7 +309,7 @@ struct AnimalArticleView: View {
                 // "Today" only for an animal met today: the Journal, Bookmarks and quiz cards open older ones.
                 let when = store.state.todayChain.contains(animal.id) ? " today" : ""
                 ShareSheet.present(url: animal.wikipediaURL, subject: animal.name,
-                                   message: "I met the \(animal.name) on Fauna\(when). \(store.measured(animal.tagline)).")
+                                   message: "I met the \(animal.name) on Creaturely\(when). \(store.measured(animal.tagline)).")
             } label: {
                 toolbarIcon("square.and.arrow.up")
                     .frame(width: 44, height: 44)
@@ -1274,7 +1274,7 @@ private struct HelpSection: View {
         let who = animal.status == .EX
             ? "The \(animal.name) is gone, but \(one ? "this group protects" : "these groups protect") its surviving relatives and the places it lived."
             : "\(one ? "This group works" : "These groups work") to protect the \(animal.name) and its home."
-        return who + " Fauna takes no cut; donations go straight to \(one ? "the group" : "them")."
+        return who + " Creaturely takes no cut; donations go straight to \(one ? "the group" : "them")."
     }
 
     var body: some View {
@@ -1429,9 +1429,9 @@ private struct UnlockCard: View {
         let questions = count == 1 ? "one quick question" : "\(count) quick questions"
         if !anywhere {
             if !store.hasPassedQuiz(animal) {
-                return "You've discovered every animal in Fauna. Answer \(questions) about the \(animal.name) to earn its gold seal, then come back tomorrow to revisit an old friend."
+                return "You've discovered every animal in Creaturely. Answer \(questions) about the \(animal.name) to earn its gold seal, then come back tomorrow to revisit an old friend."
             }
-            return "You've discovered every animal in Fauna. Come back tomorrow to revisit an old friend."
+            return "You've discovered every animal in Creaturely. Come back tomorrow to revisit an old friend."
         }
         if !inFocus {
             // A focus nothing matches yet (amphibians in Antarctica, say) hasn't been "met".

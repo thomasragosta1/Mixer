@@ -143,7 +143,7 @@ struct FocusView: View {
                                style: .subheadline, font: .subheadline.weight(.semibold), weight: .semibold, evenly: true)
                     .contentTransition(.numericText())
                 WholeWordsText(text: pool.isEmpty ? "We'll pick from everywhere until more are added." :
-                        "\(unmet) you haven't met. When they run out, Fauna picks from anywhere.",
+                        "\(unmet) you haven't met. When they run out, Creaturely picks from anywhere.",
                                style: .caption1, font: .caption)
                     .foregroundStyle(.secondary)
             }
@@ -182,7 +182,7 @@ struct FocusView: View {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 } label: {
                     Label {
-                        WholeWordsText(text: "Notifications are off for Fauna. Turn them on in Settings.", style: .footnote, font: .footnote)
+                        WholeWordsText(text: "Notifications are off for Creaturely. Turn them on in Settings.", style: .footnote, font: .footnote)
                     } icon: {
                         Image(systemName: "gear")
                     }
@@ -248,8 +248,8 @@ struct FocusView: View {
         VStack(alignment: .leading, spacing: 14) {
             Label {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("About Fauna").font(.headline).accessibilityAddTraits(.isHeader)
-                    WholeWordsText(text: "Articles are adapted from Wikipedia under CC BY-SA 4.0. Photos come from Wikimedia Commons, each under its own license. Donation links go straight to each organization's own website; Fauna never handles money.",
+                    Text("About Creaturely").font(.headline).accessibilityAddTraits(.isHeader)
+                    WholeWordsText(text: "Articles are adapted from Wikipedia under CC BY-SA 4.0. Photos come from Wikimedia Commons, each under its own license. Donation links go straight to each organization's own website; Creaturely never handles money.",
                                    style: .caption1, font: .caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

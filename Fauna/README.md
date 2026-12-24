@@ -1,6 +1,6 @@
-# Fauna
+# Creaturely
 
-One remarkable animal, every day. A native SwiftUI iPhone app that turns Wikipedia into a four-minute read, sends a daily notification naming the next animal, and makes you prove you read today's before you get another.
+One remarkable animal, every day. A native SwiftUI iPhone app that turns Wikipedia into a four-minute read, sends a daily notification naming the next animal, and makes you prove you read today's before you get another. Its working name was Fauna, and the project, targets, folders and workflows still use it.
 
 ![Screens](docs/screenshots/contact-sheet.jpg)
 
@@ -8,7 +8,7 @@ One remarkable animal, every day. A native SwiftUI iPhone app that turns Wikiped
 
 - **Today.** The lead photo shown whole (tap for a zoomable full-screen view), then a condensed article: tagline and lede, four quick facts, where it lives (with a satellite map), body and senses, how it lives, family life, what makes it remarkable, a "Did you know?" card, its IUCN Red List status on a seven-step scale, people and the animal, and its relatives and origins.
 - **Earn the next one.** At the end of the article, "Take the quiz" opens a full-screen quiz of up to three multiple-choice questions. Every answer has to be right. A miss explains the answer and offers "Read it again" or "Try again" (questions and choices reshuffle). Pass, and choose to meet the next animal now or save it, blurred, for tomorrow (unlock it early with two taps).
-- **Focus.** Narrow the daily animal by kind (mammals, birds, reptiles, amphibians, fish, insects & bugs, sea invertebrates) and place (11 regions, including Eastern North America, so "bugs in eastern Canada" is two taps). When your focus runs dry, Fauna says so and picks from anywhere.
+- **Focus.** Narrow the daily animal by kind (mammals, birds, reptiles, amphibians, fish, insects & bugs, sea invertebrates) and place (11 regions, including Eastern North America, so "bugs in eastern Canada" is two taps). When your focus runs dry, the app says so and picks from anywhere.
 - **Daily notification.** "Meet the Okapi: the forest giraffe with zebra legs. 4-minute read." at the time you choose. The next 30 days are scheduled: tomorrow's names its animal, later days use a general reminder, and the schedule is rebuilt whenever the queue changes.
 - **Units.** Automatic (follows the iPhone's Measurement System), Metric or Imperial. Content is written in metric and converted on the fly, including article text and quiz answers.
 - **Help.** Each animal links to one or two real organizations working on it (Xerces Society, Red Panda Network, Snow Leopard Trust, Polar Bears International, and others). Links open the charity's own site in Safari; the app never handles money.
@@ -17,8 +17,8 @@ One remarkable animal, every day. A native SwiftUI iPhone app that turns Wikiped
 ## Content updates and offline reading
 
 - **The library is two JSON files**, `Fauna/Resources/animals.json` and `photos.json`. They're bundled in the app, and the app also checks for newer copies of the same files in this public repository every few hours (`Services/ContentSync.swift`). Downloads are conditional (ETag), validated before use (a truncated or broken file is ignored), and saved to Application Support. So publishing new animals is just pushing an updated `animals.json`; no App Store update needed. A plain file beats a hosted database here: the content is read-only, about three megabytes at 411 animals, and needs no server, accounts or cost.
-- **Offline:** every animal's text is always on the device. Photos and range maps need the network, so `Services/OfflineLibrary.swift` keeps the next 40 animals the reader is likely to meet (today's, then the daily queue, then the rest of their focus) ready with card and hero photos and maps saved to disk. That keeps at least 30 unmet animals fully readable offline. Settings (the gear in the Journal) shows how many are ready, under About Fauna.
-- Content is served from the `claude/wizardly-cray-v2bapl` branch for now; point `ContentSync.baseURL` at a dedicated branch before release.
+- **Offline:** every animal's text is always on the device. Photos and range maps need the network, so `Services/OfflineLibrary.swift` keeps the next 40 animals the reader is likely to meet (today's, then the daily queue, then the rest of their focus) ready with card and hero photos and maps saved to disk. That keeps at least 30 unmet animals fully readable offline. Settings (the gear in the Journal) shows how many are ready, under About Creaturely.
+- Content is served by jsDelivr from this repository's `library` branch.
 
 ## Run it
 

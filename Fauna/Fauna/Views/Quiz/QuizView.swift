@@ -547,7 +547,7 @@ struct QuizView: View {
 
     private var successMessage: String {
         if practice { return "The \(animal.name) is yours." }
-        guard upcoming != nil else { return "You've discovered every animal in Fauna. Come back tomorrow." }
+        guard upcoming != nil else { return "You've discovered every animal in Creaturely. Come back tomorrow." }
         if arrivedOvernight { return "A new day has begun, and it's already here." }
         return "Meet it now, or it'll be waiting tomorrow."
     }

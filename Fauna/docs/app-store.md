@@ -1,10 +1,10 @@
 # App Store listing (draft)
 
-`{NAME}` stands for the final name. Everything else is ready to paste into App Store Connect.
+Ready to paste into App Store Connect.
 
 ## Name (30 characters at most)
 
-{NAME}
+Creaturely
 
 ## Subtitle (30 at most)
 

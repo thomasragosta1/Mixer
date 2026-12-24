@@ -64,7 +64,7 @@ actor WikiImages {
         // have the photo folder instead (see `download`).
         config.urlCache = URLCache(memoryCapacity: 32 << 20, diskCapacity: 200 << 20)
         config.requestCachePolicy = .returnCacheDataElseLoad
-        config.httpAdditionalHeaders = ["User-Agent": "Fauna/1.0 (iOS; daily animal reader)"]
+        config.httpAdditionalHeaders = ["User-Agent": "Creaturely/1.0 (iOS; daily animal reader)"]
         config.timeoutIntervalForRequest = 20
         // Wikimedia sets a year-long ID cookie (WMF-Uniq) and others; photos and lookups need
         // none, so none are kept or sent: the requests carry nothing about the reader.
