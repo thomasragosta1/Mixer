@@ -7,7 +7,7 @@ name: Fauna TestFlight feedback
 #
 #   openssl req -x509 -newkey rsa:3072 -nodes -days 2 -subj /CN=feedback -keyout key.pem -out cert.pem
 #   (run this workflow with certificate = the output of: base64 -w0 cert.pem)
-#   grep -o 'SEALED .*' log.txt | cut -d' ' -f2 | base64 -d > sealed.der
+#   grep -o 'Z SEALED .*' log.txt | cut -d' ' -f3 | tr -d '\r' | base64 -d > sealed.der
 #   openssl cms -decrypt -binary -inform DER -in sealed.der -inkey key.pem -recip cert.pem | tar xz
 on:
   workflow_dispatch:
