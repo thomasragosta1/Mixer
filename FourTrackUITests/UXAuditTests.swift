@@ -1,0 +1,354 @@
+import XCTest
+
+/// UX walkthrough: does what a new user would do, photographs every screen,
+/// runs Apple's accessibility audit on each and lists controls smaller than
+/// 44 pt. It reports, it never fails on a finding. Runs only in the UX Audit
+/// workflow (UX_AUDIT=1), never in the normal test run.
+final class UXAuditTests: XCTestCase {
+    private var app: XCUIApplication!
+    private var scene = ""
+    private var taps = 0
+
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["UX_AUDIT"] == "1", "UX Audit workflow only")
+        continueAfterFailure = true
+        executionTimeAllowance = 1_500
+        app = XCUIApplication()
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    // MARK: Helpers
+
+    private func say(_ text: String) { print("UXLOG|\(scene)|\(text)") }
+
+    /// The whole screen, so system prompts show up too.
+    private func shot(_ name: String, audit: Bool = false) {
+        usleep(900_000)
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "\(scene)-\(name)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        say("SHOT \(name) taps=\(taps)")
+        if audit { self.audit(name) }
+    }
+
+    private func audit(_ name: String) {
+        do {
+            try app.performAccessibilityAudit(for: .all) { issue in
+                let e = issue.element
+                let f = e?.frame ?? .zero
+                print("UXA11Y|\(self.scene)-\(name)|\(issue.auditType.rawValue)|\(issue.compactDescription)|\(e?.label ?? "?")|\(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))")
+                return true
+            }
+        } catch {
+            say("AUDIT ERROR \(name): \(error)")
+        }
+        if let root = try? app.snapshot() { listSmall(root, name) }
+    }
+
+    private func listSmall(_ node: XCUIElementSnapshot, _ name: String) {
+        let kinds: [XCUIElement.ElementType] = [.button, .slider, .switch, .segmentedControl, .popUpButton, .menuButton]
+        let f = node.frame
+        if kinds.contains(node.elementType), f.width > 0, f.height > 0, f.width < 44 || f.height < 44 {
+            print("UXSMALL|\(scene)-\(name)|\(node.label)|\(Int(f.width))x\(Int(f.height))")
+        }
+        node.children.forEach { listSmall($0, name) }
+    }
+
+    private func find(_ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    @discardableResult
+    private func tap(_ label: String, timeout: TimeInterval = 5) -> Bool {
+        let button = app.buttons[label].firstMatch
+        let element = button.waitForExistence(timeout: timeout) ? button : find(label)
+        guard element.exists else { say("MISSING \(label)"); return false }
+        guard element.isHittable else { say("NOT HITTABLE \(label) \(element.frame)"); return false }
+        guard element.isEnabled else { say("DISABLED \(label)"); return false }
+        element.tap()
+        taps += 1
+        return true
+    }
+
+    @discardableResult
+    private func hold(_ label: String, _ seconds: TimeInterval = 1.2) -> Bool {
+        let button = app.buttons[label].firstMatch
+        let element = button.waitForExistence(timeout: 4) ? button : find(label)
+        guard element.exists, element.isHittable else { say("CAN'T HOLD \(label)"); return false }
+        element.press(forDuration: seconds)
+        taps += 1
+        return true
+    }
+
+    private func closeMenu() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).tap()
+        usleep(600_000)
+    }
+
+    private func back() {
+        let b = app.navigationBars.buttons.element(boundBy: 0)
+        if b.exists, b.isHittable { b.tap() } else { say("NO BACK BUTTON") }
+        sleep(2)
+    }
+
+    /// Any app alert that's up: photograph it, log its text, press a button.
+    @discardableResult
+    private func alert(_ name: String, press label: String? = nil) -> Bool {
+        let a = app.alerts.firstMatch
+        guard a.waitForExistence(timeout: 2) else { return false }
+        say("ALERT \(name): \(a.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " / "))")
+        shot(name)
+        if let label, a.buttons[label].exists { a.buttons[label].tap() } else { a.buttons.element(boundBy: a.buttons.count - 1).tap() }
+        return true
+    }
+
+    private func allowMicrophone(_ name: String) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let prompt = springboard.alerts.firstMatch
+        guard prompt.waitForExistence(timeout: 5) else { say("no microphone prompt"); return }
+        shot(name)
+        for label in ["Allow", "OK"] where prompt.buttons[label].exists { prompt.buttons[label].tap(); taps += 1; return }
+    }
+
+    private func launch(_ arguments: [String]) {
+        app.launchArguments = arguments
+        app.launch()
+        _ = app.buttons["New recording"].firstMatch.waitForExistence(timeout: 20)
+    }
+
+    // MARK: 1. First run: record, layer a second part, export
+
+    func test1FirstRun() {
+        scene = "1first"
+        launch([])
+        shot("01-empty", audit: true)
+        tap("New Project")
+        shot("02-new-project", audit: true)
+        tap("Cancel")
+        taps = 0
+        tap("New recording")
+        allowMicrophone("03-mic-prompt")
+        sleep(4)
+        alert("04-problem")
+        shot("05-recording", audit: true)
+        tap("Stop recording")
+        sleep(1)
+        shot("06-after-take", audit: true)
+        sleep(4)
+        shot("07-after-take-later")
+        tap("Add Track 2")
+        shot("08-second-track")
+        tap("Record")
+        sleep(3)
+        alert("09-problem")
+        shot("10-overdub")
+        tap("Stop recording")
+        sleep(2)
+        shot("11-two-tracks")
+        tap("Play")
+        sleep(2)
+        shot("12-playing")
+        tap("Pause", timeout: 2)
+        tap("More")
+        shot("13-more-menu")
+        if tap("Share / Export") {
+            shot("14-export", audit: true)
+            tap("Export Mix")
+            sleep(8)
+            shot("15-share-sheet")
+            say("FIRST SONG TO SHARE SHEET taps=\(taps)")
+        }
+        app.terminate()
+
+        launch([])
+        shot("16-list-after", audit: true)
+        let row = app.cells.firstMatch
+        if row.waitForExistence(timeout: 3) {
+            row.swipeLeft(velocity: .slow)
+            shot("17-swipe-row")
+        }
+    }
+
+    // MARK: 2. Microphone refused
+
+    func test2MicrophoneRefused() {
+        scene = "2refused"
+        launch(["-hintsDisabled", "YES"])
+        tap("New recording")
+        sleep(2)
+        if !alert("01-refused", press: "Not Now") { shot("01-no-alert") }
+        shot("02-after")
+        back()
+        shot("03-list")
+    }
+
+    // MARK: 3. A full project, screen by screen
+
+    func test3FullProject() {
+        scene = "3full"
+        launch(["-demoContent", "YES", "-hintsDisabled", "YES"])
+        shot("01-list", audit: true)
+        tap("Recently Deleted")
+        shot("02-bin", audit: true)
+        back()
+        hold("Kitchen Jam")
+        alert("03-rename-project", press: "Cancel")
+
+        app.staticTexts["Late Night Demo"].firstMatch.tap()
+        sleep(2)
+        shot("04-tracks", audit: true)
+        tap("More")
+        shot("05-more-menu")
+        closeMenu()
+        tap("Bass, armed")
+        alert("06-rename-track", press: "Cancel")
+        tap("Skip forward 15 seconds")
+        tap("Solo Vocal")
+        tap("Mute Acoustic")
+        shot("07-mute-solo")
+        tap("Solo Vocal")
+        tap("Mute Acoustic")
+        tap("Clean up Vocal")
+        shot("08-cleaning")
+        tap("Metronome")
+        shot("09-metronome-click", audit: true)
+        tap("Metronome")
+        shot("10-metronome-silent")
+        hold("Time signature")
+        shot("11-time-signature")
+        closeMenu()
+        if app.buttons["Metronome"].firstMatch.exists { tap("Metronome") }
+        tap("Play")
+        sleep(2)
+        shot("12-playing")
+        tap("Pause", timeout: 2)
+        tap("Mixing")
+        shot("13-mixing", audit: true)
+        app.swipeUp()
+        shot("14-mixing-scrolled", audit: true)
+        tap("Previous track")
+        shot("15-mixing-other-track")
+        tap("Record")
+        sleep(1)
+
+        // Recording over the middle of a take: is anything said first?
+        tap("Record")
+        sleep(3)
+        alert("16-problem")
+        shot("17-recording-over-take")
+        tap("Stop recording")
+        sleep(2)
+        shot("18-after-overwrite")
+
+        tap("Add Track 4")
+        shot("19-add-track-menu")
+        tap("Drum Track")
+        sleep(1)
+        shot("20-drums", audit: true)
+        for pad in ["Kick", "Snare", "Closed Hat"] { tap(pad) }
+        hold("Snare")
+        shot("21-pad-settings", audit: true)
+        tap("Done", timeout: 2)
+        tap("808", timeout: 2)
+        shot("22-drums-808")
+        find("Hide drum pads").tap()
+        shot("23-pads-hidden", audit: true)
+        find("Show drum pads").tap()
+        sleep(1)
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("24-landscape-drums", audit: true)
+        tap("Hide drum pads", timeout: 2)
+        shot("25-landscape-tracks", audit: true)
+        tap("Mixing")
+        shot("26-landscape-mixing", audit: true)
+        tap("Record")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+
+        tap("More")
+        tap("Simple Mode")
+        alert("27-switch-to-simple", press: "Cancel")
+        tap("More")
+        tap("Settings")
+        sleep(1)
+        shot("28-settings", audit: true)
+        app.swipeUp()
+        shot("29-settings-scrolled", audit: true)
+        tap("Done", timeout: 2)
+    }
+
+    // MARK: 4. Simple project, landscape, tips
+
+    func test4SimpleProject() {
+        scene = "4simple"
+        launch(["-demoContent", "YES"])
+        sleep(2)
+        shot("01-list-with-tip")
+        app.staticTexts["Kitchen Jam"].firstMatch.tap()
+        sleep(2)
+        shot("02-simple", audit: true)
+        tap("Add Track 3")
+        tap("Add Track 4")
+        sleep(1)
+        shot("03-four-tracks", audit: true)
+        app.scrollViews.firstMatch.swipeUp()
+        shot("04-four-tracks-scrolled")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        shot("05-landscape", audit: true)
+        XCUIDevice.shared.orientation = .portrait
+        sleep(20)
+        shot("06-track-tip")
+        back()
+        app.staticTexts["Voice Note – Bridge Idea"].firstMatch.tap()
+        sleep(2)
+        shot("07-one-track")
+        tap("More")
+        tap("Recently Deleted")
+        shot("08-track-bin", audit: true)
+    }
+
+    // MARK: 5. Developer Mode
+
+    func test5DeveloperMode() {
+        scene = "5dev"
+        launch(["-demoContent", "YES", "-hintsDisabled", "YES", "-developerMode", "YES", "-warmthEnabled", "YES"])
+        app.staticTexts["Late Night Demo"].firstMatch.tap()
+        sleep(2)
+        shot("01-tracks")
+        tap("Mixing")
+        shot("02-mixing", audit: true)
+        app.swipeUp()
+        app.swipeUp()
+        shot("03-mixing-bottom", audit: true)
+        let advanced = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'advanced' OR label CONTAINS[c] 'detail'")).firstMatch
+        if advanced.waitForExistence(timeout: 3), advanced.isHittable {
+            advanced.tap()
+            sleep(1)
+            shot("04-advanced", audit: true)
+            app.swipeUp()
+            shot("05-advanced-scrolled")
+            tap("Done", timeout: 2)
+        } else { say("MISSING advanced controls button") }
+        tap("Next track")
+        shot("06-next-page")
+        tap("Record")
+        tap("More")
+        tap("Share / Export")
+        shot("07-export")
+        tap("Export Track…")
+        shot("08-export-track", audit: true)
+        tap("Back", timeout: 2)
+        tap("Done", timeout: 2)
+        tap("More")
+        tap("Settings")
+        sleep(1)
+        app.swipeUp()
+        shot("09-settings", audit: true)
+        app.swipeUp()
+        shot("10-settings-bottom")
+    }
+}

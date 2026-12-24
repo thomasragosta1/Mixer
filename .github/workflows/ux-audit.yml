@@ -1,0 +1,116 @@
+name: UX audit
+
+# Walks the app like a new user in the simulator, photographs every screen,
+# runs Apple's accessibility audit and lists small touch targets. It reports
+# only: it never ships, and it uses no secrets. Screenshots are kept as an
+# artifact and also printed (small, as text) in the log.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - .github/workflows/ux-audit.yml
+      - FourTrackUITests/UXAuditTests.swift
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ux-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  walk:
+    name: ${{ matrix.name }}
+    runs-on: macos-15
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: standard, device: iPhone-17, look: light, text: large, contrast: disabled }
+          - { name: small-dark, device: iPhone-SE-3rd-generation, look: dark, text: large, contrast: disabled }
+          - { name: big-text, device: iPhone-17, look: light, text: accessibility-extra-large, contrast: enabled }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XC=""
+          for v in 27 26; do
+            XC=$(ls -d /Applications/Xcode_$v*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+            [ -n "$XC" ] && break
+          done
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
+      - name: Prepare the simulator
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS']; r.sort(key=lambda x:[int(p) for p in x['version'].split('.')]); print(r[-1]['identifier'])")
+          UDID=$(xcrun simctl create UXAudit "com.apple.CoreSimulator.SimDeviceType.${{ matrix.device }}" "$RUNTIME")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance ${{ matrix.look }}
+          xcrun simctl ui "$UDID" content_size ${{ matrix.text }}
+          xcrun simctl ui "$UDID" increase_contrast ${{ matrix.contrast }}
+          echo "$RUNTIME $UDID"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project FourTrack.xcodeproj -scheme FourTrack \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee build.log | grep -E "error:|\*\* TEST BUILD" || { tail -60 build.log; exit 1; }
+          grep -q "TEST BUILD SUCCEEDED" build.log
+
+      - name: Walk through the app
+        env:
+          TEST_RUNNER_UX_AUDIT: "1"
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          walk() {
+            xcodebuild test-without-building \
+              -project FourTrack.xcodeproj -scheme FourTrack \
+              -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+              -parallel-testing-enabled NO \
+              -only-testing:"FourTrackUITests/UXAuditTests/$1" \
+              -resultBundlePath "$RUNNER_TEMP/$1.xcresult" 2>&1 | grep --line-buffered -E "^UX|UXLOG|UXA11Y|UXSMALL|error:|Test Case|crash|\*\* TEST" || true
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$1.xcresult" --output-path "$RUNNER_TEMP/shots/$1" || true
+          }
+          walk test1FirstRun
+          if [ "${{ matrix.name }}" = "standard" ]; then
+            xcrun simctl privacy "$UDID" revoke microphone com.fourtrack.app || true
+            walk test2MicrophoneRefused
+          fi
+          xcrun simctl privacy "$UDID" grant microphone com.fourtrack.app || true
+          walk test3FullProject
+          walk test4SimpleProject
+          walk test5DeveloperMode
+
+      - name: Print the screenshots
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64, glob, json, os, subprocess
+          root = os.path.join(os.environ["RUNNER_TEMP"], "shots")
+          out = os.path.join(root, "named"); os.makedirs(out, exist_ok=True)
+          for m in sorted(glob.glob(root + "/*/manifest.json")):
+              for test in json.load(open(m)):
+                  for a in test.get("attachments", []):
+                      name = (a.get("suggestedHumanReadableName") or "").split("_")[0]
+                      if not name[:1].isdigit(): continue
+                      jpg = os.path.join(out, name + ".jpg")
+                      subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "55", "-Z", "1150",
+                                      os.path.join(os.path.dirname(m), a["exportedFileName"]), "--out", jpg], check=True, stdout=subprocess.DEVNULL)
+                      data = base64.b64encode(open(jpg, "rb").read()).decode()
+                      for i in range(0, len(data), 8000): print(f"UXIMG|{name}|{i // 8000}|{data[i:i+8000]}")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux-${{ matrix.name }}
+          path: ${{ runner.temp }}/shots/named
+          retention-days: 30
