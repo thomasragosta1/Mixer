@@ -7,12 +7,17 @@ struct FaunaApp: App {
     @State private var store: AppStore
 
     init() {
-        // `-FaunaDemo` launches with sample history (used for App Store screenshots);
+        // `-FaunaDemo` launches with sample history (used for screenshots), and `-FaunaStore <animal>`
+        // with it makes that today's animal, among ones whose photos the App Store may show;
         // `-FaunaOnboarding` starts fresh without touching saved progress.
         let args = ProcessInfo.processInfo.arguments
         let store: AppStore
         if args.contains("-FaunaDemo") {
-            store = AppStore.demo()
+            if let i = args.firstIndex(of: "-FaunaStore"), i + 1 < args.count {
+                store = AppStore.demo(todayID: args[i + 1], past: AppStore.freePhotoAnimals)
+            } else {
+                store = AppStore.demo()
+            }
             if let i = args.firstIndex(of: "-FaunaTab"), i + 1 < args.count {
                 switch args[i + 1] {
                 case "journal": store.selectedTab = .journal

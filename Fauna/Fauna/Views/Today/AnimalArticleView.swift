@@ -681,13 +681,17 @@ struct AnimalArticleView: View {
         }
     }
 
-    /// `-FaunaScrollTo <section>` scrolls on launch and `-FaunaActions` opens the actions under
-    /// the "more" button, for App Store screenshots.
+    /// `-FaunaScrollTo <section>` scrolls on launch, `-FaunaActions` opens the actions under the
+    /// "more" button and `-FaunaSize <fact>` a size comparison, for App Store screenshots.
     private func scrollForScreenshot(_ proxy: ScrollViewProxy) async {
         let args = ProcessInfo.processInfo.arguments
         if mode == .today, args.contains("-FaunaDemo"), args.contains("-FaunaActions") {
             try? await Task.sleep(for: .seconds(1.5))
             moreOpen = true
+        }
+        if mode == .today, args.contains("-FaunaDemo"), let i = args.firstIndex(of: "-FaunaSize"), i + 1 < args.count {
+            try? await Task.sleep(for: .seconds(1.5))
+            comparison = animal.facts.first { $0.label == args[i + 1] }.flatMap { SizeComparison.make(for: $0, of: animal) }
         }
         guard mode == .today, let i = args.firstIndex(of: "-FaunaScrollTo"), i + 1 < args.count else { return }
         try? await Task.sleep(for: .seconds(1.5))

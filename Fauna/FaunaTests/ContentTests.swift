@@ -152,6 +152,23 @@ final class ContentTests: XCTestCase {
     }
 }
 
+/// The App Store's screenshots can't carry photo credits.
+final class StoreScreenshotTests: XCTestCase {
+    @MainActor func testStoreScreenshotsShowOnlyFreePhotos() throws {
+        let animals = AnimalLibrary.load()
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "photos", withExtension: "json"))
+        let photos = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: [String: Any]])
+        for id in AppStore.freePhotoAnimals {
+            let animal = try XCTUnwrap(animals.first { $0.id == id }, id)
+            let license = (photos[animal.wikipediaTitle]?["credit"] as? [String: Any])?["license"] as? String
+            XCTAssertTrue(["Public domain", "CC0"].contains(license), "\(id): \(license ?? "none")")
+        }
+        let store = AppStore.demo(todayID: "red-panda", past: AppStore.freePhotoAnimals)
+        XCTAssertEqual(Set(store.state.journal.map(\.animalID)), Set(AppStore.freePhotoAnimals))
+        XCTAssertEqual(store.state.journal.count, AppStore.freePhotoAnimals.count)
+    }
+}
+
 /// Small model helpers.
 final class ModelTests: XCTestCase {
     func testFactSymbols() {

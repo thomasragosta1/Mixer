@@ -722,20 +722,29 @@ extension JSONDecoder {
 // MARK: - Demo data for screenshots and previews
 
 extension AppStore {
+    nonisolated static let demoAnimals = ["axolotl", "atlantic-puffin", "snow-leopard", "monarch-butterfly", "okapi",
+                              "platypus", "common-loon", "whale-shark", "luna-moth", "jaguar", "kakapo"]
+    /// Animals whose photos are in the public domain or under CC0. The App Store's screenshots show
+    /// only these: they have no room for the credit any other photo must carry.
+    nonisolated static let freePhotoAnimals = ["blue-whale", "spring-peeper", "grizzly-bear", "leatherback-sea-turtle",
+                                   "leopard-gecko", "giant-pacific-octopus", "north-island-brown-kiwi", "snow-leopard",
+                                   "red-panda", "west-indian-manatee", "jaguar", "orca", "arctic-fox"]
+
     /// An in-memory store with a few weeks of history, used by `-FaunaDemo` and previews.
-    static func demo(todayID: String = "red-panda") -> AppStore {
+    static func demo(todayID: String = "red-panda", past: [String] = AppStore.demoAnimals) -> AppStore {
         let store = AppStore(fileURL: nil)
         var s = AppState()
         s.hasOnboarded = true
         s.reminderEnabled = true
-        let past = ["axolotl", "atlantic-puffin", "snow-leopard", "monarch-butterfly", "okapi",
-                    "platypus", "common-loon", "whale-shark", "luna-moth", "jaguar", "kakapo"]
+        let past = past.filter { $0 != todayID }
         let cal = Calendar.current
         for (i, id) in past.enumerated() {
             let date = cal.date(byAdding: .day, value: -(past.count - i), to: .now)!
             s.journal.append(JournalEntry(animalID: id, date: date, source: .daily))
         }
-        s.quizPassedIDs = ["axolotl", "snow-leopard", "okapi", "platypus", "whale-shark", "kakapo"]
+        let passed: Set = ["axolotl", "snow-leopard", "okapi", "platypus", "whale-shark", "kakapo",
+                           "arctic-fox", "orca", "leopard-gecko", "north-island-brown-kiwi", "blue-whale"]
+        s.quizPassedIDs = passed.intersection(past)
         s.dayKey = dayKey(for: .now)
         s.todayChain = [todayID]
         s.journal.append(JournalEntry(animalID: todayID, date: .now, source: .daily))
