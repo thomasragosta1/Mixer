@@ -744,7 +744,7 @@ extension AppStore {
         }
         let passed: Set = ["axolotl", "snow-leopard", "okapi", "platypus", "whale-shark", "kakapo",
                            "arctic-fox", "orca", "leopard-gecko", "north-island-brown-kiwi", "blue-whale"]
-        s.quizPassedIDs = passed.intersection(past)
+        s.quizPassedIDs = past.filter(passed.contains)
         s.dayKey = dayKey(for: .now)
         s.todayChain = [todayID]
         s.journal.append(JournalEntry(animalID: todayID, date: .now, source: .daily))
