@@ -35,6 +35,13 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
     public var visibleLanes: [Int] { Array(laneOrder.prefix(visibleTrackCount)) }
 
     /// Reorders visible lanes (List.onMove semantics).
+    /// Marks a real edit. Never goes backwards: a phone whose clock is behind
+    /// another device's would otherwise date a new edit before the version it
+    /// was made on, and sync would drop it.
+    public mutating func markEdited(now: Date = Date()) {
+        updatedAt = max(now, updatedAt.addingTimeInterval(0.001))
+    }
+
     public mutating func moveLanes(fromOffsets source: IndexSet, toOffset destination: Int) {
         var visible = visibleLanes
         let moving = source.sorted().map { visible[$0] }

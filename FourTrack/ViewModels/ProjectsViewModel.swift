@@ -191,6 +191,12 @@ final class ProjectsViewModel {
     }
 }
 
+extension Notification.Name {
+    /// A project screen that has already closed finished saving a take (or
+    /// anything else): the list re-reads the project. `object` is its UUID.
+    static let projectSavedInBackground = Notification.Name("ProjectSavedInBackground")
+}
+
 enum TimeFormat {
     /// "0:42", "3:07", "1:02:03" like Voice Memos.
     static func duration(_ seconds: Double) -> String {

@@ -68,6 +68,61 @@ final class ProjectViewModel {
     private(set) var exportProgress: Double?
     var exportedURLs: [URL] = []
 
+    /// Shown on the export screen while the export waits for something
+    /// ("Finishing Clean Up…").
+    private(set) var exportStatus: String?
+    /// Why the last export failed; the export screen shows it.
+    var exportError: String?
+
+    // MARK: What the screen says
+
+    /// One line above the red button that always says what it will do:
+    /// "Records on Track 2", "Replaces Guitar from 0:00", "Adds to Guitar from 0:19".
+    var recordCaption: String { "" }
+
+    /// Asked once ever, before Record first replaces a finished part.
+    struct RecordOverQuestion: Identifiable, Equatable {
+        let id = UUID()
+        let trackIndex: Int
+        let trackName: String
+        /// False when all four tracks are in use, so "New Track" isn't offered.
+        let canAddTrack: Bool
+    }
+    var recordOverQuestion: RecordOverQuestion?
+    /// "Record Over"
+    func recordOver() {}
+    /// "New Track": adds an audio track and records on it.
+    func recordOnNewTrack() {}
+
+    /// The lane that draws `livePeaks` instead of its saved waveform: the one
+    /// being recorded, and then until that take has been saved.
+    private(set) var liveTrack: Int?
+
+    /// Tracks can be deleted, recovered or change type: nothing is recording,
+    /// starting to record or being saved.
+    var canEditTracks: Bool { !isRecording && !isSaving && !isStartingRecording }
+
+    /// A short line that fades by itself: "Undid Recording", "Guitar muted".
+    struct BriefNote: Identifiable, Equatable {
+        let id = UUID()
+        let text: String
+    }
+    private(set) var note: BriefNote?
+    func showNote(_ text: String) {}
+
+    /// Bluetooth is connected and the next take will play along with another
+    /// part, which it would lag behind. For a one-time tip before recording.
+    var bluetoothOverdubAhead: Bool { false }
+
+    /// Another device's newer version of this project is waiting, but this one
+    /// has edits. The screen asks which to keep.
+    var newerVersionWaiting = false
+    func useNewerVersion() {}
+
+    /// A take or drum render of this project is still being written, possibly
+    /// by a screen that has already closed.
+    static func isSavingInBackground(_ id: UUID) -> Bool { splicing.contains(id) }
+
     // MARK: Dependencies
 
     let store: ProjectStore
@@ -84,7 +139,7 @@ final class ProjectViewModel {
     @ObservationIgnored private var isClosed = false
     @ObservationIgnored private var isActive = false
     /// Guards against a double tap while permission or the engine is starting.
-    @ObservationIgnored private var isStartingRecording = false
+    private(set) var isStartingRecording = false
     // Drum takes
     @ObservationIgnored private var isDrumTake = false
     @ObservationIgnored private var drumTakeStart: Double = 0
@@ -1703,6 +1758,8 @@ final class ProjectViewModel {
             }
         }
     }
+
+    func cancelExport() {}
 
     // MARK: Latency calibration (Developer Mode)
 

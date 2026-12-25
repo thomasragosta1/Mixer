@@ -72,6 +72,26 @@ final class AppSettings {
         exportSampleRate = ExportOptions.sampleRates.contains(rate) ? rate : 48_000
     }
 
+    /// True the first time it's asked about `event`, and never again (until
+    /// Settings → Show Tips Again). For things explained once, when first used.
+    /// UI tests launch with `-hintsDisabled YES`, which answers false.
+    func firstTime(_ event: FirstTime) -> Bool {
+        let key = "firstTime.\(event.rawValue)"
+        guard !defaults.bool(forKey: "hintsDisabled"), !defaults.bool(forKey: key) else { return false }
+        defaults.set(true, forKey: key)
+        return true
+    }
+
+    func resetFirstTimes() {
+        for event in FirstTime.allCases { defaults.removeObject(forKey: "firstTime.\(event.rawValue)") }
+    }
+
+    enum FirstTime: String, CaseIterable {
+        /// Record is about to replace a finished part.
+        case recordOver
+        case mute, solo, quantize
+    }
+
     private enum Keys {
         static let developerMode = "developerMode"
         static let warmthEnabled = "warmthEnabled"
