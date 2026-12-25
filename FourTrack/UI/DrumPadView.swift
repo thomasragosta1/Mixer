@@ -90,6 +90,8 @@ struct DrumStudioView: View {
     }
 
     private func rename(_ i: Int) {
+        // Not in the middle of a take: a question would cover the pads.
+        guard model.canEditTracks else { return }
         draftName = model.project.tracks[i].name
         renamingTrack = i
     }
@@ -101,13 +103,11 @@ struct DrumStudioView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
         } else {
-            // In the scrolling column a downward swipe has to scroll, so there
-            // only the handle puts the pads away.
-            DrumTrackControls(model: model, index: index, swipesOnHandleOnly: isWide) { rename(index) }
+            DrumTrackControls(model: model, index: index, isInScroller: isWide) { rename(index) }
                 .padding(.horizontal, 16)
 
             DrumKitPicker(kit: track.drumKit) { model.setDrumKit(index, $0) }
-                .disabled(model.isRecording)
+                .disabled(!model.canEditDrums)
                 .padding(.horizontal, 16)
         }
     }
@@ -129,14 +129,13 @@ struct DrumStudioView: View {
     }
 
     private var transportPanel: some View {
-        let tight = isWide && isShort
-        return VStack(spacing: tight ? 4 : 6) {
+        VStack(spacing: isShort ? 4 : 6) {
             if !model.isSimple {
                 MetronomeBar(model: model)
                     .padding(.horizontal, 14)
-                    .padding(.top, tight ? 7 : 10)
+                    .padding(.top, isShort ? 7 : 10)
             }
-            DrumTransport(model: model, compact: tight)
+            DrumTransport(model: model, compact: isShort, recordSize: isWide && isShort ? 50 : 60)
         }
         .glassPanel()
         .padding(.horizontal, 12)
@@ -171,8 +170,8 @@ private struct ArmedLaneScroller<Content: View>: View {
 struct DrumTrackControls: View {
     @Bindable var model: ProjectViewModel
     let index: Int
-    /// Inside a scrolling column only the handle takes the swipe.
-    var swipesOnHandleOnly = false
+    /// In landscape it sits in a scrolling column.
+    var isInScroller = false
     let onRename: () -> Void
 
     private var track: Track { model.project.tracks[index] }
@@ -181,7 +180,8 @@ struct DrumTrackControls: View {
         VStack(spacing: 0) {
             GrabberBar()
                 .onTapGesture { hidePads() }
-                .simultaneousGesture(swipeDown, including: swipesOnHandleOnly ? .all : .subviews)
+                // On the handle itself a swipe always works, wherever the column is scrolled to.
+                .simultaneousGesture(SwipeDownToHide.drag { hidePads() }, including: isInScroller ? .all : .subviews)
                 .accessibilityElement()
                 .accessibilityLabel("Hide drum pads")
                 .accessibilityHint("Shows every track full size")
@@ -210,21 +210,82 @@ struct DrumTrackControls: View {
             }
         }
         .contentShape(Rectangle())
-        .simultaneousGesture(swipeDown, including: swipesOnHandleOnly ? .subviews : .all)
-    }
-
-    private var swipeDown: some Gesture {
-        DragGesture(minimumDistance: 10)
-            .onEnded { g in
-                guard abs(g.translation.height) > abs(g.translation.width) else { return }
-                if g.translation.height > 20 || g.predictedEndTranslation.height > 70 { hidePads() }
-            }
+        .modifier(SwipeDownToHide(isInScroller: isInScroller) { hidePads() })
     }
 
     private func hidePads() {
         guard !model.isRecording, !model.drumPadsHidden else { return }
         Haptics.slot.selectionChanged()
         withAnimation(PadsDrawer.animation) { model.drumPadsHidden = true }
+    }
+}
+
+/// Swipe down anywhere on the drum header to put the pads away.
+private struct SwipeDownToHide: ViewModifier {
+    let isInScroller: Bool
+    let hide: () -> Void
+
+    func body(content: Content) -> some View {
+        if !isInScroller {
+            content.simultaneousGesture(Self.drag(hide))
+        } else if #available(iOS 18.0, *) {
+            // SwiftUI's own drag would stop the column scrolling here.
+            content.gesture(SwipeDownFromTop(onSwipe: hide))
+        } else {
+            content.simultaneousGesture(Self.drag(hide))
+        }
+    }
+
+    static func drag(_ hide: @escaping () -> Void) -> some Gesture {
+        DragGesture(minimumDistance: 10)
+            .onEnded { g in
+                guard abs(g.translation.height) > abs(g.translation.width) else { return }
+                if g.translation.height > 20 || g.predictedEndTranslation.height > 70 { hide() }
+            }
+    }
+}
+
+/// A swipe down inside a scroll view that only counts while the view is
+/// scrolled to its top, as closing a sheet does. Further down, the same swipe
+/// scrolls back up.
+@available(iOS 18.0, *)
+private struct SwipeDownFromTop: UIGestureRecognizerRepresentable {
+    let onSwipe: () -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        guard recognizer.state == .ended else { return }
+        let isFlick = recognizer.velocity(in: recognizer.view).y > 200
+        if recognizer.translation(in: recognizer.view).y > 20 || isFlick { onSwipe() }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        private weak var scrollView: UIScrollView?
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            var view = touch.view
+            while let v = view, !(v is UIScrollView) { view = v.superview }
+            scrollView = view as? UIScrollView
+            return true
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view)
+            guard v.y > abs(v.x) else { return false }
+            guard let scrollView else { return true }
+            return scrollView.contentOffset.y <= 1 - scrollView.adjustedContentInset.top
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
     }
 }
 
@@ -460,7 +521,8 @@ struct DrumPad: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                     .foregroundStyle(lit ? litText : Color.primary)
-                    .padding(12)
+                    // The smallest pads only just fit two lines.
+                    .padding(minHeight < 60 ? 9 : 12)
             }
             .overlay(alignment: .topTrailing) {
                 if isAdjusted {
@@ -668,9 +730,8 @@ struct PopGestureBlocker: UIViewRepresentable {
     final class BlockerView: UIView {
         /// Shared, because turning the phone swaps one pad grid for another
         /// and the old one can leave after the new one has arrived.
-        private static var onScreen = 0
-        private static let blocked = NSHashTable<UIGestureRecognizer>.weakObjects()
-        private var isBlocking = false
+        private static let onScreen = NSHashTable<BlockerView>.weakObjects()
+        private var blocked: [UIGestureRecognizer] = []
 
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -681,19 +742,15 @@ struct PopGestureBlocker: UIViewRepresentable {
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            guard isBlocking != (window != nil) else { return }
-            isBlocking.toggle()
-            if isBlocking {
-                Self.onScreen += 1
-                for gesture in swipeBackGestures {
-                    gesture.isEnabled = false
-                    Self.blocked.add(gesture)
-                }
+            if window != nil {
+                Self.onScreen.add(self)
+                blocked = swipeBackGestures
+                for gesture in blocked { gesture.isEnabled = false }
             } else {
-                Self.onScreen -= 1
-                guard Self.onScreen == 0 else { return }
-                for gesture in Self.blocked.allObjects { gesture.isEnabled = true }
-                Self.blocked.removeAllObjects()
+                Self.onScreen.remove(self)
+                let stillBlocked = Self.onScreen.allObjects.flatMap { $0.blocked }
+                for gesture in blocked where !stillBlocked.contains(gesture) { gesture.isEnabled = true }
+                blocked = []
             }
         }
 
@@ -907,8 +964,9 @@ private struct HoldBuzz: ViewModifier {
 /// Under it, one small line says what record will do.
 struct DrumTransport: View {
     @Bindable var model: ProjectViewModel
-    /// Landscape on a phone: a smaller record button and less space around it.
+    /// Less space around the row, for screens short on height.
     var compact = false
+    var recordSize: CGFloat = 60
 
     var body: some View {
         VStack(spacing: compact ? 0 : 2) {
@@ -921,7 +979,7 @@ struct DrumTransport: View {
                     .accessibilityAddTraits(model.isPlaying || model.isRecording ? [] : .startsMediaSession)
                     .disabled(!model.hasAnyAudio && !model.isRecording)
 
-                RecordButton(isRecording: model.isRecording, size: compact ? 50 : 60) { model.toggleRecord() }
+                RecordButton(isRecording: model.isRecording, size: recordSize) { model.toggleRecord() }
                     .accessibilityHint(model.isRecording ? "" : model.recordCaption)
                     .frame(maxWidth: .infinity)
 

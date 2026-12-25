@@ -54,14 +54,18 @@ struct ProjectView: View {
             .sheet(isPresented: $showingTrackBin) {
                 TrackBinView(model: model)
                     .presentationDetents([.medium, .large])
-                    // Solid: half a sheet of glass let the record button glow through its text.
-                    .presentationBackground(Color(uiColor: .systemGroupedBackground))
+                    // Thick, like the other sheets: thin glass let the record button glow through its text.
+                    .presentationBackground(.thickMaterial)
             }
             .sheet(isPresented: $showingExport) {
                 ExportSheet(model: model)
                     .presentationDetents([.medium, .large])
             }
-            .sheet(isPresented: $showingSettings, onDismiss: { model.developerModeChanged() }) {
+            .sheet(isPresented: $showingSettings, onDismiss: {
+                model.developerModeChanged()
+                // In case Show Tips Again was just tapped.
+                if let hint = wantedHint { Hints.shared.request(hint) }
+            }) {
                 SettingsView(model: model, settings: model.settings)
             }
             // The system's own title, because it shortens to the room there
@@ -332,10 +336,13 @@ struct ProjectView: View {
             } message: {
                 Text("This project was also changed on another device. If you use the newer version, a copy of this one stays in Deleted Projects for 30 days.")
             }
-            .alert("Something Went Wrong", isPresented: Binding(
+            .alert(model.errorTitle, isPresented: Binding(
                 get: { model.errorMessage != nil },
                 set: { if !$0 { model.errorMessage = nil } }
             )) {
+                if model.canTryRecordingAgain {
+                    Button("Try Again") { model.tryRecordingAgain() }
+                }
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(model.errorMessage ?? "")

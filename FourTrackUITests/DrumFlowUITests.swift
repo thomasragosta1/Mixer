@@ -77,6 +77,13 @@ final class DrumFlowUITests: XCTestCase {
         sleep(1)
         XCTAssertEqual(metronome.value as? String, "Click on")
         metronome.tap(); metronome.tap()     // Silent, then Off
+        // The tempo number opens its settings: an exact tempo, tap tempo, count-in.
+        app.descendants(matching: .any)["Tempo"].firstMatch.tap()
+        let click = app.navigationBars["Metronome"].firstMatch
+        XCTAssertTrue(click.waitForExistence(timeout: 3), "tapping the tempo should open the metronome sheet")
+        XCTAssertTrue(app.buttons["Tap tempo"].firstMatch.exists)
+        click.buttons["Done"].tap()
+        sleep(1)
 
         // Press and hold a pad: its settings bubble, an edit, then revert (asks first).
         app.buttons["Snare"].firstMatch.press(forDuration: 1.2)
@@ -105,6 +112,49 @@ final class DrumFlowUITests: XCTestCase {
         app.descendants(matching: .any)["Track 1"].firstMatch.tap()
         sleep(1)
         XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    /// The drum track's name renames it. Sideways, with four tracks, play and
+    /// record stay on screen beside the pads, and Mixing opens with the volume
+    /// in view. (That row used to be below the fold, and Mixing had no slider
+    /// on screen at all.)
+    func testRenamingAndLandscapeWithDrums() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-hintsDisabled", "YES", "-demoContent", "YES"]
+        app.launch()
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let song = app.staticTexts["Late Night Demo"].firstMatch
+        XCTAssertTrue(song.waitForExistence(timeout: 15))
+        song.tap()
+        let add = app.buttons["Add Track 4"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 15))
+        if !add.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        add.tap()
+        let drum = app.buttons["Drum Track"].firstMatch
+        XCTAssertTrue(drum.waitForExistence(timeout: 5))
+        drum.tap()
+        XCTAssertTrue(app.buttons["Kick"].firstMatch.waitForExistence(timeout: 5))
+
+        app.descendants(matching: .any)["Drums"].firstMatch.tap()
+        let rename = app.alerts["Rename Track"].firstMatch
+        XCTAssertTrue(rename.waitForExistence(timeout: 5), "tapping the drum track's name should rename it")
+        let field = rename.textFields.firstMatch
+        field.tap()
+        field.typeText("Beat")
+        rename.buttons["Save"].tap()
+        let renamed = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Beat'")).firstMatch
+        XCTAssertTrue(renamed.waitForExistence(timeout: 5))
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        for name in ["Return to start", "Play", "Skip back 15 seconds", "Kick"] {
+            XCTAssertTrue(app.buttons[name].firstMatch.isHittable, "\(name) is off screen in landscape")
+        }
+        app.buttons["Mixing"].firstMatch.tap()
+        sleep(1)
+        let volumes = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH ' Volume'"))
+        XCTAssertTrue(volumes.allElementsBoundByIndex.contains { $0.isHittable }, "Mixing should open with the volume in view in landscape")
     }
 
     /// Every pad of every kit: a tap in the middle, near each corner, and just

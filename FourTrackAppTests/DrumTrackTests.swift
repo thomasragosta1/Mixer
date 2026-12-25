@@ -178,6 +178,81 @@ final class DrumTrackTests: XCTestCase {
         window.isHidden = true
     }
 
+    /// An iPhone SE leaves about 549 pt under the Record / Mixing switch. With
+    /// four tracks the drum screen needed some 640, which pushed the record
+    /// button off the bottom; now the track rows give way instead.
+    func testDrumScreenFitsASmallPhone() throws {
+        var project = try store.create(mode: .full)
+        project.visibleTrackCount = Project.trackCount
+        let drums = project.visibleLanes[Project.trackCount - 1]
+        project.tracks[drums].kind = .drums
+        try store.save(project)
+        let model = ProjectViewModel(project: project, store: store)
+        model.activate()
+        model.arm(drums)
+        XCTAssertTrue(model.showsDrumPads)
+
+        let room = CGSize(width: 375, height: 549)
+        let screen = UIHostingController(rootView: DrumStudioView(model: model) { _ in })
+        screen.safeAreaRegions = []
+        // In a window, because the screen measures itself before it slims down.
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
+        window.frame = CGRect(origin: .zero, size: room)
+        window.rootViewController = screen
+        window.makeKeyAndVisible()
+        spin(0.5)
+        XCTAssertLessThanOrEqual(screen.sizeThatFits(in: room).height, room.height + 0.5)
+        model.close()
+    }
+
+    /// Swiping back is off while pads are on screen, from the edge and (iOS 26)
+    /// from anywhere, and always comes back on, also when turning the phone puts
+    /// the new pads up before the old ones have gone.
+    func testSwipingBackIsOffWhilePadsAreOnScreen() throws {
+        let screen = UIViewController()
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        navigation.pushViewController(screen, animated: false)
+        spin(0.3)
+        var gestures = [navigation.interactivePopGestureRecognizer].compactMap { $0 }
+        if #available(iOS 26.0, *), let anywhere = navigation.interactiveContentPopGestureRecognizer {
+            gestures.append(anywhere)
+        }
+        XCTAssertFalse(gestures.isEmpty)
+        for gesture in gestures { gesture.isEnabled = true }
+
+        let old = PopGestureBlocker.BlockerView()
+        let new = PopGestureBlocker.BlockerView()
+        screen.view.addSubview(old)
+        XCTAssertTrue(gestures.allSatisfy { !$0.isEnabled }, "swiping back must be off while pads are up")
+        screen.view.addSubview(new)
+        old.removeFromSuperview()
+        XCTAssertTrue(gestures.allSatisfy { !$0.isEnabled }, "the new pads are still up")
+        new.removeFromSuperview()
+        XCTAssertTrue(gestures.allSatisfy { $0.isEnabled }, "swiping back must work again without pads")
+        window.isHidden = true
+    }
+
+    /// With VoiceOver a touch plays the pad at once. A pad played some other
+    /// way (Voice Control, Switch Control) isn't left looking pressed.
+    func testPadsArePlayableWithVoiceOver() {
+        let pad = PadTouchView(touches: PadTouches())
+        var played = 0
+        var pressed = 0
+        pad.onActivate = { played += 1 }
+        pad.onDown = { _ in pressed += 1 }
+        XCTAssertTrue(pad.isAccessibilityElement)
+        XCTAssertTrue(pad.accessibilityTraits.contains(.allowsDirectInteraction))
+        XCTAssertTrue(pad.accessibilityDirectTouchOptions.contains(.silentOnTouch))
+        XCTAssertTrue(pad.accessibilityActivate())
+        XCTAssertEqual(played, 1)
+        XCTAssertEqual(pressed, 0, "nothing would ever lift this finger again")
+    }
+
     /// The whole track chain (EQ -> in-house compressor -> warmth -> reverb)
     /// must render real audio, at every compressor setting.
     func testTrackChainRendersThroughCompressor() throws {

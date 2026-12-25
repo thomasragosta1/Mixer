@@ -239,9 +239,8 @@ struct TempoArrow: View {
             .updating($pressed) { _, state, _ in state = true }
             .onChanged { _ in startRepeating() }
             .onEnded { _ in
-                let tapped = holdTask != nil && !didRepeat
                 stopRepeating()
-                if tapped {
+                if !didRepeat && isEnabled {
                     onStep(false)
                     UISelectionFeedbackGenerator().selectionChanged()
                 }

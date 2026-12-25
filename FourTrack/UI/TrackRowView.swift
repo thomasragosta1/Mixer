@@ -193,7 +193,7 @@ struct TrackRowView<Scrub: ViewModifier, Hold: ViewModifier>: View {
     private var pill: some View {
         if track.isDrums {
             KitMenu(kit: track.drumKit, reach: pillReach) { model.setDrumKit(index, $0) }
-                .disabled(model.isRecording)
+                .disabled(!model.canEditDrums)
         } else {
             CleanupToggle(
                 isOn: track.isCleanupOn,

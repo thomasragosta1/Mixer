@@ -53,7 +53,7 @@ struct DevTrackControlsView: View {
         } header: {
             Text("Input")
         } footer: {
-            Text("Applies to new recordings on this track.")
+            Text("Applies to new recordings on this track, while Developer Mode is on.")
         }
     }
 
