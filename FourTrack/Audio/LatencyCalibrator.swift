@@ -32,7 +32,7 @@ enum LatencyCalibrator {
         defer {
             // Whatever happened, the microphone is let go. Only this recording is
             // ever stopped here, never a take that was started since.
-            if let sink, engine.recordingSink === sink { engine.stopRecording() }
+            if sink != nil, engine.recordingSink === sink { engine.stopRecording() }
             try? FileManager.default.removeItem(at: scratchURL)
         }
         _ = try engine.startRecording(
@@ -50,7 +50,7 @@ enum LatencyCalibrator {
         sink = engine.recordingSink
         let beatSeconds = 60 / bpm
         try await Task.sleep(nanoseconds: UInt64((Double(clickCount) * beatSeconds + 0.6) * 1_000_000_000))
-        guard let sink, engine.recordingSink === sink, engine.state == .recording,
+        guard engine.state == .recording, engine.recordingSink === sink,
               let result = engine.stopRecording() else { throw Failure.interrupted }
 
         let placement = result.plan.placement(firstSampleHost: result.sink.firstSampleHostTime)

@@ -175,4 +175,35 @@ final class MacroCurvesTests: XCTestCase {
         t.devOverrides?.reverb = ReverbParams(preset: .plate, wetDryMix: 0)
         XCTAssertTrue(t.isSpaceCustom)
     }
+
+    /// Moving one Tone slider hands only that band back to it.
+    func testResettingOneEQBandKeepsTheOthers() {
+        var t = Track(index: 0)
+        XCTAssertFalse((0..<3).contains(where: t.isEQBandCustom))
+        t.devOverrides = DevParams(eq: MacroCurves.eqBands(low: 0, mid: 0, high: 0), inputGainDB: 6)
+        XCTAssertFalse((0..<3).contains(where: t.isEQBandCustom))
+        t.devOverrides?.eq?[0].frequency = 200
+        t.devOverrides?.eq?[1].bandwidthOctaves = 0.4
+        XCTAssertEqual((0..<3).map(t.isEQBandCustom), [true, true, false])
+
+        t.eqHigh = 0.5
+        t.resetEQBand(2)
+        XCTAssertEqual((0..<3).map(t.isEQBandCustom), [true, true, false])
+        XCTAssertEqual(t.resolvedEQ[0].frequency, 200)
+        XCTAssertEqual(t.resolvedEQ[1].bandwidthOctaves, 0.4)
+        XCTAssertEqual(t.resolvedEQ[2].gainDB, MacroCurves.eqGainDB(0.5), accuracy: 0.001)
+
+        t.eqLow = -0.5
+        t.resetEQBand(0)
+        XCTAssertEqual((0..<3).map(t.isEQBandCustom), [false, true, false])
+        XCTAssertEqual(t.resolvedEQ[0], MacroCurves.eqBands(low: -0.5, mid: 0, high: 0)[0])
+        t.resetEQBand(1)
+        XCTAssertNil(t.devOverrides?.eq, "every band follows its slider again")
+        XCTAssertEqual(t.inputGainDB, 6)
+
+        t = Track(index: 0)
+        t.devOverrides = DevParams(eq: MacroCurves.eqBands(low: 0, mid: 0, high: 1))
+        t.resetEQBand(2)
+        XCTAssertNil(t.devOverrides, "nothing left to override")
+    }
 }

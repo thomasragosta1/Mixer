@@ -77,7 +77,8 @@ final class RecordingSink: @unchecked Sendable {
 
     /// Input frames lost between the last buffer and one that starts at `time`.
     /// The sample count is exact but can restart, and the clock always runs on
-    /// but isn't exact, so the count is only trusted when the clock agrees.
+    /// but isn't exact, so a gap in the count only counts when the clock agrees,
+    /// and one in the clock alone has to be clearly longer than its jitter.
     private func missingFrames(before time: AVAudioTime) -> Int64 {
         let rate = inputFormat.sampleRate
         let counted = nextSampleTime.flatMap { time.isSampleTimeValid ? time.sampleTime - $0 : nil }
@@ -87,7 +88,7 @@ final class RecordingSink: @unchecked Sendable {
         if let counted, let elapsed, abs(counted - elapsed) <= Int64(rate * 0.002) {
             return counted > Int64(rate * 0.003) ? counted : 0
         }
-        guard let gap = elapsed ?? counted, gap > Int64(rate * 0.010) else { return 0 }
+        guard let gap = elapsed ?? counted, gap > Int64(rate * (counted == 0 ? 0.050 : 0.010)) else { return 0 }
         return gap
     }
 
@@ -162,7 +163,8 @@ final class RecordingSink: @unchecked Sendable {
     func livePeaks(from index: Int) -> (finished: [Float], pending: Float?) {
         lock.withLock {
             let all = peaks.peaks
-            return (index < all.count ? Array(all[index...]) : [], peaks.pending)
+            guard index <= all.count else { return ([], nil) }
+            return (Array(all[index...]), peaks.pending)
         }
     }
 
