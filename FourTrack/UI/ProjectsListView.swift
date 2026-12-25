@@ -13,6 +13,10 @@ struct ProjectsListView: View {
     @State private var showingSettings = false
     @State private var namingNewProject = false
     @State private var choosingAudioFile = false
+    /// A project that can't be read: tapped, or about to be deleted for good.
+    @State private var explaining: UnreadableProject?
+    @State private var pendingDelete: UnreadableProject?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let settings: AppSettings
 
     enum Route: Hashable {
@@ -26,130 +30,221 @@ struct ProjectsListView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            VStack(spacing: 0) {
-                list
-                    .overlay(alignment: .bottom) {
-                        NewProjectButton {
-                            withAnimation(.easeOut(duration: 0.2)) { namingNewProject = true }
-                        }
-                            .padding(.bottom, 14)
-                    }
-                RecordButton(isRecording: false) { newProject(record: true) }
-                    .padding(.vertical, 14)
-                    .accessibilityLabel("New recording")
-                    .accessibilityHint("Creates a project and starts recording on Track 1")
-            }
-            .background(Color(uiColor: .systemBackground))
-            // The keyboard slides over the list and buttons instead of pushing them up.
-            // The naming bubble (an overlay) still sits above the keyboard.
-            .ignoresSafeArea(.keyboard, edges: .bottom)
-            .navigationTitle("All Projects")
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarLeading) {
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        Image(systemName: "gear")
-                    }
-                    .accessibilityLabel("Settings")
-                    Button {
-                        path.append(.bin)
-                    } label: {
-                        Image(systemName: "trash")
-                    }
-                    .accessibilityLabel("Recently Deleted")
-                    .accessibilityValue(model.binCount == 0 ? "Empty" : "\(model.binCount) projects")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        choosingAudioFile = true
-                    } label: {
-                        Image(systemName: "square.and.arrow.down")
-                    }
-                    .accessibilityLabel("Import Audio")
-                    .accessibilityHint("Adds a recording from Files or Voice Memos as a track")
-                }
-            }
-            .navigationDestination(for: Route.self) { route in
-                switch route {
-                case let .project(id, record):
-                    if let project = model.projects.first(where: { $0.id == id }) ?? (try? model.store.load(id: id)) {
-                        ProjectView(project: project, store: model.store, startRecording: record) { deleted in
-                            model.delete(deleted)
-                        }
-                    } else {
-                        ContentUnavailableView("Project Not Found", systemImage: "questionmark.folder")
-                    }
-                case .bin:
-                    BinView(model: model)
-                }
-            }
-            .onChange(of: path) { _, newPath in
-                if newPath.isEmpty { model.reload() }
-            }
+        // What can come up while another screen is open sits on the stack
+        // itself, not on the list, which isn't on screen then.
+        stack
             .sheet(isPresented: $showingSettings) {
                 SettingsView(model: nil, settings: settings)
             }
             .fileImporter(isPresented: $choosingAudioFile, allowedContentTypes: [.audio]) { result in
-                if case .success(let url) = result { model.pendingImport = url }
+                if case .success(let url) = result { model.chooseDestination(for: url) }
             }
-            // Voice Memos (or Files) → Share → Four-Track.
-            .onOpenURL { url in
-                guard url.isFileURL else { return }
-                path = []
-                model.pendingImport = url
-            }
-            .sheet(isPresented: Binding(get: { model.pendingImport != nil }, set: { if !$0 { model.cancelImport() } })) {
-                if let url = model.pendingImport {
-                    ImportDestinationSheet(title: ProjectsViewModel.title(for: url), projects: model.projectsWithRoom) { destination in
-                        Task {
-                            if let id = await model.importPending(into: destination) {
-                                path = [.project(id, record: false)]
-                            }
-                        }
-                    } onCancel: {
-                        model.cancelImport()
-                    }
-                    .presentationDetents([.medium, .large])
-                }
-            }
-            .overlay {
-                if model.isImporting {
-                    ProgressView("Importing\u{2026}")
-                        .padding(20)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-            }
-            .overlay {
-                if namingNewProject {
-                    NewProjectBubble(defaultName: model.nextDefaultName) { name, mode in
-                        withAnimation(.easeOut(duration: 0.15)) { namingNewProject = false }
-                        guard let name, let project = model.createProject(named: name, mode: mode) else { return }
-                        path.append(.project(project.id, record: false))
-                    }
-                    .transition(.opacity.combined(with: .scale(scale: 1.08)))
-                }
-            }
-            .alert("Rename Project", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("Name", text: $draftName)
-                Button("Cancel", role: .cancel) {}
-                Button("Save") {
-                    if let renaming { model.rename(renaming, to: draftName) }
-                }
+            .sheet(isPresented: Binding(
+                get: { model.pendingImport != nil && !model.isImporting },
+                set: { if !$0 && !model.isImporting { model.cancelImport() } }
+            )) { importSheet }
+            .overlay { importingCover }
+            .overlay { namingBubble }
+            .alert("Already in Four-Track", isPresented: Binding(get: { model.alreadyHere != nil }, set: { if !$0 { model.alreadyHere = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("This song is already in Four-Track. Open its project from the list to change it or share it again.")
             }
             .alert("Something Went Wrong", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(model.errorMessage ?? "")
             }
+            .onOpenURL { receive($0) }
+    }
+
+    private var stack: some View {
+        NavigationStack(path: $path) {
+            home
+                .navigationTitle("All Projects")
+                .navigationBarTitleDisplayMode(.large)
+                .toolbar { toolbar }
+                .navigationDestination(for: Route.self) { route in
+                    switch route {
+                    case let .project(id, record):
+                        ProjectScreen(id: id, startRecording: record, list: model)
+                    case .bin:
+                        BinView(model: model)
+                    }
+                }
+                .onChange(of: path) { _, newPath in
+                    if newPath.isEmpty { model.reload() }
+                }
+                .modifier(UnreadableProjectAlerts(explaining: $explaining, pendingDelete: $pendingDelete) {
+                    model.deletePermanently(id: $0.id, name: $0.displayName)
+                })
+                .alert("Rename Project", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+                    TextField("Name", text: $draftName)
+                    Button("Cancel", role: .cancel) {}
+                    Button("Save") {
+                        if let renaming { model.rename(renaming, to: draftName) }
+                    }
+                }
+                .selectsName(whenRenaming: renaming != nil)
         }
+    }
+
+    private var home: some View {
+        VStack(spacing: 0) {
+            list
+                .overlay(alignment: .bottom) {
+                    NewProjectButton {
+                        withAnimation(.easeOut(duration: 0.2)) { namingNewProject = true }
+                    }
+                        .padding(.bottom, 14)
+                }
+            RecordButton(isRecording: false) { newRecording() }
+                .padding(.vertical, 14)
+                .accessibilityLabel("New recording")
+                .accessibilityHint("Creates a project and starts recording on Track 1")
+        }
+        .background(Color(uiColor: .systemBackground))
+        // The keyboard slides over the list and buttons instead of pushing them up.
+        // The naming bubble (an overlay) still sits above the keyboard.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .disabled(model.isImporting)
+    }
+
+    /// The New Project bubble or an import is up: the buttons in the bar
+    /// behind it don't react.
+    private var isCovered: Bool { namingNewProject || model.isImporting }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarLeading) {
+            Button {
+                showingSettings = true
+            } label: {
+                Image(systemName: "gear")
+            }
+            .accessibilityLabel("Settings")
+            .disabled(isCovered)
+            Button {
+                show(.bin)
+            } label: {
+                Image(systemName: "trash")
+            }
+            .accessibilityLabel("Deleted Projects")
+            .accessibilityValue(binValue)
+            .disabled(isCovered)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                choosingAudioFile = true
+            } label: {
+                Image(systemName: "square.and.arrow.down")
+            }
+            .accessibilityLabel("Import Audio")
+            .accessibilityHint("Adds a recording from Files or Voice Memos as a track")
+            .disabled(isCovered)
+        }
+    }
+
+    private var binValue: String {
+        switch model.binCount {
+        case 0: "Empty"
+        case 1: "1 item"
+        default: "\(model.binCount) items"
+        }
+    }
+
+    // MARK: Importing
+
+    @ViewBuilder
+    private var importSheet: some View {
+        if let url = model.pendingImport {
+            ImportDestinationSheet(title: ProjectsViewModel.title(for: url), projects: model.projectsWithRoom) { destination in
+                Task {
+                    let id = await model.importPending(into: destination)
+                    // Something else may have been shared in meanwhile.
+                    guard let id, model.pendingImport == nil else { return }
+                    show(.project(id, record: false))
+                }
+            } onCancel: {
+                model.cancelImport()
+            }
+            .presentationDetents([.medium, .large])
+            .presentationBackground(.thickMaterial)
+        }
+    }
+
+    /// Covers the whole screen, so no project can be opened or changed while
+    /// a recording is being added to one.
+    @ViewBuilder
+    private var importingCover: some View {
+        if model.isImporting {
+            ZStack {
+                Color.black.opacity(0.2)
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+                ProgressView("Importing\u{2026}")
+                    .padding(20)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .contentShape(Rectangle())
+            .accessibilityAddTraits(.isModal)
+            .transition(.opacity)
+        }
+    }
+
+    /// Voice Memos (or Files) → Share → Four-Track. Whatever is open closes
+    /// first (a take that's still running is kept).
+    private func receive(_ url: URL) {
+        guard url.isFileURL else { return }
+        let isClosing = !path.isEmpty || showingSettings || choosingAudioFile || renaming != nil || explaining != nil || pendingDelete != nil
+        path = []
+        showingSettings = false
+        choosingAudioFile = false
+        namingNewProject = false
+        renaming = nil
+        explaining = nil
+        pendingDelete = nil
+        Task {
+            // The question can't come up while another sheet is on its way out.
+            if isClosing { try? await Task.sleep(for: .milliseconds(700)) }
+            model.receiveShared(url)
+        }
+    }
+
+    // MARK: Projects
+
+    @ViewBuilder
+    private var namingBubble: some View {
+        if namingNewProject {
+            NewProjectBubble(defaultName: model.nextDefaultName) { name, mode in
+                withAnimation(.easeOut(duration: 0.15)) { namingNewProject = false }
+                guard let name, let project = model.createProject(named: name, mode: mode) else { return }
+                show(.project(project.id, record: false))
+            }
+            .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 1.08)))
+        }
+    }
+
+    /// Opens a screen from the list. A second tap while one is already on its
+    /// way in does nothing.
+    private func show(_ route: Route) {
+        guard path.isEmpty else { return }
+        path = [route]
+    }
+
+    private func newRecording() {
+        guard path.isEmpty, let project = model.createProjectForRecording() else { return }
+        show(.project(project.id, record: true))
+    }
+
+    private func rename(_ project: Project) {
+        draftName = project.name
+        renaming = project
     }
 
     @ViewBuilder
     private var list: some View {
-        if model.projects.isEmpty {
+        if model.projects.isEmpty && model.unreadable.isEmpty {
             ContentUnavailableView {
                 Label("No Projects", systemImage: "waveform")
             } description: {
@@ -163,12 +258,11 @@ struct ProjectsListView: View {
                     ProjectRow(project: project)
                         .listRowInsets(EdgeInsets(top: 9, leading: 20, bottom: 9, trailing: 20))
                         .contentShape(Rectangle())
-                        .onTapGesture { path.append(.project(project.id, record: false)) }
+                        .onTapGesture { show(.project(project.id, record: false)) }
                         .onLongPressGesture {
                             Haptics.hold()
                             Hints.shared.dismiss(.renameProject)
-                            draftName = project.name
-                            renaming = project
+                            rename(project)
                         }
                         // Deleting only moves the project to the bin, so no confirmation here.
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -180,11 +274,26 @@ struct ProjectsListView: View {
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isButton)
-                        .accessibilityAction(named: "Rename") {
-                            draftName = project.name
-                            renaming = project
-                        }
+                        .accessibilityAction(named: "Rename") { rename(project) }
                         .accessibilityAction(named: "Delete") { model.delete(project) }
+                }
+                ForEach(model.unreadable) { project in
+                    UnreadableProjectRow(project: project)
+                        .listRowInsets(EdgeInsets(top: 9, leading: 20, bottom: 9, trailing: 20))
+                        .contentShape(Rectangle())
+                        .onTapGesture { explaining = project }
+                        // It can't go to the bin, so this asks first.
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button {
+                                pendingDelete = project
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                            .tint(.red)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction(named: "Delete") { pendingDelete = project }
                 }
             }
             .listStyle(.plain)
@@ -196,9 +305,107 @@ struct ProjectsListView: View {
         }
     }
 
-    private func newProject(record: Bool) {
-        guard let project = model.createProject() else { return }
-        path.append(.project(project.id, record: record))
+}
+
+/// A project's screen. It's read from disk as it opens: the list's own copy
+/// can be older than a take that was still being saved, and saving that copy
+/// would lose the take.
+private struct ProjectScreen: View {
+    let id: UUID
+    let startRecording: Bool
+    let list: ProjectsViewModel
+    @State private var opened = OpenedProject()
+
+    var body: some View {
+        Group {
+            if let project = opened.project(id, in: list.store) {
+                ProjectView(project: project, store: list.store, startRecording: startRecording) { deleted in
+                    list.delete(deleted)
+                }
+            } else {
+                ContentUnavailableView(
+                    "Couldn't Open This Project",
+                    systemImage: "questionmark.folder",
+                    description: Text("It may have been deleted on another device. Go back to the list and try again.")
+                )
+            }
+        }
+        .onAppear {
+            guard !opened.isOnScreen else { return }
+            opened.isOnScreen = true
+            list.projectScreenOpened(id)
+        }
+        .onDisappear {
+            guard opened.isOnScreen else { return }
+            opened.isOnScreen = false
+            // Next turn: by then the project's own screen has closed and saved.
+            Task { list.projectScreenClosed(id) }
+        }
+    }
+
+    /// Reads the project once per screen, not every time the view is redrawn.
+    private final class OpenedProject {
+        var isOnScreen = false
+        private var isRead = false
+        private var project: Project?
+
+        func project(_ id: UUID, in store: ProjectStore) -> Project? {
+            if !isRead {
+                isRead = true
+                project = try? store.load(id: id)
+            }
+            return project
+        }
+    }
+}
+
+extension UnreadableProject {
+    var displayName: String { name ?? "Unnamed Project" }
+}
+
+/// A project this version of the app can't read.
+struct UnreadableProjectRow: View {
+    let project: UnreadableProject
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(project.displayName)
+                .font(.headline)
+                .lineLimit(1)
+            Label("Couldn't open", systemImage: "exclamationmark.triangle")
+                .font(.subheadline)
+        }
+        .foregroundStyle(.secondary)
+    }
+}
+
+/// What a tap and a delete say about a project that can't be read.
+private struct UnreadableProjectAlerts: ViewModifier {
+    @Binding var explaining: UnreadableProject?
+    @Binding var pendingDelete: UnreadableProject?
+    let onDelete: (UnreadableProject) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .alert(
+                "Couldn't Open \(explaining?.displayName ?? "This Project")",
+                isPresented: Binding(get: { explaining != nil }, set: { if !$0 { explaining = nil } })
+            ) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("It was saved by a newer version of Four-Track, or its file is damaged. Its recordings are still on this iPhone. Update Four-Track, then try again.")
+            }
+            .alert(
+                "Delete \(pendingDelete?.displayName ?? "this project") permanently?",
+                isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
+            ) {
+                Button("Delete", role: .destructive) {
+                    if let project = pendingDelete { onDelete(project) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("All its tracks will be erased, also on your other devices if you sync with iCloud. This can't be undone.")
+            }
     }
 }
 
@@ -270,6 +477,9 @@ struct NewProjectBubble: View {
     let onFinish: (String?, ProjectMode) -> Void
     @State private var name: String
     @State private var mode: ProjectMode = .simple
+    /// Height of everything in the bubble; it scrolls when there's less room
+    /// above the keyboard (landscape, small phones).
+    @State private var contentHeight: CGFloat = 270
 
     init(defaultName: String, onFinish: @escaping (String?, ProjectMode) -> Void) {
         self.defaultName = defaultName
@@ -284,50 +494,76 @@ struct NewProjectBubble: View {
                 .onTapGesture { onFinish(nil, mode) }
                 .accessibilityHidden(true)
 
-            VStack(spacing: 0) {
-                VStack(spacing: 12) {
-                    Text("New Project")
-                        .font(.headline)
-                    SelectAllTextField(text: $name, placeholder: defaultName) {
-                        onFinish(name.isEmpty ? defaultName : name, mode)
-                    }
-                    .frame(height: 36)
-                    .padding(.horizontal, 8)
-                    .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
-                    Picker("Mode", selection: $mode) {
-                        Text("Simple").tag(ProjectMode.simple)
-                        Text("Full").tag(ProjectMode.full)
-                    }
-                    .pickerStyle(.segmented)
-                    Text(mode == .full ? "Everything: drums, mixer, metronome, quantize." : "Just audio tracks, volume and Clean Up. Switch any time from ⋯.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+            ScrollView {
+                VStack(spacing: 0) {
+                    choices
+                    buttons
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 16)
-
-                HStack(spacing: 10) {
-                    Button { onFinish(nil, mode) } label: {
-                        Text("Cancel").frame(maxWidth: .infinity, minHeight: 30)
-                    }
-                    .glassButton()
-                    Button { onFinish(name.isEmpty ? defaultName : name, mode) } label: {
-                        Text("Create").fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 30)
-                    }
-                    .prominentGlassButton()
-                }
-                .controlSize(.large)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 16)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { contentHeight = $0 }
             }
+            .scrollBounceBehavior(.basedOnSize)
             .frame(width: 300)
+            .frame(maxHeight: contentHeight)
+            .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
             .glassPanel(cornerRadius: 32)
+            .padding(.vertical, 8)
+            // The bubble is as wide as an alert: past XXXL the name and the
+            // buttons no longer fit.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
+    }
+
+    private var choices: some View {
+        VStack(spacing: 12) {
+            Text("New Project")
+                .font(.headline)
+            SelectAllTextField(text: $name, placeholder: defaultName) { create() }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 36)
+                .padding(.horizontal, 8)
+                .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
+            Picker("Mode", selection: $mode) {
+                Text("Simple").tag(ProjectMode.simple)
+                Text("Full").tag(ProjectMode.full)
+            }
+            .pickerStyle(.segmented)
+            Text(modeDescription)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 20)
+        .padding(.bottom, 16)
+    }
+
+    private var modeDescription: String {
+        mode == .full
+            ? "Everything: drums, mixer and metronome."
+            : "Just audio tracks, volume and Clean Up. You can switch to Full later in the project's menu."
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 10) {
+            Button { onFinish(nil, mode) } label: {
+                Text("Cancel").frame(maxWidth: .infinity, minHeight: 30)
+            }
+            .glassButton()
+            Button { create() } label: {
+                Text("Create").fontWeight(.semibold).frame(maxWidth: .infinity, minHeight: 30)
+            }
+            .prominentGlassButton()
+        }
+        .controlSize(.large)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+    }
+
+    private func create() {
+        onFinish(name.isEmpty ? defaultName : name, mode)
     }
 }
 
@@ -341,8 +577,8 @@ struct SelectAllTextField: UIViewRepresentable {
         let field = UITextField()
         field.text = text
         field.placeholder = placeholder
-        field.font = .preferredFont(forTextStyle: .body)
-        field.adjustsFontForContentSizeCategory = true
+        field.accessibilityLabel = "Project name"
+        field.font = Self.font(context)
         field.clearButtonMode = .whileEditing
         field.returnKeyType = .done
         field.autocapitalizationType = .words
@@ -357,6 +593,14 @@ struct SelectAllTextField: UIViewRepresentable {
 
     func updateUIView(_ field: UITextField, context: Context) {
         if field.text != text { field.text = text }
+        let font = Self.font(context)
+        if field.font != font { field.font = font }
+    }
+
+    /// Body text at the size the views around it use, limit included.
+    private static func font(_ context: Context) -> UIFont {
+        let size = UIContentSizeCategory(context.environment.dynamicTypeSize)
+        return .preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: size))
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }

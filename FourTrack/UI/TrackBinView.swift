@@ -1,27 +1,35 @@
 import SwiftUI
 import FourTrackCore
 
-/// One row in a Recently Deleted list: what it is, and two buttons.
+/// One row in a list of deleted things: what it is, and what can be done with it.
 struct BinRow<Info: View>: View {
+    /// For VoiceOver, which can land on a button without passing its row.
+    let name: String
+    var onRecover: (() -> Void)?
+    var onDelete: (() -> Void)?
     @ViewBuilder let info: () -> Info
-    let onRecover: () -> Void
-    let onDelete: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             info()
             HStack(spacing: 10) {
-                Button(action: onRecover) {
-                    Label("Recover", systemImage: "arrow.uturn.backward")
-                        .frame(maxWidth: .infinity)
+                if let onRecover {
+                    Button(action: onRecover) {
+                        Label("Recover", systemImage: "arrow.uturn.backward")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .glassButton()
+                    .accessibilityLabel("Recover \(name)")
                 }
-                .glassButton()
-                Button(role: .destructive, action: onDelete) {
-                    Label("Delete", systemImage: "trash")
-                        .frame(maxWidth: .infinity)
+                if let onDelete {
+                    Button(role: .destructive, action: onDelete) {
+                        Label("Delete", systemImage: "trash")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .glassButton()
+                    .tint(.red)
+                    .accessibilityLabel("Delete \(name)")
                 }
-                .glassButton()
-                .tint(.red)
             }
             .controlSize(.regular)
         }
@@ -29,10 +37,12 @@ struct BinRow<Info: View>: View {
     }
 }
 
-/// A project's own Recently Deleted (3 dots → Recently Deleted). Tracks dragged
-/// to the bin wait here with their audio until recovered or deleted for good.
+/// A project's own bin (3 dots → Deleted Tracks). Tracks dragged to it wait
+/// here with their audio until recovered or deleted for good.
 struct TrackBinView: View {
     @Bindable var model: ProjectViewModel
+    @State private var askingToDelete = false
+    /// Kept until the next question, so its title doesn't change as it closes.
     @State private var pendingDelete: DeletedTrack?
     @Environment(\.dismiss) private var dismiss
 
@@ -43,37 +53,16 @@ struct TrackBinView: View {
                     ContentUnavailableView(
                         "No Deleted Tracks",
                         systemImage: "trash",
-                        description: Text("Press and hold a track, then drag it to the bin to delete it. It waits here until you recover it or delete it for good.")
+                        description: Text("Press and hold a track to delete it. It waits here until you recover it or delete it for good.")
                     )
                 } else {
                     List {
-                        ForEach(model.project.deletedTracks.reversed()) { entry in
-                            BinRow {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: entry.track.isDrums ? "square.grid.3x2" : "waveform")
-                                            .foregroundStyle(.secondary)
-                                        Text(entry.track.name).font(.headline)
-                                        Spacer()
-                                        Text(TimeFormat.duration(entry.track.durationSeconds))
-                                            .monospacedDigit()
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Text("Deleted \(entry.deletedAt, format: .relative(presentation: .named))")
-                                        .font(.caption)
-                                        .foregroundStyle(.tertiary)
-                                }
-                            } onRecover: {
-                                model.recoverTrack(entry.id)
-                            } onDelete: {
-                                pendingDelete = entry
-                            }
-                        }
+                        ForEach(model.project.deletedTracks.reversed()) { row($0) }
                     }
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Recently Deleted")
+            .navigationTitle("Deleted Tracks")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -82,15 +71,14 @@ struct TrackBinView: View {
             }
             .alert(
                 "Delete \(pendingDelete?.track.name ?? "this track") permanently?",
-                isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
+                isPresented: $askingToDelete
             ) {
                 Button("Delete", role: .destructive) {
                     if let entry = pendingDelete { model.deleteTrackPermanently(entry.id) }
-                    pendingDelete = nil
                 }
-                Button("Cancel", role: .cancel) { pendingDelete = nil }
+                Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Its audio will be erased. This can't be undone.")
+                Text("Its audio is erased for good, and the space freed, when you leave this project. Until then, Undo brings it back.")
             }
             .alert("Something Went Wrong", isPresented: Binding(
                 get: { model.errorMessage != nil },
@@ -99,6 +87,30 @@ struct TrackBinView: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(model.errorMessage ?? "")
+            }
+        }
+    }
+
+    private func row(_ entry: DeletedTrack) -> some View {
+        BinRow(name: entry.track.name) {
+            model.recoverTrack(entry.id)
+        } onDelete: {
+            pendingDelete = entry
+            askingToDelete = true
+        } info: {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Image(systemName: entry.track.isDrums ? "square.grid.3x2" : "waveform")
+                        .foregroundStyle(.secondary)
+                    Text(entry.track.name).font(.headline)
+                    Spacer()
+                    Text(TimeFormat.duration(entry.track.durationSeconds))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                Text("Deleted \(entry.deletedAt, format: .relative(presentation: .named))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }

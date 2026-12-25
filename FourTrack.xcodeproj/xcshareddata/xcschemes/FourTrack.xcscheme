@@ -43,6 +43,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FourTrackCoreTests"
+               BuildableName = "FourTrackCoreTests"
+               BlueprintName = "FourTrackCoreTests"
+               ReferencedContainer = "container:Packages/FourTrackCore">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "7BD47EDA8C6B6469BDE5C7C4"
                BuildableName = "FourTrackTests.xctest"
                BlueprintName = "FourTrackTests"

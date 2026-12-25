@@ -2,11 +2,13 @@ import XCTest
 
 /// App Store screenshots. Not part of the normal test run: the Screenshots
 /// workflow runs it on a 6.9-inch simulator with demo projects (synthesized
-/// audio, never the person's real projects) and saves each screen.
+/// audio, never the person's real projects) and saves each screen. It sets
+/// SCREENSHOTS=1; without that (Product → Test in Xcode) this is skipped.
 final class ScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
 
-    override func setUp() {
+    override func setUpWithError() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SCREENSHOTS"] == "1", "Screenshots workflow only")
         continueAfterFailure = true
         app = XCUIApplication()
         app.launchArguments += ["-demoContent", "YES", "-hintsDisabled", "YES"]

@@ -50,6 +50,7 @@ final class AudioSessionManager {
         observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
             let reasonRaw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
             MainActor.assumeIsolated {
+                self?.requestInputChannels()
                 let reason = reasonRaw.flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }
                 if reason == .oldDeviceUnavailable {
                     self?.onEvent?(.outputDeviceLost)
@@ -74,9 +75,18 @@ final class AudioSessionManager {
         try? session.setPreferredSampleRate(CAFFormat.defaultSampleRate)
         try? session.setPreferredIOBufferDuration(0.005)
         try session.setActive(true)
-        // Phone mic is mono; only settable once the session is active.
-        try? session.setPreferredInputNumberOfChannels(1)
         isConfigured = true
+        requestInputChannels()
+    }
+
+    /// The phone's own microphone is mono. An audio interface gives every input
+    /// it has, since the instrument may be plugged into any of them. Only
+    /// settable once the session is active.
+    private func requestInputChannels() {
+        guard isConfigured else { return }
+        let wanted = usesInterface ? max(1, session.maximumInputNumberOfChannels) : 1
+        guard session.preferredInputNumberOfChannels != wanted else { return }
+        try? session.setPreferredInputNumberOfChannels(wanted)
     }
 
     /// After an interruption (a call, Siri) the session has to be made
@@ -124,6 +134,14 @@ final class AudioSessionManager {
             return .bluetooth
         default:
             return .other
+        }
+    }
+
+    /// Recording through a plugged-in interface, mixer or USB microphone.
+    var usesInterface: Bool {
+        switch session.currentRoute.inputs.first?.portType {
+        case AVAudioSession.Port.usbAudio?, AVAudioSession.Port.lineIn?: return true
+        default: return false
         }
     }
 

@@ -13,6 +13,10 @@ public struct FileFingerprint: Codable, Equatable, Sendable {
     public var size: Int64
     public var modified: Double
 
+    /// Stands for a file iCloud has but this device doesn't (it's lost, or
+    /// still has to be downloaded). Matches no real file.
+    public static let absent = FileFingerprint(size: -1, modified: 0)
+
     public init(size: Int64, modified: Double) {
         self.size = size
         self.modified = modified
@@ -138,6 +142,22 @@ public enum SyncNames {
     }
 }
 
+extension Project {
+    /// Every audio file project.json names: takes, Clean Up renders and
+    /// deleted tracks that can still be recovered.
+    public var syncedAudioNames: Set<String> {
+        let all = tracks + deletedTracks.map(\.track)
+        return Set(all.flatMap { [$0.audioFileName, $0.cleanedFileName].compactMap { $0 } })
+    }
+
+    /// The same edit of the same project: at most the playhead moved.
+    public func isSameVersion(as other: Project) -> Bool {
+        var mine = self
+        mine.playheadSeconds = other.playheadSeconds
+        return mine == other
+    }
+}
+
 public enum SyncPlanner {
     /// What to upload and what to retire after local changes.
     public struct Outgoing: Equatable, Sendable {
@@ -145,19 +165,63 @@ public enum SyncPlanner {
         public var uploads: [String] = []
         /// Remote IDs no longer used by any file.
         public var retired: [String] = []
+        /// File name → remote ID of audio that's gone from this device though
+        /// the project still uses it. iCloud's copy is the good one: it's kept
+        /// and downloaded again.
+        public var lost: [String: String] = [:]
+
+        /// Everything on this device is in iCloud (or on its way there).
+        public var isEmpty: Bool { uploads.isEmpty && retired.isEmpty }
     }
 
     /// Compares the audio on disk with what iCloud has (or is receiving).
-    public static func outgoing(local: [String: FileFingerprint], synced: [String: SyncedFile], uploading: [String: FileFingerprint]) -> Outgoing {
+    /// `needed` is the audio project.json names: a needed file that's missing
+    /// here was lost, not deleted.
+    public static func outgoing(local: [String: FileFingerprint], synced: [String: SyncedFile], uploading: [String: FileFingerprint], needed: Set<String> = []) -> Outgoing {
         var plan = Outgoing()
         for (name, fingerprint) in local.sorted(by: { $0.key < $1.key }) {
             if synced[name]?.fingerprint == fingerprint || uploading[name] == fingerprint { continue }
             plan.uploads.append(name)
         }
         for (name, file) in synced.sorted(by: { $0.key < $1.key }) where local[name] != file.fingerprint {
-            plan.retired.append(file.remoteID)
+            if local[name] == nil, needed.contains(name) {
+                plan.lost[name] = file.remoteID
+            } else {
+                plan.retired.append(file.remoteID)
+            }
         }
         return plan
+    }
+
+    /// Matches this device's notes to iCloud's file list when both hold the
+    /// same version of a project: after the notes were lost, so nothing is
+    /// uploaded twice, and to fill a gap on either side. Returns the new notes
+    /// and the remote IDs they no longer use.
+    ///
+    /// `retired` are IDs this device has already replaced: an echo of its own
+    /// older upload must not bring them back. With `sending`, this device is
+    /// about to send its own file list, so what iCloud's lacks is no gap.
+    public static func sameVersion(remote: [String: String], synced: [String: SyncedFile], local: [String: FileFingerprint], needed: Set<String>, retired: Set<String>, sending: Bool) -> (files: [String: SyncedFile], unused: [String]) {
+        var files = synced
+        var unused: [String] = []
+        for (name, remoteID) in remote.sorted(by: { $0.key < $1.key }) where synced[name]?.remoteID != remoteID && !retired.contains(remoteID) {
+            if let fingerprint = local[name] {
+                // Changed here since it was synced: that's an upload, not a match.
+                if let mine = synced[name], mine.fingerprint != fingerprint { continue }
+                if let mine = synced[name] { unused.append(mine.remoteID) }
+                files[name] = SyncedFile(fingerprint: fingerprint, remoteID: remoteID)
+            } else if needed.contains(name) {
+                files[name] = SyncedFile(fingerprint: .absent, remoteID: remoteID)
+            }
+        }
+        if !sending {
+            // Audio another device couldn't find in iCloud: upload it again.
+            for (name, mine) in synced.sorted(by: { $0.key < $1.key }) where remote[name] == nil && needed.contains(name) && local[name] != nil {
+                files[name] = nil
+                unused.append(mine.remoteID)
+            }
+        }
+        return (files, unused)
     }
 
     /// What to do on this device to match a project's manifest from iCloud.

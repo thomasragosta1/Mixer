@@ -22,7 +22,7 @@ concurrency:
 jobs:
   walk:
     name: ${{ matrix.name }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 100
     strategy:
       fail-fast: false
@@ -35,14 +35,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Select Xcode
-        run: |
-          XC=""
-          for v in 27 26; do
-            XC=$(ls -d /Applications/Xcode_$v*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
-            [ -n "$XC" ] && break
-          done
-          sudo xcode-select -s "$XC/Contents/Developer"
-          xcodebuild -version
+        run: bash scripts/select_xcode.sh
 
       - name: Prepare the simulator
         run: |

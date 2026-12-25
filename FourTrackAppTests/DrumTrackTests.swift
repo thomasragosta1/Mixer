@@ -128,8 +128,10 @@ final class DrumTrackTests: XCTestCase {
         XCTAssertTrue(model.isDrumArmed)
         for kit in DrumKit.allCases {
             model.setDrumKit(model.armedTrack, kit)
+            XCTAssertEqual(model.project.tracks[model.armedTrack].drumKit, kit)
             for pad in 0..<DrumKit.padCount { model.hitPad(pad) }
             spin(0.2)
+            XCTAssertNil(model.errorMessage, "\(kit.rawValue)'s pads couldn't play")
         }
         model.close()
     }
@@ -159,6 +161,20 @@ final class DrumTrackTests: XCTestCase {
         window.makeKeyAndVisible()
         spin(1.5)
         host.view.layoutIfNeeded()
+
+        // The pads are really there: each has its own touch view, laid out on
+        // the screen at a size a finger can hit.
+        var pads: [Int: CGRect] = [:]
+        func collectPads(in view: UIView) {
+            if let pad = view as? PadTouchView { pads[pad.pad] = pad.convert(pad.bounds, to: window) }
+            for subview in view.subviews { collectPads(in: subview) }
+        }
+        collectPads(in: window)
+        XCTAssertEqual(Set(pads.keys), Set(0..<DrumKit.padCount), "every pad of the kit is on screen")
+        for (pad, frame) in pads {
+            XCTAssertTrue(window.bounds.contains(CGPoint(x: frame.midX, y: frame.midY)), "pad \(pad) is off screen: \(frame)")
+            XCTAssertGreaterThan(min(frame.width, frame.height), 40, "pad \(pad) has no room: \(frame)")
+        }
         window.isHidden = true
     }
 
@@ -506,6 +522,91 @@ final class DrumTrackTests: XCTestCase {
         try CleanupEngine.render(input: input, output: output, progress: { _ in }, isCancelled: { false })
         print("Cleanup of 30 s took \(Date().timeIntervalSince(start)) s (Voice Isolation available: \(VoiceIsolation.isAvailable))")
         XCTAssertEqual(try CAFReader(url: output).frameCount, Int64(frames))
+        // Every stretch still has sound in it. The input is about 0.15 RMS;
+        // even if all but the trace of the original that stays underneath
+        // (5%) were taken for noise, 0.008 would be left.
+        let cleaned = try CAFReader(url: output).readAll()
+        let stretch = 48_000 * 5
+        for start in stride(from: 0, to: cleaned.count - stretch / 2, by: stretch) {
+            let part = cleaned[start..<min(cleaned.count, start + stretch)]
+            let power = part.reduce(Double(0)) { $0 + Double($1) * Double($1) }
+            let rms = (power / Double(part.count)).squareRoot()
+            XCTAssertGreaterThan(rms, 0.003, "Clean Up left silence from \(start / 48_000) s")
+        }
+    }
+
+    /// The core of the app through the real microphone path: record, record
+    /// over the middle, undo, redo. A take that doesn't start or comes out
+    /// empty fails here. It's only skipped where there is nothing to record
+    /// with; CI allows the microphone beforehand and warns about a skip.
+    func testRecordOverdubAndUndoWithMicrophone() async throws {
+        let session = AudioSessionManager.shared
+        guard session.permission == .granted else { throw XCTSkip("The microphone isn't allowed on this simulator") }
+        try session.configure()
+        guard AVAudioSession.sharedInstance().isInputAvailable else { throw XCTSkip("This simulator has no microphone") }
+
+        let suite = "microphone-test-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        let project = try store.create(name: "Mic", mode: .simple)
+        let model = ProjectViewModel(project: project, store: store, settings: settings)
+        model.activate()
+        await pressRecord(model)
+        guard model.isRecording else {
+            let why = model.errorMessage ?? "no reason given"
+            model.close()
+            return XCTFail("Recording didn't start: \(why)")
+        }
+        await letAppWork(1.2)
+        model.stopRecording()
+        await letAppWork(10) { !model.isRecording && !model.isSaving && model.project.tracks[0].audioFileName != nil }
+        guard model.project.tracks[0].audioFileName != nil else {
+            let why = model.errorMessage ?? "the microphone delivered no audio"
+            model.close()
+            return XCTFail("The take wasn't kept: \(why)")
+        }
+        let first = model.duration
+        XCTAssertGreaterThan(first, 0.5)
+
+        model.seek(to: 0.3)
+        await pressRecord(model)
+        XCTAssertTrue(model.isRecording, model.errorMessage ?? "recording over the middle didn't start")
+        await letAppWork(0.3)
+        model.stopRecording()
+        await letAppWork(0.3)
+        await letAppWork(10) { !model.isRecording && !model.isSaving }
+        XCTAssertEqual(model.duration, first, accuracy: 0.1, "recording over the middle keeps what comes after")
+
+        model.undo()
+        await letAppWork(0.3)
+        XCTAssertEqual(model.duration, first, accuracy: 0.1)
+        model.undo()
+        await letAppWork(0.3)
+        XCTAssertNil(model.project.tracks[0].audioFileName, "undoing the first take empties the track")
+        model.redo()
+        await letAppWork(0.3)
+        XCTAssertNotNil(model.project.tracks[0].audioFileName)
+        XCTAssertNil(model.errorMessage)
+        model.close()
+    }
+
+    /// Record, and "Record Over" if the app asks about replacing a part.
+    private func pressRecord(_ model: ProjectViewModel) async {
+        await model.startRecording()
+        guard model.recordOverQuestion != nil else { return }
+        model.recordOver()
+        await letAppWork(5) { model.isRecording || model.errorMessage != nil }
+    }
+
+    /// For async tests: waits up to `seconds`, or until `done`. Suspending is
+    /// what lets the app's own main-actor work run; a run loop alone doesn't
+    /// (see `stressSpin`).
+    private func letAppWork(_ seconds: TimeInterval, until done: () -> Bool = { false }) async {
+        let end = Date().addingTimeInterval(seconds)
+        repeat {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+            try? await Task.sleep(nanoseconds: 2_000_000)
+        } while !done() && Date() < end
     }
 
     private func spin(_ seconds: TimeInterval) {

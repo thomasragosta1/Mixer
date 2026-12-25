@@ -24,7 +24,7 @@ struct DevTrackControlsView: View {
                     }
                     .disabled(track.devOverrides == nil)
                 } footer: {
-                    Text("Overrides are kept when Developer Mode is off. The strip shows \"Custom\" while they differ from the macro.")
+                    Text("Overrides are kept when Developer Mode is off. Mixing shows \"Custom\" while they differ from its slider.")
                 }
             }
             .navigationTitle(track.name)
@@ -40,7 +40,7 @@ struct DevTrackControlsView: View {
     // MARK: Sections
 
     private var inputSection: some View {
-        Section("Input") {
+        Section {
             ParamSlider(
                 title: "Input gain",
                 value: track.inputGainDB,
@@ -50,6 +50,10 @@ struct DevTrackControlsView: View {
             ) { v in
                 model.editDevParams(index) { p, _ in p.inputGainDB = abs(v) < 0.05 ? nil : v }
             }
+        } header: {
+            Text("Input")
+        } footer: {
+            Text("Applies to new recordings on this track.")
         }
     }
 

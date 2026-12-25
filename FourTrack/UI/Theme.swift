@@ -45,3 +45,11 @@ extension View {
         }
     }
 }
+
+extension AnyTransition {
+    /// Slides in from an edge while it fades; with Reduce Motion it only fades.
+    @MainActor
+    static func moving(edge: Edge, reduceMotion: Bool) -> AnyTransition {
+        reduceMotion ? AnyTransition.opacity : AnyTransition.move(edge: edge).combined(with: .opacity)
+    }
+}

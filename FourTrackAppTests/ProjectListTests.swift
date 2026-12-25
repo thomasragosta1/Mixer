@@ -2,6 +2,275 @@ import XCTest
 import FourTrackCore
 @testable import FourTrack
 
+/// The list screen's own work: showing what's on disk, adding recordings
+/// shared in, and never losing or inventing a project.
 @MainActor
 final class ProjectListTests: XCTestCase {
+    private var dir: URL!
+    private var store: ProjectStore!
+
+    override func setUp() async throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        store = try ProjectStore(rootURL: dir.appendingPathComponent("Projects"))
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    private func writeAudio(_ url: URL, seconds: Double, level: Float = 0.4) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let writer = try CAFWriter(url: url)
+        try writer.write((0..<Int(seconds * 48_000)).map { level * sin(Float($0) * 2 * .pi * 220 / 48_000) })
+        try writer.finish()
+    }
+
+    /// What a project screen writes when a take is done.
+    private func saveTake(in id: UUID, track: Int, seconds: Double) throws {
+        var project = try store.load(id: id)
+        try writeAudio(store.audioURL(project: id, track: track), seconds: seconds)
+        project.tracks[track].audioFileName = ProjectStore.audioFileName(track: track)
+        store.refreshDurations(&project)
+        project.markEdited()
+        try store.save(project)
+    }
+
+    private func exists(_ url: URL) -> Bool { FileManager.default.fileExists(atPath: url.path) }
+
+    private func waitUntil(_ what: String, _ condition: () -> Bool) async {
+        for _ in 0..<500 where !condition() { try? await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertTrue(condition(), what)
+    }
+
+    // MARK: Up to date with the disk
+
+    /// A take is still being saved when its screen closes: the list catches up.
+    func testListShowsATakeSavedAfterItsScreenClosed() async throws {
+        let project = try store.create()
+        let list = ProjectsViewModel(store: store)
+        list.projectScreenOpened(project.id)
+        list.projectScreenClosed(project.id)
+        XCTAssertEqual(list.projects.first?.durationSeconds, 0)
+
+        try saveTake(in: project.id, track: 0, seconds: 2)
+        NotificationCenter.default.post(name: .projectSavedInBackground, object: project.id)
+        await waitUntil("the take shows") { list.projects.first?.durationSeconds == 2 }
+    }
+
+    func testListReloadsWhenAScreenCloses() throws {
+        let project = try store.create()
+        let list = ProjectsViewModel(store: store)
+        list.projectScreenOpened(project.id)
+        try saveTake(in: project.id, track: 0, seconds: 1)
+        list.projectScreenClosed(project.id)
+        XCTAssertEqual(list.projects.first?.durationSeconds, 1)
+    }
+
+    // MARK: Importing
+
+    /// A take recorded into the same project while the import was converting
+    /// keeps its track, and the import goes on the next one.
+    func testImportKeepsATakeMadeMeanwhile() async throws {
+        let project = try store.create(name: "Song")
+        let list = ProjectsViewModel(store: store)
+        let source = dir.appendingPathComponent("Voice Memo.caf")
+        try writeAudio(source, seconds: 3)
+
+        list.chooseDestination(for: source)
+        let importing = Task { await list.importPending(into: project) }
+        while !list.isImporting { await Task.yield() }
+        // The import can only finish once this has let go of the main actor.
+        try saveTake(in: project.id, track: 0, seconds: 5)
+        var renamed = try store.load(id: project.id)
+        renamed.name = "Better Song"
+        try store.save(renamed)
+        let imported = await importing.value
+
+        XCTAssertEqual(imported, project.id, list.errorMessage ?? "")
+        let result = try store.load(id: project.id)
+        XCTAssertEqual(result.name, "Better Song")
+        XCTAssertEqual(result.tracks[0].durationSeconds, 5, accuracy: 0.01, "the take is still there")
+        XCTAssertEqual(try CAFReader(url: store.audioURL(project: project.id, track: 0)).durationSeconds, 5, accuracy: 0.01)
+        let second = try XCTUnwrap(result.visibleLanes.dropFirst().first)
+        XCTAssertEqual(result.tracks[second].name, "Voice Memo")
+        XCTAssertEqual(result.tracks[second].durationSeconds, 3, accuracy: 0.05)
+        XCTAssertFalse(list.isImporting)
+    }
+
+    /// The tracks filled up while the import was converting.
+    func testImportIntoAFullProjectChangesNothing() async throws {
+        let project = try store.create(name: "Song")
+        let list = ProjectsViewModel(store: store)
+        let source = dir.appendingPathComponent("Voice Memo.caf")
+        try writeAudio(source, seconds: 1)
+        var full = project
+        full.visibleTrackCount = 4
+        try store.save(full)
+        for i in 0..<4 { try saveTake(in: project.id, track: i, seconds: 0.5) }
+        let before = try Data(contentsOf: store.metadataURL(for: project.id))
+
+        list.chooseDestination(for: source)
+        let imported = await list.importPending(into: project)
+        XCTAssertNil(imported)
+        XCTAssertEqual(list.errorMessage, "Song already has four tracks. Delete one, or add the recording to a new project.")
+        XCTAssertEqual(try Data(contentsOf: store.metadataURL(for: project.id)), before)
+    }
+
+    /// Files shared in are copies in Documents/Inbox: none may stay behind.
+    func testASecondShareReplacesTheFirstAndItsCopy() throws {
+        let inbox = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Inbox")
+        let first = inbox.appendingPathComponent("First \(UUID().uuidString).caf")
+        let second = inbox.appendingPathComponent("Second \(UUID().uuidString).caf")
+        try writeAudio(first, seconds: 0.1)
+        try writeAudio(second, seconds: 0.1)
+        defer { for url in [first, second] { try? FileManager.default.removeItem(at: url) } }
+
+        let list = ProjectsViewModel(store: store)
+        list.receiveShared(first)
+        XCTAssertEqual(list.pendingImport, first)
+        list.receiveShared(second)
+        XCTAssertEqual(list.pendingImport, second)
+        XCTAssertFalse(exists(first))
+        XCTAssertTrue(exists(second))
+        list.cancelImport()
+        XCTAssertNil(list.pendingImport)
+        XCTAssertFalse(exists(second))
+    }
+
+    /// At launch the recording being shared right now is already in the Inbox,
+    /// and its copy keeps the date it was recorded on.
+    func testOnlyOldSharedCopiesAreCleared() throws {
+        let inbox = dir.appendingPathComponent("Inbox")
+        let shared = inbox.appendingPathComponent("Last year.caf")
+        try writeAudio(shared, seconds: 0.1)
+        let lastYear = Date().addingTimeInterval(-365 * 86_400)
+        try FileManager.default.setAttributes([.modificationDate: lastYear], ofItemAtPath: shared.path)
+
+        ProjectsViewModel.purgeInbox(inbox)
+        XCTAssertTrue(exists(shared), "it only just arrived")
+        ProjectsViewModel.purgeInbox(inbox, olderThan: -60)
+        XCTAssertFalse(exists(shared))
+        ProjectsViewModel.purgeInbox(dir.appendingPathComponent("No Inbox"))
+    }
+
+    /// "Share" on an export offers Four-Track itself: nothing to import.
+    func testASongExportedFromHereIsNotImported() throws {
+        let project = try store.create(name: "Finished Song \(UUID().uuidString.prefix(6))")
+        try saveTake(in: project.id, track: 0, seconds: 1)
+        let mix = try Exporter.exportMix(project: store.load(id: project.id), store: store, options: ExportOptions(), warmthEnabled: false, progress: { _ in })
+        defer { Exporter.discard(mix) }
+        let shared = dir.appendingPathComponent(mix.lastPathComponent)
+        try FileManager.default.copyItem(at: mix, to: shared)
+
+        let list = ProjectsViewModel(store: store)
+        list.receiveShared(shared)
+        XCTAssertNil(list.pendingImport)
+        XCTAssertNotNil(list.alreadyHere)
+
+        let other = dir.appendingPathComponent("Voice Memo.caf")
+        try writeAudio(other, seconds: 1)
+        list.alreadyHere = nil
+        list.receiveShared(other)
+        XCTAssertEqual(list.pendingImport, other)
+        XCTAssertNil(list.alreadyHere)
+    }
+
+    // MARK: Projects nothing was recorded in
+
+    func testBackingOutOfARecordingLeavesNoProject() throws {
+        let list = ProjectsViewModel(store: store)
+        let project = try XCTUnwrap(list.createProjectForRecording())
+        list.projectScreenOpened(project.id)
+        list.reload()
+        XCTAssertEqual(list.projects.map(\.id), [project.id], "still open")
+        list.projectScreenClosed(project.id)
+        XCTAssertEqual(list.projects, [])
+        XCTAssertFalse(exists(store.directory(for: project.id)))
+    }
+
+    func testProjectsWithSomethingInThemStay() throws {
+        let list = ProjectsViewModel(store: store)
+        func close(_ project: Project) {
+            list.projectScreenOpened(project.id)
+            list.projectScreenClosed(project.id)
+        }
+
+        let recorded = try XCTUnwrap(list.createProjectForRecording())
+        try saveTake(in: recorded.id, track: 0, seconds: 0.1)
+        close(recorded)
+
+        // A take that couldn't be saved yet is waiting to be recovered.
+        let waiting = try XCTUnwrap(list.createProjectForRecording())
+        try writeAudio(store.recordingTempURL(project: waiting.id), seconds: 0.1)
+        close(waiting)
+
+        let renamed = try XCTUnwrap(list.createProjectForRecording())
+        list.rename(renamed, to: "Tomorrow's idea")
+        close(renamed)
+
+        let deletedTake = try XCTUnwrap(list.createProjectForRecording())
+        try saveTake(in: deletedTake.id, track: 0, seconds: 0.1)
+        var binned = try store.load(id: deletedTake.id)
+        try store.binTrack(&binned, index: 0)
+        close(deletedTake)
+
+        // Set up on purpose with New Project.
+        let setUp = try XCTUnwrap(list.createProject(named: nil, mode: .simple))
+        close(setUp)
+
+        XCTAssertEqual(Set(list.projects.map(\.id)), [recorded.id, waiting.id, renamed.id, deletedTake.id, setUp.id])
+    }
+
+    // MARK: Projects that can't be read
+
+    func testAnUnreadableProjectIsListedAndLeftAlone() throws {
+        let project = try store.create(name: "From a newer version")
+        let url = store.metadataURL(for: project.id)
+        let written = Data(try String(contentsOf: url, encoding: .utf8)
+            .replacingOccurrences(of: "\"kind\" : \"audio\"", with: "\"kind\" : \"synth\"").utf8)
+        try written.write(to: url)
+
+        let list = ProjectsViewModel(store: store)
+        XCTAssertEqual(list.projects, [])
+        XCTAssertEqual(list.unreadable.map(\.displayName), ["From a newer version"])
+        XCTAssertEqual(list.binCount, 0 + list.safetyCopies.count)
+        XCTAssertEqual(list.projectsWithRoom, [], "nothing can be imported into it")
+        XCTAssertEqual(try Data(contentsOf: url), written)
+
+        list.deletePermanently(id: project.id, name: "From a newer version")
+        XCTAssertEqual(list.unreadable, [])
+        XCTAssertNil(list.errorMessage)
+    }
+
+    // MARK: No projects folder
+
+    func testNothingIsRecordedIntoTemporaryStorage() throws {
+        // A file where the folder should go stands in for a full disk.
+        let support = dir.appendingPathComponent("Support")
+        try Data([1]).write(to: support)
+        let root = support.appendingPathComponent("Projects")
+        let fallback = dir.appendingPathComponent("tmp/Projects")
+
+        let list = ProjectsViewModel(store: ProjectsViewModel.makeStore(root: root, oldFallback: fallback))
+        XCTAssertNotNil(list.errorMessage, "says so at launch")
+        list.errorMessage = nil
+        XCTAssertNil(list.createProjectForRecording())
+        XCTAssertNotNil(list.errorMessage, "and when trying to record")
+        XCTAssertFalse(exists(fallback))
+
+        // Once there's room, recording works without restarting the app.
+        try FileManager.default.removeItem(at: support)
+        XCTAssertNotNil(list.createProjectForRecording())
+        XCTAssertTrue(exists(root))
+    }
+
+    /// Earlier versions recorded into temporary storage when that happened.
+    func testProjectsLeftInTemporaryStorageComeBack() throws {
+        let fallback = try ProjectStore(rootURL: dir.appendingPathComponent("tmp/Projects"))
+        let stranded = try fallback.create(name: "Stranded")
+        let list = ProjectsViewModel(store: ProjectsViewModel.makeStore(root: store.rootURL, oldFallback: fallback.rootURL))
+        XCTAssertEqual(list.projects.map(\.id), [stranded.id])
+        XCTAssertNil(list.errorMessage)
+        XCTAssertFalse(exists(fallback.rootURL))
+    }
 }

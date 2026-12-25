@@ -186,6 +186,99 @@ final class ProjectStoreTests: XCTestCase {
         XCTAssertEqual((0..<4).map { p.isAudible($0) }, [false, false, true, false])
     }
 
+    /// Writes project.json for `p` after changing the raw JSON.
+    private func rewrite(_ p: Project, _ change: (inout [String: Any]) -> Void) throws {
+        let url = store.metadataURL(for: p.id)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        change(&json)
+        try JSONSerialization.data(withJSONObject: json).write(to: url)
+    }
+
+    /// A newer version's file opened by an older one: an unknown setting
+    /// falls back instead of making the project disappear.
+    func testUnknownSettingsFallBack() throws {
+        var p = try store.create(name: "From the future")
+        p.tracks[0].lastRecordedRoute = .wired
+        p.tracks[0].devOverrides = DevParams(reverb: ReverbParams(preset: .plate, wetDryMix: 10))
+        try store.save(p)
+        try rewrite(p) { json in
+            var tracks = json["tracks"] as! [[String: Any]]
+            tracks[0]["lastRecordedRoute"] = "neuralLink"
+            tracks[0]["devOverrides"] = ["reverb": ["preset": "moon", "wetDryMix": 3]]
+            json["tracks"] = tracks
+            json["metronome"] = "groovy"
+        }
+        let loaded = try XCTUnwrap(store.loadAll().first)
+        XCTAssertEqual(loaded.name, "From the future")
+        XCTAssertNil(loaded.tracks[0].lastRecordedRoute)
+        XCTAssertNil(loaded.tracks[0].devOverrides)
+        XCTAssertEqual(loaded.metronome, MetronomeSettings())
+    }
+
+    /// One deleted track this version can't read doesn't take the project
+    /// with it, and isn't lost when the project is saved here.
+    func testUnknownDeletedTrackIsKept() throws {
+        var p = try store.create(name: "Song")
+        p.deletedTracks = [DeletedTrack(track: Track(index: 1, name: "Old take"), deletedAt: Date(timeIntervalSince1970: 1_700_000_000))]
+        try store.save(p)
+        let strange: [String: Any] = [
+            "id": UUID().uuidString, "deletedAt": 1_700_000_001.5, "isNew": true, "note": NSNull(),
+            "track": ["index": 2, "name": "Synth", "kind": "synth", "notes": [1, 2.5, "x"]] as [String: Any],
+        ]
+        try rewrite(p) { $0["deletedTracks"] = ($0["deletedTracks"] as! [Any]) + [strange] }
+
+        var loaded = try XCTUnwrap(store.loadAll().first)
+        XCTAssertEqual(loaded.deletedTracks.map(\.track.name), ["Old take"])
+        loaded.name = "Song 2"
+        try store.save(loaded)
+        XCTAssertEqual(try store.load(id: p.id), loaded)
+
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: store.metadataURL(for: p.id))) as? [String: Any])
+        let bin = try XCTUnwrap(json["deletedTracks"] as? [[String: Any]])
+        XCTAssertEqual(bin.count, 2)
+        XCTAssertEqual(NSDictionary(dictionary: bin[1]), NSDictionary(dictionary: strange))
+    }
+
+    /// Clocks differ between devices: an edit made here is always newer than
+    /// the version it was made on.
+    func testBinningAndRestoringNeverGoBackInTime() throws {
+        var p = try store.create()
+        p.updatedAt = Date().addingTimeInterval(3_600)
+        try store.save(p)
+        try store.moveToBin(id: p.id)
+        let binned = try store.load(id: p.id).updatedAt
+        XCTAssertGreaterThan(binned, p.updatedAt)
+        try store.restore(id: p.id)
+        XCTAssertGreaterThan(try store.load(id: p.id).updatedAt, binned)
+    }
+
+    /// A damaged header is refused, not crashed on (or read as endless).
+    func testDamagedAudioHeaders() throws {
+        let url = dir.appendingPathComponent("damaged.caf")
+        // Offsets in the file: "caff" header 8, "desc" chunk header 12, then the format.
+        func damage(_ change: (inout Data) -> Void) throws {
+            try writeCAF([0.1, 0.2], to: url)
+            var data = try Data(contentsOf: url)
+            change(&data)
+            try data.write(to: url)
+        }
+        try damage { $0.replaceSubrange(44..<52, with: Data(repeating: 0xFF, count: 8)) } // channels and bits
+        XCTAssertThrowsError(try CAFReader(url: url))
+        for rate in [0.0, -48_000, .infinity, .nan, 1e-300] {
+            try damage { data in
+                withUnsafeBytes(of: rate.bitPattern.bigEndian) { data.replaceSubrange(20..<28, with: $0) }
+            }
+            XCTAssertThrowsError(try CAFReader(url: url), "sample rate \(rate)")
+        }
+        // A track with such a file still leaves a project that saves.
+        var p = try store.create()
+        try FileManager.default.copyItem(at: url, to: store.audioURL(project: p.id, track: 0))
+        p.tracks[0].audioFileName = ProjectStore.audioFileName(track: 0)
+        store.refreshDurations(&p)
+        XCTAssertEqual(p.durationSeconds, 0)
+        XCTAssertNoThrow(try store.save(p))
+    }
+
     func testLatencySettings() throws {
         var s = LatencySettings()
         XCTAssertEqual(s.compensation(for: .wired, estimate: 0.012), 0.012, accuracy: 1e-12)

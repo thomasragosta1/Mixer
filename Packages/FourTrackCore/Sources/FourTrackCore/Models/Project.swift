@@ -28,13 +28,16 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
     /// The project's own "Recently Deleted": tracks removed from the lanes,
     /// newest last, with their audio kept until deleted for good.
     public var deletedTracks: [DeletedTrack]
+    /// Entries of `deletedTracks` this version can't read (a newer one wrote
+    /// them). Not shown, but written back word for word, so saving here
+    /// doesn't lose them.
+    var unreadDeletedTracks: [JSONValue] = []
     /// Simple projects show only the basic recording features; Full shows everything.
     public var mode: ProjectMode
 
     /// Track indices of the lanes on screen, top to bottom.
     public var visibleLanes: [Int] { Array(laneOrder.prefix(visibleTrackCount)) }
 
-    /// Reorders visible lanes (List.onMove semantics).
     /// Marks a real edit. Never goes backwards: a phone whose clock is behind
     /// another device's would otherwise date a new edit before the version it
     /// was made on, and sync would drop it.
@@ -42,6 +45,7 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
         updatedAt = max(now, updatedAt.addingTimeInterval(0.001))
     }
 
+    /// Reorders visible lanes (List.onMove semantics).
     public mutating func moveLanes(fromOffsets source: IndexSet, toOffset destination: Int) {
         var visible = visibleLanes
         let moving = source.sorted().map { visible[$0] }
@@ -161,16 +165,104 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? createdAt
         durationSeconds = try c.decodeIfPresent(Double.self, forKey: .durationSeconds) ?? 0
         playheadSeconds = try c.decodeIfPresent(Double.self, forKey: .playheadSeconds) ?? 0
+        // The tracks themselves are never guessed at: one that can't be read
+        // (an unknown kind from a newer version) fails the whole project,
+        // which then shows as "Couldn't open" instead of losing that track.
         tracks = try c.decodeIfPresent([Track].self, forKey: .tracks) ?? []
         masterVolume = try c.decodeIfPresent(Double.self, forKey: .masterVolume) ?? MacroCurves.volumeUnitySlider
-        metronome = try c.decodeIfPresent(MetronomeSettings.self, forKey: .metronome) ?? MetronomeSettings()
+        metronome = ((try? c.decodeIfPresent(MetronomeSettings.self, forKey: .metronome)) ?? nil) ?? MetronomeSettings()
         visibleTrackCount = try c.decodeIfPresent(Int.self, forKey: .visibleTrackCount) ?? 1
         deletedAt = try c.decodeIfPresent(Date.self, forKey: .deletedAt)
-        laneOrder = try c.decodeIfPresent([Int].self, forKey: .laneOrder) ?? Array(0..<Project.trackCount)
-        deletedTracks = try c.decodeIfPresent([DeletedTrack].self, forKey: .deletedTracks) ?? []
+        laneOrder = ((try? c.decodeIfPresent([Int].self, forKey: .laneOrder)) ?? nil) ?? Array(0..<Project.trackCount)
+        deletedTracks = []
+        for entry in try c.decodeIfPresent([BinEntry].self, forKey: .deletedTracks) ?? [] {
+            switch entry {
+            case .track(let deleted): deletedTracks.append(deleted)
+            case .unread(let raw): unreadDeletedTracks.append(raw)
+            }
+        }
         // Projects from before Simple mode keep every feature they had.
         mode = ((try? c.decodeIfPresent(ProjectMode.self, forKey: .mode)) ?? nil) ?? .full
         normalizeTracks()
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(createdAt, forKey: .createdAt)
+        try c.encode(updatedAt, forKey: .updatedAt)
+        try c.encode(durationSeconds, forKey: .durationSeconds)
+        try c.encode(playheadSeconds, forKey: .playheadSeconds)
+        try c.encode(tracks, forKey: .tracks)
+        try c.encode(masterVolume, forKey: .masterVolume)
+        try c.encode(metronome, forKey: .metronome)
+        try c.encode(visibleTrackCount, forKey: .visibleTrackCount)
+        try c.encodeIfPresent(deletedAt, forKey: .deletedAt)
+        try c.encode(laneOrder, forKey: .laneOrder)
+        try c.encode(deletedTracks.map(BinEntry.track) + unreadDeletedTracks.map(BinEntry.unread), forKey: .deletedTracks)
+        try c.encode(mode, forKey: .mode)
+    }
+
+    /// One entry of `deletedTracks`, read on its own so a single unknown one
+    /// doesn't take the project down with it.
+    private enum BinEntry: Codable {
+        case track(DeletedTrack)
+        case unread(JSONValue)
+
+        init(from decoder: Decoder) throws {
+            if let deleted = try? DeletedTrack(from: decoder) {
+                self = .track(deleted)
+            } else {
+                self = .unread(try JSONValue(from: decoder))
+            }
+        }
+
+        func encode(to encoder: Encoder) throws {
+            switch self {
+            case .track(let deleted): try deleted.encode(to: encoder)
+            case .unread(let raw): try raw.encode(to: encoder)
+            }
+        }
+    }
+}
+
+/// Any JSON, kept as it was.
+enum JSONValue: Codable, Equatable, Sendable {
+    case null
+    case bool(Bool)
+    case number(Double)
+    case string(String)
+    case array([JSONValue])
+    case object([String: JSONValue])
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() {
+            self = .null
+        } else if let value = try? c.decode(Bool.self) {
+            self = .bool(value)
+        } else if let value = try? c.decode(Double.self) {
+            self = .number(value)
+        } else if let value = try? c.decode(String.self) {
+            self = .string(value)
+        } else if let value = try? c.decode([JSONValue].self) {
+            self = .array(value)
+        } else {
+            self = .object(try c.decode([String: JSONValue].self))
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .null: try c.encodeNil()
+        case .bool(let value): try c.encode(value)
+        case .number(let value): try c.encode(value)
+        case .string(let value): try c.encode(value)
+        case .array(let value): try c.encode(value)
+        case .object(let value): try c.encode(value)
+        }
     }
 }
 

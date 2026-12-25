@@ -8,6 +8,9 @@ import FourTrackCore
 struct MixView: View {
     @Bindable var model: ProjectViewModel
     @State private var advancedTrack: Int?
+    /// Wider than tall: the header and transport go in a column on the left,
+    /// as on the Record screen, so the sliders get the full height.
+    @State private var isWide = false
 
     /// Page ids: track indices in lane order, plus the master page in Developer Mode.
     static let masterPage = -1
@@ -20,24 +23,22 @@ struct MixView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            pinnedHeader
-            Divider()
-            TabView(selection: Binding(get: { currentPage }, set: { model.mixPage = $0 })) {
-                ForEach(pages, id: \.self) { page in
-                    Group {
-                        if page == Self.masterPage {
-                            MasterMixPage(model: model)
-                        } else {
-                            TrackMixPage(model: model, index: page) { advancedTrack = page }
-                        }
-                    }
-                    .tag(page)
+        Group {
+            if isWide {
+                HStack(alignment: .top, spacing: 0) {
+                    pinnedHeader.frame(width: 350)
+                    Divider()
+                    pageView
+                }
+            } else {
+                VStack(spacing: 0) {
+                    pinnedHeader
+                    Divider()
+                    pageView
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .animation(.easeInOut(duration: 0.25), value: currentPage)
         }
+        .onGeometryChange(for: Bool.self, of: { $0.size.width > $0.size.height * 1.1 }) { isWide = $0 }
         .background(Color(uiColor: .systemGroupedBackground))
         .sheet(item: Binding(
             get: { advancedTrack.map(TrackID.init) },
@@ -45,6 +46,23 @@ struct MixView: View {
         )) { item in
             DevTrackControlsView(model: model, index: item.id)
         }
+    }
+
+    private var pageView: some View {
+        TabView(selection: Binding(get: { currentPage }, set: { model.mixPage = $0 })) {
+            ForEach(pages, id: \.self) { page in
+                Group {
+                    if page == Self.masterPage {
+                        MasterMixPage(model: model)
+                    } else {
+                        TrackMixPage(model: model, index: page) { advancedTrack = page }
+                    }
+                }
+                .tag(page)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .animation(.easeInOut(duration: 0.25), value: currentPage)
     }
 
     // MARK: Pinned header
@@ -135,43 +153,63 @@ struct MixView: View {
 
 // MARK: - Pinned pieces
 
-/// Smaller version of the record-mode card: name, M/S and the waveform.
-/// Drag the waveform sideways to scrub.
+/// Smaller version of the record-mode card: S and the waveform. Drag the
+/// waveform sideways to scrub. When the track can't be heard, a line under it
+/// says why, and tapping that makes it heard again.
 struct CompactTrackCard: View {
     @Bindable var model: ProjectViewModel
     let index: Int
     @State private var scrubStart: Double?
+    /// Resets by itself when the drag is taken away (a call, a system
+    /// gesture), which never reaches `onEnded`.
+    @GestureState private var isScrubbing = false
 
     private var track: Track { model.project.tracks[index] }
 
+    /// An empty track is silent anyway.
+    private var silence: TrackSilence? { track.isEmpty ? nil : model.project.silence(of: index) }
+
     var body: some View {
-        HStack(spacing: 10) {
-            ToggleChip(title: "S", isOn: track.solo, onColor: .yellow, accessibilityName: "Solo \(track.name)") {
-                model.toggleSolo(index)
-            }
-            WaveformView(
-                peaks: model.peaks[index],
-                clock: model.clock,
-                color: model.project.isAudible(index) ? .primary : .secondary,
-                beatGrid: model.beatGrid
-            )
-            .overlay {
-                if track.isEmpty {
-                    Text("Empty").font(.caption).foregroundStyle(.secondary)
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                ToggleChip(title: "S", isOn: track.solo, onColor: .yellow, accessibilityName: "Solo \(track.name)") {
+                    model.toggleSolo(index)
                 }
+                waveform
             }
-            .background(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous).fill(Color(uiColor: .tertiarySystemFill).opacity(0.5)))
-            .clipShape(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
-            .contentShape(Rectangle())
-            .highPriorityGesture(scrub)
+            .frame(height: 40)
+            if let silence { silenceButton(silence) }
         }
         .padding(10)
-        .frame(height: 60)
         .background(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).fill(Color(uiColor: .secondarySystemGroupedBackground)))
+        .animation(.easeOut(duration: 0.2), value: silence)
+    }
+
+    private var waveform: some View {
+        WaveformView(
+            peaks: model.peaks[index],
+            clock: model.clock,
+            color: model.project.isAudible(index) ? .primary : .secondary,
+            beatGrid: model.beatGrid
+        )
+        .overlay {
+            if track.isEmpty {
+                Text("Empty").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous).fill(Color(uiColor: .tertiarySystemFill).opacity(0.5)))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+        .contentShape(Rectangle())
+        .highPriorityGesture(scrub)
+        .onChange(of: isScrubbing) { _, scrubbing in
+            if !scrubbing { endScrub() }
+        }
+        .onDisappear { endScrub() }
     }
 
     private var scrub: some Gesture {
         DragGesture(minimumDistance: 4)
+            .updating($isScrubbing) { _, state, _ in state = true }
             .onChanged { g in
                 if scrubStart == nil {
                     scrubStart = model.playhead
@@ -179,10 +217,61 @@ struct CompactTrackCard: View {
                 }
                 model.scrub(to: (scrubStart ?? 0) - Double(g.translation.width / WaveformView.defaultPointsPerSecond))
             }
-            .onEnded { _ in
-                scrubStart = nil
-                model.endScrub()
+            .onEnded { _ in endScrub() }
+    }
+
+    private func endScrub() {
+        guard scrubStart != nil else { return }
+        scrubStart = nil
+        model.endScrub()
+    }
+
+    // MARK: Why it's silent
+
+    private func silenceButton(_ silence: TrackSilence) -> some View {
+        Button {
+            makeHeard(silence)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "speaker.slash.fill")
+                    .foregroundStyle(.secondary)
+                Text(reason(silence))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
             }
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(Color.primary)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(uiColor: .tertiarySystemFill)))
+            // 44 pt to touch, into the card's own padding.
+            .contentShape(Rectangle().inset(by: -4))
+        }
+        .buttonStyle(.plain)
+        .transition(.opacity)
+    }
+
+    private func reason(_ silence: TrackSilence) -> String {
+        switch silence {
+        case .muted:
+            return "Muted. Tap to unmute"
+        case .othersSoloed(let soloed):
+            let names = soloed.map { model.project.tracks[$0].name }
+            switch names.count {
+            case 1: return "Silent: \(names[0]) is soloed. Tap to turn solo off"
+            case 2: return "Silent: \(names[0]) and \(names[1]) are soloed. Tap to turn solo off"
+            default: return "Silent: the other tracks are soloed. Tap to turn solo off"
+            }
+        }
+    }
+
+    private func makeHeard(_ silence: TrackSilence) {
+        switch silence {
+        case .muted: model.toggleMute(index)
+        case .othersSoloed(let soloed): soloed.forEach { model.toggleSolo($0) }
+        }
+        UISelectionFeedbackGenerator().selectionChanged()
     }
 }
 
@@ -208,7 +297,8 @@ struct MasterSummaryCard: View {
     }
 }
 
-/// One-line transport for mixing: time, return to start, back/forward 15 s, play/pause.
+/// One-line transport for mixing: time, return to start, back/forward 15 s,
+/// play/pause, and the metronome while it's on, since it clicks along here too.
 struct CompactTransport: View {
     @Bindable var model: ProjectViewModel
 
@@ -217,10 +307,16 @@ struct CompactTransport: View {
             Text(TimeFormat.precise(model.playhead))
                 .font(.system(.body, design: .rounded).monospacedDigit())
                 .foregroundStyle(.secondary)
-                .frame(width: 84, alignment: .leading)
-                .accessibilityLabel("Playhead")
-                .accessibilityValue(TimeFormat.duration(model.playhead))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(minWidth: 60, maxWidth: 84, alignment: .leading)
+                .layoutPriority(1)
+                .modifier(PlayheadAccessibility(model: model))
             Spacer(minLength: 0)
+            if model.project.metronome.enabled {
+                MetronomeModeButton(model: model, iconOnly: true)
+                    .transition(.opacity)
+            }
             button("backward.end.fill", "Return to start") { model.returnToStart() }
             button("gobackward.15", "Skip back 15 seconds") { model.skip(by: -15) }
             Button {
@@ -233,10 +329,12 @@ struct CompactTransport: View {
             }
             .disabled(!model.hasAnyAudio)
             .accessibilityLabel(model.isPlaying ? "Pause" : "Play")
+            .accessibilityAddTraits(model.isPlaying ? [] : .startsMediaSession)
             button("goforward.15", "Skip forward 15 seconds") { model.skip(by: 15) }
         }
         .buttonStyle(.borderless)
         .foregroundStyle(.primary)
+        .animation(.easeOut(duration: 0.2), value: model.project.metronome.enabled)
     }
 
     private func button(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
@@ -262,6 +360,9 @@ struct TrackMixPage: View {
 
     var body: some View {
         List {
+            // First, because balancing the volumes is most of mixing.
+            levelSection
+
             if track.isDrums {
                 Section {
                     DrumKitPicker(kit: track.drumKit) { model.setDrumKit(index, $0) }
@@ -293,7 +394,7 @@ struct TrackMixPage: View {
                 .disabled(track.isEmpty)
                 if track.isCleanupOn {
                     SliderRow(title: "Amount", value: percent(track.cleanup)) {
-                        MacroSlider(label: "\(name) Clean up amount", value: Binding(
+                        MacroSlider(label: "\(name) Clean Up amount", value: Binding(
                             get: { track.cleanup },
                             set: { model.setCleanup(index, $0) }
                         ), defaultValue: Track.defaultCleanupLevel)
@@ -305,12 +406,12 @@ struct TrackMixPage: View {
             }
 
             Section("Tone") {
-                eqRow("High", value: track.eqHigh) { model.setEQ(index, high: $0) }
-                eqRow("Mid", value: track.eqMid) { model.setEQ(index, mid: $0) }
-                eqRow("Low", value: track.eqLow) { model.setEQ(index, low: $0) }
+                eqRow("High", band: 2, value: track.eqHigh) { model.setEQ(index, high: $0) }
+                eqRow("Mid", band: 1, value: track.eqMid) { model.setEQ(index, mid: $0) }
+                eqRow("Low", band: 0, value: track.eqLow) { model.setEQ(index, low: $0) }
             }
 
-            Section("Character") {
+            Section {
                 SliderRow(title: "Compressor", value: track.isCompressorCustom ? "Custom" : percent(track.compressor)) {
                     MacroSlider(label: "\(name) Compressor", value: Binding(
                         get: { track.compressor },
@@ -331,19 +432,10 @@ struct TrackMixPage: View {
                         ))
                     }
                 }
-            }
-
-            Section("Level") {
-                SliderRow(title: "Volume", value: SliderSpeech.shortDB(MacroCurves.volumeDB(track.volume))) {
-                    VolumeFader(label: "\(name) Volume", value: Binding(
-                        get: { track.volume },
-                        set: { model.setVolume(index, $0) }
-                    ))
-                }
-                if model.developerMode {
-                    HorizontalMeter(level: model.meterLevels[index]) { model.resetClip(index) }
-                        .frame(height: 22)
-                }
+            } header: {
+                Text("Character")
+            } footer: {
+                Text("Compressor evens out loud and quiet parts. Space adds reverb, like a room around the sound.")
             }
 
             if model.developerMode {
@@ -356,9 +448,27 @@ struct TrackMixPage: View {
         .listSectionSpacing(.compact)
     }
 
-    private func eqRow(_ title: String, value: Double, set: @escaping (Double) -> Void) -> some View {
-        SliderRow(title: title, value: track.isEQCustom ? "Custom" : SliderSpeech.shortDB(MacroCurves.eqGainDB(value))) {
-            CenteredSlider(label: "\(name) \(title)", value: Binding(get: { value }, set: set), dimmed: track.isEQCustom)
+    private var levelSection: some View {
+        Section("Level") {
+            SliderRow(title: "Volume", value: SliderSpeech.shortDB(MacroCurves.volumeDB(track.volume))) {
+                VolumeFader(label: "\(name) Volume", value: Binding(
+                    get: { track.volume },
+                    set: { model.setVolume(index, $0) }
+                ))
+            }
+            if model.developerMode {
+                HorizontalMeter(level: model.meterLevels[index]) { model.resetClip(index) }
+                    .frame(height: 22)
+            }
+        }
+    }
+
+    /// `band` counts from low to high. "Custom" shows only on a band whose
+    /// Advanced Controls no longer match its slider.
+    private func eqRow(_ title: String, band: Int, value: Double, set: @escaping (Double) -> Void) -> some View {
+        let isCustom = model.isEQBandCustom(index, band: band)
+        return SliderRow(title: title, value: isCustom ? "Custom" : SliderSpeech.shortDB(MacroCurves.eqGainDB(value))) {
+            CenteredSlider(label: "\(name) \(title)", value: Binding(get: { value }, set: set), isCustom: isCustom)
         }
     }
 

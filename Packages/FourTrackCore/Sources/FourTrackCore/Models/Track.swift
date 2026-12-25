@@ -139,9 +139,13 @@ public struct Track: Codable, Identifiable, Equatable, Sendable {
         warmth = try c.decodeIfPresent(Double.self, forKey: .warmth) ?? 0
         cleanup = try c.decodeIfPresent(Double.self, forKey: .cleanup) ?? 0
         cleanupLevel = try c.decodeIfPresent(Double.self, forKey: .cleanupLevel) ?? Track.defaultCleanupLevel
-        devOverrides = try c.decodeIfPresent(DevParams.self, forKey: .devOverrides)
+        // Settings from a newer version that this one doesn't know fall back to
+        // their defaults, like the kit below.
+        devOverrides = (try? c.decodeIfPresent(DevParams.self, forKey: .devOverrides)) ?? nil
         durationSeconds = try c.decodeIfPresent(Double.self, forKey: .durationSeconds) ?? 0
-        lastRecordedRoute = try c.decodeIfPresent(AudioRouteKind.self, forKey: .lastRecordedRoute)
+        lastRecordedRoute = (try? c.decodeIfPresent(AudioRouteKind.self, forKey: .lastRecordedRoute)) ?? nil
+        // Not this one: a kind this version doesn't know must fail, or the track
+        // would open as audio and be saved that way.
         kind = try c.decodeIfPresent(TrackKind.self, forKey: .kind) ?? .audio
         // An unknown kit (from a newer version) falls back instead of failing the whole project.
         drumKit = ((try? c.decodeIfPresent(DrumKit.self, forKey: .drumKit)) ?? nil) ?? DrumKit.defaultKit

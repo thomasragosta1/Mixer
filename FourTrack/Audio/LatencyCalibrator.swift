@@ -11,17 +11,30 @@ enum LatencyCalibrator {
 
     enum Failure: LocalizedError {
         case notHeard
+        /// Something else took over the audio before all clicks had played.
+        case interrupted
         var errorDescription: String? {
-            "Couldn't hear the clicks. Turn the volume up, or hold the headphones next to the microphone, and try again."
+            switch self {
+            case .notHeard:
+                return "Couldn't hear the clicks. Turn the volume up, or hold the headphones next to the microphone, and try again."
+            case .interrupted:
+                return "The clicks were interrupted. Try again."
+            }
         }
     }
 
     /// Returns the measured compensation in seconds.
     static func run(engine: MixerEngine, scratchURL: URL, route: AudioRouteKind) async throws -> Double {
-        var silent = Project(name: "Calibration")
-        for i in silent.tracks.indices { silent.tracks[i].mute = true }
+        let silent = Project(name: "Calibration")
         let clicks = MetronomeSettings(enabled: true, bpm: bpm, countInBars: 0, beatsPerBar: 1, volume: 1)
 
+        var sink: RecordingSink?
+        defer {
+            // Whatever happened, the microphone is let go. Only this recording is
+            // ever stopped here, never a take that was started since.
+            if let sink, engine.recordingSink === sink { engine.stopRecording() }
+            try? FileManager.default.removeItem(at: scratchURL)
+        }
         _ = try engine.startRecording(
             trackIndex: 0,
             from: 0,
@@ -31,12 +44,14 @@ enum LatencyCalibrator {
             route: route,
             // Echo cancellation would remove the very clicks being measured.
             echoCancellation: false,
-            metronome: clicks
+            metronome: clicks,
+            playsTracks: false
         )
+        sink = engine.recordingSink
         let beatSeconds = 60 / bpm
         try await Task.sleep(nanoseconds: UInt64((Double(clickCount) * beatSeconds + 0.6) * 1_000_000_000))
-        guard let result = engine.stopRecording() else { throw Failure.notHeard }
-        defer { try? FileManager.default.removeItem(at: scratchURL) }
+        guard let sink, engine.recordingSink === sink, engine.state == .recording,
+              let result = engine.stopRecording() else { throw Failure.interrupted }
 
         let placement = result.plan.placement(firstSampleHost: result.sink.firstSampleHostTime)
         let url = result.sink.url

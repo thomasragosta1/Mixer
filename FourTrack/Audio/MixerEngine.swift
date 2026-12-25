@@ -32,6 +32,8 @@ final class MixerEngine {
     private var configObserver: NSObjectProtocol?
     private var metersInstalled = false
 
+    /// The take being captured. Outlives `state == .recording` for a moment:
+    /// see `endTake`.
     private(set) var recordingSink: RecordingSink?
     private(set) var recordingPlan: RecordingPlan?
 
@@ -157,10 +159,15 @@ final class MixerEngine {
         if !engine.isRunning {
             AudioSessionManager.shared.reactivate()
             engine.prepare()
-            try engine.start()
-            everStarted = true
-            waitForFirstRender()
+            try startHardware()
         }
+    }
+
+    private func startHardware() throws {
+        let startedAt = mach_absolute_time()
+        try engine.start()
+        everStarted = true
+        waitForFirstRender(since: startedAt)
     }
 
     /// Nothing has played for a while: stop the hardware so the app can rest
@@ -176,11 +183,17 @@ final class MixerEngine {
     /// scheduled for a moment that has already passed by then is skipped
     /// entirely (the first click after turning the metronome on was silent).
     /// So wait, briefly and only on a fresh start, until audio is flowing.
-    private func waitForFirstRender() {
+    private func waitForFirstRender(since startedAt: UInt64) {
         let deadline = Date().addingTimeInterval(0.6)
-        while engine.isRunning, engine.outputNode.lastRenderTime?.isSampleTimeValid != true, Date() < deadline {
+        while engine.isRunning, !hasRendered(since: startedAt), Date() < deadline {
             usleep(5_000)
         }
+    }
+
+    /// A restarted engine can still report the last render from before it stopped.
+    private func hasRendered(since startedAt: UInt64) -> Bool {
+        guard let last = engine.outputNode.lastRenderTime, last.isSampleTimeValid else { return false }
+        return !last.isHostTimeValid || last.hostTime >= startedAt
     }
 
     // MARK: Project state
@@ -219,6 +232,8 @@ final class MixerEngine {
 
     /// Plays every track with audio after `seconds`.
     func play(from seconds: Double, metronome settings: MetronomeSettings?) throws {
+        // Nothing records during playback: let go of a leftover capture.
+        finishCapture()
         try startIfNeeded()
         stopPlayers()
         startFrame = frame(seconds)
@@ -303,9 +318,9 @@ final class MixerEngine {
         engine.outputNode.presentationLatency + AudioSessionManager.shared.ioBufferDuration
     }
 
-    /// Starts a drum take: like a recording but with no microphone. Other
-    /// audible tracks play for monitoring; hits are collected by the caller.
-    func startDrumTake(trackIndex: Int, from seconds: Double, project: Project, metronome settings: MetronomeSettings?) throws {
+    /// Starts a drum take: like a recording but with no microphone. The other
+    /// tracks play for monitoring; hits are collected by the caller.
+    func startDrumTake(trackIndex: Int, from seconds: Double, metronome settings: MetronomeSettings?) throws {
         stopPlayers()
         try startIfNeeded()
         var countIn = 0.0
@@ -315,11 +330,7 @@ final class MixerEngine {
         startFrame = frame(seconds)
         startHost = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: MixerEngine.startLead + countIn)
         let time = AVAudioTime(hostTime: startHost)
-        for chain in chains where chain.index != trackIndex && project.isAudible(chain.index) {
-            if chain.schedule(from: startFrame) {
-                chain.play(at: time)
-            }
-        }
+        playOthers(than: trackIndex, at: time)
         if let settings, settings.enabled {
             let countInFrames = frame(countIn)
             metronome.start(fromFrame: startFrame - countInFrames, at: startHost - AVAudioTime.hostTime(forSeconds: countIn), settings: settings)
@@ -327,6 +338,14 @@ final class MixerEngine {
         recordingSink = nil
         recordingPlan = nil
         state = .recording
+    }
+
+    /// Muted tracks (and those silenced by a solo) run along silently, so they
+    /// come in on time when M or S is changed during the take.
+    private func playOthers(than trackIndex: Int, at time: AVAudioTime) {
+        for chain in chains where chain.index != trackIndex && chain.schedule(from: startFrame) {
+            chain.play(at: time)
+        }
     }
 
     /// Ends a drum take; returns the timeline position it stopped at.
@@ -340,8 +359,14 @@ final class MixerEngine {
 
     // MARK: Recording
 
+    /// Starting a recording like this one first has to start the hardware or
+    /// rebuild the engine, which can take a few tenths of a second.
+    func needsSetup(echoCancellation: Bool) -> Bool {
+        !engine.isRunning || !inputPrepared || voiceProcessingActive != echoCancellation
+    }
+
     /// Starts recording onto `trackIndex` from `seconds`, with every other
-    /// audible track playing for monitoring. With a count-in, the click starts
+    /// track playing for monitoring. With a count-in, the click starts
     /// `countInBars` early and recording proper begins on the playhead.
     func startRecording(
         trackIndex: Int,
@@ -351,7 +376,8 @@ final class MixerEngine {
         latency: Double,
         route: AudioRouteKind,
         echoCancellation: Bool,
-        metronome settings: MetronomeSettings?
+        metronome settings: MetronomeSettings?,
+        playsTracks: Bool = true
     ) throws -> RecordingPlan {
         stopPlayers()
         try prepareInput(echoCancellation: echoCancellation)
@@ -372,11 +398,7 @@ final class MixerEngine {
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
             throw RecorderError.noInput
         }
-        let sink = try RecordingSink(url: scratchURL, inputFormat: inputFormat)
-        input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { buffer, time in
-            sink.append(buffer, at: time)
-        }
+        let sink = try capture(from: input, format: inputFormat, to: scratchURL)
 
         var countIn = 0.0
         if let settings, settings.enabled, settings.countInBars > 0 {
@@ -386,11 +408,7 @@ final class MixerEngine {
         startFrame = frame(seconds)
         startHost = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: MixerEngine.startLead + countIn)
         let time = AVAudioTime(hostTime: startHost)
-        for chain in chains where chain.index != trackIndex && project.isAudible(chain.index) {
-            if chain.schedule(from: startFrame) {
-                chain.play(at: time)
-            }
-        }
+        if playsTracks { playOthers(than: trackIndex, at: time) }
         if let settings, settings.enabled {
             let countInFrames = frame(countIn)
             let clickHost = startHost - AVAudioTime.hostTime(forSeconds: countIn)
@@ -411,6 +429,20 @@ final class MixerEngine {
         return plan
     }
 
+    /// Starts writing the microphone to `url`.
+    private func capture(from input: AVAudioInputNode, format: AVAudioFormat, to url: URL) throws -> RecordingSink {
+        let sink = try RecordingSink(
+            url: url,
+            inputFormat: format,
+            mixesChannels: AudioSessionManager.shared.usesInterface && !voiceProcessingActive
+        )
+        input.removeTap(onBus: 0)
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, time in
+            sink.append(buffer, at: time)
+        }
+        return sink
+    }
+
     /// Punch-in: starts recording onto `trackIndex` while the song is already
     /// playing, without stopping or restarting anything. Recording begins at
     /// the current playback position; the other tracks and the click keep
@@ -423,11 +455,7 @@ final class MixerEngine {
         let input = engine.inputNode
         let inputFormat = input.outputFormat(forBus: 0)
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else { return nil }
-        let sink = try RecordingSink(url: scratchURL, inputFormat: inputFormat)
-        input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { buffer, time in
-            sink.append(buffer, at: time)
-        }
+        let sink = try capture(from: input, format: inputFormat, to: scratchURL)
         // The punch point on the running timeline. Audio that arrives a little
         // later is placed where it really happened (see RecordingPlan.placement).
         let punchHost = max(mach_absolute_time(), startHost)
@@ -465,19 +493,40 @@ final class MixerEngine {
         state == .recording && mach_absolute_time() >= startHost
     }
 
-    /// Stops capture and playback. Returns the finished scratch recording for
-    /// splicing, or nil if nothing was recording.
-    func stopRecording() -> (sink: RecordingSink, plan: RecordingPlan, stopSeconds: Double)? {
-        guard state == .recording, let sink = recordingSink, let plan = recordingPlan else { return nil }
+    /// Stop: playback ends at once and the timeline stays where it is. The
+    /// microphone keeps running until `finishCapture()`, because the last thing
+    /// played or sung arrives a moment after it happened. Returns the stop
+    /// position, or nil if no take is being recorded.
+    @discardableResult
+    func endTake() -> Double? {
+        guard state == .recording, recordingSink != nil else { return nil }
         let stopSeconds = currentSeconds
-        removeInputTap()
         stopPlayers()
+        startFrame = frame(stopSeconds)
+        state = .stopped
+        return stopSeconds
+    }
+
+    /// Lets go of the microphone and returns the finished scratch recording for
+    /// splicing, or nil if there is none.
+    @discardableResult
+    func finishCapture() -> (sink: RecordingSink, plan: RecordingPlan)? {
+        guard let sink = recordingSink, let plan = recordingPlan else { return nil }
+        removeInputTap()
         try? sink.finish()
         recordingSink = nil
         recordingPlan = nil
-        startFrame = frame(stopSeconds)
-        state = .stopped
-        return (sink, plan, stopSeconds)
+        return (sink, plan)
+    }
+
+    /// More of the current take can still arrive from the microphone.
+    var isCapturing: Bool { recordingSink != nil && engine.isRunning }
+
+    /// Both at once, for a recording that doesn't need its last moments.
+    @discardableResult
+    func stopRecording() -> (sink: RecordingSink, plan: RecordingPlan)? {
+        endTake()
+        return finishCapture()
     }
 
     private func removeInputTap() {
@@ -544,16 +593,13 @@ final class MixerEngine {
         }
         inputPrepared = true
         engine.prepare()
-        if wasRunning {
-            try engine.start()
-            everStarted = true
-        }
+        if wasRunning { try startHardware() }
     }
 
     /// Turns echo cancellation off again (headphones plugged in, or the setting
     /// switched off) so playback isn't processed. Only while stopped.
     func disableVoiceProcessingIfIdle() {
-        guard voiceProcessingActive, state == .stopped else { return }
+        guard voiceProcessingActive, state == .stopped, recordingSink == nil else { return }
         // A fresh engine, without voice processing and without the microphone.
         rebuild()
         onRebuilt?()

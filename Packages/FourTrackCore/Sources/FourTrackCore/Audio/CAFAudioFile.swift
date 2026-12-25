@@ -177,7 +177,11 @@ public final class CAFReader {
         bitsPerChannel = Int(desc.readBE(UInt32.self, at: 28))
 
         guard formatID == "lpcm" else { throw CAFError.unsupportedFormat(formatID) }
-        guard framesPerPacket == 1, channelCount >= 1, bytesPerPacket == channelCount * bitsPerChannel / 8 else {
+        // A damaged header: a zero rate would make the track endlessly long, and
+        // huge counts would overflow below.
+        guard sampleRate.isFinite, sampleRate >= 1 else { throw CAFError.unsupportedFormat("sample rate") }
+        guard (1...64).contains(channelCount), bitsPerChannel <= 64 else { throw CAFError.unsupportedFormat("channel layout") }
+        guard framesPerPacket == 1, bytesPerPacket == channelCount * bitsPerChannel / 8 else {
             throw CAFError.unsupportedFormat("packet layout")
         }
         isFloat = flags & 1 != 0

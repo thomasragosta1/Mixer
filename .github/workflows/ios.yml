@@ -11,13 +11,25 @@ on:
   workflow_dispatch:
     inputs:
       upload:
-        description: Upload to TestFlight
+        description: Upload to TestFlight (needs a run of every test, so leave the next field empty or 'all')
         type: boolean
-        default: true
+        default: false
       only:
         description: "Run only this test (e.g. FourTrackTests/StressTests); 'all' runs every test including the 500 stress sessions; empty runs everything but the stress sessions"
         type: string
         default: ""
+      runner:
+        description: "Where to build: macos-26 has Xcode 26, xcode-27 has Xcode 27"
+        type: choice
+        options: [macos-26, xcode-27]
+        default: macos-26
+      allow_without_icloud:
+        description: If signing refuses iCloud, upload a build without iCloud sync instead of failing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -43,33 +55,20 @@ jobs:
   ios:
     name: App tests and TestFlight
     needs: core
-    runs-on: macos-15
+    # GitHub keeps one major Xcode per macOS version, so Xcode 27 never turns
+    # up on macos-26: it has a runner of its own, called xcode-27.
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 135
     env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
       # Pushes to the default branch ship a build; other branches only run the
-      # tests. Manual runs ship unless the "upload" input is switched off.
-      SHIP: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) || inputs.upload == true }}
+      # tests. Manual runs ship only when "upload" is ticked, and never when
+      # only some of the tests were chosen.
+      SHIP: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) || (inputs.upload == true && (inputs.only == '' || inputs.only == 'all')) }}
     steps:
       - uses: actions/checkout@v4
 
-      # Newest release Xcode: 27 (iOS 27 SDK, needed for iPhone Duo resizing)
-      # as soon as the runner has it, else the newest 26.
       - name: Select Xcode
-        run: |
-          XC=""
-          for v in 27 26; do
-            XC=$(ls -d /Applications/Xcode_$v*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
-            [ -n "$XC" ] && break
-          done
-          if [ -z "$XC" ]; then echo "::error::No Xcode 26 or 27 on this runner"; ls -d /Applications/Xcode*.app; exit 1; fi
-          case "$XC" in *Xcode_26*) echo "::warning::Building with $XC (iOS 26 SDK). iPhone Duo resizing needs the iOS 27 SDK; CI switches automatically when Xcode 27 is on the runner.";; esac
-          sudo xcode-select -s "$XC/Contents/Developer"
-          xcodebuild -version
+        run: bash scripts/select_xcode.sh
 
       - name: App tests in the simulator
         timeout-minutes: 120
@@ -81,7 +80,9 @@ jobs:
           # Lets the tests record through the simulator's microphone, where it has one.
           xcrun simctl boot "$UDID" 2>/dev/null || true
           xcrun simctl privacy "$UDID" grant microphone com.fourtrack.app || true
-          # The stress sessions are long: they run only when asked for by name.
+          # The stress sessions are long: they run only when asked for by name
+          # (and skip themselves unless STRESS=1 reaches the tests).
+          case "$ONLY" in all|FourTrackTests|FourTrackTests/StressTests*) export TEST_RUNNER_STRESS=1;; esac
           if [ "$ONLY" = "all" ]; then SELECT=""; elif [ -n "$ONLY" ]; then SELECT="-only-testing:$ONLY"; else SELECT="-skip-testing:FourTrackTests/StressTests"; fi
           set +e
           xcodebuild test \
@@ -89,6 +90,7 @@ jobs:
             -scheme FourTrack \
             -destination "id=$UDID" \
             -skip-testing:FourTrackUITests/ScreenshotTests \
+            -skip-testing:FourTrackCoreTests \
             $SELECT \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee test.log | grep --line-buffered -E "error:|Test Case|Cleanup of|STRESS (batch|.*(FAIL|alert|unavailable))|crash|Terminating|exception|TEST (SUCCEEDED|FAILED)|\*\* TEST"
           status=${PIPESTATUS[0]}
@@ -101,11 +103,27 @@ jobs:
             echo "---- log tail ----"; tail -120 test.log
             exit 1
           fi
+          if [ -n "$TEST_RUNNER_STRESS" ] && ! grep -q "STRESS batch" test.log; then
+            echo "::error::The stress sessions were asked for but didn't run"; exit 1
+          fi
+          if grep -q "testRecordOverdubAndUndoWithMicrophone.* skipped" test.log; then
+            echo "::warning::The microphone test was skipped: this simulator has no microphone, so recording wasn't tested."
+          fi
 
       - name: Check secrets
         id: secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
+          UPLOAD: ${{ inputs.upload }}
         run: |
-          if [ "$SHIP" != "true" ]; then echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$SHIP" != "true" ]; then
+            if [ "$UPLOAD" = "true" ]; then echo "::warning::Not uploading: only some of the tests were chosen. Run again with the test field empty."; fi
+            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           missing=""
           for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID BUNDLE_ID; do
             [ -z "${!v}" ] && missing="$missing $v"
@@ -119,9 +137,20 @@ jobs:
 
       - name: Write API key
         if: steps.secrets.outputs.ready == 'true'
+        # The only steps given the secrets are the check above and this one,
+        # and only once the tests are done. The key goes in a file that
+        # Apple's tools and scripts/asc.py read; nothing downloaded runs after.
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
         run: |
           # Secrets pasted on a phone often carry stray spaces or line breaks.
           trim() { printf '%s' "$1" | tr -d '[:space:]'; }
+          # Without those, GitHub no longer recognizes them as the secrets it hides.
+          for v in ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID BUNDLE_ID; do echo "::add-mask::$(trim "${!v}")"; done
           KEY_ID=$(trim "$ASC_KEY_ID")
           {
             echo "KEY_ID=$KEY_ID"
@@ -180,24 +209,11 @@ jobs:
         # and assigned by signing, or once by hand in the developer portal.
         continue-on-error: true
         run: |
-          python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography
-          python3 - <<'PY'
-          import json, os, time, urllib.request, urllib.error, jwt
-          key = open(os.environ["KEY_PATH"]).read()
-          token = jwt.encode(
-              {"iss": os.environ["ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
-              key, algorithm="ES256", headers={"kid": os.environ["KEY_ID"], "typ": "JWT"})
-          H = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-          def call(method, path, body=None):
-              req = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, method=method, headers=H,
-                                           data=json.dumps(body).encode() if body else None)
-              try:
-                  return json.load(urllib.request.urlopen(req))
-              except urllib.error.HTTPError as e:
-                  print(f"{method} {path}: HTTP {e.code} {e.read().decode()[:600]}")
-                  return None
+          PYTHONPATH=scripts python3 - <<'PY'
+          import os
+          from asc import call
           wanted = os.environ["APP_BUNDLE_ID"]
-          ids = call("GET", "/v1/bundleIds?limit=200&filter[identifier]=" + wanted) or {"data": []}
+          ids = call("GET", "/v1/bundleIds", **{"limit": 200, "filter[identifier]": wanted}) or {"data": []}
           match = [b for b in ids["data"] if b["attributes"]["identifier"] == wanted]
           if not match:
               print("::warning::App ID not found through the API"); raise SystemExit(0)
@@ -216,6 +232,8 @@ jobs:
 
       - name: Export IPA
         if: steps.secrets.outputs.ready == 'true'
+        env:
+          ALLOW_WITHOUT_ICLOUD: ${{ inputs.allow_without_icloud }}
         run: |
           echo "Archived bundle ID: $(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleIdentifier' "$RUNNER_TEMP/FourTrack.xcarchive/Info.plist")"
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
@@ -240,45 +258,60 @@ jobs:
               -allowProvisioningUpdates \
               -authenticationKeyPath "$KEY_PATH" \
               -authenticationKeyID "$KEY_ID" \
-              -authenticationKeyIssuerID "$ISSUER_ID" 2>&1 | grep -E "error:|warning:|EXPORT" ; return ${PIPESTATUS[0]}
+              -authenticationKeyIssuerID "$ISSUER_ID" 2>&1 | tee export.log | grep -E "error:|warning:|EXPORT" ; return ${PIPESTATUS[0]}
           }
+          export_log() { find /var/folders -name "*.xcdistributionlogs" -maxdepth 6 2>/dev/null | head -1 | xargs -I{} sh -c 'cat "{}"/IDEDistribution.standard.log | tail -60' || true; }
           if ! export_ipa; then
-            # Signing couldn't include iCloud (usually: the iCloud container isn't
-            # set up on the App ID yet). Ship the build without iCloud sync; the
-            # app hides the switch when the build can't sync.
-            echo "::warning::Exported WITHOUT iCloud sync. To enable it: developer.apple.com → Certificates, IDs & Profiles → Identifiers → iCloud Containers → + → iCloud.<bundle ID>; then open the app's App ID → iCloud → Configure → tick that container → Save. The next build picks it up."
+            # A failed export fails the run. Leaving iCloud out would turn sync
+            # off, without a word, for everyone who updates, so that happens
+            # only when signing itself refused iCloud and the person running
+            # this said so ("allow_without_icloud"). The app then hides the switch.
+            if ! grep "error:" export.log | grep -qi "icloud"; then export_log; echo "::error::The export failed, so nothing was uploaded. If the lines above show a dropped connection or a timeout, run it again."; exit 1; fi
+            HOW="developer.apple.com → Certificates, IDs & Profiles → Identifiers → iCloud Containers → + → iCloud.<bundle ID>; then open the app's App ID → iCloud → Configure → tick that container → Save, and run this again."
+            if [ "$ALLOW_WITHOUT_ICLOUD" != "true" ]; then
+              export_log
+              echo "::error::Signing refused iCloud, so nothing was uploaded. To fix it: $HOW To upload a build without sync anyway, run this by hand with allow_without_icloud ticked."
+              exit 1
+            fi
+            echo "::warning::Exporting WITHOUT iCloud sync, as asked. To get it back: $HOW"
             APP="$RUNNER_TEMP/FourTrack.xcarchive/Products/Applications/FourTrack.app"
             /usr/libexec/PlistBuddy -c "Set :FTCloudSyncAvailable false" "$APP/Info.plist"
             printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict/></plist>\n' > "$RUNNER_TEMP/none.entitlements"
             codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements "$RUNNER_TEMP/none.entitlements" "$APP"
             rm -rf "$RUNNER_TEMP/export"
-            export_ipa || { find /var/folders -name "*.xcdistributionlogs" -maxdepth 6 2>/dev/null | head -1 | xargs -I{} sh -c 'cat "{}"/IDEDistribution.standard.log | tail -60'; exit 1; }
+            export_ipa || { export_log; exit 1; }
           fi
           ls -la "$RUNNER_TEMP/export"
+
+      - name: iCloud environment of the exported app
+        if: steps.secrets.outputs.ready == 'true'
+        # Export signs again, and Apple decides then which CloudKit environment
+        # the build uses, whatever the archive says. docs/app-store.md
+        # ("iCloud, before the release") says what to do with the answer.
+        continue-on-error: true
+        run: |
+          rm -rf "$RUNNER_TEMP/ipa"
+          unzip -q "$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)" -d "$RUNNER_TEMP/ipa"
+          codesign -d --entitlements - --xml "$RUNNER_TEMP"/ipa/Payload/*.app > "$RUNNER_TEMP/exported.entitlements" 2>/dev/null
+          FOUND=$(/usr/libexec/PlistBuddy -c "Print :com.apple.developer.icloud-container-environment" "$RUNNER_TEMP/exported.entitlements" 2>/dev/null) || FOUND="none (built without iCloud)"
+          echo "::notice::iCloud environment of the exported app: $FOUND"
 
       - name: Check App Store Connect app record
         if: steps.secrets.outputs.ready == 'true'
         run: |
-          python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography
-          python3 - <<'PY'
-          import json, os, sys, time, urllib.request, jwt
-          key = open(os.environ["KEY_PATH"]).read()
-          token = jwt.encode(
-              {"iss": os.environ["ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
-              key, algorithm="ES256", headers={"kid": os.environ["KEY_ID"], "typ": "JWT"})
-          req = urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?limit=50&fields[apps]=name,bundleId",
-                                       headers={"Authorization": f"Bearer {token}"})
-          apps = json.load(urllib.request.urlopen(req))["data"]
+          PYTHONPATH=scripts python3 - <<'PY'
+          import os, sys
+          from asc import call
+          # Asks about this app only, and prints only whether it's there: the
+          # log may be public, and the API key can see every app on the account.
           wanted = os.environ["APP_BUNDLE_ID"]
-          print(f"Apps visible to this API key ({len(apps)}):")
-          for a in apps:
-              b = a["attributes"]["bundleId"]
-              # Spell out with spaces so GitHub's secret masking doesn't hide it.
-              print(f'  - {a["attributes"]["name"]}: {" ".join(b)}{"   <-- matches BUNDLE_ID" if b == wanted else ""}')
-          print(f'BUNDLE_ID secret (spelled out): {" ".join(wanted)}')
-          if not any(a["attributes"]["bundleId"] == wanted for a in apps):
+          apps = call("GET", "/v1/apps", **{"filter[bundleId]": wanted, "fields[apps]": "bundleId"})
+          if apps is None:
+              sys.exit(1)
+          if not any(a["attributes"]["bundleId"] == wanted for a in apps["data"]):
               print("::error::No App Store Connect app uses the BUNDLE_ID secret. Fix the secret or the app's bundle ID.")
               sys.exit(1)
+          print("The app is in App Store Connect.")
           PY
 
       - name: Upload to App Store Connect

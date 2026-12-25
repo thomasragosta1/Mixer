@@ -81,6 +81,14 @@ final class UXAuditTests: XCTestCase {
         return true
     }
 
+    /// The switch in the ⋯ menu. Its label also has the line underneath.
+    private func tapSimpleMode() {
+        let item = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Simple Mode'")).firstMatch
+        guard item.waitForExistence(timeout: 5) else { say("MISSING Simple Mode"); return }
+        item.tap()
+        taps += 1
+    }
+
     private func closeMenu() {
         // A tap beside the menu; if it's still up, one more.
         for _ in 0..<2 {
@@ -202,7 +210,7 @@ final class UXAuditTests: XCTestCase {
         scene = "3full"
         launch(["-demoContent", "YES", "-hintsDisabled", "YES"])
         shot("01-list", audit: true)
-        tap("Recently Deleted")
+        tap("Deleted Projects")
         shot("02-bin", audit: true)
         back()
         hold("Kitchen Jam")
@@ -222,7 +230,7 @@ final class UXAuditTests: XCTestCase {
         shot("07-mute-solo")
         tap("Solo Vocal")
         tap("Mute Acoustic")
-        tap("Clean up Vocal")
+        tap("Clean Up Vocal")
         shot("08-cleaning")
         tap("Metronome")
         shot("09-metronome-click", audit: true)
@@ -282,7 +290,7 @@ final class UXAuditTests: XCTestCase {
         sleep(2)
 
         tap("More")
-        tap("Simple Mode")
+        tapSimpleMode()
         alert("27-switch-to-simple", press: "Cancel")
         tap("More")
         tap("Settings")
@@ -324,7 +332,7 @@ final class UXAuditTests: XCTestCase {
         sleep(2)
         shot("07-one-track")
         tap("More")
-        tap("Recently Deleted")
+        tap("Deleted Tracks")
         shot("08-track-bin", audit: true)
     }
 
@@ -463,7 +471,7 @@ final class UXAuditTests: XCTestCase {
         shot("09-mixing")
         tap("Record")
         tap("More")
-        tap("Simple Mode")
+        tapSimpleMode()
         alert("10-simple-with-drums")
     }
 
@@ -475,7 +483,7 @@ final class UXAuditTests: XCTestCase {
         app.staticTexts["Kitchen Jam"].firstMatch.tap()
         sleep(2)
         tap("More")
-        tap("Simple Mode")
+        tapSimpleMode()
         sleep(1)
         tap("Mixing")
         sleep(1)

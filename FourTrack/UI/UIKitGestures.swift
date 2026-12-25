@@ -92,6 +92,8 @@ struct RecognizerModifier<R: UIGestureRecognizerRepresentable>: ViewModifier {
 /// Press and hold (0.2 s, within 12 pt), then drag: reports how far the finger
 /// has moved vertically since the hold landed and where it is in the window.
 /// Moving before the hold lands fails it, so the list scrolls instead.
+/// Touches on a slider inside the view are left to the slider: a thumb resting
+/// on a fader moves the fader, it doesn't pick up the card.
 @available(iOS 18.0, *)
 struct HoldAndDrag: UIGestureRecognizerRepresentable {
     var onChange: (CGFloat, CGPoint) -> Void
@@ -101,6 +103,7 @@ struct HoldAndDrag: UIGestureRecognizerRepresentable {
         let hold = UILongPressGestureRecognizer()
         hold.minimumPressDuration = 0.2
         hold.allowableMovement = 12
+        hold.delegate = context.coordinator
         return hold
     }
 
@@ -121,7 +124,36 @@ struct HoldAndDrag: UIGestureRecognizerRepresentable {
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
-    final class Coordinator {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var start = CGPoint.zero
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            var view = touch.view
+            while let v = view, v !== gestureRecognizer.view {
+                if v.gestureRecognizers?.contains(where: { $0.delegate is AxisPan.Coordinator }) == true { return false }
+                view = v.superview
+            }
+            return true
+        }
+    }
+}
+
+/// Selects the whole name when a rename box opens, so typing replaces it
+/// (a SwiftUI alert's text field has no way to ask for that).
+struct SelectsNameWhenRenaming: ViewModifier {
+    let isRenaming: Bool
+
+    func body(content: Content) -> some View {
+        content.onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+            guard isRenaming, let field = note.object as? UITextField else { return }
+            // Once the field has settled: it places its own cursor first.
+            DispatchQueue.main.async { field.selectAll(nil) }
+        }
+    }
+}
+
+extension View {
+    func selectsName(whenRenaming isRenaming: Bool) -> some View {
+        modifier(SelectsNameWhenRenaming(isRenaming: isRenaming))
     }
 }

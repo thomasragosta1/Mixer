@@ -66,6 +66,7 @@ final class PadSampler {
         }
         self.kit = kit
         padSettings = settings
+        voices.releaseFinished()
     }
 
     private static func normalized(_ pads: [PadSettings]) -> [PadSettings] {
@@ -104,6 +105,7 @@ final class PadVoices: @unchecked Sendable {
     }
 
     static let voiceCount = 16
+    private static let maxPending = 64
     private let fadeFrames = max(1, Int((DrumVoicing.chokeFadeSeconds * EngineFormat.sampleRate).rounded()))
     private let lock: UnsafeMutablePointer<os_unfair_lock> = {
         let l = UnsafeMutablePointer<os_unfair_lock>.allocate(capacity: 1)
@@ -111,8 +113,22 @@ final class PadVoices: @unchecked Sendable {
         return l
     }()
     private var pending: [Note] = []
+    /// Sounds the audio thread is done with. After a kit change a ringing
+    /// voice holds the last copy of its sound, and freeing memory on the
+    /// audio thread can cause a dropout, so it puts them here for the main
+    /// thread to free. Never grows: at most `maxPending` notes start between
+    /// two visits from the main thread.
+    private var finished: [[Float]] = []
+    /// The main thread's empty array, swapped with `finished` to empty it.
+    private var emptied: [[Float]] = []
     private var voices = [Voice](repeating: Voice(), count: PadVoices.voiceCount)
     private var nextVoice = 0
+
+    init() {
+        pending.reserveCapacity(PadVoices.maxPending)
+        finished.reserveCapacity(PadVoices.maxPending)
+        emptied.reserveCapacity(PadVoices.maxPending)
+    }
 
     deinit {
         lock.deinitialize(count: 1)
@@ -122,8 +138,18 @@ final class PadVoices: @unchecked Sendable {
     /// Main thread: a pad was hit.
     func queue(_ samples: [Float], gain: Float, group: Int) {
         os_unfair_lock_lock(lock)
-        if pending.count < 64 { pending.append(Note(samples: samples, gain: gain, group: group)) }
+        swap(&finished, &emptied)
+        if pending.count < PadVoices.maxPending { pending.append(Note(samples: samples, gain: gain, group: group)) }
         os_unfair_lock_unlock(lock)
+        emptied.removeAll(keepingCapacity: true)
+    }
+
+    /// Main thread: frees the sounds the audio thread has finished with.
+    func releaseFinished() {
+        os_unfair_lock_lock(lock)
+        swap(&finished, &emptied)
+        os_unfair_lock_unlock(lock)
+        emptied.removeAll(keepingCapacity: true)
     }
 
     /// Audio thread: mixes every ringing voice into `out`.
@@ -151,6 +177,8 @@ final class PadVoices: @unchecked Sendable {
         let free = voices.indices.first { !voices[$0].active }
             ?? voices.indices.min { (voices[$0].samples.count - voices[$0].position) < (voices[$1].samples.count - voices[$1].position) }
             ?? 0
+        // Its last sound goes back to the main thread instead of being freed here.
+        if !voices[free].samples.isEmpty { finished.append(voices[free].samples) }
         voices[free] = Voice(samples: note.samples, position: 0, gain: note.gain, group: note.group, fadeLeft: nil, delay: choked ? fadeFrames : 0)
     }
 
@@ -175,8 +203,8 @@ final class PadVoices: @unchecked Sendable {
                 position += 1
             }
         }
+        // A finished voice keeps its sound until the next note takes its place.
         voice.position = position
         voice.fadeLeft = fadeLeft
-        if position >= count { voice.samples = [] ; voice.position = 0 }
     }
 }

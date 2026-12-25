@@ -9,6 +9,7 @@ struct FourTrackApp: App {
 
     init() {
         Exporter.purgeOldExports()
+        ProjectsViewModel.purgeInbox()
         CloudSync.shared.configure(store: store, enabled: AppSettings.shared.iCloudSync)
     }
 

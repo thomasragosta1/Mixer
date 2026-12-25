@@ -22,8 +22,10 @@ final class DrumFlowUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Track 1 Volume"].firstMatch.waitForExistence(timeout: 10), "Simple mode is the default and shows a volume bar on each track")
         XCTAssertFalse(app.buttons["Metronome"].exists, "Simple mode hides the metronome")
         app.buttons["More"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Simple Mode"].firstMatch.waitForExistence(timeout: 3))
-        app.buttons["Simple Mode"].firstMatch.tap()
+        // (Its label also has the line underneath, "Turn off for drums…".)
+        let simpleMode = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Simple Mode'")).firstMatch
+        XCTAssertTrue(simpleMode.waitForExistence(timeout: 3))
+        simpleMode.tap()
         XCTAssertTrue(app.buttons["Metronome"].firstMatch.waitForExistence(timeout: 3), "switched to Full")
 
         let add = app.buttons["Add Track 2"].firstMatch
@@ -118,7 +120,7 @@ final class DrumFlowUITests: XCTestCase {
         create.tap()
         XCTAssertTrue(app.buttons["More"].firstMatch.waitForExistence(timeout: 5))
         app.buttons["More"].firstMatch.tap()
-        app.buttons["Simple Mode"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Simple Mode'")).firstMatch.tap()
         let add = app.buttons["Add Track 2"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         add.tap()
@@ -180,6 +182,9 @@ final class DrumFlowUITests: XCTestCase {
         let last = app.descendants(matching: .any)["Track 4 Volume"].firstMatch
         XCTAssertTrue(last.waitForExistence(timeout: 5))
         let list = app.scrollViews.firstMatch
+        // Adding a track scrolls to it; start from the top again.
+        for _ in 0..<3 { list.swipeDown() }
+        sleep(1)
         func report(_ step: String) {
             print("SCROLLDIAG \(step): list=\(list.exists ? "\(list.frame)" : "none") last=\(last.frame) hittable=\(last.isHittable) window=\(app.windows.firstMatch.frame)")
         }

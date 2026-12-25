@@ -1712,9 +1712,32 @@ final class ProjectViewModel {
         case allTracks
     }
 
+    @ObservationIgnored private var exportJob: ProgressBox?
+
     func export(_ kind: ExportKind) {
         guard exportProgress == nil else { return }
         if isPlaying { pause() }
+        let job = ProgressBox()
+        exportJob = job
+        exportError = nil
+        exportProgress = 0
+        Task { await runExport(kind, job: job) }
+    }
+
+    /// Stops the export that's running and deletes what it had written.
+    func cancelExport() {
+        exportJob?.cancel()
+    }
+
+    private func runExport(_ kind: ExportKind, job: ProgressBox) async {
+        let uncleaned = await finishPendingWork(before: kind, job: job)
+        exportStatus = nil
+        defer {
+            exportProgress = nil
+            exportJob = nil
+        }
+        guard !job.isCancelled, !isClosed else { return }
+        exportProgress = 0
         // With Developer Mode off, playback runs the master at unity; the
         // export has to match what was heard.
         var heard = self.project
@@ -1723,43 +1746,96 @@ final class ProjectViewModel {
         let store = self.store
         let options = settings.exportOptions
         let warmth = warmthActive
-        let progressBox = ProgressBox()
-        exportProgress = 0
-        Task {
-            let poll = Task { [weak self] in
-                while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                    // Cancelled once the export is done: writing the progress
-                    // again would leave the sheet on "Exporting…" for good.
-                    guard !Task.isCancelled else { return }
-                    self?.exportProgress = progressBox.value
+        let poll = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                // Cancelled once the export is done: writing the progress
+                // again would leave the sheet on "Exporting…" for good.
+                guard !Task.isCancelled else { return }
+                self?.exportProgress = job.value
+            }
+        }
+        let result = await offMain(qos: .userInitiated) { () -> Result<[URL], Error> in
+            do {
+                let report: @Sendable (Double) -> Void = { job.value = $0 }
+                let isCancelled: @Sendable () -> Bool = { job.isCancelled }
+                switch kind {
+                case .mix:
+                    return .success([try Exporter.exportMix(project: project, store: store, options: options, warmthEnabled: warmth, progress: report, isCancelled: isCancelled)])
+                case .track(let i):
+                    return .success([try Exporter.exportTrack(i, project: project, store: store, options: options, warmthEnabled: warmth, progress: report, isCancelled: isCancelled)])
+                case .allTracks:
+                    return .success(try Exporter.exportAllTracks(project: project, store: store, options: options, warmthEnabled: warmth, progress: report, isCancelled: isCancelled))
                 }
+            } catch {
+                return .failure(error)
             }
-            let result = await offMain(qos: .userInitiated) { () -> Result<[URL], Error> in
-                do {
-                    let report: @Sendable (Double) -> Void = { progressBox.value = $0 }
-                    switch kind {
-                    case .mix:
-                        return .success([try Exporter.exportMix(project: project, store: store, options: options, warmthEnabled: warmth, progress: report)])
-                    case .track(let i):
-                        return .success([try Exporter.exportTrack(i, project: project, store: store, options: options, warmthEnabled: warmth, progress: report)])
-                    case .allTracks:
-                        return .success(try Exporter.exportAllTracks(project: project, store: store, options: options, warmthEnabled: warmth, progress: report))
-                    }
-                } catch {
-                    return .failure(error)
-                }
+        }
+        poll.cancel()
+        switch result {
+        case .success(let urls):
+            // Cancelled just as it finished: still cancelled.
+            guard !job.isCancelled else {
+                urls.forEach { Exporter.discard($0) }
+                return
             }
-            poll.cancel()
-            self.exportProgress = nil
-            switch result {
-            case .success(let urls): self.exportedURLs = urls
-            case .failure(let error): self.errorMessage = error.localizedDescription
+            if !uncleaned.isEmpty {
+                let names = ListFormatter.localizedString(byJoining: uncleaned)
+                exportError = "Clean Up didn't work on \(names), so the export has the original sound there. To try again, turn Clean Up off and back on."
             }
+            exportedURLs = urls
+        case .failure(let error):
+            guard !job.isCancelled else { return }
+            exportError = error is ExportError ? error.localizedDescription : "The export couldn't be finished. \(error.localizedDescription)"
         }
     }
 
-    func cancelExport() {}
+    /// The export has to sound like the app will once everything is done, so it
+    /// first waits for a take that's still being saved and for Clean Up. A
+    /// track with Clean Up on that was never cleaned (its last try failed, or
+    /// the app was closed) gets it now. Returns the names of the tracks that
+    /// couldn't be cleaned; those are exported as recorded.
+    private func finishPendingWork(before kind: ExportKind, job: ProgressBox) async -> [String] {
+        let errorBefore = errorMessage
+        var tried: Set<Int> = []
+        while !job.isCancelled, !isClosed {
+            if isSaving {
+                exportStatus = "Saving…"
+            } else {
+                let waiting = tracksInExport(kind).filter { needsCleanUp($0) }
+                for i in waiting where cleanupProgress[i] == nil && !tried.contains(i) { runCleanup(i) }
+                let running = waiting.filter { cleanupProgress[$0] != nil }
+                if running.isEmpty {
+                    // Clean Up's own message would only show once the export
+                    // screen is closed; the export says it instead.
+                    if !waiting.isEmpty { errorMessage = errorBefore }
+                    return waiting.map { project.tracks[$0].name }
+                }
+                tried.formUnion(running)
+                exportStatus = "Finishing Clean Up…"
+                exportProgress = running.compactMap { cleanupProgress[$0] }.min() ?? 0
+            }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+        return []
+    }
+
+    /// Tracks that will be heard in an export.
+    private func tracksInExport(_ kind: ExportKind) -> [Int] {
+        switch kind {
+        case .mix: return project.tracks.indices.filter { project.isAudible($0) }
+        case .track(let i): return [i]
+        case .allTracks: return Array(project.tracks.indices)
+        }
+    }
+
+    /// Clean Up is on, but there is no cleaned copy to play.
+    private func needsCleanUp(_ index: Int) -> Bool {
+        let track = project.tracks[index]
+        guard track.isCleanupOn, !track.isDrums, !track.isEmpty else { return false }
+        guard let cleaned = track.cleanedFileName else { return true }
+        return !FileManager.default.fileExists(atPath: store.fileURL(cleaned, in: project.id).path)
+    }
 
     // MARK: Latency calibration (Developer Mode)
 

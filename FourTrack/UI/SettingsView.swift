@@ -8,6 +8,17 @@ struct SettingsView: View {
     @Bindable var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
     @State private var calibrationResult: String?
+    @State private var tipsReset = false
+
+    /// The clicks are playing and being listened for: leaving now would let a
+    /// take start in the middle of it.
+    private var isCalibrating: Bool { model?.isCalibrating == true }
+
+    /// The reason sync stopped stays readable, even when that switched it off.
+    private var showsSyncStatus: Bool {
+        if case .failed = CloudSync.shared.status { return true }
+        return settings.iCloudSync
+    }
 
     var body: some View {
         NavigationStack {
@@ -21,7 +32,7 @@ struct SettingsView: View {
                 if CloudSync.isAvailable {
                 Section {
                     Toggle("Sync with iCloud", isOn: $settings.iCloudSync)
-                    if settings.iCloudSync {
+                    if showsSyncStatus {
                         LabeledContent("Status") {
                             Text(CloudSync.shared.status.text)
                                 .multilineTextAlignment(.trailing)
@@ -34,32 +45,28 @@ struct SettingsView: View {
                 }
                 }
 
-                if let model, !model.isSimple {
-                    metronomeSection(model)
-                }
-
                 Section {
                     Toggle("Keep Playback Out of Recordings", isOn: $settings.speakerEchoCancellation)
                 } header: {
                     Text("Recording Without Headphones")
                 } footer: {
-                    Text("When you record through the iPhone speaker while other tracks or the click play, they're removed from the microphone so only your new part is recorded. It's made for voices and can colour instruments like piano; turn it off (or use headphones) for the most natural sound. Takes with nothing playing always use the plain microphone.")
+                    Text("When you record through the iPhone speaker while other tracks or the click play, they're removed from the microphone so only your new part is recorded. It's made for voices and can color instruments like piano; turn it off (or use headphones) for the most natural sound. Takes with nothing playing always use the plain microphone.")
                 }
 
                 if settings.developerMode {
                     latencySection
                     exportSection
                     Section {
-                        Toggle("Warmth Macro", isOn: $settings.warmthEnabled)
+                        Toggle("Warmth", isOn: $settings.warmthEnabled)
                     } header: {
                         Text("Experimental")
                     } footer: {
-                        Text("Adds a Warmth slider (gentle saturation) to each channel strip.")
+                        Text("Adds a Warmth slider to each track in Mixing.")
                     }
                 }
 
                 Section {
-                    Button("Show Tips Again") { Hints.shared.resetAll() }
+                    showTipsButton
                     NavigationLink("Privacy Policy") { PrivacyPolicyView() }
                     NavigationLink("Acknowledgements") { AcknowledgementsView() }
                     LabeledContent("Version", value: Bundle.main.appVersion)
@@ -70,45 +77,27 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                        .disabled(isCalibrating)
                 }
             }
         }
+        .interactiveDismissDisabled(isCalibrating)
     }
 
-    /// This project's metronome details; the main controls live in the transport.
-    private func metronomeSection(_ model: ProjectViewModel) -> some View {
-        let m = model.project.metronome
-        return Section {
-            Stepper(value: Binding(
-                get: { m.tempoStep },
-                set: { v in model.setMetronome { $0.tempoStep = min(max(v, MetronomeSettings.tempoStepRange.lowerBound), MetronomeSettings.tempoStepRange.upperBound) } }
-            ), in: MetronomeSettings.tempoStepRange, step: 1) {
-                LabeledContent("Tempo arrows step", value: "\(Int(m.tempoStep)) BPM")
+    /// Nothing else on screen changes, so the button itself says it worked.
+    private var showTipsButton: some View {
+        Button {
+            Hints.shared.resetAll()
+            settings.resetFirstTimes()
+            tipsReset = true
+        } label: {
+            if tipsReset {
+                Label("Tips Will Show Again", systemImage: "checkmark")
+            } else {
+                Text("Show Tips Again")
             }
-            Picker("Count-in", selection: Binding(
-                get: { m.countInBars },
-                set: { v in model.setMetronome { $0.countInBars = v } }
-            )) {
-                Text("None").tag(0)
-                Text("1 bar").tag(1)
-                Text("2 bars").tag(2)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text("Click volume")
-                    Spacer()
-                    Text(SliderSpeech.percent(m.volume)).foregroundStyle(.secondary).monospacedDigit()
-                }
-                MacroSlider(label: "Click volume", value: Binding(
-                    get: { m.volume },
-                    set: { v in model.setMetronome { $0.volume = v } }
-                ), defaultValue: 0.6)
-            }
-        } header: {
-            Text("Metronome (This Project)")
-        } footer: {
-            Text("In the transport: tap the metronome for Click, Silent (beats shown, no sound) or Off. Tap the time signature to cycle 4/4, 3/4 and 2/4; press and hold it for more. Tap the arrows to change the tempo by the step above; press and hold them to change it 1 BPM at a time. The click is never part of an export.")
         }
+        .disabled(tipsReset)
     }
 
     private var latencySection: some View {

@@ -1,6 +1,6 @@
 # App Store listing
 
-Paste these into App Store Connect → your app → the version page (and App Information / App Privacy / Age Rating). Character limits are noted; everything below fits.
+Paste these into App Store Connect → your app → the version page (and App Information / App Privacy / Age Rating). Character limits are noted; everything below fits. Do the steps under [Before the release](#before-the-release) first.
 
 ## App Information
 
@@ -35,8 +35,8 @@ SOUNDS GOOD WITHOUT TRYING
 • Every control is a slider tuned so any position sounds right. No knobs, no menus of plug-ins.
 
 SIMPLE OR FULL
-• Simple mode: tracks, a volume bar on each, Clean Up, export. Done.
-• Full mode adds a mixer with EQ, compression and reverb per track, mute and solo, a metronome with count-in, and pinch-to-zoom waveforms.
+• Simple Mode: tracks, a volume bar on each, Clean Up, export. Done.
+• Full Mode adds a mixer with EQ, compression and reverb per track, mute and solo, a metronome with count-in, and pinch-to-zoom waveforms.
 
 DRUMS UNDER YOUR FINGERS
 • Turn a track into drum pads: studio kit, 808 or hand percussion.
@@ -72,7 +72,7 @@ First release.
   2. `02-tracks.png` – a song with three tracks and the metronome
   3. `03-mixing.png` – the mixer
   4. `04-drums.png` – drum pads
-  5. `05-simple.png` – a Simple mode song
+  5. `05-simple.png` – a Simple Mode song
   6. `06-export.png` – export
 - Suggested order on the store: 02, 04, 03, 05, 01, 06 (lead with the recording screen).
 
@@ -81,7 +81,7 @@ First release.
 - "Do you or your third-party partners collect data from this app?" → **No, we do not collect data from this app.**
 - Result shown on the store: **Data Not Collected**.
 - Matches `FourTrack/Resources/PrivacyInfo.xcprivacy` (no tracking, no collected data types).
-- iCloud sync doesn't change this: projects go to the person's own iCloud private database (CloudKit), which the developer can't access, so Apple doesn't count it as data collection.
+- iCloud sync doesn't change this: projects go to the person's own iCloud private database (CloudKit), which the developer can't access, so Apple doesn't count it as data collection. Neither do the safety copies sync keeps for 30 days: they stay on the device.
 
 ## Age Rating
 
@@ -120,4 +120,43 @@ Already answered in the build (`ITSAppUsesNonExemptEncryption = NO`): the app us
 
 ## Review notes (App Review Information → Notes)
 
-No account or login is needed. To try it: tap the red record button on the projects list, play or sing for a few seconds, tap stop, then tap "+" (Add Track 2) and record a second part while the first plays. Export is in the ⋯ menu. Drum pads: switch the project to Full mode (⋯ → Simple Mode), then "+" → Drum Track. The microphone is used only to record.
+No account or login is needed. To try it: tap the red record button on the projects list, play or sing for a few seconds, tap stop, then tap "+" (Add Track 2) and record a second part while the first plays. Export is in the ⋯ menu. Drum pads: tap New Project on the projects list, choose Full, then "+" → Drum Track. The microphone is used only to record. It can stay on while a new take is played back and for up to 30 seconds after everything stops, so the next take starts at once; nothing is stored then.
+
+## Before the release
+
+Only the account owner can do these.
+
+### iCloud, before the release
+
+The store build must use CloudKit's Production environment, and record types are never created there by themselves.
+
+1. See which environment the uploaded build uses: open the latest **iOS** run on GitHub and read the notice "iCloud environment of the exported app".
+2. On a phone, run the app from Xcode (this uses Development), turn on Settings → Sync with iCloud, and record something. That creates the record types in Development.
+3. Open the [CloudKit Console](https://icloud.developer.apple.com) → `iCloud.<bundle ID>` → Development → Schema → Record Types. Check that both are there with these fields:
+   - `Project`: `json` (Asset), `files` (List of String), `updatedAt` (Date/Time)
+   - `AudioFile`: `audio` (Asset), `codec` (String), `project` (String)
+4. Choose **Deploy Schema Changes…** and deploy to Production. Do this again whenever a record type gets a new field.
+5. If the notice in step 1 said Development, change `com.apple.developer.icloud-container-environment` in `FourTrack/Resources/FourTrack.entitlements` to `Production` before building the release.
+6. Install the TestFlight build on two phones with the same Apple Account, turn sync on, record a new song on one, and check that it opens and plays on the other. Use a new song: ones that a Development build already synced may not be sent again.
+
+### Public or private repository
+
+The support page, the privacy policy page and GitHub Issues (the contact route) only work for other people while they are public. Pick one:
+
+- **Keep this repository public.** Nothing to change.
+- **Make it private.** First create a small public repository with the files in `docs/` and turn on Pages there. Then change the two URLs above, the Issues links in `docs/index.html` and the Contact section of `FourTrack/UI/PrivacyPolicyView.swift`, and run `python3 scripts/privacy_html.py`.
+
+Either way, open both URLs and the Issues page in a private browser window before submitting.
+
+### Old workflow logs
+
+Runs of **iOS** and **TestFlight crash reports** from before December 25, 2026 logged account details that the workflows no longer print. Delete them: Actions → pick the workflow → open a run → ⋯ → **Delete all logs** (or delete the run). Or, for each workflow, with the GitHub command line:
+
+```sh
+gh run list --workflow crash-logs.yml --created "<2026-12-25" --limit 500 --json databaseId -q '.[].databaseId' | xargs -n1 gh run delete
+gh run list --workflow ios.yml --created "<2026-12-25" --limit 500 --json databaseId -q '.[].databaseId' | xargs -n1 gh run delete
+```
+
+### Xcode 27, before April 2027
+
+From April 2027 Apple only accepts apps built with the iOS 27 SDK. The workflows run on GitHub's `macos-26` runner, which stays on Xcode 26; Xcode 27 is on the `xcode-27` runner. Try it with Actions → **iOS** → Run workflow → runner `xcode-27`. When it passes, change the default in `ios.yml` (both places), `screenshots.yml` and `ux-audit.yml`.
