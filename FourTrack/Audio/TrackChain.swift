@@ -256,16 +256,21 @@ final class MasterChain {
         engine.attach(limiter)
     }
 
-    /// Connects every track chain into the master and the master into the
-    /// engine's main mixer.
+    /// Connects every track chain into the master. The master itself goes on
+    /// to the engine's main mixer in `connectOutput`.
     func connect(tracks: [TrackChain], in engine: AVAudioEngine) {
         for chain in tracks {
             engine.connect(chain.trackMixer, to: mixer, fromBus: 0, toBus: chain.index, format: EngineFormat.stereo)
         }
         engine.connect(mixer, to: limiter, format: EngineFormat.stereo)
-        engine.connect(limiter, to: engine.mainMixerNode, fromBus: 0, toBus: 0, format: EngineFormat.stereo)
         // The limiter only holds peaks down; it adds no gain of its own.
         AudioUnitSetParameter(limiter.audioUnit, kLimiterParam_PreGain, kAudioUnitScope_Global, 0, 0, 0)
+    }
+
+    /// Connects the master to the engine's main mixer, which makes the engine
+    /// open the audio hardware.
+    func connectOutput(in engine: AVAudioEngine) {
+        engine.connect(limiter, to: engine.mainMixerNode, fromBus: 0, toBus: 0, format: EngineFormat.stereo)
         engine.mainMixerNode.outputVolume = MasterChain.headroomGain
     }
 

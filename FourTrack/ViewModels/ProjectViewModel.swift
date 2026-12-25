@@ -2631,6 +2631,8 @@ final class ProjectViewModel {
         let job = ProgressBox()
         exportJob = job
         exportError = nil
+        // If the share sheet never opened for the last export, it can for this one.
+        exportedURLs = []
         exportProgress = 0
         Task { await runExport(kind, job: job) }
     }

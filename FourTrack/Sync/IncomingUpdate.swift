@@ -292,7 +292,9 @@ enum SafetyCopies {
             if let rendered = track.audioFileName { recordings[rendered] = nil }
             takes.insert("\(track.drumHits)")
         }
-        return takes.union(recordings.values.map { "\($0)" })
+        // With the file's name: two tracks of a song can have the same size and
+        // date, and one of them being in a newer copy says nothing about the other.
+        return takes.union(recordings.map { "\($0.key) \($0.value)" })
     }
 
     /// Moves a whole project out of the store. Needs almost no space, and the

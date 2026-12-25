@@ -8,7 +8,9 @@ import FourTrackCore
 ///     Metronome --------------------------------------> mainMixer
 ///
 /// The graph is built once per project open; only parameters change while
-/// playing. All methods run on the main actor except the tap callbacks.
+/// playing. The last step, into mainMixer, waits for the first play, take or
+/// pad: see `connectOutput`. All methods run on the main actor except the tap
+/// callbacks.
 @MainActor
 final class MixerEngine {
     enum State: Equatable {
@@ -31,6 +33,9 @@ final class MixerEngine {
     private(set) var inputPrepared = false
     private var configObserver: NSObjectProtocol?
     private var metersInstalled = false
+    private var metersWanted = false
+    /// The graph reaches the main mixer, so the audio hardware is open.
+    private(set) var outputConnected = false
 
     /// The take being captured. Outlives `state == .recording` for a moment:
     /// see `endTake`.
@@ -67,15 +72,39 @@ final class MixerEngine {
         metronome.attach(to: engine)
         pads.attach(to: engine)
         connectGraph()
-        engine.prepare()
         observeConfigurationChanges()
     }
 
     private func connectGraph() {
         chains.forEach { $0.connect(in: engine) }
         master.connect(tracks: chains, in: engine)
-        metronome.connect(in: engine)
         pads.connect(to: chains[pads.routedTrack], in: engine)
+        if outputConnected { connectToMainMixer() }
+    }
+
+    private func connectToMainMixer() {
+        master.connectOutput(in: engine)
+        metronome.connect(in: engine)
+    }
+
+    /// Reading the engine's main mixer (or its output) opens the audio
+    /// hardware, and iOS ends the app when its audio service doesn't answer in
+    /// time. Opening a project used to do that while its screen was being
+    /// built, before the audio session was set up. Now only something that
+    /// needs sound does, once the session is active: a service that isn't there
+    /// fails that step first, with an error that can be shown.
+    private func connectOutput() {
+        guard !outputConnected else { return }
+        outputConnected = true
+        connectToMainMixer()
+        if metersWanted { installMeterTaps() }
+    }
+
+    /// Preparing or starting an engine without a usable output raises an
+    /// exception that ends the app.
+    private var hasOutput: Bool {
+        let format = engine.outputNode.outputFormat(forBus: 0)
+        return format.sampleRate > 0 && format.channelCount > 0
     }
 
     private func observeConfigurationChanges() {
@@ -94,8 +123,9 @@ final class MixerEngine {
     private func handleConfigurationChange() {
         // The notification arrives asynchronously; if the engine was already
         // restarted (e.g. by enabling the input for the first recording), the
-        // graph is live and there is nothing to repair.
-        guard !engine.isRunning else { return }
+        // graph is live and there is nothing to repair. Nor is there if it
+        // hasn't opened the hardware yet.
+        guard outputConnected, !engine.isRunning else { return }
         // Let the owner finalize any recording while the scratch file is intact.
         onWillReconfigure?()
         stopPlayers()
@@ -107,8 +137,10 @@ final class MixerEngine {
             engine.disconnectNodeOutput(node)
         }
         connectGraph()
-        engine.prepare()
-        try? engine.start()
+        if hasOutput {
+            engine.prepare()
+            try? engine.start()
+        }
         everStarted = true
         if hadMeters { installMeterTaps() }
         state = .stopped
@@ -133,6 +165,7 @@ final class MixerEngine {
         pads.routedTrack = routed
         if let kit { pads.load(kit: kit, pads: padSettings) }
         inputPrepared = false
+        outputConnected = false
         everStarted = false
         // The new engine starts without voice processing.
         voiceProcessingActive = false
@@ -158,6 +191,8 @@ final class MixerEngine {
         }
         if !engine.isRunning {
             AudioSessionManager.shared.reactivate()
+            connectOutput()
+            guard hasOutput else { throw RecorderError.noOutput }
             engine.prepare()
             try startHardware()
         }
@@ -315,7 +350,12 @@ final class MixerEngine {
     /// Output-side delay: a pad tapped in time with what the player hears
     /// lands this much earlier on the timeline than the engine clock says.
     var padTimingCompensation: Double {
-        engine.outputNode.presentationLatency + AudioSessionManager.shared.ioBufferDuration
+        outputLatency + AudioSessionManager.shared.ioBufferDuration
+    }
+
+    /// Without opening the hardware just to ask.
+    private var outputLatency: Double {
+        outputConnected ? engine.outputNode.presentationLatency : AudioSessionManager.shared.outputLatency
     }
 
     /// Starts a drum take: like a recording but with no microphone. The other
@@ -383,22 +423,19 @@ final class MixerEngine {
         try prepareInput(echoCancellation: echoCancellation)
         try startIfNeeded()
 
-        var input = engine.inputNode
-        var inputFormat = input.outputFormat(forBus: 0)
-        if voiceProcessingActive && (inputFormat.sampleRate <= 0 || inputFormat.channelCount == 0) {
-            // Echo cancellation left the microphone without a usable format:
-            // record with the plain microphone rather than not at all.
+        var inputFormat = microphoneFormat
+        if inputFormat == nil {
+            // Echo cancellation left the microphone without a usable format, or
+            // the engine still has the one from before the route changed: record
+            // with the plain microphone on a fresh engine rather than not at all.
             rebuild()
             onRebuilt?()
             try prepareInput(echoCancellation: false)
             try startIfNeeded()
-            input = engine.inputNode
-            inputFormat = input.outputFormat(forBus: 0)
+            inputFormat = microphoneFormat
         }
-        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
-            throw RecorderError.noInput
-        }
-        let sink = try capture(from: input, format: inputFormat, to: scratchURL)
+        guard let inputFormat else { throw RecorderError.noInput }
+        let sink = try capture(from: engine.inputNode, format: inputFormat, to: scratchURL)
 
         var countIn = 0.0
         if let settings, settings.enabled, settings.countInBars > 0 {
@@ -429,6 +466,18 @@ final class MixerEngine {
         return plan
     }
 
+    /// What the microphone delivers, or nil if it can't be recorded from.
+    /// `installTap` raises an exception that ends the app when the format isn't
+    /// the hardware's own sample rate, which can be so for a moment after
+    /// headphones are plugged in or out.
+    private var microphoneFormat: AVAudioFormat? {
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { return nil }
+        guard voiceProcessingActive || input.inputFormat(forBus: 0).sampleRate == format.sampleRate else { return nil }
+        return format
+    }
+
     /// Starts writing the microphone to `url`.
     private func capture(from input: AVAudioInputNode, format: AVAudioFormat, to url: URL) throws -> RecordingSink {
         let sink = try RecordingSink(
@@ -452,10 +501,8 @@ final class MixerEngine {
     /// a normal recording from here.
     func punchInRecording(trackIndex: Int, scratchURL: URL, latency: Double, route: AudioRouteKind, inputGainDB: Double, echoCancellation: Bool) throws -> RecordingPlan? {
         guard state == .playing, inputPrepared, engine.isRunning, voiceProcessingActive == echoCancellation else { return nil }
-        let input = engine.inputNode
-        let inputFormat = input.outputFormat(forBus: 0)
-        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else { return nil }
-        let sink = try capture(from: input, format: inputFormat, to: scratchURL)
+        guard let inputFormat = microphoneFormat else { return nil }
+        let sink = try capture(from: engine.inputNode, format: inputFormat, to: scratchURL)
         // The punch point on the running timeline. Audio that arrives a little
         // later is placed where it really happened (see RecordingPlan.placement).
         let punchHost = max(mach_absolute_time(), startHost)
@@ -556,6 +603,7 @@ final class MixerEngine {
                 rebuild()
                 onRebuilt?()
             }
+            connectOutput()
             if echoCancellation {
                 let input = engine.inputNode
                 do {
@@ -588,10 +636,12 @@ final class MixerEngine {
                 _ = engine.inputNode
             }
         } else {
+            connectOutput()
             if wasRunning { engine.stop() }
             _ = engine.inputNode
         }
         inputPrepared = true
+        guard hasOutput else { throw RecorderError.noOutput }
         engine.prepare()
         if wasRunning { try startHardware() }
     }
@@ -613,7 +663,7 @@ final class MixerEngine {
         let inLatency = inputPrepared ? engine.inputNode.presentationLatency : session.inputLatency
         return LatencyModel.estimate(
             inputLatency: inLatency,
-            outputLatency: engine.outputNode.presentationLatency,
+            outputLatency: outputLatency,
             ioBufferDuration: session.ioBufferDuration
         )
     }
@@ -621,7 +671,9 @@ final class MixerEngine {
     // MARK: Meters (Developer Mode)
 
     func setMetersEnabled(_ enabled: Bool) {
-        if enabled { installMeterTaps() } else { removeMeterTaps() }
+        metersWanted = enabled
+        // Before anything has played there is nothing to measure.
+        if enabled, outputConnected { installMeterTaps() } else { removeMeterTaps() }
     }
 
     private func installMeterTaps() {
@@ -656,11 +708,13 @@ final class MixerEngine {
 
 enum RecorderError: LocalizedError {
     case noInput
+    case noOutput
     case permissionDenied
 
     var errorDescription: String? {
         switch self {
         case .noInput: return "No microphone is available."
+        case .noOutput: return "No sound output is available."
         case .permissionDenied: return "Microphone access is off."
         }
     }

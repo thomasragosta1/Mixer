@@ -163,6 +163,7 @@ enum Exporter {
         master.attach(to: engine)
         chains.forEach { $0.connect(in: engine) }
         master.connect(tracks: chains, in: engine)
+        master.connectOutput(in: engine)
 
         guard let renderFormat = AVAudioFormat(standardFormatWithSampleRate: options.sampleRate, channels: 2) else {
             throw ExportError.renderFailed

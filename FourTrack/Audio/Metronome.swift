@@ -42,6 +42,9 @@ final class Metronome {
         anchorFrame = 0
         anchorBeat = 0
         carry = []
+        // Starting a player on a stopped engine raises an exception that ends
+        // the app (the hardware can stop just before its notification arrives).
+        guard player.engine?.isRunning == true else { return }
         generation += 1
         nextChunkStart = fromFrame
         firstChunkStart = fromFrame

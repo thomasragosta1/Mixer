@@ -290,6 +290,10 @@ final class SyncApplyTests: XCTestCase {
 
     func testNoCopyGoesThatHasTheOnlyRecording() throws {
         let (id, _) = try song([0.1, 0.2])
+        // Two takes can have the same size and date without being the same.
+        for track in 0...1 {
+            try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1_700_000_000)], ofItemAtPath: store.audioURL(project: id, track: track).path)
+        }
         var minute = 0
         func copy(_ name: String, isReceived: Bool = true, _ change: (inout Project) throws -> Void = { _ in }) throws {
             var project = try store.load(id: id)

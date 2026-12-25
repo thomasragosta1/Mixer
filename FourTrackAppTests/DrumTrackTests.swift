@@ -500,6 +500,41 @@ final class DrumTrackTests: XCTestCase {
         model.close()
     }
 
+    /// iOS ends the app if its audio service doesn't answer in time, so opening
+    /// a project must not need it: only the first play, take or pad does. The
+    /// Developer Mode meters start with it.
+    func testOpeningAProjectLeavesTheAudioHardwareAlone() throws {
+        var project = try store.create(mode: .full)
+        let w = try CAFWriter(url: store.audioURL(project: project.id, track: 0))
+        try w.write([Float](repeating: 0.2, count: 48_000 * 3))
+        try w.finish()
+        project.tracks[0].audioFileName = ProjectStore.audioFileName(track: 0)
+        store.refreshDurations(&project)
+        try store.save(project)
+        let suite = "hardware-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))
+        settings.developerMode = true
+
+        let model = ProjectViewModel(project: project, store: store, settings: settings)
+        model.activate()
+        model.developerModeChanged()
+        _ = model.estimatedLatencyMs
+        NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: model.engineForTesting.engine)
+        spin(0.3)
+        XCTAssertFalse(model.engineForTesting.outputConnected, "opening a project started the audio hardware")
+        XCTAssertFalse(model.engineForTesting.engine.isRunning)
+
+        model.play()
+        XCTAssertTrue(model.isPlaying)
+        XCTAssertTrue(model.engineForTesting.outputConnected)
+        spin(1)
+        let levels = model.engineForTesting.meters.snapshot()
+        XCTAssertGreaterThan(levels[0].peak, 0.02, "the track's meter doesn't move")
+        XCTAssertGreaterThan(levels[MeterStore.masterIndex].peak, 0.02, "the master's meter doesn't move")
+        model.close()
+    }
+
     /// Recording a drum track while the song plays starts from the live spot,
     /// without restarting; adding a track mid-song doesn't stop or rewind it.
     func testPunchInAndAddTrackWhilePlaying() async throws {
