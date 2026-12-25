@@ -89,6 +89,7 @@ jobs:
           walk test5DeveloperMode
           walk test8Drums
           walk test9UndoFullMode
+          walk test11RecordOver
           walk test10Settings
 
       - name: Print the screenshots

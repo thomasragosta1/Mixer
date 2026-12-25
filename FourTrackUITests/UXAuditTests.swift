@@ -495,6 +495,50 @@ final class UXAuditTests: XCTestCase {
         for name in ["Record", "Play", "Mixing", "Add Track 3"] { say("\(name) exists=\(app.buttons[name].firstMatch.exists)") }
     }
 
+    // MARK: 11. What a person sees once: record over, and the metronome's sheet
+
+    func test11RecordOver() {
+        scene = "11over"
+        launch(["-demoContent", "YES"])
+        app.staticTexts["Late Night Demo"].firstMatch.tap()
+        sleep(2)
+        tap("Return to start", timeout: 2)
+        shot("01-before", audit: true)
+        app.buttons["recordButton"].firstMatch.tap()
+        if !alert("02-record-over", press: "New Track") { shot("02-no-question") }
+        sleep(4)
+        shot("03-recording-on-new-track")
+        tap("Stop recording", timeout: 3)
+        sleep(3)
+        shot("04-after")
+        tap("Metronome")
+        let tempo = app.buttons.matching(NSPredicate(format: "label == 'Tempo'")).firstMatch
+        if tempo.waitForExistence(timeout: 3), tempo.isHittable {
+            tempo.tap()
+            sleep(1)
+            shot("05-metronome-sheet", audit: true)
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(3)
+            shot("06-metronome-sheet-turned")
+            XCUIDevice.shared.orientation = .portrait
+            sleep(3)
+            tap("Done", timeout: 3)
+        } else { say("MISSING tempo button") }
+        tap("More")
+        shot("07-menu-with-track")
+        let delete = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Delete ' AND label != 'Delete Project'")).firstMatch
+        if delete.waitForExistence(timeout: 3) {
+            delete.tap()
+            alert("08-delete-track", press: "Delete")
+            sleep(1)
+            shot("09-track-deleted")
+            tap("More")
+            tap("Deleted Tracks")
+            sleep(1)
+            shot("10-deleted-tracks", audit: true)
+        } else { say("MISSING delete in the menu") }
+    }
+
     // MARK: 10. Settings
 
     func test10Settings() {

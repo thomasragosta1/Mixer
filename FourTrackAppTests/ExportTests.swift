@@ -284,9 +284,8 @@ final class ExportTests: XCTestCase {
         var track = Track(index: 0)
         track.compressor = 1
         chain.apply(track, audible: true, warmthEnabled: false)
-        let tree = try XCTUnwrap(unit.parameterTree)
-        let makeup = try XCTUnwrap(tree.parameter(withAddress: CompressorAU.Param.makeup.rawValue))
-        XCTAssertEqual(Double(makeup.value), MacroCurves.compressor(1).makeupGainDB, accuracy: 0.001)
+        XCTAssertEqual(unit.params, MacroCurves.compressor(1))
+        XCTAssertNotEqual(unit.params, MacroCurves.compressor(Track.defaultCompressor), "or this proves nothing")
     }
 
     /// After a kit change the ringing voice holds the last copy of its sound.

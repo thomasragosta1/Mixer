@@ -65,4 +65,4 @@ Two suites only run when asked for, because they are long or only make pictures:
   Or on GitHub: Actions → **iOS** → Run workflow, with `FourTrackTests/StressTests` as the test to run.
 - **App Store screenshots**: Actions → **Screenshots** → Run workflow.
 
-On GitHub, every push runs the core tests on Linux and the app tests in a simulator; a push to the default branch then goes to TestFlight. Running the **iOS** workflow by hand uploads only if you tick the upload box and don't pick a single test.
+On GitHub, every push runs the core tests on Linux and the app tests in a simulator; a push to the default branch then goes to TestFlight. Running the **iOS** workflow by hand uploads only from the default branch, if you tick the upload box and don't pick a single test.

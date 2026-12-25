@@ -95,6 +95,10 @@ final class CompressorAU: AUAudioUnit {
         dsp.params = params
     }
 
+    /// What the audio thread plays with. (The parameter tree keeps a cached
+    /// copy of its own, which `apply` doesn't touch.)
+    var params: CompressorParams { dsp.params }
+
     override var inputBusses: AUAudioUnitBusArray { _inputBusses }
     override var outputBusses: AUAudioUnitBusArray { _outputBusses }
     override var parameterTree: AUParameterTree? {

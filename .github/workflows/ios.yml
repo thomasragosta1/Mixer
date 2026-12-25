@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       upload:
-        description: Upload to TestFlight (needs a run of every test, so leave the next field empty or 'all')
+        description: Upload to TestFlight (only from the default branch, and after every test, so leave the next field empty or 'all')
         type: boolean
         default: false
       only:
@@ -60,10 +60,10 @@ jobs:
     runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 135
     env:
-      # Pushes to the default branch ship a build; other branches only run the
-      # tests. Manual runs ship only when "upload" is ticked, and never when
-      # only some of the tests were chosen.
-      SHIP: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) || (inputs.upload == true && (inputs.only == '' || inputs.only == 'all')) }}
+      # Only the default branch ships, whoever starts the run; other branches
+      # only run the tests. Manual runs also need "upload" ticked, and never
+      # ship when only some of the tests were chosen.
+      SHIP: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (github.event_name == 'push' || (inputs.upload == true && (inputs.only == '' || inputs.only == 'all'))) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -79,7 +79,8 @@ jobs:
           echo "Simulator: $UDID"
           # Lets the tests record through the simulator's microphone, where it has one.
           xcrun simctl boot "$UDID" 2>/dev/null || true
-          xcrun simctl privacy "$UDID" grant microphone com.fourtrack.app || true
+          xcrun simctl bootstatus "$UDID" -b >/dev/null || true
+          xcrun simctl privacy "$UDID" grant microphone com.fourtrack.app || echo "::warning::Couldn't give the app the simulator's microphone, so the microphone test will be skipped."
           # The stress sessions are long: they run only when asked for by name
           # (and skip themselves unless STRESS=1 reaches the tests).
           case "$ONLY" in all|FourTrackTests|FourTrackTests/StressTests*) export TEST_RUNNER_STRESS=1;; esac
@@ -107,7 +108,7 @@ jobs:
             echo "::error::The stress sessions were asked for but didn't run"; exit 1
           fi
           if grep -q "testRecordOverdubAndUndoWithMicrophone.* skipped" test.log; then
-            echo "::warning::The microphone test was skipped: this simulator has no microphone, so recording wasn't tested."
+            echo "::warning::The microphone test was skipped, so recording wasn't tested: the simulator has no microphone, or the app wasn't allowed to use it."
           fi
 
       - name: Check secrets
@@ -121,7 +122,7 @@ jobs:
           UPLOAD: ${{ inputs.upload }}
         run: |
           if [ "$SHIP" != "true" ]; then
-            if [ "$UPLOAD" = "true" ]; then echo "::warning::Not uploading: only some of the tests were chosen. Run again with the test field empty."; fi
+            if [ "$UPLOAD" = "true" ]; then echo "::warning::Not uploading: only the default branch ships, and only after every test. Run it from the default branch with the test field empty."; fi
             echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           missing=""
@@ -260,16 +261,16 @@ jobs:
               -authenticationKeyID "$KEY_ID" \
               -authenticationKeyIssuerID "$ISSUER_ID" 2>&1 | tee export.log | grep -E "error:|warning:|EXPORT" ; return ${PIPESTATUS[0]}
           }
-          export_log() { find /var/folders -name "*.xcdistributionlogs" -maxdepth 6 2>/dev/null | head -1 | xargs -I{} sh -c 'cat "{}"/IDEDistribution.standard.log | tail -60' || true; }
+          # Apple's own signing log isn't printed: it can name the team and its
+          # certificates, and this log can be read by anyone who sees the repo.
           if ! export_ipa; then
             # A failed export fails the run. Leaving iCloud out would turn sync
             # off, without a word, for everyone who updates, so that happens
             # only when signing itself refused iCloud and the person running
             # this said so ("allow_without_icloud"). The app then hides the switch.
-            if ! grep "error:" export.log | grep -qi "icloud"; then export_log; echo "::error::The export failed, so nothing was uploaded. If the lines above show a dropped connection or a timeout, run it again."; exit 1; fi
+            if ! grep "error:" export.log | grep -qi "icloud"; then echo "::error::The export failed, so nothing was uploaded. If the lines above show a dropped connection or a timeout, run it again."; exit 1; fi
             HOW="developer.apple.com → Certificates, IDs & Profiles → Identifiers → iCloud Containers → + → iCloud.<bundle ID>; then open the app's App ID → iCloud → Configure → tick that container → Save, and run this again."
             if [ "$ALLOW_WITHOUT_ICLOUD" != "true" ]; then
-              export_log
               echo "::error::Signing refused iCloud, so nothing was uploaded. To fix it: $HOW To upload a build without sync anyway, run this by hand with allow_without_icloud ticked."
               exit 1
             fi
@@ -279,7 +280,7 @@ jobs:
             printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict/></plist>\n' > "$RUNNER_TEMP/none.entitlements"
             codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements "$RUNNER_TEMP/none.entitlements" "$APP"
             rm -rf "$RUNNER_TEMP/export"
-            export_ipa || { export_log; exit 1; }
+            export_ipa || exit 1
           fi
           ls -la "$RUNNER_TEMP/export"
 
