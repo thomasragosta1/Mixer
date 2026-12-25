@@ -174,11 +174,7 @@ final class ProjectViewModel {
     }
 
     private func emptyLane(drums: Bool) -> Int? {
-        // Hits without audio: a drum take that couldn't be rendered yet.
-        project.visibleLanes.first {
-            let track = project.tracks[$0]
-            return track.isEmpty && track.drumHits.isEmpty && track.isDrums == drums
-        }
+        project.visibleLanes.first { project.tracks[$0].isUnused && project.tracks[$0].isDrums == drums }
     }
 
     /// The title for `errorMessage`.
@@ -362,7 +358,7 @@ final class ProjectViewModel {
         let firstOpenThisLaunch = Self.openedThisLaunch.insert(project.id).inserted
         playhead = firstOpenThisLaunch ? 0 : min(project.playheadSeconds, project.durationSeconds)
         // Arm the first empty lane, or the last one if all have takes.
-        armedTrack = project.visibleLanes.first(where: { project.tracks[$0].isEmpty }) ?? project.visibleLanes.last ?? 0
+        armedTrack = project.visibleLanes.first(where: { project.tracks[$0].isUnused }) ?? project.visibleLanes.last ?? 0
         engine.load(project: project, store: store)
         applyAll()
         loadPeaks()
@@ -486,7 +482,7 @@ final class ProjectViewModel {
         applyAll()
         loadPeaks()
         if !project.visibleLanes.contains(armedTrack) {
-            armedTrack = project.visibleLanes.first(where: { project.tracks[$0].isEmpty }) ?? project.visibleLanes.last ?? 0
+            armedTrack = project.visibleLanes.first(where: { project.tracks[$0].isUnused }) ?? project.visibleLanes.last ?? 0
         }
         if isSimple {
             mixMode = false
@@ -1556,6 +1552,9 @@ final class ProjectViewModel {
             playhead = min(engine.pause(), duration)
             isPlaying = false
         }
+        // The engine doesn't start the click again, so it shows as resting.
+        clickWanted = false
+        stopClickPreview()
         syncClock()
         scheduleIdle()
     }
@@ -1575,11 +1574,16 @@ final class ProjectViewModel {
 
     // MARK: Drums
 
-    /// An empty track can switch between audio and drums.
+    /// An empty track can switch between audio and drums. Simple projects only
+    /// have audio tracks.
+    func canSwitchKind(_ index: Int) -> Bool {
+        let track = project.tracks[index]
+        return track.isDrums ? track.isUnused : track.isEmpty && !isSimple
+    }
+
     func setKind(_ index: Int, _ kind: TrackKind) {
         // Not while a take is being saved: it may be about to land on this track.
-        guard canEditTracks, project.tracks[index].isEmpty, project.tracks[index].kind != kind else { return }
-        guard !(isSimple && kind == .drums) else { return }
+        guard canEditTracks, canSwitchKind(index), project.tracks[index].kind != kind else { return }
         checkpoint("Track Type")
         project.tracks[index].kind = kind
         if kind == .drums && project.tracks[index].name == "Track \(index + 1)" {
@@ -2182,7 +2186,7 @@ final class ProjectViewModel {
         applyAll()
         loadPeaks()
         if !project.visibleLanes.contains(armedTrack) {
-            armedTrack = project.visibleLanes.first(where: { project.tracks[$0].isEmpty }) ?? project.visibleLanes.last ?? 0
+            armedTrack = project.visibleLanes.first(where: { project.tracks[$0].isUnused }) ?? project.visibleLanes.last ?? 0
         }
         routePadsIfNeeded()
         playhead = min(playhead, project.durationSeconds)
@@ -2328,7 +2332,8 @@ final class ProjectViewModel {
         scheduleSave()
         // Turning the metronome on starts it ticking right away (heard in
         // Click, lights only in Silent); Off stops it.
-        if after.enabled && !before.enabled { clickWanted = true }
+        // Turned on during a song or a take, it stops with that.
+        if after.enabled && !before.enabled { clickWanted = !isPlaying && !isRecording && !isStartingRecording }
         if !after.enabled { clickWanted = false }
         if isPreviewingClick {
             if !after.enabled {

@@ -170,6 +170,8 @@ struct PadSettingsSheet: View {
             revertButton
             Button {
                 cancelRevert()
+                // The sound on the sliders, even if the saved one was loaded since.
+                model.previewPadSettings(track: trackIndex, pad: pad, draft)
                 model.hitPad(pad)
             } label: {
                 Image(systemName: "play.fill")

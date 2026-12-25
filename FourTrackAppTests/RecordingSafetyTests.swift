@@ -597,6 +597,8 @@ final class RecordingSafetyTests: XCTestCase {
         await saved(model)
         XCTAssertTrue(model.project.tracks[1].isEmpty && model.errorMessage != nil, "it couldn't be made")
         model.errorMessage = nil
+        model.setKind(1, .audio)
+        XCTAssertTrue(model.project.tracks[1].isDrums && !model.canSwitchKind(1), "that would hide the take")
         model.arm(1)
         model.seek(to: 0)
         model.toggleRecord()

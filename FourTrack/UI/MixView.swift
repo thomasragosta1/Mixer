@@ -346,7 +346,7 @@ struct CompactTransport: View {
                     .symbolRenderingMode(.hierarchical)
                     .frame(width: 52, height: 44)
             }
-            .disabled(!model.hasAnyAudio)
+            .disabled(!model.hasAnyAudio || (model.isSaving && !model.isPlaying))
             .accessibilityShowsLargeContentViewer()
             .accessibilityLabel(model.isPlaying ? "Pause" : "Play")
             .accessibilityAddTraits(model.isPlaying ? [] : .startsMediaSession)

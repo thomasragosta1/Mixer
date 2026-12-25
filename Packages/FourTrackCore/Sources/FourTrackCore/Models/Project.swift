@@ -104,7 +104,7 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
     /// Slot a recovered track can go into: an empty lane on screen first,
     /// then the next hidden one. nil when all four lanes hold audio.
     public func freeSlotForRecovery() -> Int? {
-        if let empty = visibleLanes.first(where: { tracks[$0].isEmpty && tracks[$0].drumHits.isEmpty }) {
+        if let empty = visibleLanes.first(where: { tracks[$0].isUnused }) {
             return empty
         }
         guard visibleTrackCount < Project.trackCount else { return nil }
@@ -293,7 +293,7 @@ extension Project {
     /// Drum tracks with something recorded on them. Simple mode has no drums,
     /// so these have to be deleted before a project can switch to Simple.
     public var drumTracksWithTakes: [Int] {
-        visibleLanes.filter { tracks[$0].isDrums && (!tracks[$0].isEmpty || !tracks[$0].drumHits.isEmpty) }
+        visibleLanes.filter { tracks[$0].isDrums && !tracks[$0].isUnused }
     }
 
     /// Turns off everything Simple mode hides, so switching to Simple can't
@@ -312,7 +312,7 @@ extension Project {
             t.compressor = Track.defaultCompressor
             t.space = 0
             t.warmth = 0
-            if t.isDrums && t.isEmpty && t.drumHits.isEmpty {
+            if t.isDrums && t.isUnused {
                 t.kind = .audio
                 if t.hasDefaultDrumName { t.name = "Track \(i + 1)" }
             }
@@ -329,7 +329,7 @@ extension Project {
             mode = .full
             return
         }
-        for i in tracks.indices where tracks[i].isDrums && tracks[i].isEmpty && tracks[i].drumHits.isEmpty {
+        for i in tracks.indices where tracks[i].isDrums && tracks[i].isUnused {
             tracks[i].kind = .audio
             if tracks[i].hasDefaultDrumName { tracks[i].name = "Track \(i + 1)" }
         }

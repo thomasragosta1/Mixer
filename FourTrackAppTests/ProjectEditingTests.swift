@@ -667,6 +667,24 @@ final class ProjectEditingTests: XCTestCase {
         XCTAssertEqual(model.project.metronome.mode, .visual)
     }
 
+    /// Turned on while the song plays, the click stops with it too. And when
+    /// the audio hardware changes it can't go on, so it shows as resting.
+    func testTheClickNeverOutlivesWhatItPlayedWith() async throws {
+        let model = try openProject(takes: [1])
+        model.play()
+        XCTAssertTrue(model.isPlaying, model.errorMessage ?? "")
+        model.cycleMetronomeMode()
+        XCTAssertEqual(model.project.metronome.mode, .on)
+        model.pause()
+        XCTAssertFalse(model.isPreviewingClick)
+        XCTAssertTrue(model.isClickResting)
+        model.cycleMetronomeMode()
+        XCTAssertTrue(model.isPreviewingClick, "a tap starts it again")
+        model.engineForTesting.onWillReconfigure?()
+        XCTAssertFalse(model.isPreviewingClick)
+        XCTAssertTrue(model.isClickResting)
+    }
+
     // MARK: Tips
 
     /// One tip at a time, spaced out. Only a timely one takes over.

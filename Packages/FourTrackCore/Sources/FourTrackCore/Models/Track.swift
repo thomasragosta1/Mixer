@@ -82,6 +82,10 @@ public struct Track: Codable, Identifiable, Equatable, Sendable {
 
     public var isEmpty: Bool { audioFileName == nil }
 
+    /// Nothing recorded at all. A drum take whose sound couldn't be made yet
+    /// (storage was full, say) has no audio, but its hits are there.
+    public var isUnused: Bool { isEmpty && drumHits.isEmpty }
+
     /// Effective parameters for the DSP chain: Developer Mode overrides where present,
     /// macro curves everywhere else.
     public var resolvedCompressor: CompressorParams {

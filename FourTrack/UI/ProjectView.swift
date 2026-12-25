@@ -743,7 +743,7 @@ struct ProjectView: View {
         let order = model.visibleLanes
         let position = order.firstIndex(of: i) ?? 0
         return Section(track.name) {
-            if track.isEmpty && !model.isSimple {
+            if model.canSwitchKind(i) {
                 Button {
                     model.setKind(i, track.isDrums ? .audio : .drums)
                 } label: {
@@ -771,7 +771,7 @@ struct ProjectView: View {
                 Label("Delete \(track.name)", systemImage: "trash")
             }
             // One empty track always stays.
-            .disabled(order.count == 1 && track.isEmpty)
+            .disabled(order.count == 1 && track.isUnused)
         }
         .disabled(!model.canEditTracks)
     }
