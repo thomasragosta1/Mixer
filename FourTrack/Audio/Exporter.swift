@@ -156,7 +156,13 @@ enum Exporter {
         guard !included.isEmpty else { throw ExportError.everyTrackMuted }
         try checkTakes(included.sorted(), project: project, store: store)
 
+        guard let renderFormat = AVAudioFormat(standardFormatWithSampleRate: options.sampleRate, channels: 2) else {
+            throw ExportError.renderFailed
+        }
         let engine = AVAudioEngine()
+        // Before anything asks for the main mixer, which would otherwise open
+        // the audio hardware.
+        try engine.enableManualRenderingMode(.offline, format: renderFormat, maximumFrameCount: 4096)
         let chains = (0..<Project.trackCount).map { TrackChain(index: $0) }
         let master = MasterChain()
         chains.forEach { $0.attach(to: engine) }
@@ -164,11 +170,6 @@ enum Exporter {
         chains.forEach { $0.connect(in: engine) }
         master.connect(tracks: chains, in: engine)
         master.connectOutput(in: engine)
-
-        guard let renderFormat = AVAudioFormat(standardFormatWithSampleRate: options.sampleRate, channels: 2) else {
-            throw ExportError.renderFailed
-        }
-        try engine.enableManualRenderingMode(.offline, format: renderFormat, maximumFrameCount: 4096)
 
         var lengthSeconds = 0.0
         var hasSpace = false

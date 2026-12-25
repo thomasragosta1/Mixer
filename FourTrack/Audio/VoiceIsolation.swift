@@ -150,12 +150,14 @@ enum VoiceIsolation {
         AudioUnitSetParameter(effect.audioUnit, wetDryParam, kAudioUnitScope_Global, 0, wetDryPercent, 0)
 
         let engine = AVAudioEngine()
+        // Before anything asks for the main mixer, which would otherwise open
+        // the audio hardware.
+        try engine.enableManualRenderingMode(.offline, format: mono, maximumFrameCount: 4_096)
         let player = AVAudioPlayerNode()
         engine.attach(player)
         engine.attach(effect)
         engine.connect(player, to: effect, format: format)
         engine.connect(effect, to: engine.mainMixerNode, format: format)
-        try engine.enableManualRenderingMode(.offline, format: mono, maximumFrameCount: 4_096)
         try engine.start()
         defer { engine.stop() }
         player.scheduleSegment(file, startingFrame: readStart, frameCount: AVAudioFrameCount(readFrames), at: nil)

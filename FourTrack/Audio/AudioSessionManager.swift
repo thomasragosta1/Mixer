@@ -91,9 +91,9 @@ final class AudioSessionManager {
 
     /// After an interruption (a call, Siri) the session has to be made
     /// active again before audio can start.
-    func reactivate() {
+    func reactivate() throws {
         guard isConfigured else { return }
-        try? session.setActive(true)
+        try session.setActive(true)
     }
 
     func deactivate() {

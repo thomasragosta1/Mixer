@@ -190,7 +190,11 @@ final class MixerEngine {
             try AudioSessionManager.shared.configure()
         }
         if !engine.isRunning {
-            AudioSessionManager.shared.reactivate()
+            do {
+                try AudioSessionManager.shared.reactivate()
+            } catch where outputConnected {
+                // The hardware is open already: starting it says if it can't.
+            }
             connectOutput()
             guard hasOutput else { throw RecorderError.noOutput }
             engine.prepare()
