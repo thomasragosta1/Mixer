@@ -89,8 +89,21 @@ jobs:
               walk_once "$1"
             done
           }
+          # While a test runs: when the app keeps a processor busy for half a
+          # minute, write down what its main thread is doing.
+          watch_for_hangs() {
+            local busy=0 pid
+            while sleep 5; do
+              pid=$(pgrep -f 'FourTrack.app/FourTrack' | head -1) || true
+              if [ -n "$pid" ] && ps -o %cpu= -p "$pid" | awk '{exit !($1 > 85)}'; then busy=$((busy + 1)); else busy=0; fi
+              if [ "$busy" -eq 6 ]; then sample "$pid" 3 -mayDie -file "$RUNNER_TEMP/hangs/$1-$(date +%s).txt" > /dev/null 2>&1 || true; fi
+            done
+          }
           walk_once() {
-            rm -rf "$RUNNER_TEMP/$1.xcresult" "$RUNNER_TEMP/shots/$1"
+            rm -rf "$RUNNER_TEMP/$1.xcresult" "$RUNNER_TEMP/shots/$1" "$RUNNER_TEMP/hangs"
+            mkdir -p "$RUNNER_TEMP/hangs"
+            watch_for_hangs "$1" &
+            local watcher=$!
             xcodebuild test-without-building \
               -project FourTrack.xcodeproj -scheme FourTrack \
               -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
@@ -99,7 +112,13 @@ jobs:
               -resultBundlePath "$RUNNER_TEMP/$1.xcresult" 2>&1 | grep --line-buffered -E "^UX|UXLOG|UXA11Y|UXSMALL|error:|Test Case|crash|\*\* TEST" || true
             xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$1.xcresult" --output-path "$RUNNER_TEMP/shots/$1" > /dev/null || true
             python3 scripts/print_crashes.py "$RUNNER_TEMP/shots/$1" | tee -a "$RUNNER_TEMP/crashes.txt"
+            kill "$watcher" 2> /dev/null || true
+            for f in "$RUNNER_TEMP"/hangs/*.txt; do
+              [ -e "$f" ] || continue
+              { echo "HANG in $1"; grep -m1 -A220 "main-thread" "$f" | cut -c1-260 | sed 's/^/HANG /'; } | tee -a "$RUNNER_TEMP/hangs.txt"
+            done
           }
+          walk test12TurnedWhileEmpty
           walk test1FirstRun
           if [ "${{ matrix.name }}" = "standard" ]; then
             xcrun simctl privacy "$UDID" revoke microphone com.fourtrack.app || true
@@ -116,6 +135,7 @@ jobs:
           walk test11RecordOver
           walk test10Settings
           if [ -s "$RUNNER_TEMP/crashes.txt" ]; then echo "::error::The app crashed: see the lines that start with CRASH"; exit 1; fi
+          if [ -s "$RUNNER_TEMP/hangs.txt" ]; then echo "::error::The app hung: see the lines that start with HANG"; exit 1; fi
 
       - name: Print the screenshots
         if: always()

@@ -139,6 +139,24 @@ final class UXAuditTests: XCTestCase {
         _ = app.buttons["New recording"].firstMatch.waitForExistence(timeout: 20)
     }
 
+    // MARK: 12. Turning the phone on an empty list
+
+    func test12TurnedWhileEmpty() {
+        scene = "12turn"
+        launch([])
+        for (i, way) in [UIDeviceOrientation.landscapeLeft, .portrait, .landscapeRight, .portrait].enumerated() {
+            XCUIDevice.shared.orientation = way
+            sleep(3)
+            let answers = app.buttons["New Project"].firstMatch.waitForExistence(timeout: 10)
+            say("TURN \(i + 1) answers=\(answers)")
+            shot("0\(i + 1)-\(way.isLandscape ? "sideways" : "upright")")
+            guard answers else { XCTFail("the app stopped answering after turn \(i + 1)"); return }
+        }
+        tap("New Project")
+        shot("05-new-project")
+        tap("Cancel")
+    }
+
     // MARK: 1. First run: record, layer a second part, export
 
     func test1FirstRun() {
@@ -182,8 +200,18 @@ final class UXAuditTests: XCTestCase {
         if tap("Share / Export") {
             shot("14-export", audit: true)
             tap("Export Mix")
-            let shared = app.otherElements["ActivityListView"].firstMatch.waitForExistence(timeout: 40)
+            let sheet = app.otherElements["ActivityListView"].firstMatch
+            var shared = sheet.waitForExistence(timeout: 40)
+            if !shared {
+                // Did the tap miss (the audit above changes the text size for a
+                // moment), or is the app stuck? A second tap tells.
+                say("NO SHARE SHEET, exporting=\(app.progressIndicators.firstMatch.exists)")
+                shot("14b-no-share-sheet")
+                tap("Export Mix")
+                shared = sheet.waitForExistence(timeout: 40)
+            }
             say("SHARE SHEET \(shared)")
+            XCTAssertTrue(shared, "Export Mix never opened the share sheet")
             sleep(2)
             shot("15-share-sheet")
             say("FIRST SONG TO SHARE SHEET taps=\(taps)")
