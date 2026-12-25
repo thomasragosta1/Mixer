@@ -143,18 +143,42 @@ final class UXAuditTests: XCTestCase {
 
     func test12TurnedWhileEmpty() {
         scene = "12turn"
+        // The phone's own text size, then every other one that lays out
+        // differently.
+        guard turn("own", []) else { return }
+        for size in ["L", "XL", "XXXL", "AccessibilityM", "AccessibilityXL", "AccessibilityXXXL"] {
+            guard turn(size, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory" + size]) else { return }
+        }
+        guard turn("list", ["-demoContent", "YES"]) else { return }
+
+        // The list also turns behind what's open on top of it.
         launch([])
+        for (open, close) in [("New Project", "Cancel"), ("Settings", "Done")] {
+            tap(open)
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(3)
+            XCUIDevice.shared.orientation = .portrait
+            sleep(3)
+            XCTAssertTrue(tap(close), "the app stopped answering when turned with \(open) open")
+        }
+    }
+
+    /// Opens the app, turns the phone sideways and back twice, and checks that
+    /// it still answers each time.
+    private func turn(_ name: String, _ arguments: [String]) -> Bool {
+        launch(arguments)
+        shot("\(name)-0")
         for (i, way) in [UIDeviceOrientation.landscapeLeft, .portrait, .landscapeRight, .portrait].enumerated() {
             XCUIDevice.shared.orientation = way
             sleep(3)
-            let answers = app.buttons["New Project"].firstMatch.waitForExistence(timeout: 10)
-            say("TURN \(i + 1) answers=\(answers)")
-            shot("0\(i + 1)-\(way.isLandscape ? "sideways" : "upright")")
-            guard answers else { XCTFail("the app stopped answering after turn \(i + 1)"); return }
+            let button = app.buttons["New Project"].firstMatch
+            let answers = button.waitForExistence(timeout: 10)
+            say("TURN \(name) \(i + 1) answers=\(answers)")
+            guard answers else { XCTFail("the app stopped answering after turn \(i + 1), text \(name)"); return false }
+            XCTAssertTrue(button.isHittable, "New Project can't be tapped after turn \(i + 1), text \(name)")
+            if i < 2 { shot("\(name)-\(i + 1)") }
         }
-        tap("New Project")
-        shot("05-new-project")
-        tap("Cancel")
+        return true
     }
 
     // MARK: 1. First run: record, layer a second part, export

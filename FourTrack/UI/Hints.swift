@@ -222,13 +222,15 @@ struct CurrentHint: View {
 
 private struct HintAboveNewProject: ViewModifier {
     let hints: Set<HoldHint>
-    /// Clears the floating New Project button, which grows with the text size.
-    @ScaledMetric(relativeTo: .headline) private var clearance: CGFloat = 90
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// One line of the floating New Project button.
+    @ScaledMetric(relativeTo: .headline) private var line: CGFloat = 22
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
             CurrentHint(hints: hints)
-                .padding(.bottom, clearance)
+                // Sideways the button isn't over the list.
+                .padding(.bottom, verticalSizeClass == .compact ? 8 : line + 68)
         }
     }
 }

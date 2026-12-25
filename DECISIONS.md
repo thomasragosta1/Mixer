@@ -479,7 +479,8 @@ What changed in behaviour after the full code audit and usability walkthrough. W
 - **The project screen shows the rename box, not the track's card,** which is rebuilt when the phone turns: the box closed and what had been typed was gone.
 - **M, S, Q and the kit on the drum screen, and S in Mixing, have larger touch areas** than they look, as on the track cards. A tap just above M used to put the pads away.
 - **A pad's sound sheet has a Cancel button in landscape on a phone,** where it fills the screen and there's nothing to swipe away.
-- **An empty projects list in landscape** shows its text without the symbol, clear of New Project.
+- **An empty projects list in landscape** shows its text without the symbol. **New Project stands beside the red button in landscape** (with or without projects): floating over the list it covered most of what was left of it with large text.
+- **An empty projects list with text above the default size** is laid out by the app instead of the system's empty view. That view picks its layout by the height it gets, which depends on the large title: with large text, turning the phone sideways and back hung the app, every time in the walkthrough.
 - **Turning the phone in Mixing starts the sliders at the top again.** Keeping the pages alive across the turn is known to leave them between two tracks on older iOS versions, which is worse.
 - **Mixing in landscape:** the track card and transport sit in a column on the left (350 pt) and the slider pages on the right. On an iPhone SE that leaves too little width for three kit names side by side, so the kit is a menu there.
 - **Drum screen in landscape:** the handle, name, kit (as a menu), M, S and Q sit in one line that stays put above the transport; only the track rows scroll. Below the rows they were out of sight with four tracks.

@@ -18,8 +18,9 @@ struct ProjectsListView: View {
     @State private var pendingDelete: UnreadableProject?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    /// Clears the floating New Project button, which grows with the text size.
-    @ScaledMetric(relativeTo: .headline) private var newProjectRoom: CGFloat = 84
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// One line of the floating New Project button.
+    @ScaledMetric(relativeTo: .headline) private var newProjectLine: CGFloat = 22
     let settings: AppSettings
 
     enum Route: Hashable {
@@ -100,19 +101,23 @@ struct ProjectsListView: View {
         }
     }
 
+    /// A phone held sideways: New Project stands beside the red button, because
+    /// floating over the list it would cover most of what's left of it.
+    private var isSideways: Bool { verticalSizeClass == .compact }
+
     private var home: some View {
         VStack(spacing: 0) {
             list
                 .overlay(alignment: .bottom) {
-                    NewProjectButton {
-                        withAnimation(.easeOut(duration: 0.2)) { namingNewProject = true }
-                    }
-                        .padding(.bottom, 14)
+                    if !isSideways { newProjectButton.padding(.bottom, 14) }
                 }
-            RecordButton(isRecording: false) { newRecording() }
-                .padding(.vertical, 14)
-                .accessibilityLabel("New recording")
-                .accessibilityHint("Creates a project and starts recording on Track 1")
+            HStack(spacing: 24) {
+                if isSideways { newProjectButton }
+                RecordButton(isRecording: false) { newRecording() }
+                    .accessibilityLabel("New recording")
+                    .accessibilityHint("Creates a project and starts recording on Track 1")
+            }
+            .padding(.vertical, 14)
         }
         .background(Color(uiColor: .systemBackground))
         // The keyboard slides over the list and buttons instead of pushing them up.
@@ -120,6 +125,15 @@ struct ProjectsListView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .disabled(model.isImporting)
     }
+
+    private var newProjectButton: some View {
+        NewProjectButton {
+            withAnimation(.easeOut(duration: 0.2)) { namingNewProject = true }
+        }
+    }
+
+    /// Clears the floating New Project button, which grows with the text size.
+    private var newProjectRoom: CGFloat { isSideways ? 8 : newProjectLine + 62 }
 
     /// The New Project bubble or an import is up: the buttons in the bar
     /// behind it don't react.
@@ -260,13 +274,23 @@ struct ProjectsListView: View {
     @ViewBuilder
     private var list: some View {
         if model.projects.isEmpty && model.unreadable.isEmpty {
-            if verticalSizeClass == .compact {
-                // Sideways on a phone there's no room for the symbol: New
-                // Project would cover the end of the text.
+            if isSideways || dynamicTypeSize > .large {
+                // Nothing here may depend on the height that's left. The
+                // system's empty view below picks its layout by that height,
+                // which changes with the large title: with large text the two
+                // could go on changing each other, and the app hung when the
+                // phone was turned.
                 ScrollView {
                     VStack(spacing: 4) {
+                        if !isSideways && !dynamicTypeSize.isAccessibilitySize {
+                            Image(systemName: "waveform")
+                                .font(.system(size: 48))
+                                .foregroundStyle(.secondary)
+                                .padding(.vertical, 12)
+                                .accessibilityHidden(true)
+                        }
                         Text("No Projects")
-                            .font(.headline)
+                            .font(isSideways ? .headline : .title2.bold())
                         Text(Self.howToStart)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
@@ -274,9 +298,9 @@ struct ProjectsListView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 20)
+                    .padding(.top, isSideways ? 0 : 16)
+                    .padding(.bottom, newProjectRoom)
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .contentMargins(.bottom, newProjectRoom, for: .scrollContent)
             } else {
                 ContentUnavailableView {
                     Label("No Projects", systemImage: "waveform")
@@ -335,7 +359,7 @@ struct ProjectsListView: View {
             .onAppear { Hints.shared.request(.renameProject) }
             .onDisappear { Hints.shared.screenDisappeared([.renameProject]) }
             // Room so the last row can scroll above the floating button.
-            .contentMargins(.bottom, 76, for: .scrollContent)
+            .contentMargins(.bottom, newProjectRoom, for: .scrollContent)
         }
     }
 
@@ -360,6 +384,7 @@ private struct ProjectScreen: View {
                     systemImage: "questionmark.folder",
                     description: Text("It may have been deleted on another device. Go back to the list and try again.")
                 )
+                .navigationBarTitleDisplayMode(.inline)
             }
         }
         .onAppear {
