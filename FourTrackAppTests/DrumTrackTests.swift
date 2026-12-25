@@ -75,7 +75,8 @@ final class DrumTrackTests: XCTestCase {
             try writer.finish()
             return url
         }
-        let tone = (0..<96_000).map { Float(0.6 * sin(Double($0) * 2 * .pi * 220 / 48_000)) }
+        let step: Double = 2 * Double.pi * 220 / 48_000
+        let tone: [Float] = (0..<96_000).map { (i: Int) -> Float in Float(0.6 * sin(Double(i) * step)) }
         let source = try write(tone, "tone.caf")
         let staged = try SyncAudio.stage(source, as: dir.appendingPathComponent("up"))
         XCTAssertEqual(staged.pathExtension, "m4a")
@@ -85,7 +86,8 @@ final class DrumTrackTests: XCTestCase {
         try SyncAudio.restore(staged, to: back)
         let restored = try CAFReader(url: back).readAll()
         XCTAssertEqual(restored.count, tone.count)
-        XCTAssertLessThan(zip(restored, tone).map { abs($0 - $1) }.max() ?? 1, 1e-6, "lossless at 24 bits")
+        let largest: Float = zip(restored, tone).map { (a: Float, b: Float) -> Float in abs(a - b) }.max() ?? 1
+        XCTAssertLessThan(largest, 1e-6, "lossless at 24 bits")
 
         let hot = try write(tone.map { $0 * 2 }, "hot.caf")
         let stagedHot = try SyncAudio.stage(hot, as: dir.appendingPathComponent("uphot"))
@@ -259,7 +261,8 @@ final class DrumTrackTests: XCTestCase {
         var project = try store.create(mode: .full)
         let url = store.audioURL(project: project.id, track: 0)
         let w = try CAFWriter(url: url)
-        try w.write((0..<48_000).map { 0.5 * Float(sin(2 * .pi * 220 * Double($0) / 48_000)) })
+        let step: Double = 2 * Double.pi * 220 / 48_000
+        try w.write((0..<48_000).map { (i: Int) -> Float in Float(0.5 * sin(step * Double(i))) })
         try w.finish()
         project.tracks[0].audioFileName = ProjectStore.audioFileName(track: 0)
         store.refreshDurations(&project)

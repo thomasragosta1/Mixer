@@ -21,7 +21,8 @@ final class ProjectListTests: XCTestCase {
     private func writeAudio(_ url: URL, seconds: Double, level: Float = 0.4) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let writer = try CAFWriter(url: url)
-        try writer.write((0..<Int(seconds * 48_000)).map { level * sin(Float($0) * 2 * .pi * 220 / 48_000) })
+        let step: Float = 2 * Float.pi * 220 / 48_000
+        try writer.write((0..<Int(seconds * 48_000)).map { (i: Int) -> Float in level * sin(step * Float(i)) })
         try writer.finish()
     }
 
