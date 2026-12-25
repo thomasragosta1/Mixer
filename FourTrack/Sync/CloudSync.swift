@@ -1329,12 +1329,8 @@ final class CloudSync {
             }
         }
         if !changes.savedRecords.isEmpty { lastSendError = nil }
-        let tooMuch = failures.filter { $0.error.code == .quotaExceeded }.map(\.record.recordID.recordName)
-        if !tooMuch.isEmpty {
-            didNotFit.formUnion(tooMuch)
-        } else if !changes.savedRecords.isEmpty {
-            didNotFit = []
-        }
+        didNotFit.subtract(changes.savedRecords.map(\.recordID.recordName))
+        didNotFit.formUnion(failures.filter { $0.error.code == .quotaExceeded }.map(\.record.recordID.recordName))
         // A delete of something that's already gone is done too.
         let alreadyGone = changes.failedRecordDeletes.filter { $0.value.code == .unknownItem }.map(\.key)
         for deleted in changes.deletedRecordIDs + alreadyGone {
@@ -1458,8 +1454,9 @@ final class CloudSync {
         if projectsAreMissing {
             return .failed("Some projects couldn't be read on this iPhone, so sync paused deletions to keep iCloud's copies safe.")
         }
-        // Not once the project that didn't fit has been deleted.
-        if didNotFit.contains(where: { UUID(uuidString: String($0.prefix(36))).map(isHere) ?? true }) { return .storageFull }
+        // Not for a project that has been deleted since, or a take that has
+        // been replaced.
+        if didNotFit.contains(where: { !isUnwanted($0) }) { return .storageFull }
         if let id = stagingFailures.lazy.compactMap({ self.disk.ledger.outgoing[$0]?.projectID }).first {
             return .failed("\(quoted(localProject(id)?.name, or: "A project")) couldn't be prepared for iCloud. Free up some space on this iPhone.")
         }

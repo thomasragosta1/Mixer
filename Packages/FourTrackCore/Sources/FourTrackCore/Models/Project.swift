@@ -145,6 +145,26 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
 
     public var isAnySoloed: Bool { tracks.contains { $0.solo } }
 
+    /// Makes the changes here that turned `before` into `after`: names, the
+    /// mix, the metronome, the mode and the order of the tracks. Not the takes.
+    public mutating func carryOver(from before: Project, to after: Project) {
+        if after.name != before.name { name = after.name }
+        if after.mode != before.mode { mode = after.mode }
+        if after.metronome != before.metronome { metronome = after.metronome }
+        if after.masterVolume != before.masterVolume { masterVolume = after.masterVolume }
+        if after.laneOrder != before.laneOrder, laneOrder == before.laneOrder { laneOrder = after.laneOrder }
+        for i in tracks.indices where before.tracks.indices.contains(i) && after.tracks.indices.contains(i) {
+            func carry<Value: Equatable>(_ value: WritableKeyPath<Track, Value>) {
+                let new = after.tracks[i][keyPath: value]
+                if new != before.tracks[i][keyPath: value] { tracks[i][keyPath: value] = new }
+            }
+            carry(\.name); carry(\.mute); carry(\.solo); carry(\.volume)
+            carry(\.eqLow); carry(\.eqMid); carry(\.eqHigh)
+            carry(\.compressor); carry(\.space); carry(\.warmth)
+            carry(\.cleanup); carry(\.cleanupLevel); carry(\.devOverrides)
+        }
+    }
+
     /// Whether a track is audible given mute and solo state.
     public func isAudible(_ index: Int) -> Bool {
         let track = tracks[index]

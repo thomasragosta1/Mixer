@@ -55,7 +55,7 @@ final class ProjectViewModel {
                 mixPage = armedTrack
                 mixOpenedOn = armedTrack
             } else if mixPage != mixOpenedOn, project.tracks.indices.contains(mixPage),
-                      !project.tracks[armedTrack].isEmpty || project.tracks[mixPage].isEmpty {
+                      !project.tracks[armedTrack].isUnused || project.tracks[mixPage].isUnused {
                 // Moved on to another track there: that's the one Record is
                 // expected to use now. Except from an empty track, armed for
                 // the next part, to one that has a take: looking at a take
@@ -259,6 +259,39 @@ final class ProjectViewModel {
     /// by a screen that has already closed.
     static func isSavingInBackground(_ id: UUID) -> Bool { runningSaves[id] != nil }
 
+    /// Changes made to a project while a take of it was still being saved, in
+    /// order. That save writes the project as its own screen knew it; these go
+    /// on top once it's done.
+    private static var heldChanges: [UUID: [(inout Project) -> Void]] = [:]
+
+    /// For a project that `isSavingInBackground`.
+    static func hold(_ id: UUID, _ change: @escaping (inout Project) -> Void) {
+        heldChanges[id, default: []].append(change)
+    }
+
+    /// The project as it will be once the save that's running is done.
+    static func withHeldChanges(_ project: Project) -> Project {
+        var project = project
+        heldChanges[project.id]?.forEach { $0(&project) }
+        return project
+    }
+
+    /// Writes them for a project that isn't open. Returns what went wrong.
+    private static func writeHeldChanges(_ id: UUID, in store: ProjectStore) -> String? {
+        guard heldChanges[id] != nil else { return nil }
+        defer { heldChanges[id] = nil }
+        guard let onDisk = try? store.load(id: id) else { return nil }
+        var changed = withHeldChanges(onDisk)
+        guard changed != onDisk else { return nil }
+        changed.markEdited()
+        do {
+            try store.save(changed)
+            return nil
+        } catch {
+            return "Your last changes to \(onDisk.name) couldn't be saved. Check that this iPhone has free storage."
+        }
+    }
+
     // MARK: Dependencies
 
     let store: ProjectStore
@@ -296,6 +329,8 @@ final class ProjectViewModel {
     /// the first one done must not end the others.
     @ObservationIgnored private var saveJobs = 0
     @ObservationIgnored private var isWaitingForEarlierSave = false
+    /// The project as it was when that wait began.
+    @ObservationIgnored private var shownWhileWaiting: Project
     /// Another device's newer version has to wait: see `remoteUpdateWaiting`.
     @ObservationIgnored private var updateIsWaiting = false
     @ObservationIgnored private var scrubWasPlaying = false
@@ -350,6 +385,7 @@ final class ProjectViewModel {
         self.project = project
         self.lastSaved = project
         self.openedAs = project
+        self.shownWhileWaiting = project
         self.store = store
         self.settings = settings
         self.engine = MixerEngine()
@@ -443,7 +479,9 @@ final class ProjectViewModel {
     /// saved. Wait for that save, then show what it wrote.
     private func waitForEarlierSave() {
         let id = project.id
-        let opened = project
+        project = Self.withHeldChanges(project)
+        applyAll()
+        shownWhileWaiting = project
         isWaitingForEarlierSave = true
         isSaving = true
         Task {
@@ -451,33 +489,31 @@ final class ProjectViewModel {
                 try? await Task.sleep(nanoseconds: 50_000_000)
             }
             guard !self.isClosed else { return }
-            let changed = self.project
+            self.holdChangesWhileWaiting()
             if let fresh = try? self.store.load(id: id) { self.show(fresh) }
             self.isWaitingForEarlierSave = false
-            self.carryOver(from: opened, to: changed)
+            self.applyHeldChanges()
             // If that save failed, its scratch recording is still waiting.
             self.finishOpening()
             self.isSaving = self.saveJobs > 0
         }
     }
 
-    /// What was changed on screen while that save was still running (names,
-    /// mute, sliders, the metronome) goes into the version it wrote.
-    private func carryOver(from before: Project, to after: Project) {
-        let shown = project
-        if after.name != before.name { project.name = after.name }
-        if after.metronome != before.metronome { project.metronome = after.metronome }
-        for i in project.tracks.indices {
-            let old = before.tracks[i], new = after.tracks[i]
-            func carry<Value: Equatable>(_ value: WritableKeyPath<Track, Value>) {
-                if new[keyPath: value] != old[keyPath: value] { project.tracks[i][keyPath: value] = new[keyPath: value] }
-            }
-            carry(\.name); carry(\.mute); carry(\.solo); carry(\.volume)
-            carry(\.eqLow); carry(\.eqMid); carry(\.eqHigh)
-            carry(\.compressor); carry(\.space); carry(\.warmth)
-            carry(\.cleanup); carry(\.cleanupLevel); carry(\.devOverrides)
-        }
-        guard project != shown else { return }
+    /// What was changed on this screen (names, mute, sliders, the metronome)
+    /// belongs in the version that save writes.
+    private func holdChangesWhileWaiting() {
+        let before = shownWhileWaiting, after = project
+        guard after != before else { return }
+        Self.hold(project.id) { $0.carryOver(from: before, to: after) }
+    }
+
+    /// The save is done and its version is on screen.
+    private func applyHeldChanges() {
+        guard Self.heldChanges[project.id] != nil else { return }
+        let changed = Self.withHeldChanges(project)
+        Self.heldChanges[project.id] = nil
+        guard changed != project else { return }
+        project = changed
         applyAll()
         scheduleSave()
     }
@@ -536,11 +572,14 @@ final class ProjectViewModel {
         saveJobs -= 1
         loadWaitingAudio()
         isSaving = saveJobs > 0 || isWaitingForEarlierSave
+        guard left <= 0 else { return }
+        guard isClosed else { return applyHeldChanges() }
         // This screen closed while something was being saved: sync and the
         // list hear about it now, unless the project is open again.
-        guard left <= 0, isClosed, (Self.openCount[id] ?? 0) == 0 else { return }
+        guard (Self.openCount[id] ?? 0) == 0 else { return }
+        let problem = Self.writeHeldChanges(id, in: store)
         CloudSync.shared.projectClosed(id)
-        NotificationCenter.default.post(name: .projectSavedInBackground, object: id)
+        NotificationCenter.default.post(name: .projectSavedInBackground, object: id, userInfo: problem.map { ["problem": $0] })
     }
 
     // MARK: Resting the audio hardware
@@ -613,8 +652,12 @@ final class ProjectViewModel {
         if isActive {
             Self.openCount[project.id] = max(0, (Self.openCount[project.id] ?? 1) - 1)
         }
+        if isWaitingForEarlierSave { holdChangesWhileWaiting() }
         // A take still being saved tells sync the project is closed once it's written.
         if !Self.isSavingInBackground(project.id) {
+            if (Self.openCount[project.id] ?? 0) == 0, let problem = Self.writeHeldChanges(project.id, in: store) {
+                NotificationCenter.default.post(name: .projectSavedInBackground, object: project.id, userInfo: ["problem": problem])
+            }
             CloudSync.shared.projectClosed(project.id)
         }
     }

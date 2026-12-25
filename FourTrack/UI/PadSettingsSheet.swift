@@ -244,9 +244,17 @@ struct PadSettingsSheet: View {
 
     /// Small button at the top. First tap: "Are you sure?". Second tap: back to
     /// the kit's own sound, saved at once.
-    private var revertButton: some View {
-        let hasNothingToRevert = saved.isDefault && draft.isDefault && !confirmingRevert
-        return Button {
+    @ViewBuilder private var revertButton: some View {
+        if saved.isDefault && draft.isDefault && !confirmingRevert {
+            // Keeps its room, like Hold to Compare, so the name doesn't move.
+            visibleRevertButton.hidden()
+        } else {
+            visibleRevertButton
+        }
+    }
+
+    private var visibleRevertButton: some View {
+        Button {
             if confirmingRevert {
                 draft = .default
                 model.revertPad(track: trackIndex, pad: pad)
@@ -267,10 +275,6 @@ struct PadSettingsSheet: View {
         .glassButton()
         .controlSize(.small)
         .tint(confirmingRevert ? Color.red : color)
-        // Keeps its room, like Hold to Compare, so the name doesn't move.
-        .opacity(hasNothingToRevert ? 0 : 1)
-        .disabled(hasNothingToRevert)
-        .accessibilityHidden(hasNothingToRevert)
         .accessibilityLabel(confirmingRevert ? "Are you sure?" : "Revert to Default")
         .accessibilityHint(confirmingRevert ? "Tap again to revert. Tap anywhere else to cancel." : "Asks before reverting.")
     }

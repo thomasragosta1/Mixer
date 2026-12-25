@@ -534,6 +534,56 @@ final class RecordingSafetyTests: XCTestCase {
         XCTAssertEqual(onDisk.tracks[0].durationSeconds, 2, accuracy: 0.001)
     }
 
+    /// A Simple project made a Full one in the meantime stays one: a track
+    /// soloed there would otherwise have no Solo button to turn it off again.
+    func testModeChangedWhileWaitingForThatSaveIsKept() async throws {
+        var song = try project([(1, 0.2)], lanes: 2)
+        song.mode = .simple
+        try store.save(song)
+        try leaveTake(in: song, samples: [Float](repeating: 0.6, count: 96_000))
+        try openProject(song).close()
+        let second = try openProject(song)
+        XCTAssertTrue(second.isSimple)
+        second.switchToFullMode()
+        second.toggleSolo(0)
+        await saved(second)
+        XCTAssertFalse(second.isSimple)
+        XCTAssertTrue(second.project.tracks[0].solo)
+    }
+
+    /// Leaving again before that save is done doesn't lose them either, and the
+    /// last name given wins, wherever it was given.
+    func testChangesLeftBehindBeforeThatSaveIsDoneAreKept() async throws {
+        let song = try project([(1, 0.2)], lanes: 2)
+        try leaveTake(in: song, samples: [Float](repeating: 0.6, count: 96_000))
+        let told = expectation(forNotification: .projectSavedInBackground, object: nil) { $0.object as? UUID == song.id }
+        try openProject(song).close()
+        XCTAssertTrue(ProjectViewModel.isSavingInBackground(song.id))
+        // Renamed from the list, twice.
+        ProjectViewModel.hold(song.id) { $0.name = "First" }
+        ProjectViewModel.hold(song.id) { $0.name = "Second" }
+        XCTAssertEqual(ProjectViewModel.withHeldChanges(song).name, "Second", "the list shows it at once")
+
+        let second = try openProject(song)
+        XCTAssertEqual(second.project.name, "Second")
+        second.renameProject(to: "Third")
+        second.toggleMute(1)
+        second.close()
+        let third = try openProject(song)
+        XCTAssertEqual(third.project.name, "Third")
+        XCTAssertTrue(third.project.tracks[1].mute)
+        third.setVolume(0, 0.4)
+        third.close()
+        await fulfillment(of: [told], timeout: 10)
+
+        let onDisk = try store.load(id: song.id)
+        XCTAssertEqual(onDisk.name, "Third")
+        XCTAssertTrue(onDisk.tracks[1].mute)
+        XCTAssertEqual(onDisk.tracks[0].volume, 0.4)
+        XCTAssertEqual(onDisk.tracks[0].durationSeconds, 2, accuracy: 0.001, "with the take")
+        XCTAssertEqual(ProjectViewModel.withHeldChanges(song).name, song.name, "nothing is held any more")
+    }
+
     // MARK: Record over
 
     /// The line above the red button always says what it will do.
@@ -647,6 +697,24 @@ final class RecordingSafetyTests: XCTestCase {
         XCTAssertEqual(model.armedTrack, 2)
         XCTAssertEqual(model.project.visibleTrackCount, 3)
         XCTAssertEqual(model.project.tracks[1].drumHits.count, 1)
+    }
+
+    /// Looking at such a take in Mixing doesn't make it the track to record on.
+    func testMixingDoesNotArmADrumTakeWithoutAudio() async throws {
+        var song = try project([], lanes: 2)
+        song.mode = .full
+        song.tracks[0].kind = .drums
+        song.tracks[0].drumHits = [DrumHit(time: 0.2, pad: 0)]
+        try store.save(song)
+        try FileManager.default.createDirectory(at: store.audioURL(project: song.id, track: 0).appendingPathComponent("x"), withIntermediateDirectories: true)
+        let model = try openProject(song)
+        await saved(model)
+        XCTAssertTrue(model.project.tracks[0].isEmpty, "it couldn't be made")
+        XCTAssertEqual(model.armedTrack, 1)
+        model.mixMode = true
+        model.mixPage = 0
+        model.mixMode = false
+        XCTAssertEqual(model.armedTrack, 1)
     }
 
     // MARK: A version from another device

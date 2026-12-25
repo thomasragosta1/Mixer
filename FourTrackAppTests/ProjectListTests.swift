@@ -268,11 +268,23 @@ final class ProjectListTests: XCTestCase {
         screen.activate()
         screen.close()
         XCTAssertTrue(ProjectViewModel.isSavingInBackground(song.id), "the drums are being rendered")
+        list.rename(song, to: "Not this one")
         list.rename(song, to: "Renamed")
+        list.reload()
         XCTAssertEqual(list.projects.first { $0.id == song.id }?.name, "Renamed")
         await waitUntil("the name is saved") { (try? store.load(id: song.id))?.name == "Renamed" && !ProjectViewModel.isSavingInBackground(song.id) }
         XCTAssertEqual(try store.load(id: song.id).name, "Renamed")
         XCTAssertNotNil(try store.load(id: song.id).tracks[0].audioFileName, "and so is the take")
+    }
+
+    /// Deleted for good on another device while the new name was being typed.
+    func testRenamingAProjectThatIsGone() throws {
+        let song = try store.create()
+        let list = ProjectsViewModel(store: store)
+        try store.delete(id: song.id)
+        list.rename(song, to: "Renamed")
+        XCTAssertNil(list.errorMessage)
+        XCTAssertFalse(list.projects.contains { $0.id == song.id })
     }
 
     func testProjectsWithSomethingInThemStay() throws {

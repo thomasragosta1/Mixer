@@ -30,8 +30,10 @@ final class ProjectsViewModel {
             MainActor.assumeIsolated { self?.reload() }
         })
         // A take that was still being saved when its screen closed is in now.
-        observers.append(center.addObserver(forName: .projectSavedInBackground, object: nil, queue: .main) { [weak self] _ in
+        observers.append(center.addObserver(forName: .projectSavedInBackground, object: nil, queue: .main) { [weak self] note in
+            let problem = note.userInfo?["problem"] as? String
             MainActor.assumeIsolated {
+                if let problem { self?.errorMessage = problem }
                 self?.removeEmptyRecordings()
                 self?.reload()
             }
@@ -71,7 +73,7 @@ final class ProjectsViewModel {
 
     func reload() {
         let library = store.loadLibrary()
-        projects = library.projects
+        projects = library.projects.map(ProjectViewModel.withHeldChanges)
         binned = library.binned
         unreadable = library.unreadable.filter { !$0.isDeleted }
         unreadableInBin = library.unreadable.filter(\.isDeleted)
@@ -380,24 +382,18 @@ final class ProjectsViewModel {
     func rename(_ project: Project, to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        // Its last take is still being saved, along with the old name.
-        guard !ProjectViewModel.isSavingInBackground(project.id) else {
-            if let row = projects.firstIndex(where: { $0.id == project.id }) { projects[row].name = trimmed }
-            Task {
-                while ProjectViewModel.isSavingInBackground(project.id) || openScreens[project.id] != nil {
-                    try? await Task.sleep(nanoseconds: 50_000_000)
-                }
-                rename(project, to: trimmed)
+        if ProjectViewModel.isSavingInBackground(project.id) {
+            // Its last take is still being saved, along with the old name.
+            ProjectViewModel.hold(project.id) { $0.name = trimmed }
+        } else if FileManager.default.fileExists(atPath: store.directory(for: project.id).path) {
+            do {
+                var loaded = try store.load(id: project.id)
+                loaded.name = trimmed
+                loaded.markEdited()
+                try store.save(loaded)
+            } catch {
+                errorMessage = "Couldn't rename \(project.name). \(Self.advice(for: error))"
             }
-            return
-        }
-        do {
-            var loaded = try store.load(id: project.id)
-            loaded.name = trimmed
-            loaded.markEdited()
-            try store.save(loaded)
-        } catch {
-            errorMessage = "Couldn't rename \(project.name). \(Self.advice(for: error))"
         }
         reload()
     }
