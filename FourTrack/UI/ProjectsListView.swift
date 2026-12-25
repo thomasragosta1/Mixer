@@ -109,7 +109,7 @@ struct ProjectsListView: View {
         VStack(spacing: 0) {
             list
                 .overlay(alignment: .bottom) {
-                    if !isSideways { newProjectButton.padding(.bottom, 14) }
+                    if !isSideways { newProjectButton.padding(.horizontal, 16).padding(.bottom, 14) }
                 }
             HStack(spacing: 24) {
                 if isSideways { newProjectButton }
@@ -517,6 +517,9 @@ struct NewProjectButton: View {
         Button(action: action) {
             Label("New Project", systemImage: "plus")
                 .font(.headline)
+                // The room kept free for the button is for one line of text.
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .padding(.horizontal, 8)
                 .frame(minHeight: 36)
         }
