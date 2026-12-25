@@ -70,7 +70,9 @@ final class SyncApplyTests: XCTestCase {
         let copy = try XCTUnwrap(SafetyCopies.list(in: copies).first)
         XCTAssertEqual(copy.projectID, id)
         XCTAssertEqual(copy.projectName, "Song")
-        let back = try SafetyCopies.restore(copy, to: store, folder: copies)
+        // On a whole second: saving rounds a date by a fraction of a microsecond.
+        let later = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.up) + 1)
+        let back = try SafetyCopies.restore(copy, to: store, folder: copies, now: later)
         XCTAssertNotEqual(back.id, id, "a project of its own, next to the current one")
         XCTAssertEqual(back.name, "Song (Recovered)")
         XCTAssertEqual(level(back.id, 0), 0.1)
