@@ -184,6 +184,31 @@ final class DrumTrackTests: XCTestCase {
     /// four tracks the drum screen needed some 640, which pushed the record
     /// button off the bottom; now the track rows give way instead.
     func testDrumScreenFitsASmallPhone() throws {
+        let room = CGSize(width: 375, height: 549)
+        try showDrumsWithFourTracks(in: room) { screen, _ in
+            XCTAssertLessThanOrEqual(screen.sizeThatFits(in: room).height, room.height + 0.5)
+        }
+    }
+
+    /// An iPhone 15 leaves about 660 pt: all four rows show without scrolling,
+    /// above the song position bar.
+    func testDrumScreenShowsFourTracksOnAnIPhone15() throws {
+        let room = CGSize(width: 393, height: 660)
+        try showDrumsWithFourTracks(in: room) { screen, window in
+            XCTAssertLessThanOrEqual(screen.sizeThatFits(in: room).height, room.height + 0.5)
+            var lists: [UIScrollView] = [], views: [UIView] = [window]
+            while let view = views.popLast() {
+                if let list = view as? UIScrollView { lists.append(list) }
+                views += view.subviews
+            }
+            XCTAssertFalse(lists.isEmpty)
+            for list in lists {
+                XCTAssertLessThanOrEqual(list.contentSize.height, list.bounds.height + 0.5, "a track is cut off")
+            }
+        }
+    }
+
+    private func showDrumsWithFourTracks(in room: CGSize, check: (UIHostingController<DrumStudioView>, UIWindow) -> Void) throws {
         var project = try store.create(mode: .full)
         project.visibleTrackCount = Project.trackCount
         let drums = project.visibleLanes[Project.trackCount - 1]
@@ -194,7 +219,6 @@ final class DrumTrackTests: XCTestCase {
         model.arm(drums)
         XCTAssertTrue(model.showsDrumPads)
 
-        let room = CGSize(width: 375, height: 549)
         let screen = UIHostingController(rootView: DrumStudioView(model: model) { _ in })
         screen.safeAreaRegions = []
         // In a window, because the screen measures itself before it slims down.
@@ -204,7 +228,7 @@ final class DrumTrackTests: XCTestCase {
         window.rootViewController = screen
         window.makeKeyAndVisible()
         spin(0.5)
-        XCTAssertLessThanOrEqual(screen.sizeThatFits(in: room).height, room.height + 0.5)
+        check(screen, window)
         model.close()
     }
 

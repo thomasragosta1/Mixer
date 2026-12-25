@@ -48,6 +48,8 @@ final class SyncApplyTests: XCTestCase {
         XCTAssertEqual(decide(at: 999, open: idle, chosenOver: 1000), .apply)
         XCTAssertEqual(decide(at: 999, open: edited, chosenOver: 1000), .ask, "a take may be running")
         XCTAssertEqual(decide(at: 999, chosenOver: 998), .keepOurs, "edited or moved to the bin here since the choice")
+        XCTAssertEqual(decide(at: 1001, chosenOver: 998), .keepOurs, "though the other device's clock is ahead")
+        XCTAssertEqual(decide(at: 1001, open: idle, chosenOver: 998), .wait, "opened again: it's kept once that closes")
 
         let new = IncomingProject(json: Data(), manifest: [:], updatedAt: .distantPast)
         XCTAssertEqual(IncomingUpdate.decide(new, local: nil, open: nil), .apply, "not on this device yet")
@@ -493,11 +495,22 @@ final class WaitingUpdateTests: XCTestCase {
     /// The choice is about the version that was here then. Later work isn't
     /// replaced by it, not even in another session.
     func testChoosingTheNewerVersionDoesNotReplaceLaterWork() async throws {
+        try await chooseThenBin(otherVersionEdited: -5)
+    }
+
+    /// Kept, and dated after the other version, so it also wins on the device
+    /// whose clock is ahead.
+    func testLaterWorkStaysThoughTheOtherClockIsAhead() async throws {
+        try await chooseThenBin(otherVersionEdited: 300)
+    }
+
+    private func chooseThenBin(otherVersionEdited seconds: TimeInterval) async throws {
         let model = try open(store.create(name: "Song"))
         let id = model.project.id
         model.toggleMute(0)
         XCTAssertTrue(model.saveNow())
-        CloudSync.shared.receiveForTesting(try update(model.project, in: -5, manifest: ["track1.caf": "late"]), for: id)
+        let other = try update(model.project, in: seconds, manifest: ["track1.caf": "late"])
+        CloudSync.shared.receiveForTesting(other, for: id)
         model.useNewerVersion()
         model.close()
         CloudSync.shared.receiveForTesting(nil, for: id)
@@ -509,6 +522,7 @@ final class WaitingUpdateTests: XCTestCase {
         let saved = try store.load(id: id)
         XCTAssertEqual(saved.name, "Song")
         XCTAssertNotNil(saved.deletedAt, "it stays in the bin")
+        XCTAssertGreaterThan(saved.updatedAt, other.updatedAt)
     }
 
     /// The screen has closed and another project is open, but a take is still

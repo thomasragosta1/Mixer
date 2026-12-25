@@ -115,15 +115,16 @@ final class ProjectViewModel {
         if isStartingRecording { return "Starting…" }
         if isSaving { return "Saving…" }
         if track.isDrums ? track.drumHits.isEmpty : track.isEmpty { return "Records on \(track.name)" }
-        let replaces = track.isDrums ? track.drumHits.contains { $0.time >= playhead } : wouldReplaceAudio
-        return "\(replaces ? "Replaces" : "Adds to") \(track.name) from \(TimeFormat.duration(playhead))"
+        return "\(wouldReplacePart ? "Replaces" : "Adds to") \(track.name) from \(TimeFormat.duration(playhead))"
     }
 
-    /// Recording from the playhead would record over audio on the armed track.
-    /// The last few hundredths of a take don't count: that's adding to its end.
-    private var wouldReplaceAudio: Bool {
+    /// Recording from the playhead would record over audio, or drum hits, on
+    /// the armed track. The last few hundredths of a take don't count: that's
+    /// adding to its end.
+    private var wouldReplacePart: Bool {
         let track = project.tracks[armedTrack]
-        return !track.isDrums && !track.isEmpty && track.durationSeconds > playhead + 0.05
+        if track.isDrums { return track.drumHits.contains { $0.time >= playhead } }
+        return !track.isEmpty && track.durationSeconds > playhead + 0.05
     }
 
     /// Asked once ever, before Record first replaces a finished part.
@@ -150,14 +151,21 @@ final class ProjectViewModel {
         Task { await startRecording() }
     }
 
-    /// "New Track": records on an audio track that's still empty, or adds one.
+    /// "New Track": records on a track of the same kind that's still empty, or
+    /// adds one. A new drum track gets the same kit and pad sounds.
     func recordOnNewTrack() {
         recordOverQuestion = nil
         guard canEditTracks else { return }
-        if let empty = emptyAudioLane {
+        let old = project.tracks[recordOverTrack ?? armedTrack]
+        if let empty = emptyLane(drums: old.isDrums) {
             arm(empty)
         } else if project.visibleTrackCount < Project.trackCount {
-            addTrack()
+            addTrack(kind: old.kind)
+            if old.isDrums, project.tracks[armedTrack].isDrums {
+                project.tracks[armedTrack].drumKit = old.drumKit
+                project.tracks[armedTrack].padSettings = old.padSettings
+                routePadsIfNeeded()
+            }
         } else {
             errorMessage = "All four tracks are in use. Delete a track you don't need, then record again."
             return
@@ -165,8 +173,12 @@ final class ProjectViewModel {
         Task { await startRecording() }
     }
 
-    private var emptyAudioLane: Int? {
-        project.visibleLanes.first { project.tracks[$0].isEmpty && !project.tracks[$0].isDrums }
+    private func emptyLane(drums: Bool) -> Int? {
+        // Hits without audio: a drum take that couldn't be rendered yet.
+        project.visibleLanes.first {
+            let track = project.tracks[$0]
+            return track.isEmpty && track.drumHits.isEmpty && track.isDrums == drums
+        }
     }
 
     /// The title for `errorMessage`.
@@ -193,6 +205,9 @@ final class ProjectViewModel {
     /// Tracks can be deleted, recovered or change type: nothing is recording,
     /// starting to record or being saved.
     var canEditTracks: Bool { !isRecording && !isSaving && !isStartingRecording }
+
+    /// With nothing recorded there's nowhere to go, except back to the start.
+    var canMovePlayhead: Bool { hasAnyAudio || playhead > 0 }
 
     /// A short line that fades by itself: "Undid Recording", "Guitar muted".
     struct BriefNote: Identifiable, Equatable {
@@ -232,7 +247,14 @@ final class ProjectViewModel {
         pause()
         // Sync keeps a copy of this version, which has to be the latest one. It
         // then tells this screen to show the other one (`remoteUpdateApplied`).
-        guard saveNow() else { return }
+        guard saveNow() else {
+            // Asked again once the message about it has gone.
+            updateIsWaiting = true
+            return
+        }
+        // A Clean Up that's still running belongs to the version just saved.
+        // Finishing it is no reason to keep that one.
+        catchingUp.formUnion(cleanupJobs.keys)
         do { try CloudSync.shared.applyWaitingUpdate(project.id) } catch { errorMessage = error.localizedDescription }
     }
 
@@ -791,12 +813,12 @@ final class ProjectViewModel {
         // Recording drums needs the pads.
         if isDrumArmed && drumPadsHidden { drumPadsHidden = false }
         // Asked only from a stop: punching in while the song plays is seamless.
-        if !isPlaying, canEditTracks, wouldReplaceAudio, justSavedInto.remove(armedTrack) != nil || settings.firstTime(.recordOver) {
+        if !isPlaying, canEditTracks, wouldReplacePart, justSavedInto.remove(armedTrack) != nil || settings.firstTime(.recordOver) {
             recordOverTrack = armedTrack
             recordOverQuestion = RecordOverQuestion(
                 trackIndex: armedTrack,
                 trackName: project.tracks[armedTrack].name,
-                canAddTrack: emptyAudioLane != nil || project.visibleTrackCount < Project.trackCount
+                canAddTrack: emptyLane(drums: isDrumArmed) != nil || project.visibleTrackCount < Project.trackCount
             )
             return
         }
@@ -2292,7 +2314,7 @@ final class ProjectViewModel {
     }
 
     func resetDevOverrides(_ index: Int) {
-        update(track: index, label: "Reset to Macros", key: UUID().uuidString) { $0.devOverrides = nil }
+        update(track: index, label: "Reset to Mixing Sliders", key: UUID().uuidString) { $0.devOverrides = nil }
     }
 
     func setMetronome(_ change: (inout MetronomeSettings) -> Void) {
@@ -2602,7 +2624,7 @@ final class ProjectViewModel {
             exportedURLs = urls
         case .failure(let error):
             guard !job.isCancelled else { return }
-            exportError = error is ExportError ? error.localizedDescription : "The export couldn't be finished. \(error.localizedDescription)"
+            exportError = (error as? ExportError ?? .renderFailed).localizedDescription
         }
     }
 

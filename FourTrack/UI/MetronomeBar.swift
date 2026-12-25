@@ -87,14 +87,10 @@ struct MetronomeBar: View {
     private var signatureButton: some View {
         Menu {
             Section("Common") {
-                ForEach(TimeSignature.quick, id: \.self) { sig in
-                    Button(sig.label) { model.setTimeSignature(sig) }
-                }
+                ForEach(TimeSignature.quick, id: \.self) { signatureChoice($0) }
             }
             Section("More") {
-                ForEach(TimeSignature.more, id: \.self) { sig in
-                    Button(sig.label) { model.setTimeSignature(sig) }
-                }
+                ForEach(TimeSignature.more, id: \.self) { signatureChoice($0) }
             }
         } label: {
             Text(m.timeSignature.label)
@@ -119,6 +115,19 @@ struct MetronomeBar: View {
         .accessibilityLabel("Time signature")
         .accessibilityValue(m.timeSignature.label)
         .accessibilityHint("Tap to cycle 4/4, 3/4 and 2/4. Press and hold for more.")
+        .accessibilityShowsLargeContentViewer { Text("Time signature: \(m.timeSignature.label)") }
+    }
+
+    private func signatureChoice(_ signature: TimeSignature) -> some View {
+        Button {
+            model.setTimeSignature(signature)
+        } label: {
+            if signature == m.timeSignature {
+                Label(signature.label, systemImage: "checkmark")
+            } else {
+                Text(signature.label)
+            }
+        }
     }
 }
 
@@ -215,6 +224,7 @@ struct TempoArrow: View {
             .font(.system(size: 15, weight: .bold))
             .frame(width: 36, height: MetronomeBar.height)
             .background(Capsule().fill(Color(uiColor: .tertiarySystemFill).opacity(pressed ? 1 : 0.6)))
+            .opacity(isEnabled ? 1 : 0.4)
             .scaleEffect(pressed ? 0.92 : 1)
             .animation(.easeOut(duration: 0.1), value: pressed)
             .padding(.horizontal, MetronomeBar.reach)

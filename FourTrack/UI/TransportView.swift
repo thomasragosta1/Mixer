@@ -53,7 +53,7 @@ struct TransportView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .disabled(model.isRecording)
+        .disabled(model.isRecording || !model.canMovePlayhead)
         .accessibilityLabel(label)
         .accessibilityShowsLargeContentViewer()
     }
@@ -97,39 +97,68 @@ private struct RecordArea: View {
 /// while recording.
 struct SongPosition: View {
     let model: ProjectViewModel
+    /// The drum and mixing screens have their own time readout.
+    var barOnly = false
     @State private var barWidth: CGFloat = 0
     /// The playhead when the drag began.
     @State private var dragStart: Double?
+    /// Resets by itself when the drag is taken away (a call, a system gesture).
+    @GestureState private var isDragging = false
 
     private static let thumb: CGFloat = 9
 
     private var showsBar: Bool { model.duration > 0 && !model.isRecording }
 
     var body: some View {
-        VStack(spacing: 0) {
-            readout
-            HStack(spacing: 8) {
-                bar
-                Text(TimeFormat.duration(model.duration))
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .frame(minHeight: 14)
-            .opacity(showsBar ? 1 : 0)
-            .accessibilityHidden(true)
-        }
-        .overlay {
-            // The whole block takes the drag: the bar alone is far too thin for a thumb.
-            if showsBar {
-                AxisPan(axis: .horizontal, onChanged: { dragged(by: $0) }, onEnded: { dragEnded() }, onDoubleTap: nil)
-                    .accessibilityHidden(true)
+        Group {
+            if barOnly {
+                // First in line: on the mixing screen a swipe turns the page.
+                barAndLength
+                    .frame(minHeight: 20)
+                    .contentShape(Rectangle().inset(by: -4))
+                    .highPriorityGesture(barDrag, including: showsBar ? .all : .subviews)
+                    .onChange(of: isDragging) { _, dragging in
+                        if !dragging { dragEnded() }
+                    }
+            } else {
+                VStack(spacing: 0) {
+                    readout
+                    barAndLength
+                        .frame(minHeight: 14)
+                }
+                .overlay {
+                    // The whole block takes the drag: the bar alone is far too thin for a thumb.
+                    if showsBar {
+                        AxisPan(axis: .horizontal, onChanged: { dragged(by: $0) }, onEnded: { dragEnded() }, onDoubleTap: nil)
+                            .accessibilityHidden(true)
+                    }
+                }
             }
         }
         .onChange(of: showsBar) { _, shows in
             if !shows { dragEnded() }
         }
         .onDisappear { dragEnded() }
+    }
+
+    /// Keeps its room while it isn't shown.
+    private var barAndLength: some View {
+        HStack(spacing: 8) {
+            bar
+            Text(TimeFormat.duration(model.duration))
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .opacity(showsBar ? 1 : 0)
+        .accessibilityHidden(true)
+    }
+
+    private var barDrag: some Gesture {
+        DragGesture(minimumDistance: 4)
+            .updating($isDragging) { _, state, _ in state = true }
+            .onChanged { dragged(by: $0.translation.width) }
+            .onEnded { _ in dragEnded() }
     }
 
     private var readout: some View {

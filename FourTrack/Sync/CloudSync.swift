@@ -384,6 +384,8 @@ final class CloudSync {
     /// newest edit: it replaces the other one in iCloud.
     func keepOurs(_ id: UUID) {
         guard let incoming = disk.incoming[id], !incoming.deleted else { return }
+        // Also the answer to an update that arrived while the question was up.
+        toldAbout = incoming.updatedAt
         dropIncoming(id)
         replaceRemote(id, manifest: incoming.manifest, isOlder: true)
         saveDisk()
@@ -454,6 +456,13 @@ final class CloudSync {
             let dates = Dictionary(uniqueKeysWithValues: newValue.map { ($0.key.uuidString, $0.value.timeIntervalSince1970) })
             UserDefaults.standard.set(dates, forKey: deletedKey)
         }
+    }
+
+    /// The app itself is about to delete a project nothing was ever done with
+    /// here. Dated when it was last touched, not now: if another device has
+    /// recorded into it since, that wins, even when this one hasn't heard yet.
+    static func willClearAway(_ project: Project) {
+        deletedHere[project.id] = project.updatedAt
     }
 
     private func isHere(_ id: UUID) -> Bool {
@@ -828,8 +837,10 @@ final class CloudSync {
         let state = disk.ledger.projects[id]
         let since = disk.incoming[id].flatMap { $0.manifest == manifest ? $0.waitingSince : nil }
         // Chosen over this device's version, it stays chosen when the other
-        // device edits it again.
-        let chosenOver = disk.incoming[id]?.chosenOver
+        // device edits it again, until something is changed here.
+        let chosenOver = disk.incoming[id].flatMap { old in
+            localProject(id).map(old.isChosen(over:)) == true ? old.chosenOver : nil
+        }
         var isSameEdit: Bool?
 
         if let local = localProject(id) {
@@ -935,6 +946,13 @@ final class CloudSync {
         case .apply:
             applyIncoming(id)
         case .keepOurs:
+            if var kept = local, kept.updatedAt < incoming.updatedAt {
+                // Kept although the other device's clock is ahead: dated after
+                // that version, so this one wins there too.
+                kept.markEdited(now: incoming.updatedAt.addingTimeInterval(0.001))
+                try? store?.save(kept)
+                NotificationCenter.default.post(name: Self.projectsChanged, object: nil)
+            }
             dropIncoming(id)
             if let remote = store?.decodeProject(incoming.json), local?.isSameVersion(as: remote) == true {
                 // The app was closed just after applying it, say.
@@ -1356,7 +1374,7 @@ final class CloudSync {
             break
         default:
             // Shown in Settings instead of "Syncing…" forever.
-            lastSendError = error.localizedDescription
+            lastSendError = "Four-Track keeps trying. Check that this iPhone is online. (iCloud error \(error.code.rawValue))"
         }
     }
 
@@ -1510,6 +1528,7 @@ final class CloudSync {
     private func resetSyncState() {
         disk = SyncDisk()
         savedDisk = nil
+        toldAbout = nil
         awaitingFirstFetch = false
         try? FileManager.default.removeItem(at: Self.folder)
     }

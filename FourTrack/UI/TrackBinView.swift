@@ -32,6 +32,8 @@ struct BinRow<Info: View>: View {
                 }
             }
             .controlSize(.regular)
+            // In a list the symbols would take the list's blue instead.
+            .labelStyle(.titleAndIcon)
         }
         .padding(.vertical, 6)
     }

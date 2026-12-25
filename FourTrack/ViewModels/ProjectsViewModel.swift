@@ -62,6 +62,13 @@ final class ProjectsViewModel {
     private var isMissingFolder: Bool { !FileManager.default.fileExists(atPath: store.rootURL.path) }
     private static let missingFolderMessage = "Four-Track can't make the folder it keeps projects in, so nothing can be recorded yet. Free up some space on your iPhone, then try again."
 
+    /// The app's own errors say what's wrong. The system's don't say what to
+    /// do, and by far the likeliest cause is a full iPhone.
+    private static func advice(for error: Error) -> String {
+        if error is AudioImporter.ImportError || error is SafetyCopies.RestoreError { return error.localizedDescription }
+        return "Check that this iPhone has free storage, then try again."
+    }
+
     func reload() {
         let library = store.loadLibrary()
         projects = library.projects
@@ -80,7 +87,7 @@ final class ProjectsViewModel {
             reload()
             return project
         } catch {
-            errorMessage = isMissingFolder ? Self.missingFolderMessage : "Couldn't create a project. \(error.localizedDescription)"
+            errorMessage = isMissingFolder ? Self.missingFolderMessage : "Couldn't create a project. \(Self.advice(for: error))"
             return nil
         }
     }
@@ -97,7 +104,14 @@ final class ProjectsViewModel {
     /// How many screens each project has open, from appearing to closed.
     @ObservationIgnored private var openScreens: [UUID: Int] = [:]
     /// Projects the red button made since launch, and the name each was given.
-    @ObservationIgnored private var madeByRecordButton: [UUID: String] = [:]
+    /// Also kept on disk, for `removeLeftoverRecordings`.
+    @ObservationIgnored private var madeByRecordButton: [UUID: String] = [:] {
+        didSet {
+            let names = Dictionary(uniqueKeysWithValues: madeByRecordButton.map { ($0.key.uuidString, $0.value) })
+            UserDefaults.standard.set(names, forKey: Self.madeByRecordButtonKey)
+        }
+    }
+    private static let madeByRecordButtonKey = "madeByRecordButton"
     /// Projects whose screen has been open since launch.
     @ObservationIgnored private var hasBeenOpened: Set<UUID> = []
 
@@ -128,11 +142,27 @@ final class ProjectsViewModel {
         for (id, name) in madeByRecordButton
         where hasBeenOpened.contains(id) && openScreens[id] == nil && !ProjectViewModel.isSavingInBackground(id) {
             madeByRecordButton[id] = nil
-            guard let project = try? store.load(id: id), project.deletedAt == nil,
-                  project.name == name, project.mode == .simple,
-                  project.tracks == Project(name: name).tracks, project.deletedTracks.isEmpty,
-                  !store.holdsAudio(project: id) else { continue }
-            try? store.delete(id: id)
+            Self.removeIfEmpty(id, name: name, in: store)
+        }
+    }
+
+    private static func removeIfEmpty(_ id: UUID, name: String, in store: ProjectStore) {
+        guard let project = try? store.load(id: id), project.deletedAt == nil,
+              project.name == name, project.mode == .simple,
+              project.tracks == Project(name: name).tracks, project.deletedTracks.isEmpty,
+              !store.holdsAudio(project: id) else { return }
+        CloudSync.willClearAway(project)
+        try? store.delete(id: id)
+    }
+
+    /// Once, at launch: the same for a project that was still open when the app
+    /// closed. iOS closes it when its microphone access is changed in Settings,
+    /// which is just what someone does who refused it at first.
+    static func removeLeftoverRecordings(in store: ProjectStore) {
+        let left = UserDefaults.standard.dictionary(forKey: madeByRecordButtonKey) as? [String: String] ?? [:]
+        UserDefaults.standard.removeObject(forKey: madeByRecordButtonKey)
+        for (id, name) in left {
+            if let id = UUID(uuidString: id) { removeIfEmpty(id, name: name, in: store) }
         }
     }
 
@@ -209,7 +239,7 @@ final class ProjectsViewModel {
             if let existing { await waitUntilClosed(existing.id) }
             return addTrack(converted, peaks: peaks, title: title, to: existing)
         case .failure(let error):
-            errorMessage = "Couldn't import \u{201C}\(title)\u{201D}. \(error.localizedDescription)"
+            errorMessage = "Couldn't import \u{201C}\(title)\u{201D}. \(Self.advice(for: error))"
             return nil
         }
     }
@@ -238,7 +268,7 @@ final class ProjectsViewModel {
             if case ProjectStore.TrackBinError.noFreeLane = error, let existing {
                 errorMessage = "\(existing.name) already has four tracks. Delete one, or add the recording to a new project."
             } else {
-                errorMessage = "Couldn't add \u{201C}\(title)\u{201D} to \(existing?.name ?? "a new project"). \(error.localizedDescription)"
+                errorMessage = "Couldn't add \u{201C}\(title)\u{201D} to \(existing?.name ?? "a new project"). \(Self.advice(for: error))"
             }
             return nil
         }
@@ -303,7 +333,7 @@ final class ProjectsViewModel {
         do {
             try store.moveToBin(id: project.id)
         } catch {
-            errorMessage = "Couldn't delete \(project.name). \(error.localizedDescription)"
+            errorMessage = "Couldn't delete \(project.name). \(Self.advice(for: error))"
         }
         reload()
     }
@@ -312,7 +342,7 @@ final class ProjectsViewModel {
         do {
             try store.restore(id: project.id)
         } catch {
-            errorMessage = "Couldn't recover \(project.name). \(error.localizedDescription)"
+            errorMessage = "Couldn't recover \(project.name). \(Self.advice(for: error))"
         }
         reload()
     }
@@ -325,7 +355,7 @@ final class ProjectsViewModel {
             _ = try CloudSync.restoreSafetyCopy(copy, store: store)
             return true
         } catch {
-            errorMessage = "Couldn't recover \(copy.projectName). \(error.localizedDescription)"
+            errorMessage = "Couldn't recover \(copy.projectName). \(Self.advice(for: error))"
             return false
         }
     }
@@ -342,7 +372,7 @@ final class ProjectsViewModel {
         do {
             try store.delete(id: id)
         } catch {
-            errorMessage = "Couldn't delete \(name). \(error.localizedDescription)"
+            errorMessage = "Couldn't delete \(name). \(Self.advice(for: error))"
         }
         reload()
     }

@@ -88,13 +88,17 @@ final class DrumFlowUITests: XCTestCase {
         // Press and hold a pad: its settings bubble, an edit, then revert (asks first).
         app.buttons["Snare"].firstMatch.press(forDuration: 1.2)
         let revert = app.buttons["Revert to Default"].firstMatch
-        XCTAssertTrue(revert.waitForExistence(timeout: 5), "pad settings didn't open")
-        app.descendants(matching: .any)["Snare tune"].firstMatch.swipeRight()
-        sleep(1)
+        let tune = app.descendants(matching: .any)["Snare tune"].firstMatch
+        XCTAssertTrue(tune.waitForExistence(timeout: 5), "pad settings didn't open")
+        XCTAssertFalse(revert.exists, "there's nothing to revert yet")
+        tune.swipeRight()
+        XCTAssertTrue(revert.waitForExistence(timeout: 3), "a changed sound can be reverted")
         revert.tap()
         XCTAssertTrue(app.buttons["Are you sure?"].firstMatch.waitForExistence(timeout: 3))
         app.buttons["Are you sure?"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Revert to Default"].firstMatch.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: 3), "back to the saved sound")
+        XCTAssertFalse(app.buttons["Are you sure?"].exists)
+        XCTAssertFalse(revert.exists, "nothing left to revert")
         app.buttons["Done"].firstMatch.tap()
         sleep(1)
 
@@ -140,15 +144,15 @@ final class DrumFlowUITests: XCTestCase {
         let rename = app.alerts["Rename Track"].firstMatch
         XCTAssertTrue(rename.waitForExistence(timeout: 5), "tapping the drum track's name should rename it")
         let field = rename.textFields.firstMatch
-        field.tap()
+        // The box opens with the whole name selected, so typing replaces it.
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
         field.typeText("Beat")
         rename.buttons["Save"].tap()
-        let renamed = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Beat'")).firstMatch
-        XCTAssertTrue(renamed.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Mute Beat"].firstMatch.waitForExistence(timeout: 5), "the new name should replace the old one")
 
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
-        for name in ["Return to start", "Play", "Skip back 15 seconds", "Kick"] {
+        for name in ["Return to start", "Play", "Skip back 15 seconds", "Kick", "Mute Beat", "Drum kit", "Quantize"] {
             XCTAssertTrue(app.buttons[name].firstMatch.isHittable, "\(name) is off screen in landscape")
         }
         // By its identifier: its label is "Record", like the Record tab's.

@@ -68,6 +68,9 @@ enum IncomingUpdate {
     static func decide(_ incoming: IncomingProject, local: Project?, open: OpenScreen?) -> Decision {
         guard let local else { return open == nil ? .apply : .wait }
         if let open, open.hasEdits { return .ask }
+        // Changed or binned here since the choice: that stays, even if the
+        // other device's clock runs ahead. (On screen, once it's closed.)
+        if incoming.chosenOver != nil, !incoming.isChosen(over: local) { return open == nil ? .keepOurs : .wait }
         let isNewer = incoming.updatedAt > local.updatedAt || (incoming.isSameEdit == true && incoming.updatedAt == local.updatedAt)
         guard isNewer || incoming.isChosen(over: local) else { return .keepOurs }
         guard let open else { return .apply }

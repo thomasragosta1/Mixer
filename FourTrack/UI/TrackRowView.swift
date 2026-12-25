@@ -271,7 +271,8 @@ struct CleanupToggle: View {
                 }
                 // One piece of text, symbol included, so it shrinks as one at
                 // larger text sizes instead of being cut to "Clean…".
-                Text("\(Image(systemName: "wand.and.stars")) \(title)")
+                // While it's working the filling pill says enough by itself.
+                (isWorking ? Text(title) : Text("\(Image(systemName: "wand.and.stars")) \(title)"))
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

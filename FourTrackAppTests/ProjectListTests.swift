@@ -231,6 +231,31 @@ final class ProjectListTests: XCTestCase {
         XCTAssertEqual(list.projects, [])
     }
 
+    /// iOS closes the app when its microphone access is changed in Settings:
+    /// the project that was open then goes at the next launch, unless there is
+    /// something in it.
+    func testAnEmptyRecordingLeftOpenGoesAtTheNextLaunch() throws {
+        let list = ProjectsViewModel(store: store)
+        let empty = try XCTUnwrap(list.createProjectForRecording())
+        list.projectScreenOpened(empty.id)
+        let recorded = try XCTUnwrap(list.createProjectForRecording())
+        try writeAudio(store.recordingTempURL(project: recorded.id), seconds: 0.1)
+        let setUp = try XCTUnwrap(list.createProject(named: nil, mode: .simple))
+
+        let key = "syncLocallyDeletedProjects", before = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(before, forKey: key) }
+        ProjectsViewModel.removeLeftoverRecordings(in: store)
+        XCTAssertEqual(Set(store.loadLibrary().projects.map(\.id)), [recorded.id, setUp.id])
+        // For sync it went when it was last touched, so a take recorded into it
+        // on another device since then is newer and brings it back.
+        let removed = UserDefaults.standard.dictionary(forKey: key)?[empty.id.uuidString] as? Double
+        XCTAssertEqual(try XCTUnwrap(removed), empty.updatedAt.timeIntervalSince1970, accuracy: 0.001)
+        // Only once: nothing is remembered any more, not even with its take gone.
+        try FileManager.default.removeItem(at: store.recordingTempURL(project: recorded.id))
+        ProjectsViewModel.removeLeftoverRecordings(in: store)
+        XCTAssertEqual(store.loadLibrary().projects.count, 2)
+    }
+
     func testProjectsWithSomethingInThemStay() throws {
         let list = ProjectsViewModel(store: store)
         func close(_ project: Project) {

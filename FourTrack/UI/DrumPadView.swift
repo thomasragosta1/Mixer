@@ -49,12 +49,15 @@ struct DrumStudioView: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(spacing: 6) {
                 ArmedLaneScroller(armedTrack: index) {
-                    VStack(spacing: isShort ? 6 : 10) {
+                    VStack(spacing: 10) {
                         lanes
-                        trackControls
+                        if !isShort { trackControls }
                     }
                     .padding(.bottom, 4)
                 }
+                // On a phone there's room for a row or two: the kit, M, S, Q
+                // and the handle would never be seen below them.
+                if isShort { pinnedControls }
                 transportPanel
             }
             .frame(width: 380)
@@ -112,11 +115,22 @@ struct DrumStudioView: View {
         }
     }
 
+    /// One line in landscape, with the kit as a menu.
+    @ViewBuilder private var pinnedControls: some View {
+        if model.isSimple {
+            trackControls
+        } else {
+            DrumTrackControls(model: model, index: index, showsKit: true) { rename(index) }
+                .padding(.horizontal, 16)
+        }
+    }
+
     private var pads: some View {
         DrumPadGrid(
             kit: track.drumKit,
             settings: track.padSettings,
-            minPadHeight: isShort ? 56 : 72
+            // Under 72 pt only where four tracks and the Studio kit need the room.
+            minPadHeight: isShort ? 56 : 62
         ) { pad, lateBy in
             model.hitPad(pad, lateBy: lateBy)
         } onHold: { pad in
@@ -147,6 +161,7 @@ struct DrumStudioView: View {
 private struct ArmedLaneScroller<Content: View>: View {
     let armedTrack: Int
     @ViewBuilder let content: Content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -155,7 +170,7 @@ private struct ArmedLaneScroller<Content: View>: View {
             }
             .onAppear { proxy.scrollTo(armedTrack) }
             .onChange(of: armedTrack) { _, armed in
-                withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(armed) }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { proxy.scrollTo(armed) }
             }
         }
     }
@@ -170,8 +185,10 @@ private struct ArmedLaneScroller<Content: View>: View {
 struct DrumTrackControls: View {
     @Bindable var model: ProjectViewModel
     let index: Int
-    /// In landscape it sits in a scrolling column.
+    /// In landscape on an iPad it sits in a scrolling column.
     var isInScroller = false
+    /// The kit as a menu beside the name, where there's no room for the picker.
+    var showsKit = false
     let onRename: () -> Void
 
     private var track: Track { model.project.tracks[index] }
@@ -200,6 +217,10 @@ struct DrumTrackControls: View {
                     .accessibilityAddTraits(.isButton)
                     .accessibilityHint("Renames the track")
                     .accessibilityAction { onRename() }
+                if showsKit {
+                    KitMenu(kit: track.drumKit) { model.setDrumKit(index, $0) }
+                        .disabled(!model.canEditDrums)
+                }
                 ToggleChip(title: "M", isOn: track.mute, onColor: .orange, accessibilityName: "Mute \(track.name)") {
                     model.toggleMute(index)
                 }
@@ -368,6 +389,7 @@ struct QuantizeChip: View {
         .accessibilityLabel("Quantize")
         .accessibilityValue(q.enabled ? "On, \(q.division.label), \(Int(q.strength * 100)) percent" : "Off")
         .accessibilityHint("Tap to snap hits to the grid. Press and hold to choose the grid.")
+        .accessibilityShowsLargeContentViewer { Text(q.enabled ? "Quantize: \(q.division.label)" : "Quantize: Off") }
     }
 }
 
@@ -377,6 +399,7 @@ struct QuantizeChip: View {
 struct DrumKitPicker: View {
     let kit: DrumKit
     let onChange: (DrumKit) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 8) {
@@ -391,11 +414,11 @@ struct DrumKitPicker: View {
                 }
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 220)
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .transition(AnyTransition.moving(edge: .top, reduceMotion: reduceMotion))
                 .accessibilityHint("Tight is dry and punchy; Roomy keeps the sound of the room.")
             }
         }
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: kit.isStudio)
+        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.85), value: kit.isStudio)
     }
 }
 
@@ -518,8 +541,9 @@ struct DrumPad: View {
             .overlay(alignment: .bottomLeading) {
                 Text(name)
                     .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    // A single word shrinks instead of being split ("Cow-bell").
+                    .lineLimit(name.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(name.contains(" ") ? 0.7 : 0.5)
                     .foregroundStyle(lit ? litText : Color.primary)
                     // The smallest pads only just fit two lines.
                     .padding(minHeight < 60 ? 9 : 12)
@@ -959,8 +983,9 @@ private struct HoldBuzz: ViewModifier {
 
 // MARK: - Transport
 
-/// One row: time, return to start, play, record, skip back. Record sits in
-/// the middle under the pads so it's reachable without leaving the groove.
+/// Where the playhead is in the song (not on short screens), and one row: time,
+/// return to start, play, record, skip back. Record sits in the middle under
+/// the pads so it's reachable without leaving the groove.
 /// Under it, one small line says what record will do.
 struct DrumTransport: View {
     @Bindable var model: ProjectViewModel
@@ -970,10 +995,11 @@ struct DrumTransport: View {
 
     var body: some View {
         VStack(spacing: compact ? 0 : 2) {
+            if !compact { SongPosition(model: model, barOnly: true) }
             HStack(spacing: 0) {
                 time
                 button("backward.end.fill", "Return to start") { model.returnToStart() }
-                    .disabled(model.isRecording)
+                    .disabled(model.isRecording || !model.canMovePlayhead)
                 button(model.isPlaying || model.isRecording ? "pause.fill" : "play.fill",
                        model.isPlaying || model.isRecording ? "Pause" : "Play") { model.togglePlay() }
                     .accessibilityAddTraits(model.isPlaying || model.isRecording ? [] : .startsMediaSession)
@@ -985,7 +1011,7 @@ struct DrumTransport: View {
                     .frame(maxWidth: .infinity)
 
                 button("gobackward.15", "Skip back 15 seconds") { model.skip(by: -15) }
-                    .disabled(model.isRecording)
+                    .disabled(model.isRecording || !model.canMovePlayhead)
             }
             .buttonStyle(.plain)
             .disabled(model.isSaving)
@@ -1022,6 +1048,7 @@ struct DrumTransport: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer()
     }
 }
 
@@ -1030,10 +1057,15 @@ struct DrumTransport: View {
 struct PlayheadAccessibility: ViewModifier {
     let model: ProjectViewModel
 
+    private var value: String {
+        let now = TimeFormat.duration(model.playhead)
+        return model.duration > 0 && !model.isRecording ? "\(now) of \(TimeFormat.duration(model.duration))" : now
+    }
+
     func body(content: Content) -> some View {
         content
             .accessibilityLabel(model.isRecording ? "Recording time" : "Playhead")
-            .accessibilityValue(TimeFormat.duration(model.playhead))
+            .accessibilityValue(value)
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: model.skip(by: 5)

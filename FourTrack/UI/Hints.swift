@@ -91,7 +91,7 @@ final class Hints {
 
     /// Six seconds isn't enough to find a tip with VoiceOver or Switch Control,
     /// or to read it at the largest text sizes: there it stays until dismissed.
-    private static var staysUntilDismissed: Bool {
+    fileprivate static var staysUntilDismissed: Bool {
         UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
             || UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory
     }
@@ -183,6 +183,12 @@ private struct HintBubble: View {
                 .font(.subheadline)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+            if Hints.staysUntilDismissed {
+                // It waits for a tap, so it has to look as if it takes one.
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -217,7 +223,7 @@ struct CurrentHint: View {
 private struct HintAboveNewProject: ViewModifier {
     let hints: Set<HoldHint>
     /// Clears the floating New Project button, which grows with the text size.
-    @ScaledMetric(relativeTo: .headline) private var clearance: CGFloat = 76
+    @ScaledMetric(relativeTo: .headline) private var clearance: CGFloat = 90
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {

@@ -144,7 +144,7 @@ struct PadSettingsSheet: View {
         .onDisappear {
             if !applied { model.endPadPreview() }
         }
-        .presentationDetents([.height(model.isSimple ? 380 : 556)])
+        .presentationDetents([.height(model.isSimple ? 380 : 590)])
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .presentationBackground {
@@ -257,15 +257,18 @@ struct PadSettingsSheet: View {
         } label: {
             Text(confirmingRevert ? "Are you sure?" : "Revert")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(confirmingRevert ? Color.red : (hasNothingToRevert ? Color.secondary : Color.primary))
+                .foregroundStyle(confirmingRevert ? Color.red : Color.primary)
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, 4)
         }
         .glassButton()
         .controlSize(.small)
-        .tint(confirmingRevert ? Color.red : (hasNothingToRevert ? Color.gray : color))
+        .tint(confirmingRevert ? Color.red : color)
+        // Keeps its room, like Hold to Compare, so the name doesn't move.
+        .opacity(hasNothingToRevert ? 0 : 1)
         .disabled(hasNothingToRevert)
+        .accessibilityHidden(hasNothingToRevert)
         .accessibilityLabel(confirmingRevert ? "Are you sure?" : "Revert to Default")
         .accessibilityHint(confirmingRevert ? "Tap again to revert. Tap anywhere else to cancel." : "Asks before reverting.")
     }

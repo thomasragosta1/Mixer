@@ -29,6 +29,10 @@ struct ProjectView: View {
     @State private var isWide = false
     /// How much of the bottom of the screen the transport takes (upright).
     @State private var transportHeight: CGFloat = 260
+    @State private var tipHeight: CGFloat = 0
+    /// Holding a card takes the tip away. The room it had stays until the card
+    /// is let go, or the list would slide out from under the finger.
+    @State private var heldTipRoom: CGFloat = 0
     @State private var pendingTrackDelete: Int?
     @State private var showingTrackBin = false
     @State private var confirmingSimpleMode = false
@@ -86,7 +90,15 @@ struct ProjectView: View {
             .onAppear {
                 model.activate()
                 if startRecordingOnAppear && !model.hasAnyAudio && !model.isRecording {
-                    Task { await model.startRecording() }
+                    Task {
+                        if UIAccessibility.isVoiceOverRunning {
+                            // It reads out the screen that just opened, and
+                            // the microphone would hear that.
+                            try? await Task.sleep(for: .seconds(2))
+                            guard !model.hasAnyAudio, !model.isRecording else { return }
+                        }
+                        await model.startRecording()
+                    }
                 }
             }
             .onDisappear {
@@ -208,6 +220,7 @@ struct ProjectView: View {
     private var floatingMessages: some View {
         VStack(spacing: 8) {
             CurrentHint(hints: Self.hints, edge: model.showsDrumPads ? .top : .bottom)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { tipHeight = $0 }
             if let note = model.note {
                 BriefNoteView(note: note)
                     .id(note.id)
@@ -219,6 +232,11 @@ struct ProjectView: View {
         .frame(maxWidth: 440)
         .padding(floatingInsets)
         .animation(.easeOut(duration: 0.2), value: model.note)
+    }
+
+    private var tipRoom: CGFloat {
+        guard let tip = Hints.shared.current, Self.hints.contains(tip) else { return heldTipRoom }
+        return max(heldTipRoom, tipHeight + 8)
     }
 
     private var floatingAlignment: Alignment {
@@ -380,9 +398,7 @@ struct ProjectView: View {
                 .onAppear { showArmedLane(proxy, animated: false) }
                 .onChange(of: model.armedTrack) { showArmedLane(proxy) }
                 .onChange(of: model.visibleLanes) { showArmedLane(proxy, again: true) }
-                .onChange(of: model.isRecording) { _, recording in
-                    if recording { showArmedLane(proxy) }
-                }
+                .onChange(of: model.isRecording) { _, recording in showArmedLane(proxy, again: recording) }
         }
         // iOS 17: the finger was taken away (a call, the list scrolling).
         .onChange(of: isHoldingLane) { _, holding in
@@ -459,6 +475,8 @@ struct ProjectView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
+            // Room to scroll the last card clear of a tip.
+            .padding(.bottom, tipRoom)
         }
         // Held card or a sideways scrub in progress: the list stays put.
         .scrollDisabled(laneDrag != nil || scrubStart != nil)
@@ -534,6 +552,7 @@ struct ProjectView: View {
             // Until the bin is up and measured, nothing is over it.
             laneMotion.binFrame = .null
             laneDrag = LaneDrag(index: index, startPosition: position, target: position)
+            heldTipRoom = tipRoom
             Hints.shared.dismiss(.dragTrackToBin)
             Haptics.lift.impactOccurred()
             Haptics.slot.prepare()
@@ -563,6 +582,7 @@ struct ProjectView: View {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                 laneDrag = nil
                 laneMotion.y = 0
+                heldTipRoom = 0
             } completion: {
                 laneMotion.index = nil
             }
@@ -582,6 +602,7 @@ struct ProjectView: View {
         }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
             laneMotion.y = 0
+            heldTipRoom = 0
         } completion: {
             laneMotion.index = nil
         }

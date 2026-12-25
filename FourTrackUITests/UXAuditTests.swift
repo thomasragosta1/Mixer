@@ -266,7 +266,11 @@ final class UXAuditTests: XCTestCase {
         sleep(2)
         shot("18-after-overwrite")
 
-        tap("Add Track 4")
+        if !tap("Add Track 4", timeout: 3) {
+            app.scrollViews.firstMatch.swipeUp()
+            sleep(1)
+            tap("Add Track 4")
+        }
         shot("19-add-track-menu")
         tap("Drum Track")
         sleep(1)
@@ -512,6 +516,9 @@ final class UXAuditTests: XCTestCase {
         app.buttons["recordButton"].firstMatch.tap()
         if !alert("02-record-over", press: "New Track") { shot("02-no-question") }
         sleep(4)
+        // Under the controls, only the card's top would be left.
+        let card = app.buttons["Clean Up Track 4"].firstMatch.frame, stop = app.buttons["Stop recording"].firstMatch.frame
+        say("NEW TRACK IN SIGHT \(card.maxY > 0 && card.maxY < stop.minY - 150) card \(card) stop \(stop)")
         shot("03-recording-on-new-track")
         tap("Stop recording", timeout: 3)
         sleep(3)

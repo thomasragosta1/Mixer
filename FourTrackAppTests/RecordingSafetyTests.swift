@@ -551,6 +551,62 @@ final class RecordingSafetyTests: XCTestCase {
         XCTAssertFalse(model.isStartingRecording)
     }
 
+    /// A second drum pass from the top replaces the first one, so it asks too.
+    /// "New Track" is another drum track that sounds the same.
+    func testRecordingOverDrumsAsksAndKeepsTheKit() async throws {
+        var song = try project([(1, 0.2)], lanes: 2)
+        song.mode = .full
+        song.tracks[1].kind = .drums
+        song.tracks[1].drumKit = .eightOhEight
+        song.tracks[1].drumHits = [DrumHit(time: 0.2, pad: 0)]
+        song.tracks[1].padSettings[2].tune = 3
+        try store.save(song)
+        let model = try openProject(song)
+        await saved(model)
+        model.arm(1)
+        model.seek(to: 0.5)
+        XCTAssertTrue(model.recordCaption.hasPrefix("Adds to"))
+        model.seek(to: 0)
+        XCTAssertTrue(model.recordCaption.hasPrefix("Replaces"))
+        model.toggleRecord()
+        let question = try XCTUnwrap(model.recordOverQuestion)
+        XCTAssertEqual(question.trackIndex, 1)
+        XCTAssertTrue(question.canAddTrack)
+        model.recordOnNewTrack()
+        XCTAssertEqual(model.project.visibleTrackCount, 3)
+        XCTAssertEqual(model.armedTrack, 2)
+        let new = model.project.tracks[2]
+        XCTAssertTrue(new.isDrums && new.drumHits.isEmpty)
+        XCTAssertEqual(new.drumKit, .eightOhEight)
+        XCTAssertEqual(new.padSettings, model.project.tracks[1].padSettings)
+        XCTAssertEqual(model.project.tracks[1].drumHits.count, 1, "the first pass stays")
+    }
+
+    /// A first drum take whose sound couldn't be made has no audio, but it's
+    /// no empty track: "New Track" has to leave it alone.
+    func testNewTrackKeepsADrumTakeThatHasNoAudioYet() async throws {
+        var song = try project([(1, 0.2)], lanes: 2)
+        song.mode = .full
+        song.tracks[1].kind = .drums
+        song.tracks[1].drumHits = [DrumHit(time: 0.2, pad: 0)]
+        try store.save(song)
+        // In the way of the file, so making it fails.
+        let inTheWay = store.audioURL(project: song.id, track: 1).appendingPathComponent("x")
+        try FileManager.default.createDirectory(at: inTheWay, withIntermediateDirectories: true)
+        let model = try openProject(song)
+        await saved(model)
+        XCTAssertTrue(model.project.tracks[1].isEmpty && model.errorMessage != nil, "it couldn't be made")
+        model.errorMessage = nil
+        model.arm(1)
+        model.seek(to: 0)
+        model.toggleRecord()
+        XCTAssertNotNil(model.recordOverQuestion)
+        model.recordOnNewTrack()
+        XCTAssertEqual(model.armedTrack, 2)
+        XCTAssertEqual(model.project.visibleTrackCount, 3)
+        XCTAssertEqual(model.project.tracks[1].drumHits.count, 1)
+    }
+
     // MARK: A version from another device
 
     /// Opened but not touched: the other device's version takes its place.

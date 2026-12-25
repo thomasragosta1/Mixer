@@ -11,6 +11,7 @@ struct MixView: View {
     /// Wider than tall: the header and transport go in a column on the left,
     /// as on the Record screen, so the sliders get the full height.
     @State private var isWide = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Page ids: track indices in lane order, plus the master page in Developer Mode.
     static let masterPage = -1
@@ -63,7 +64,7 @@ struct MixView: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .animation(.easeInOut(duration: 0.25), value: currentPage)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: currentPage)
     }
 
     // MARK: Pinned header
@@ -104,6 +105,7 @@ struct MixView: View {
             }
             .disabled(position == 0)
             .accessibilityLabel("Previous track")
+            .accessibilityShowsLargeContentViewer()
 
             Spacer(minLength: 0)
             VStack(spacing: 5) {
@@ -131,6 +133,7 @@ struct MixView: View {
             }
             .disabled(position >= pages.count - 1)
             .accessibilityLabel("Next track")
+            .accessibilityShowsLargeContentViewer()
         }
         .buttonStyle(.borderless)
     }
@@ -143,7 +146,7 @@ struct MixView: View {
         guard let i = pages.firstIndex(of: currentPage) else { return }
         let next = min(max(0, i + delta), pages.count - 1)
         guard next != i else { return }
-        withAnimation(.easeInOut(duration: 0.25)) { model.mixPage = pages[next] }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { model.mixPage = pages[next] }
         UISelectionFeedbackGenerator().selectionChanged()
     }
 
@@ -195,7 +198,14 @@ struct CompactTrackCard: View {
         )
         .overlay {
             if track.isEmpty {
-                Text("Empty").font(.caption).foregroundStyle(.secondary)
+                // On a small capsule, so the playhead doesn't run through it.
+                Text("Empty")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Color(uiColor: .secondarySystemGroupedBackground)))
+                    .allowsHitTesting(false)
             }
         }
         .background(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous).fill(Color(uiColor: .tertiarySystemFill).opacity(0.5)))
@@ -298,12 +308,20 @@ struct MasterSummaryCard: View {
     }
 }
 
-/// One-line transport for mixing: time, return to start, back/forward 15 s,
-/// play/pause, and the metronome while it's on, since it clicks along here too.
+/// Transport for mixing: where the playhead is in the song, and one line with
+/// the time, return to start, back/forward 15 s, play/pause, and the metronome
+/// while it's on, since it clicks along here too.
 struct CompactTransport: View {
     @Bindable var model: ProjectViewModel
 
     var body: some View {
+        VStack(spacing: 0) {
+            if model.hasAnyAudio { SongPosition(model: model, barOnly: true) }
+            controls
+        }
+    }
+
+    private var controls: some View {
         HStack(spacing: 0) {
             Text(TimeFormat.precise(model.playhead))
                 .font(.system(.body, design: .rounded).monospacedDigit())
@@ -329,6 +347,7 @@ struct CompactTransport: View {
                     .frame(width: 52, height: 44)
             }
             .disabled(!model.hasAnyAudio)
+            .accessibilityShowsLargeContentViewer()
             .accessibilityLabel(model.isPlaying ? "Pause" : "Play")
             .accessibilityAddTraits(model.isPlaying ? [] : .startsMediaSession)
             button("goforward.15", "Skip forward 15 seconds") { model.skip(by: 15) }
@@ -344,7 +363,9 @@ struct CompactTransport: View {
                 .font(.system(size: 18))
                 .frame(width: 44, height: 44)
         }
+        .disabled(!model.canMovePlayhead)
         .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer()
     }
 }
 
@@ -368,7 +389,10 @@ struct TrackMixPage: View {
                 Section {
                     DrumKitPicker(kit: track.drumKit) { model.setDrumKit(index, $0) }
                         .disabled(model.isRecording)
-                        .padding(.vertical, 4)
+                        // The page's full width: "Hand Percussion" doesn't fit
+                        // a row's on the smallest iPhones.
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
                 } header: {
                     Text("Drum Kit")
                 } footer: {

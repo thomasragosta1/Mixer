@@ -19,7 +19,7 @@ struct DevTrackControlsView: View {
                 eqSection
                 reverbSection
                 Section {
-                    Button("Reset to Macros", role: .destructive) {
+                    Button("Reset to Mixing Sliders", role: .destructive) {
                         model.resetDevOverrides(index)
                     }
                     .disabled(track.devOverrides == nil)

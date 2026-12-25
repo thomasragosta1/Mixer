@@ -128,7 +128,7 @@ struct ExportSheet: View {
                 }
             }
         } footer: {
-            if !model.developerMode { Text(formatDescription) }
+            if !model.developerMode { Text("\(formatDescription) For WAV, turn on Developer Mode in Settings.") }
         }
     }
 
