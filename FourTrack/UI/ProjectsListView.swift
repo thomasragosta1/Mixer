@@ -33,7 +33,10 @@ struct ProjectsListView: View {
         // What can come up while another screen is open sits on the stack
         // itself, not on the list, which isn't on screen then.
         stack
-            .sheet(isPresented: $showingSettings) {
+            .sheet(isPresented: $showingSettings, onDismiss: {
+                // In case Show Tips Again was just tapped.
+                if !model.projects.isEmpty { Hints.shared.request(.renameProject) }
+            }) {
                 SettingsView(model: nil, settings: settings)
             }
             .fileImporter(isPresented: $choosingAudioFile, allowedContentTypes: [.audio]) { result in
@@ -45,10 +48,15 @@ struct ProjectsListView: View {
             )) { importSheet }
             .overlay { importingCover }
             .overlay { namingBubble }
-            .alert("Already in Four-Track", isPresented: Binding(get: { model.alreadyHere != nil }, set: { if !$0 { model.alreadyHere = nil } })) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("This song is already in Four-Track. Open its project from the list to change it or share it again.")
+            .alert(
+                "This Song Is Already in Four-Track",
+                isPresented: Binding(get: { model.alreadyHere != nil }, set: { if !$0 { model.alreadyHere = nil } }),
+                presenting: model.alreadyHere
+            ) { url in
+                Button("Import Anyway") { model.chooseDestination(for: url) }
+                Button("OK", role: .cancel) { model.dismissAlreadyHere(url) }
+            } message: { _ in
+                Text("It was exported from this app. To change it or share it again, open its project from the list. Import Anyway adds the finished song as one track.")
             }
             .alert("Something Went Wrong", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -197,6 +205,8 @@ struct ProjectsListView: View {
     private func receive(_ url: URL) {
         guard url.isFileURL else { return }
         let isClosing = !path.isEmpty || showingSettings || choosingAudioFile || renaming != nil || explaining != nil || pendingDelete != nil
+            || model.pendingImport != nil || model.alreadyHere != nil
+        model.dropWaiting()
         path = []
         showingSettings = false
         choosingAudioFile = false
@@ -307,9 +317,7 @@ struct ProjectsListView: View {
 
 }
 
-/// A project's screen. It's read from disk as it opens: the list's own copy
-/// can be older than a take that was still being saved, and saving that copy
-/// would lose the take.
+/// A project's screen. The project is read from disk as it opens.
 private struct ProjectScreen: View {
     let id: UUID
     let startRecording: Bool
@@ -318,7 +326,7 @@ private struct ProjectScreen: View {
 
     var body: some View {
         Group {
-            if let project = opened.project(id, in: list.store) {
+            if let project = opened.project(id, from: list) {
                 ProjectView(project: project, store: list.store, startRecording: startRecording) { deleted in
                     list.delete(deleted)
                 }
@@ -344,15 +352,16 @@ private struct ProjectScreen: View {
     }
 
     /// Reads the project once per screen, not every time the view is redrawn.
+    @MainActor
     private final class OpenedProject {
         var isOnScreen = false
         private var isRead = false
         private var project: Project?
 
-        func project(_ id: UUID, in store: ProjectStore) -> Project? {
+        func project(_ id: UUID, from list: ProjectsViewModel) -> Project? {
             if !isRead {
                 isRead = true
-                project = try? store.load(id: id)
+                project = list.projectToOpen(id)
             }
             return project
         }

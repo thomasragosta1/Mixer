@@ -9,7 +9,7 @@ struct BinView: View {
     @Bindable var model: ProjectsViewModel
     @State private var askingToDelete = false
     /// Kept until the next question, so its title doesn't change as it closes.
-    @State private var pendingDelete: (id: UUID, name: String)?
+    @State private var pendingDelete: (name: String, delete: () -> Void)?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -37,12 +37,14 @@ struct BinView: View {
             titleVisibility: .visible
         ) {
             Button("Delete Permanently", role: .destructive) {
-                if let pendingDelete { model.deletePermanently(id: pendingDelete.id, name: pendingDelete.name) }
+                pendingDelete?.delete()
                 closeIfEmpty()
             }
         } message: {
-            Text("All tracks will be erased. This can't be undone.")
+            Text("All its tracks will be erased. This can't be undone.")
         }
+        // Copies sync made while the list was on screen, or cleared by now.
+        .onAppear { model.reload() }
     }
 
     private var projects: some View {
@@ -51,7 +53,7 @@ struct BinView: View {
                 model.recover(project)
                 closeIfEmpty()
             } onDelete: {
-                askToDelete(project.id, name: project.name)
+                askToDelete(project.name) { model.deletePermanently(id: project.id, name: project.name) }
             } info: {
                 VStack(alignment: .leading, spacing: 4) {
                     ProjectRow(project: project)
@@ -69,7 +71,9 @@ struct BinView: View {
     /// rewriting a file it doesn't understand, so they can only be deleted.
     private var unreadable: some View {
         ForEach(model.unreadableInBin) { project in
-            BinRow(name: project.displayName, onDelete: { askToDelete(project.id, name: project.displayName) }, info: {
+            BinRow(name: project.displayName, onDelete: {
+                askToDelete(project.displayName) { model.deletePermanently(id: project.id, name: project.displayName) }
+            }, info: {
                 UnreadableProjectRow(project: project)
             })
         }
@@ -83,6 +87,8 @@ struct BinView: View {
                     BinRow(name: copy.projectName, onRecover: {
                         // It's a project of its own now: show it in the list.
                         if model.recover(copy) { dismiss() }
+                    }, onDelete: {
+                        askToDelete("this copy of \(copy.projectName)") { model.deletePermanently(copy) }
                     }, info: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(copy.projectName)
@@ -100,8 +106,8 @@ struct BinView: View {
         }
     }
 
-    private func askToDelete(_ id: UUID, name: String) {
-        pendingDelete = (id, name)
+    private func askToDelete(_ name: String, delete: @escaping () -> Void) {
+        pendingDelete = (name, delete)
         askingToDelete = true
     }
 

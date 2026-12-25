@@ -59,6 +59,8 @@ struct TrackBinView: View {
                     List {
                         ForEach(model.project.deletedTracks.reversed()) { row($0) }
                     }
+                    // Neither works while a take is still being saved.
+                    .disabled(!model.canEditTracks)
                     .listStyle(.plain)
                 }
             }

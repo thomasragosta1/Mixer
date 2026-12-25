@@ -57,6 +57,25 @@ final class ProjectListTests: XCTestCase {
         await waitUntil("the take shows") { list.projects.first?.durationSeconds == 2 }
     }
 
+    /// The list may not have caught up yet when the project is tapped again.
+    /// Opening the list's copy would lose the take at the next save.
+    func testAProjectOpensAsItIsOnDisk() throws {
+        let project = try store.create()
+        let list = ProjectsViewModel(store: store)
+        try saveTake(in: project.id, track: 0, seconds: 1)
+        XCTAssertEqual(list.projects.first?.durationSeconds, 0, "the list's copy is older")
+
+        let opened = try XCTUnwrap(list.projectToOpen(project.id))
+        XCTAssertEqual(opened.tracks[0].audioFileName, ProjectStore.audioFileName(track: 0))
+        let screen = ProjectViewModel(project: opened, store: store)
+        screen.setVolume(0, 0.5)
+        screen.close()
+        let saved = try store.load(id: project.id)
+        XCTAssertEqual(saved.tracks[0].volume, 0.5)
+        XCTAssertEqual(saved.tracks[0].durationSeconds, 1, accuracy: 0.01, "the take is still there")
+        XCTAssertNil(list.projectToOpen(UUID()))
+    }
+
     func testListReloadsWhenAScreenCloses() throws {
         let project = try store.create()
         let list = ProjectsViewModel(store: store)
@@ -165,11 +184,16 @@ final class ProjectListTests: XCTestCase {
         let list = ProjectsViewModel(store: store)
         list.receiveShared(shared)
         XCTAssertNil(list.pendingImport)
-        XCTAssertNotNil(list.alreadyHere)
+        XCTAssertEqual(list.alreadyHere, shared)
+
+        // Import Anyway: the finished mix as one track is still possible.
+        list.alreadyHere = nil
+        list.chooseDestination(for: shared)
+        XCTAssertEqual(list.pendingImport, shared)
 
         let other = dir.appendingPathComponent("Voice Memo.caf")
         try writeAudio(other, seconds: 1)
-        list.alreadyHere = nil
+        list.receiveShared(shared)
         list.receiveShared(other)
         XCTAssertEqual(list.pendingImport, other)
         XCTAssertNil(list.alreadyHere)
@@ -219,6 +243,44 @@ final class ProjectListTests: XCTestCase {
         close(setUp)
 
         XCTAssertEqual(Set(list.projects.map(\.id)), [recorded.id, waiting.id, renamed.id, deletedTake.id, setUp.id])
+    }
+
+    // MARK: Replaced by iCloud
+
+    /// The bin leads to the copies sync keeps of what it replaced here.
+    func testAVersionReplacedByICloudCanBeRecovered() throws {
+        let name = "Duet \(UUID().uuidString.prefix(6))"
+        let project = try store.create(name: name)
+        try saveTake(in: project.id, track: 0, seconds: 1)
+        try SafetyCopies.make(of: project.id, in: store)
+        // The other device's version doesn't have the take.
+        var newer = try store.load(id: project.id)
+        newer.tracks[0] = Track(index: 0)
+        newer.durationSeconds = 0
+        try store.save(newer)
+        try FileManager.default.removeItem(at: store.audioURL(project: project.id, track: 0))
+
+        let list = ProjectsViewModel(store: store)
+        let copy = try XCTUnwrap(list.safetyCopies.first { $0.projectID == project.id })
+        XCTAssertGreaterThan(list.binCount, 0, "the bin isn't shown as empty")
+        XCTAssertTrue(list.recover(copy), list.errorMessage ?? "")
+
+        let recovered = try XCTUnwrap(list.projects.first { $0.name == name + " (Recovered)" })
+        XCTAssertNotEqual(recovered.id, project.id)
+        XCTAssertEqual(recovered.durationSeconds, 1, accuracy: 0.01)
+        XCTAssertTrue(exists(store.audioURL(project: recovered.id, track: 0)))
+        XCTAssertTrue(list.projects.contains { $0.id == project.id }, "the current version stays")
+        XCTAssertFalse(list.safetyCopies.contains { $0.projectID == project.id })
+    }
+
+    func testAReplacedVersionCanBeDeletedForGood() throws {
+        let project = try store.create(name: "Duet")
+        try SafetyCopies.make(of: project.id, in: store)
+        let list = ProjectsViewModel(store: store)
+        let copy = try XCTUnwrap(list.safetyCopies.first { $0.projectID == project.id })
+        list.deletePermanently(copy)
+        XCTAssertFalse(list.safetyCopies.contains { $0.projectID == project.id })
+        XCTAssertEqual(list.projects.map(\.id), [project.id])
     }
 
     // MARK: Projects that can't be read

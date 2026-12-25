@@ -25,7 +25,7 @@ public struct Project: Codable, Identifiable, Equatable, Sendable {
     /// Top-to-bottom display order of the tracks (a permutation of 0...3).
     /// Track indices (and their audio files) never change; only the order does.
     public var laneOrder: [Int]
-    /// The project's own "Recently Deleted": tracks removed from the lanes,
+    /// The project's own bin ("Deleted Tracks"): tracks removed from the lanes,
     /// newest last, with their audio kept until deleted for good.
     public var deletedTracks: [DeletedTrack]
     /// Entries of `deletedTracks` this version can't read (a newer one wrote
@@ -314,7 +314,7 @@ extension Project {
             t.warmth = 0
             if t.isDrums && t.isEmpty && t.drumHits.isEmpty {
                 t.kind = .audio
-                if t.name == "Drums" { t.name = "Track \(i + 1)" }
+                if t.hasDefaultDrumName { t.name = "Track \(i + 1)" }
             }
             tracks[i] = t
         }
@@ -331,12 +331,12 @@ extension Project {
         }
         for i in tracks.indices where tracks[i].isDrums && tracks[i].isEmpty && tracks[i].drumHits.isEmpty {
             tracks[i].kind = .audio
-            if tracks[i].name == "Drums" { tracks[i].name = "Track \(i + 1)" }
+            if tracks[i].hasDefaultDrumName { tracks[i].name = "Track \(i + 1)" }
         }
     }
 }
 
-/// A track in a project's Recently Deleted. Its audio lives in the project
+/// A track in a project's Deleted Tracks. Its audio lives in the project
 /// folder under `deleted-<id>` file names until recovered or deleted for good.
 public struct DeletedTrack: Codable, Identifiable, Equatable, Sendable {
     public var id: UUID

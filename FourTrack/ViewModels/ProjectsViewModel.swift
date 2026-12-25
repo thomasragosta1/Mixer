@@ -99,6 +99,11 @@ final class ProjectsViewModel {
     /// Projects the red button made since launch, and the name each was given.
     @ObservationIgnored private var madeByRecordButton: [UUID: String] = [:]
 
+    /// The project as it is on disk, for its screen. Never the copy in
+    /// `projects`: that can be older than a take that was still being saved,
+    /// and the screen saving it again would lose the take. nil if it's gone.
+    func projectToOpen(_ id: UUID) -> Project? { try? store.load(id: id) }
+
     func projectScreenOpened(_ id: UUID) {
         openScreens[id, default: 0] += 1
     }
@@ -133,25 +138,34 @@ final class ProjectsViewModel {
     var pendingImport: URL?
     private(set) var isImporting = false
 
-    /// The name of a song exported from this app and shared straight back into
-    /// it. There's nothing to import; the list says so.
-    var alreadyHere: String?
+    /// A song exported from this app and shared straight back into it (it's
+    /// the first app the share sheet offers). The list says it's already here;
+    /// importing it takes a second yes, for a mix that is to become one track.
+    var alreadyHere: URL?
 
     /// Projects a recording can go into: any with a lane free.
     var projectsWithRoom: [Project] { projects.filter { $0.freeSlotForRecovery() != nil } }
 
     /// Voice Memos (or Files) → Share → Four-Track.
     func receiveShared(_ url: URL) {
-        if Exporter.isOwnExport(url) {
-            alreadyHere = Self.title(for: url)
-            Self.discardInboxCopy(url)
-        } else {
-            chooseDestination(for: url)
-        }
+        dropWaiting()
+        if Exporter.isOwnExport(url) { alreadyHere = url } else { pendingImport = url }
+    }
+
+    /// Forgets a shared recording that's still waiting for an answer.
+    func dropWaiting() {
+        cancelImport()
+        if let alreadyHere { dismissAlreadyHere(alreadyHere) }
+    }
+
+    /// The shared-in copy of a song that's already here isn't needed.
+    func dismissAlreadyHere(_ url: URL) {
+        alreadyHere = nil
+        Self.discardInboxCopy(url)
     }
 
     /// Asks where a recording should go. It takes the place of one that was
-    /// still waiting for an answer, whose shared copy isn't needed any more.
+    /// still waiting for an answer.
     func chooseDestination(for url: URL) {
         if pendingImport != url { cancelImport() }
         pendingImport = url
@@ -167,7 +181,8 @@ final class ProjectsViewModel {
         guard !isImporting, let source = pendingImport else { return nil }
         pendingImport = nil
         isImporting = true
-        let converted = FileManager.default.temporaryDirectory.appendingPathComponent("import-\(UUID().uuidString).caf")
+        try? FileManager.default.createDirectory(at: Self.importFolder, withIntermediateDirectories: true)
+        let converted = Self.importFolder.appendingPathComponent("\(UUID().uuidString).caf")
         defer {
             isImporting = false
             try? FileManager.default.removeItem(at: converted)
@@ -235,6 +250,18 @@ final class ProjectsViewModel {
         return name.isEmpty ? "Imported Audio" : name
     }
 
+    /// Where recordings are converted before they go into a project.
+    private static var importFolder: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("Imports", isDirectory: true)
+    }
+
+    /// Called at launch, when nothing is being imported yet: clears what an
+    /// import left behind when the app was closed in the middle of it.
+    static func purgeOldImports() {
+        try? FileManager.default.removeItem(at: importFolder)
+        purgeInbox()
+    }
+
     /// Files shared into the app land in Documents/Inbox; once imported, the
     /// copy is no longer needed.
     private static func discardInboxCopy(_ url: URL) {
@@ -245,9 +272,9 @@ final class ProjectsViewModel {
     }
 
     /// Shared copies whose import was never finished (the app was closed while
-    /// it was asking where to put them). Called at launch, when a recording
-    /// being shared right now is already in the folder, so only ones that have
-    /// been there for a day go.
+    /// it was asking where to put them). At launch, a recording being shared
+    /// right now is already in the folder, so only ones that have been there
+    /// for a day go.
     static func purgeInbox(_ folder: URL? = nil, olderThan age: TimeInterval = 86_400) {
         let fm = FileManager.default
         let inbox = folder ?? fm.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Inbox", isDirectory: true)
@@ -296,6 +323,12 @@ final class ProjectsViewModel {
             errorMessage = "Couldn't recover \(copy.projectName). \(error.localizedDescription)"
             return false
         }
+    }
+
+    /// Permanent, behind a confirmation. The project it's a copy of stays.
+    func deletePermanently(_ copy: SafetyCopy) {
+        CloudSync.deleteSafetyCopy(copy)
+        reload()
     }
 
     /// Permanent. Only offered behind a confirmation: in Deleted Projects, and
