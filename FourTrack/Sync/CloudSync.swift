@@ -893,6 +893,7 @@ final class CloudSync {
     /// another device's with the same edits.
     private func sameVersion(_ id: UUID, manifest: [String: String], hash: UInt64) {
         guard let store, let project = localProject(id) else { return }
+        didNotFit.remove(SyncNames.projectRecordName(id))
         var state = disk.ledger.projects[id] ?? ProjectSyncState()
         if state.metadataHash == hash, manifest == disk.ledger.manifest(for: id) { return }
         let isSending = engine?.state.pendingRecordZoneChanges.contains(.saveRecord(recordID(SyncNames.projectRecordName(id)))) == true
@@ -1028,6 +1029,8 @@ final class CloudSync {
         dropIncoming(id)
         if Self.deletedHere[id] != nil { Self.deletedHere[id] = nil }
         lastApplied = (id, Date())
+        // The version that didn't fit isn't sent any more.
+        didNotFit.remove(SyncNames.projectRecordName(id))
         scanProject(id)
         saveDisk()
         NotificationCenter.default.post(name: Self.projectsChanged, object: nil)
