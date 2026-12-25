@@ -6,6 +6,15 @@ name: UX audit
 # artifact and also printed (small, as text) in the log.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Walk only these, e.g. test1FirstRun test8Drums; empty walks everything"
+        type: string
+        default: ""
+      times:
+        description: "How often to walk each, on a freshly installed app (to catch something that happens now and then)"
+        type: string
+        default: "1"
   push:
     branches: ["claude/**"]
     paths:
@@ -63,18 +72,33 @@ jobs:
           TEST_RUNNER_UX_AUDIT: "1"
           # A commit message with "walk only: test8Drums" runs just those.
           MESSAGE: ${{ github.event.head_commit.message }}
+          ASKED: ${{ inputs.only }}
+          TIMES: ${{ inputs.times || '1' }}
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
-          ONLY=$(printf '%s\n' "$MESSAGE" | sed -n 's/^walk only: //p' | head -1)
+          ONLY=${ASKED:-$(printf '%s\n' "$MESSAGE" | sed -n 's/^walk only: //p' | head -1)}
+          case "$TIMES" in ''|*[!0-9]*) echo "::error::times must be a number"; exit 1;; esac
           walk() {
             if [ -n "$ONLY" ] && ! printf ' %s ' "$ONLY" | grep -q " $1 "; then return 0; fi
+            for i in $(seq "$TIMES"); do
+              if [ "$TIMES" -gt 1 ]; then
+                echo "UXLOG|$1|ROUND $i"
+                xcrun simctl uninstall "$UDID" com.fourtrack.app || true
+                xcrun simctl privacy "$UDID" reset all com.fourtrack.app || true
+              fi
+              walk_once "$1"
+            done
+          }
+          walk_once() {
+            rm -rf "$RUNNER_TEMP/$1.xcresult" "$RUNNER_TEMP/shots/$1"
             xcodebuild test-without-building \
               -project FourTrack.xcodeproj -scheme FourTrack \
               -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
               -parallel-testing-enabled NO \
               -only-testing:"FourTrackUITests/UXAuditTests/$1" \
               -resultBundlePath "$RUNNER_TEMP/$1.xcresult" 2>&1 | grep --line-buffered -E "^UX|UXLOG|UXA11Y|UXSMALL|error:|Test Case|crash|\*\* TEST" || true
-            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$1.xcresult" --output-path "$RUNNER_TEMP/shots/$1" || true
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$1.xcresult" --output-path "$RUNNER_TEMP/shots/$1" > /dev/null || true
+            python3 scripts/print_crashes.py "$RUNNER_TEMP/shots/$1" | tee -a "$RUNNER_TEMP/crashes.txt"
           }
           walk test1FirstRun
           if [ "${{ matrix.name }}" = "standard" ]; then
@@ -91,6 +115,7 @@ jobs:
           walk test9UndoFullMode
           walk test11RecordOver
           walk test10Settings
+          if [ -s "$RUNNER_TEMP/crashes.txt" ]; then echo "::error::The app crashed: see the lines that start with CRASH"; exit 1; fi
 
       - name: Print the screenshots
         if: always()

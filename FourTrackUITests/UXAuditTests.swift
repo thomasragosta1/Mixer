@@ -35,7 +35,9 @@ final class UXAuditTests: XCTestCase {
     private func audit(_ name: String) {
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
-                let e = issue.element
+                // A snapshot, because asking an element that has gone (a tip
+                // that timed out) for its frame fails the test.
+                let e = try? issue.element?.snapshot()
                 let f = e?.frame ?? .zero
                 print("UXA11Y|\(self.scene)-\(name)|\(issue.auditType.rawValue)|\(issue.compactDescription)|\(e?.label ?? "?")|\(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))")
                 return true
@@ -63,7 +65,11 @@ final class UXAuditTests: XCTestCase {
     private func tap(_ label: String, timeout: TimeInterval = 5) -> Bool {
         let button = app.buttons[label].firstMatch
         let element = button.waitForExistence(timeout: timeout) ? button : find(label)
-        guard element.exists else { say("MISSING \(label)"); return false }
+        guard element.exists else {
+            say("MISSING \(label)")
+            XCTAssertNotEqual(app.state, .notRunning, "the app crashed before \(label) was tapped")
+            return false
+        }
         guard element.isHittable else { say("NOT HITTABLE \(label) \(element.frame)"); return false }
         guard element.isEnabled else { say("DISABLED \(label)"); return false }
         element.tap()
