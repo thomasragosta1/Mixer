@@ -68,9 +68,13 @@ jobs:
       - name: Walk through the app
         env:
           TEST_RUNNER_UX_AUDIT: "1"
+          # A commit message with "walk only: test8Drums" runs just those.
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
+          ONLY=$(printf '%s\n' "$MESSAGE" | sed -n 's/^walk only: //p' | head -1)
           walk() {
+            if [ -n "$ONLY" ] && ! printf ' %s ' "$ONLY" | grep -q " $1 "; then return 0; fi
             xcodebuild test-without-building \
               -project FourTrack.xcodeproj -scheme FourTrack \
               -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
@@ -90,6 +94,9 @@ jobs:
           walk test3FullProject
           walk test4SimpleProject
           walk test5DeveloperMode
+          walk test8Drums
+          walk test9UndoFullMode
+          walk test10Settings
 
       - name: Print the screenshots
         if: always()

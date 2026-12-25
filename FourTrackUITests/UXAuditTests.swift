@@ -420,4 +420,84 @@ final class UXAuditTests: XCTestCase {
         sleep(3)
         if !alert("02-problem-again") { shot("02-second-try") }
     }
+
+    // MARK: 8. Drums
+
+    func test8Drums() {
+        scene = "8drums"
+        launch(["-demoContent", "YES", "-hintsDisabled", "YES"])
+        app.staticTexts["Late Night Demo"].firstMatch.tap()
+        sleep(2)
+        if !tap("Add Track 4", timeout: 3) {
+            app.scrollViews.firstMatch.swipeUp()
+            sleep(1)
+            tap("Add Track 4")
+        }
+        shot("01-add-track-menu")
+        tap("Drum Track")
+        sleep(1)
+        shot("02-pads", audit: true)
+        for pad in ["Kick", "Snare", "Closed Hat"] { tap(pad) }
+        hold("Snare")
+        shot("03-pad-settings", audit: true)
+        tap("Done", timeout: 2)
+        tap("808", timeout: 2)
+        shot("04-808")
+        tap("Record")
+        sleep(3)
+        for pad in ["Kick", "Snare", "Kick", "Snare"] { tap(pad) }
+        shot("05-recording-drums")
+        tap("Stop recording")
+        sleep(3)
+        shot("06-after-drum-take")
+        tap("Hide drum pads", timeout: 2)
+        shot("07-pads-hidden", audit: true)
+        tap("Show drum pads", timeout: 2)
+        sleep(1)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(4)
+        shot("08-landscape", audit: true)
+        XCUIDevice.shared.orientation = .portrait
+        sleep(3)
+        tap("Mixing")
+        shot("09-mixing")
+        tap("Record")
+        tap("More")
+        tap("Simple Mode")
+        alert("10-simple-with-drums")
+    }
+
+    // MARK: 9. Undoing the switch to Full from the Mixing page
+
+    func test9UndoFullMode() {
+        scene = "9undo"
+        launch(["-demoContent", "YES", "-hintsDisabled", "YES"])
+        app.staticTexts["Kitchen Jam"].firstMatch.tap()
+        sleep(2)
+        tap("More")
+        tap("Simple Mode")
+        sleep(1)
+        tap("Mixing")
+        sleep(1)
+        shot("01-mixing")
+        let undo = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Undo'")).firstMatch
+        if undo.waitForExistence(timeout: 3), undo.isEnabled { undo.tap() } else { say("NO UNDO") }
+        sleep(2)
+        shot("02-after-undo")
+        for name in ["Record", "Play", "Mixing", "Add Track 3"] { say("\(name) exists=\(app.buttons[name].firstMatch.exists)") }
+    }
+
+    // MARK: 10. Settings
+
+    func test10Settings() {
+        scene = "10settings"
+        launch(["-demoContent", "YES", "-hintsDisabled", "YES"])
+        tap("Settings")
+        sleep(1)
+        shot("01-top", audit: true)
+        for page in 2...4 {
+            app.swipeUp()
+            shot("0\(page)-page")
+        }
+    }
 }
