@@ -193,24 +193,39 @@ public enum SyncPlanner {
         return plan
     }
 
+    /// iCloud has other audio for a file this device holds unchanged. When
+    /// both have the same edit of a project, that audio was swapped without an
+    /// edit (uploaded again, or an undo by an earlier version of the app). It
+    /// has to be downloaded: it may not be what this device has. `retired` are
+    /// IDs this device has already replaced, coming back in an older record.
+    public static func hasOtherAudio(remote: [String: String], synced: [String: SyncedFile], local: [String: FileFingerprint], retired: Set<String>) -> Bool {
+        remote.contains { name, remoteID in
+            guard let mine = synced[name], mine.remoteID != remoteID, !retired.contains(remoteID) else { return false }
+            return local[name] == mine.fingerprint
+        }
+    }
+
     /// Matches this device's notes to iCloud's file list when both hold the
     /// same version of a project: after the notes were lost, so nothing is
     /// uploaded twice, and to fill a gap on either side. Returns the new notes
-    /// and the remote IDs they no longer use.
+    /// and the remote IDs they no longer use. (Not when `hasOtherAudio`.)
     ///
-    /// `retired` are IDs this device has already replaced: an echo of its own
-    /// older upload must not bring them back. With `sending`, this device is
-    /// about to send its own file list, so what iCloud's lacks is no gap.
+    /// With `sending`, this device is about to send its own file list, so what
+    /// iCloud's lacks is no gap.
     public static func sameVersion(remote: [String: String], synced: [String: SyncedFile], local: [String: FileFingerprint], needed: Set<String>, retired: Set<String>, sending: Bool) -> (files: [String: SyncedFile], unused: [String]) {
         var files = synced
         var unused: [String] = []
         for (name, remoteID) in remote.sorted(by: { $0.key < $1.key }) where synced[name]?.remoteID != remoteID && !retired.contains(remoteID) {
             if let fingerprint = local[name] {
-                // Changed here since it was synced: that's an upload, not a match.
-                if let mine = synced[name], mine.fingerprint != fingerprint { continue }
-                if let mine = synced[name] { unused.append(mine.remoteID) }
+                // Noted as something else, so it was changed here since: this
+                // device's is uploaded in its place.
+                guard synced[name] == nil else {
+                    unused.append(remoteID)
+                    continue
+                }
                 files[name] = SyncedFile(fingerprint: fingerprint, remoteID: remoteID)
             } else if needed.contains(name) {
+                if let mine = synced[name] { unused.append(mine.remoteID) }
                 files[name] = SyncedFile(fingerprint: .absent, remoteID: remoteID)
             }
         }

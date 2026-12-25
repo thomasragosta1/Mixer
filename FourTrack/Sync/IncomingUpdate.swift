@@ -22,6 +22,9 @@ struct IncomingProject: Codable, Equatable {
     var deleted = false
     /// When audio this update needs was first found missing from iCloud.
     var waitingSince: Date?
+    /// The edit this device already has, with other audio behind it (uploaded
+    /// again, or an undo by an earlier version of the app).
+    var isSameEdit: Bool?
 }
 
 /// What happens to a project on this device when another device changed or
@@ -33,7 +36,7 @@ enum IncomingUpdate {
         case apply
         /// This device's version is the newer one: the update is dropped.
         case keepOurs
-        /// The project is open and busy: nothing changes underneath the person.
+        /// The project is open and busy (it's playing, say): not right now.
         case wait
         /// The project is open and has edits: the person chooses.
         case ask
@@ -58,7 +61,7 @@ enum IncomingUpdate {
     static func decide(_ incoming: IncomingProject, local: Project?, open: OpenScreen?) -> Decision {
         guard let local else { return open == nil ? .apply : .wait }
         if let open, open.hasEdits { return .ask }
-        guard incoming.updatedAt > local.updatedAt else { return .keepOurs }
+        guard incoming.updatedAt > local.updatedAt || (incoming.isSameEdit == true && incoming.updatedAt == local.updatedAt) else { return .keepOurs }
         guard let open else { return .apply }
         return open.canAccept ? .apply : .wait
     }
@@ -114,15 +117,16 @@ enum IncomingUpdate {
             try AtomicFile.replace(dir.appendingPathComponent(fileName), with: arrivedURL(remoteID, project: id, in: folder))
             removePeaks(of: fileName, in: dir)
         }
+        // Only once project.json has stopped listing them.
+        try store.replaceMetadata(incoming.json, for: id)
         for fileName in removals {
             try? fm.removeItem(at: dir.appendingPathComponent(fileName))
             removePeaks(of: fileName, in: dir)
         }
-        try store.replaceMetadata(incoming.json, for: id)
 
         let now = store.syncableFiles(in: id)
         var files: [String: SyncedFile] = [:]
-        for (fileName, remoteID) in incoming.manifest {
+        for (fileName, remoteID) in incoming.manifest where missing[fileName] == nil {
             if let fingerprint = now[fileName] { files[fileName] = SyncedFile(fingerprint: fingerprint, remoteID: remoteID) }
         }
         return ProjectSyncState(metadataHash: SyncPlanner.hash(incoming.json), files: files)

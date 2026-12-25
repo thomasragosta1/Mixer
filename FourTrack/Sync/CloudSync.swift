@@ -1,9 +1,7 @@
 import CloudKit
 import Foundation
 import Observation
-#if canImport(UIKit)
 import UIKit
-#endif
 import FourTrackCore
 
 /// Keeps projects in step across a person's devices through their own iCloud
@@ -57,6 +55,9 @@ final class CloudSync {
     @ObservationIgnored private var savedDisk: SyncDisk?
     /// The switch in Settings.
     @ObservationIgnored private var isWanted = false
+    /// The person just turned the switch on: that means the account that's
+    /// signed in now, whichever it was before.
+    @ObservationIgnored private var acceptsNewAccount = false
     @ObservationIgnored private var startTask: Task<Void, Never>?
     /// Projects saved or deleted since the last scan.
     @ObservationIgnored private var changedProjects: Set<UUID> = []
@@ -72,6 +73,9 @@ final class CloudSync {
     private struct SentProject {
         var hash: UInt64
         var remoteIDs: Set<String>
+        /// Every version tried since the last confirmed save. One may have
+        /// arrived without this device hearing about it.
+        var tried: Set<UInt64>
     }
 
     // The project on screen.
@@ -81,6 +85,7 @@ final class CloudSync {
     @ObservationIgnored private var openedVersion: Date?
     /// The waiting update the person has been told about, by its edit time.
     @ObservationIgnored private var toldAbout: Date?
+    @ObservationIgnored private var settleTask: Task<Void, Never>?
     /// The last update applied here, for a screen that loaded just before it.
     @ObservationIgnored private var lastApplied: (id: UUID, at: Date)?
 
@@ -89,9 +94,12 @@ final class CloudSync {
     @ObservationIgnored private var lastSendError: String?
     /// Uploads whose compressed copy couldn't be written.
     @ObservationIgnored private var stagingFailures: Set<String> = []
-    /// An update or a delete couldn't be carried out (or copied aside first).
-    @ObservationIgnored private var updateFailed = false
+    /// Projects whose waiting update or delete couldn't be carried out (or
+    /// copied aside first).
+    @ObservationIgnored private var failedUpdates: Set<UUID> = []
     @ObservationIgnored private var projectsAreMissing = false
+    /// Projects with audio that's gone from this device but not from iCloud.
+    @ObservationIgnored private var lostAudioIn: Set<UUID> = []
 
     private let zoneID = CKRecordZone.ID(zoneName: SyncNames.zoneName)
 
@@ -117,25 +125,32 @@ final class CloudSync {
     /// Called once at launch with the app's project store.
     func configure(store: ProjectStore, enabled: Bool) {
         self.store = store
+        // Detached: a save made while the engine is telling us something isn't
+        // part of that (it refuses to fetch or send from there).
         store.onChange = { id in
-            Task { @MainActor in CloudSync.shared.localChange(id) }
+            Task.detached { @MainActor in CloudSync.shared.localChange(id) }
         }
-        // Old safety copies go whether sync is on or not.
-        Task { await offMain(qos: .utility) { SafetyCopies.purge() } }
+        // Deletions noted by an earlier version get a date, once.
+        if UserDefaults.standard.stringArray(forKey: Self.deletedKey) != nil { Self.deletedHere = Self.deletedHere }
+        purgeSafetyCopies()
         isWanted = enabled
         guard Self.isAvailable else { return }
         // Signed in to iCloud (or it became available) while the app is open.
-        NotificationCenter.default.addObserver(forName: .CKAccountChanged, object: nil, queue: .main) { _ in
+        _ = NotificationCenter.default.addObserver(forName: .CKAccountChanged, object: nil, queue: .main) { _ in
             Task { @MainActor in CloudSync.shared.startIfWanted() }
         }
         startIfWanted()
     }
 
+    /// Old safety copies go whether sync is on or not.
+    private func purgeSafetyCopies() {
+        Task { await offMain(qos: .utility) { SafetyCopies.purge() } }
+    }
+
     func setEnabled(_ on: Bool) {
         isWanted = on
         if on {
-            // Whoever switches sync on means the account that's signed in now.
-            UserDefaults.standard.removeObject(forKey: Self.accountKey)
+            acceptsNewAccount = true
             startIfWanted()
         } else {
             stop()
@@ -165,27 +180,26 @@ final class CloudSync {
             status = state == .noAccount ? .noAccount : .failed(Self.unavailableText)
             return
         }
-        let defaults = UserDefaults.standard
-        let known = defaults.string(forKey: Self.accountKey)
+        let known = UserDefaults.standard.string(forKey: Self.accountKey)
         var saved = Self.loadEngineState()
         if let known, let account, known != account {
-            accountSwitched()
-            return
+            guard acceptsNewAccount else {
+                accountSwitched()
+                return
+            }
+            // Notes about the other account don't say anything about this one.
+            resetSyncState()
+            saved = nil
         }
         if known != nil, account == nil, saved == nil {
             // Signed in again, but not known as whom: nothing is sent until it is.
             status = .failed(Self.unavailableText)
             return
         }
-        if let account, known == nil {
-            // Notes from another account don't say anything about this one.
-            if let owner = defaults.string(forKey: Self.notesAccountKey), owner != account {
-                resetSyncState()
-                saved = nil
-            }
-            defaults.set(account, forKey: Self.accountKey)
+        if let account {
+            UserDefaults.standard.set(account, forKey: Self.accountKey)
+            acceptsNewAccount = false
         }
-        if let account { defaults.set(account, forKey: Self.notesAccountKey) }
 
         if let loaded = Self.loadDisk() {
             disk = loaded
@@ -225,6 +239,8 @@ final class CloudSync {
         engine = nil
         startTask?.cancel()
         scanTask?.cancel()
+        settleTask?.cancel()
+        settleTask = nil
         sentProjects = [:]
         clearProblems()
     }
@@ -233,7 +249,7 @@ final class CloudSync {
         isStorageFull = false
         lastSendError = nil
         stagingFailures = []
-        updateFailed = false
+        failedUpdates = []
         projectsAreMissing = false
     }
 
@@ -277,6 +293,7 @@ final class CloudSync {
 
     /// App came to the front: pick up other devices' changes.
     func appBecameActive() {
+        purgeSafetyCopies()
         guard engine != nil else {
             startIfWanted()
             return
@@ -298,11 +315,14 @@ final class CloudSync {
                 try? await Task.sleep(nanoseconds: 50_000_000)
             }
             try? await engine?.sendChanges()
+            // Deletes are sent after a look at iCloud, on their own.
+            while isSendingDeletes, engine != nil {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
             endBackgroundTime()
         }
     }
 
-    #if canImport(UIKit)
     @ObservationIgnored private var backgroundTime = UIBackgroundTaskIdentifier.invalid
 
     /// iOS suspends the app within seconds otherwise.
@@ -318,10 +338,6 @@ final class CloudSync {
         UIApplication.shared.endBackgroundTask(backgroundTime)
         backgroundTime = .invalid
     }
-    #else
-    private func beginBackgroundTime() {}
-    private func endBackgroundTime() {}
-    #endif
 
     // MARK: The project on screen
 
@@ -520,6 +536,7 @@ final class CloudSync {
         }
         let uploading = Dictionary(disk.ledger.outgoing.values.filter { $0.projectID == id }.map { ($0.fileName, $0.fingerprint) }, uniquingKeysWith: { a, _ in a })
         let plan = SyncPlanner.outgoing(local: files, synced: state.files, uploading: uploading, needed: needed)
+        if plan.lost.isEmpty { lostAudioIn.remove(id) } else { lostAudioIn.insert(id) }
         for name in plan.uploads {
             guard let fingerprint = files[name] else { continue }
             let out = OutgoingFile(projectID: id, fileName: name, fingerprint: fingerprint, remoteID: UUID().uuidString.lowercased())
@@ -595,10 +612,10 @@ final class CloudSync {
             + Array((disk.incoming[id]?.manifest ?? [:]).values), in: id)
         dropUploads(of: id)
         dropIncoming(id)
-        guard !engine.state.pendingRecordZoneChanges.contains(record) else { return }
         // Kept until iCloud confirms, so a delete that fails is tried again.
         if disk.ledger.projects[id] == nil { disk.ledger.projects[id] = ProjectSyncState() }
-        engine.state.add(pendingRecordZoneChanges: [record] + deletions(of: disk.retired?[id] ?? [], in: id))
+        let queued = Set(engine.state.pendingRecordZoneChanges)
+        engine.state.add(pendingRecordZoneChanges: ([record] + deletions(of: disk.retired?[id] ?? [], in: id)).filter { !queued.contains($0) })
     }
 
     /// The project was edited on another device after it was deleted here.
@@ -615,10 +632,15 @@ final class CloudSync {
         disk.gone?[id] = nil
     }
 
+    /// Every audio record this device knows the project to have.
+    private func audioInCloud(of id: UUID) -> [String] {
+        (disk.ledger.projects[id]?.files.values.map(\.remoteID) ?? []) + (disk.retired?[id] ?? [])
+    }
+
     /// The project was deleted in iCloud, but this device has edits that never
     /// got there. It's uploaded again as a new copy, all of its audio included.
     private func startOver(_ id: UUID) {
-        let old = (disk.ledger.projects[id]?.files.values.map(\.remoteID) ?? []) + (disk.retired?[id] ?? [])
+        let old = audioInCloud(of: id)
         forget(id)
         dropIncoming(id)
         engine?.state.add(pendingRecordZoneChanges: deletions(of: old, in: id))
@@ -692,7 +714,8 @@ final class CloudSync {
             let manifest = disk.ledger.manifest(for: projectID)
             record["files"] = SyncNames.encodeManifest(manifest) as CKRecordValue
             record["updatedAt"] = project.updatedAt as CKRecordValue
-            sentProjects[name] = SentProject(hash: SyncPlanner.hash(data), remoteIDs: Set(manifest.values))
+            let hash = SyncPlanner.hash(data)
+            sentProjects[name] = SentProject(hash: hash, remoteIDs: Set(manifest.values), tried: (sentProjects[name]?.tried ?? []).union([hash]))
         } else {
             guard let out = disk.ledger.outgoing[name], let url = stagedURL(name) else { return nil }
             record["audio"] = CKAsset(fileURL: url)
@@ -731,7 +754,11 @@ final class CloudSync {
             defer { try? FileManager.default.removeItem(at: copy) }
             return (try? SyncAudio.restore(copy, to: target)) != nil
         }
-        guard ok else { return }
+        guard ok else {
+            failedUpdates.insert(projectID)
+            updateStatus()
+            return
+        }
         settleIncoming(projectID)
         putBackLostAudio(projectID)
     }
@@ -764,26 +791,39 @@ final class CloudSync {
             cancelDeletion(id, manifest: manifest)
         }
         remember(record)
+        let state = disk.ledger.projects[id]
         let since = disk.incoming[id].flatMap { $0.manifest == manifest ? $0.waitingSince : nil }
+        var isSameEdit: Bool?
 
-        if let localData = store.metadataData(for: id), let local = store.decodeProject(localData) {
-            let isSame = local.isSameVersion(as: remote)
-            // An update that was waiting has been overtaken by this one.
-            if isSame || remote.updatedAt <= local.updatedAt { dropIncoming(id) }
-            if isSame {
-                sameVersion(id, manifest: manifest, hash: hash)
-                return
-            }
-            // A project already on this device is only replaced by a strictly
-            // newer edit from another device. Anything else leaves this
-            // device's version alone, and it gets sent.
-            if remote.updatedAt <= local.updatedAt {
-                replaceRemote(id, manifest: manifest, isOlder: remote.updatedAt < local.updatedAt && hash != disk.ledger.projects[id]?.metadataHash)
-                return
+        if let local = localProject(id) {
+            if local.isSameVersion(as: remote) {
+                if !SyncPlanner.hasOtherAudio(remote: manifest, synced: state?.files ?? [:], local: store.syncableFiles(in: id), retired: Set(disk.retired?[id] ?? [])) {
+                    dropIncoming(id)
+                    sameVersion(id, manifest: manifest, hash: hash)
+                    return
+                }
+                isSameEdit = true
+            } else if remote.updatedAt <= local.updatedAt {
+                let isOurs = state?.metadataHash == hash || sentProjects[record.recordID.recordName]?.tried.contains(hash) == true
+                // The project on screen was already out of date when it was
+                // opened, and has been edited since: the person chooses.
+                let isUnseen = openProject == id && openScreen != nil && !isOurs && openedVersion.map { remote.updatedAt > $0 } ?? false
+                // Otherwise a project on this device is only replaced by a
+                // strictly newer edit from another device. Anything else
+                // leaves this device's version alone, and it gets sent.
+                guard isUnseen else {
+                    dropIncoming(id)
+                    replaceRemote(id, manifest: manifest, isOlder: remote.updatedAt < local.updatedAt && !isOurs)
+                    return
+                }
             }
         }
-        dropIncoming(id)
-        disk.incoming[id] = IncomingProject(json: data, manifest: manifest, updatedAt: remote.updatedAt, waitingSince: since)
+        // An update that was waiting has been overtaken by this one.
+        if let old = disk.incoming[id] {
+            let used = Set(manifest.values)
+            removeArrived(id, old.manifest.values.filter { !used.contains($0) })
+        }
+        disk.incoming[id] = IncomingProject(json: data, manifest: manifest, updatedAt: remote.updatedAt, waitingSince: since, isSameEdit: isSameEdit)
         saveDisk()
         settleIncoming(id)
     }
@@ -811,7 +851,9 @@ final class CloudSync {
     /// This device's version stays, and replaces iCloud's.
     private func replaceRemote(_ id: UUID, manifest: [String: String], isOlder: Bool) {
         let ours = Set(disk.ledger.manifest(for: id).values)
-        retire(manifest.values.filter { !ours.contains($0) }, in: id)
+        let theirs = manifest.values.filter { !ours.contains($0) }
+        retire(theirs, in: id)
+        removeArrived(id, theirs)
         scanProject(id)
         if isOlder { queueProject(id) }
     }
@@ -840,13 +882,21 @@ final class CloudSync {
             return
         }
         let local = localProject(id)
+        // Here, but not readable by this version of the app: it would be
+        // replaced as if it didn't exist. The update waits instead.
+        if local == nil, isHere(id) { return }
         let screen = isOpen ? IncomingUpdate.OpenScreen(canAccept: openScreen?.canAcceptRemoteUpdate ?? false, hasEdits: local?.updatedAt != openedVersion) : nil
         switch IncomingUpdate.decide(incoming, local: local, open: screen) {
         case .apply:
             applyIncoming(id)
         case .keepOurs:
             dropIncoming(id)
-            replaceRemote(id, manifest: incoming.manifest, isOlder: true)
+            if let remote = store?.decodeProject(incoming.json), local?.isSameVersion(as: remote) == true {
+                // The app was closed just after applying it, say.
+                sameVersion(id, manifest: incoming.manifest, hash: SyncPlanner.hash(incoming.json))
+            } else {
+                replaceRemote(id, manifest: incoming.manifest, isOlder: true)
+            }
             saveDisk()
         case .ask:
             // Once per update, and only when it's ready to be used.
@@ -854,7 +904,19 @@ final class CloudSync {
             toldAbout = incoming.updatedAt
             openScreen.remoteUpdateWaiting()
         case .wait:
-            break
+            if isOpen { settleSoon(id) }
+        }
+    }
+
+    /// The project is open with nothing edited, but it's playing (or busy some
+    /// other way): the update goes in once that's over.
+    private func settleSoon(_ id: UUID) {
+        guard openScreen != nil, settleTask == nil else { return }
+        settleTask = Task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            settleTask = nil
+            guard !Task.isCancelled, engine != nil, openProject == id else { return }
+            settleIncoming(id)
         }
     }
 
@@ -874,17 +936,17 @@ final class CloudSync {
         } catch {
             // Nothing has been lost: the update waits, and is tried again when
             // the app is next opened.
-            updateFailed = true
+            failedUpdates.insert(id)
             updateStatus()
             return false
         }
-        updateFailed = false
+        failedUpdates.remove(id)
         // The update's audio is in use again, whatever this device had planned.
         // Its own that the update doesn't use goes from iCloud later.
         let used = Set(incoming.manifest.values)
         disk.retired?[id]?.removeAll(where: used.contains)
         retire((before?.files.values.map(\.remoteID) ?? []).filter { !used.contains($0) }, in: id)
-        disk.gone?[id] = nil
+        disk.gone?[id]?.formIntersection(used)
         dropIncoming(id)
         if Self.deletedHere[id] != nil { Self.deletedHere[id] = nil }
         lastApplied = (id, Date())
@@ -904,7 +966,10 @@ final class CloudSync {
         do {
             if try IncomingUpdate.applyDeletion(of: id, store: store, synced: state) {
                 dropIncoming(id)
+                // The other device only deleted the audio it knew about.
+                let old = audioInCloud(of: id)
                 forget(id)
+                engine?.state.add(pendingRecordZoneChanges: deletions(of: old, in: id))
                 NotificationCenter.default.post(name: Self.projectsChanged, object: nil)
             } else if state?.metadataHash != nil {
                 startOver(id)
@@ -913,9 +978,10 @@ final class CloudSync {
                 dropIncoming(id)
                 scanProject(id)
             }
-            updateFailed = false
+            failedUpdates.remove(id)
         } catch {
-            updateFailed = true
+            // It waits, and is tried again when the app is next opened.
+            failedUpdates.insert(id)
         }
         saveDisk()
         updateStatus()
@@ -941,7 +1007,8 @@ final class CloudSync {
         for id in disk.incoming.keys {
             wanted += missingAudio(id).values.map { recordID(SyncNames.audioRecordName(project: id, remoteID: $0)) }
         }
-        for (id, state) in disk.ledger.projects where disk.incoming[id] == nil && isHere(id) {
+        for id in lostAudioIn where disk.incoming[id] == nil {
+            guard let state = disk.ledger.projects[id] else { continue }
             for remoteID in IncomingUpdate.lostAudio(in: id, store: store, synced: state).values
             where !FileManager.default.fileExists(atPath: arrivedURL(remoteID, in: id).path) {
                 wanted.append(recordID(SyncNames.audioRecordName(project: id, remoteID: remoteID)))
@@ -951,17 +1018,21 @@ final class CloudSync {
         fetchingMissing = true
         Task {
             defer { fetchingMissing = false }
-            guard let results = try? await CKContainer.default().privateCloudDatabase.records(for: wanted), engine != nil else { return }
-            for (id, result) in results {
-                switch result {
-                case .success(let record):
-                    await received(record)
-                case .failure(let error):
-                    if (error as? CKError)?.code == .unknownItem { audioIsMissing(id.recordName) }
+            // A few at a time: CloudKit refuses very long lists.
+            for start in stride(from: 0, to: wanted.count, by: 50) {
+                let some = Array(wanted[start..<min(start + 50, wanted.count)])
+                guard let results = try? await CKContainer.default().privateCloudDatabase.records(for: some), engine != nil else { return }
+                for (id, result) in results {
+                    switch result {
+                    case .success(let record):
+                        await received(record)
+                    case .failure(let error):
+                        if (error as? CKError)?.code == .unknownItem { audioIsMissing(id.recordName) }
+                    }
                 }
+                saveDisk()
+                updateStatus()
             }
-            saveDisk()
-            updateStatus()
         }
     }
 
@@ -977,7 +1048,9 @@ final class CloudSync {
         guard var incoming = disk.incoming[projectID] else {
             // Lost here and gone there: the file list shouldn't promise it.
             guard let state = disk.ledger.projects[projectID] else { return }
-            disk.ledger.projects[projectID]?.files = state.files.filter { $0.value.remoteID != remoteID || $0.value.fingerprint != .absent && isOnDisk($0.key, in: projectID) }
+            disk.ledger.projects[projectID]?.files = state.files.filter { $0.value.remoteID != remoteID }
+            disk.incomplete = (disk.incomplete ?? []).union([projectID])
+            scanProject(projectID)
             queueProject(projectID)
             return
         }
@@ -988,13 +1061,21 @@ final class CloudSync {
         if isHere(projectID) {
             if waited > 86_400 { dropIncoming(projectID) }
         } else if waited > 600, applyIncoming(projectID, partly: true) {
+            disk.incomplete = (disk.incomplete ?? []).union([projectID])
             queueProject(projectID)
         }
     }
 
-    private func isOnDisk(_ fileName: String, in id: UUID) -> Bool {
-        guard let store else { return false }
-        return FileManager.default.fileExists(atPath: store.fileURL(fileName, in: id).path)
+    /// The name of a project on this device with a take that's neither here
+    /// nor in iCloud. It's only on the device that recorded it, if anywhere.
+    private func incompleteProject() -> String? {
+        for id in disk.incomplete ?? [] {
+            guard let store, let project = localProject(id), project.deletedAt == nil else { continue }
+            let here = store.syncableFiles(in: id)
+            if project.tracks.contains(where: { $0.audioFileName.map { here[$0] == nil } ?? false }) { return project.name }
+            disk.incomplete?.remove(id)
+        }
+        return nil
     }
 
     /// Project records that came without their file, or that this version of
@@ -1088,7 +1169,10 @@ final class CloudSync {
         guard engine === self.engine else { return }
         switch event {
         case .stateUpdate(let update):
-            Self.saveEngineState(update.stateSerialization)
+            saveDisk()
+            // Not ahead of the notes: what couldn't be written down is fetched
+            // again at the next launch.
+            if disk == savedDisk { Self.saveEngineState(update.stateSerialization) }
 
         case .accountChange(let change):
             switch change.changeType {
@@ -1111,6 +1195,8 @@ final class CloudSync {
         case .fetchedRecordZoneChanges(let changes):
             for modification in changes.modifications {
                 await received(modification.record)
+                // Switched off, or signed out, meanwhile.
+                guard engine === self.engine else { return }
             }
             for deletion in changes.deletions {
                 receivedDeletion(deletion.recordID, type: deletion.recordType)
@@ -1273,7 +1359,7 @@ final class CloudSync {
 
     private func updateStatus() {
         guard let engine else { return }
-        let isBusy = !engine.state.pendingRecordZoneChanges.isEmpty || !staging.isEmpty || !disk.incoming.isEmpty
+        let isBusy = awaitingFirstFetch || !engine.state.pendingRecordZoneChanges.isEmpty || !staging.isEmpty || !disk.incoming.isEmpty
         if let problem = currentProblem(isBusy: isBusy) {
             status = problem
         } else {
@@ -1283,29 +1369,35 @@ final class CloudSync {
 
     /// The one thing worth telling, most pressing first.
     private func currentProblem(isBusy: Bool) -> Status? {
-        if updateFailed {
+        if !failedUpdates.isDisjoint(with: disk.incoming.keys) {
             return .failed("A change from another device couldn't be saved. Free up some space on this iPhone, then open the app again.")
         }
         if let id = disk.unread?.first(where: \.value)?.key {
-            return .failed("Update Four-Track to sync \(quoted(localProject(id)?.name)). It was saved by a newer version.")
+            let name = localProject(id)?.name
+            return .failed("Update Four-Track to sync \(quoted(name, or: "all your projects")). A newer version of the app saved \(name == nil ? "one of them" : "it").")
         }
         if projectsAreMissing {
             return .failed("Some projects couldn't be read on this iPhone, so sync paused deletions to keep iCloud's copies safe.")
         }
         if isStorageFull { return .storageFull }
         if let id = stagingFailures.lazy.compactMap({ self.disk.ledger.outgoing[$0]?.projectID }).first {
-            return .failed("\(quoted(localProject(id)?.name)) couldn't be prepared for iCloud. Free up some space on this iPhone.")
+            return .failed("\(quoted(localProject(id)?.name, or: "A project")) couldn't be prepared for iCloud. Free up some space on this iPhone.")
         }
         if isBusy, let lastSendError {
             return .failed("Some changes couldn't be sent to iCloud yet. \(lastSendError)")
         }
         if let waiting = disk.incoming.values.first(where: { $0.waitingSince != nil }) {
-            return .failed("\(quoted(store?.decodeProject(waiting.json)?.name)) is waiting for a recording that isn't in iCloud. Open Four-Track on the device that recorded it.")
+            return .failed(Self.missingRecording(in: quoted(store?.decodeProject(waiting.json)?.name, or: "A project")))
         }
+        if let name = incompleteProject() { return .failed(Self.missingRecording(in: quoted(name, or: "A project"))) }
         return nil
     }
 
-    private func quoted(_ name: String?) -> String { name.map { "\u{201C}\($0)\u{201D}" } ?? "A project" }
+    private static func missingRecording(in project: String) -> String {
+        "\(project) has a recording that isn't in iCloud. Open Four-Track on the device that recorded it."
+    }
+
+    private func quoted(_ name: String?, or other: String) -> String { name.map { "\u{201C}\($0)\u{201D}" } ?? other }
 
     fileprivate func nextBatch(_ context: CKSyncEngine.SendChangesContext, engine: CKSyncEngine) async -> CKSyncEngine.RecordZoneChangeBatch? {
         guard engine === self.engine else { return nil }
@@ -1324,7 +1416,7 @@ final class CloudSync {
         engine.state.remove(pendingRecordZoneChanges: unsendable)
         // A delete made here carries no date, so iCloud can't tell that the
         // project was edited elsewhere since. Look first, then send it.
-        let hasLooked = lastFetch.map { Date().timeIntervalSince($0) < 300 } ?? false
+        let hasLooked = lastFetch.map { Date().timeIntervalSince($0) < 60 } ?? false
         let deleted = hasLooked ? [:] : Self.deletedHere
         var holdsDelete = false
         let sendable = pending.filter { change in
@@ -1349,15 +1441,15 @@ final class CloudSync {
         return disk.ledger.outgoing[recordName] == nil
     }
 
-    @ObservationIgnored private var isFetchingForDeletes = false
+    @ObservationIgnored private var isSendingDeletes = false
 
     private func sendDeletesAfterFetching() {
-        guard !isFetchingForDeletes else { return }
-        isFetchingForDeletes = true
-        Task {
-            let isUpToDate = await refresh()
-            isFetchingForDeletes = false
-            if isUpToDate { try? await engine?.sendChanges() }
+        guard !isSendingDeletes else { return }
+        isSendingDeletes = true
+        // Detached: the engine is waiting for the batch this was called from.
+        Task.detached { @MainActor in
+            if await self.refresh() { try? await self.engine?.sendChanges() }
+            self.isSendingDeletes = false
         }
     }
 
@@ -1410,6 +1502,8 @@ struct SyncDisk: Codable, Equatable {
     var unread: [UUID: Bool]?
     /// Everything in iCloud has been looked at once.
     var fetchedOnce: Bool?
+    /// Projects made here without a take iCloud doesn't have.
+    var incomplete: Set<UUID>?
 }
 
 extension CloudSync: CKSyncEngineDelegate {

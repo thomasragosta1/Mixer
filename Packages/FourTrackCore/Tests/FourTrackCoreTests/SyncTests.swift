@@ -20,6 +20,21 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(plan.uploads, [])
     }
 
+    /// A take that vanished from this device is still good in iCloud.
+    func testOutgoingNeverRetiresAudioTheProjectStillUses() {
+        let synced = ["track1.caf": SyncedFile(fingerprint: a, remoteID: "r1"),
+                      "track2.caf": SyncedFile(fingerprint: a, remoteID: "r2"),
+                      "track3.caf": SyncedFile(fingerprint: a, remoteID: "r3")]
+        let plan = SyncPlanner.outgoing(local: ["track3.caf": b], synced: synced, uploading: [:], needed: ["track1.caf", "track3.caf"])
+        XCTAssertEqual(plan.lost, ["track1.caf": "r1"])
+        XCTAssertEqual(plan.uploads, ["track3.caf"])
+        XCTAssertEqual(plan.retired, ["r2", "r3"], "a track deleted here, and one recorded again")
+
+        let absent = ["track1.caf": SyncedFile(fingerprint: .absent, remoteID: "r1")]
+        XCTAssertEqual(SyncPlanner.outgoing(local: [:], synced: absent, uploading: [:], needed: ["track1.caf"]).lost, ["track1.caf": "r1"], "still to be downloaded")
+        XCTAssertEqual(SyncPlanner.outgoing(local: ["track1.caf": a], synced: absent, uploading: [:], needed: ["track1.caf"]).uploads, ["track1.caf"], "recorded meanwhile")
+    }
+
     func testIncomingDownloadsNewContentAndRemovesDroppedFiles() {
         let synced = ["track1.caf": SyncedFile(fingerprint: a, remoteID: "r1"),
                       "track2.caf": SyncedFile(fingerprint: a, remoteID: "r2")]
@@ -33,6 +48,72 @@ final class SyncTests: XCTestCase {
         let synced = ["track1.caf": SyncedFile(fingerprint: a, remoteID: "r1")]
         let plan = SyncPlanner.incoming(remote: ["track1.caf": "r1"], synced: synced, local: ["track1.caf": b])
         XCTAssertEqual(plan.downloads, ["track1.caf": "r1"])
+    }
+
+    // MARK: The same version here and in iCloud
+
+    private func sameVersion(_ remote: [String: String], synced: [String: SyncedFile], local: [String: FileFingerprint], needed: Set<String>? = nil, retired: Set<String> = [], sending: Bool = false) -> (files: [String: SyncedFile], unused: [String]) {
+        SyncPlanner.sameVersion(remote: remote, synced: synced, local: local, needed: needed ?? Set(remote.keys), retired: retired, sending: sending)
+    }
+
+    func testLostNotesAreFilledInFromIcloud() {
+        let result = sameVersion(["track1.caf": "r1", "track2.caf": "r2", "gone.caf": "r3"], synced: [:], local: ["track1.caf": a], needed: ["track1.caf", "track2.caf"])
+        XCTAssertEqual(result.files, ["track1.caf": SyncedFile(fingerprint: a, remoteID: "r1"),
+                                      "track2.caf": SyncedFile(fingerprint: .absent, remoteID: "r2")], "nothing is uploaded twice, and what's missing here is fetched")
+        XCTAssertEqual(result.unused, [])
+    }
+
+    func testAnUnsentChangeIsNotTakenForIcloudsAudio() {
+        let mine = SyncedFile(fingerprint: a, remoteID: "mine")
+        let result = sameVersion(["track1.caf": "theirs"], synced: ["track1.caf": mine], local: ["track1.caf": b])
+        XCTAssertEqual(result.files, ["track1.caf": mine], "b still counts as unsent")
+        XCTAssertEqual(result.unused, ["theirs"])
+        XCTAssertEqual(sameVersion(["track1.caf": "old"], synced: ["track1.caf": mine], local: ["track1.caf": a], retired: ["old"]).files, ["track1.caf": mine], "an older record coming back")
+    }
+
+    func testAGapInIcloudIsUploadedAgain() {
+        let synced = ["track1.caf": SyncedFile(fingerprint: a, remoteID: "r1"), "track2.caf": SyncedFile(fingerprint: b, remoteID: "r2")]
+        let local = ["track1.caf": a, "track2.caf": b]
+        let needed: Set<String> = ["track1.caf", "track2.caf"]
+        let result = sameVersion(["track1.caf": "r1"], synced: synced, local: local, needed: needed)
+        XCTAssertNil(result.files["track2.caf"])
+        XCTAssertEqual(result.unused, ["r2"])
+        XCTAssertEqual(SyncPlanner.outgoing(local: local, synced: result.files, uploading: [:], needed: needed).uploads, ["track2.caf"])
+        XCTAssertEqual(sameVersion(["track1.caf": "r1"], synced: synced, local: local, needed: needed, sending: true).files, synced, "this device's own list is on its way")
+    }
+
+    func testAudioSwappedWithoutAnEditIsNoticed() {
+        let synced = ["track1.caf": SyncedFile(fingerprint: a, remoteID: "r1")]
+        func hasOther(_ remote: [String: String], local: FileFingerprint? = nil, retired: Set<String> = []) -> Bool {
+            SyncPlanner.hasOtherAudio(remote: remote, synced: synced, local: ["track1.caf": local ?? a], retired: retired)
+        }
+        XCTAssertTrue(hasOther(["track1.caf": "r2"]))
+        XCTAssertFalse(hasOther(["track1.caf": "r1"]))
+        XCTAssertFalse(hasOther(["track1.caf": "r2"], retired: ["r2"]))
+        XCTAssertFalse(hasOther(["track1.caf": "r2"], local: b), "changed here since: that one is sent")
+        XCTAssertFalse(hasOther(["track2.caf": "r2"]))
+    }
+
+    func testOnlyThePlayheadMayDifferInTheSameVersion() {
+        let project = Project(name: "Song")
+        var other = project
+        other.playheadSeconds = 12
+        XCTAssertTrue(project.isSameVersion(as: other))
+        other.tracks[0].volume = 0.2
+        XCTAssertFalse(project.isSameVersion(as: other))
+        other = project
+        other.updatedAt = project.updatedAt.addingTimeInterval(1)
+        XCTAssertFalse(project.isSameVersion(as: other))
+    }
+
+    func testAllAudioAProjectNamesIsSynced() {
+        var project = Project(name: "Song")
+        project.tracks[0].audioFileName = "track1.caf"
+        project.tracks[0].cleanedFileName = "track1-clean.caf"
+        var binned = Track(index: 1)
+        binned.audioFileName = "deleted-1.caf"
+        project.deletedTracks = [DeletedTrack(track: binned, deletedAt: Date())]
+        XCTAssertEqual(project.syncedAudioNames, ["track1.caf", "track1-clean.caf", "deleted-1.caf"])
     }
 
     func testManifestRoundTripAndLedgerMerge() {
