@@ -77,6 +77,20 @@ final class TrackBinTests: XCTestCase {
         XCTAssertFalse(p.tracks[0].isEmpty)
     }
 
+    /// The deleted track's audio is missing. What's on disk in the free slot
+    /// may be that very audio, so it isn't cleared away.
+    func testRecoverWithoutItsAudioTouchesNothing() throws {
+        var p = try store.create()
+        try record(&p, track: 0)
+        try store.binTrack(&p, index: 0)
+        let audio = store.audioURL(project: p.id, track: 0)
+        try FileManager.default.moveItem(at: store.fileURL(XCTUnwrap(p.deletedTracks[0].track.audioFileName), in: p.id), to: audio)
+        let before = p
+        XCTAssertThrowsError(try store.recoverTrack(&p, id: p.deletedTracks[0].id))
+        XCTAssertEqual(p, before)
+        XCTAssertEqual(try CAFReader(url: audio).frameCount, 48_000)
+    }
+
     func testRecoverFailsWhenAllLanesFull() throws {
         var p = try store.create()
         p.visibleTrackCount = 4

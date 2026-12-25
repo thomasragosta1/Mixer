@@ -309,7 +309,7 @@ struct ProjectsListView: View {
             .listStyle(.plain)
             .hintBubble([.renameProject])
             .onAppear { Hints.shared.request(.renameProject) }
-            .onDisappear { Hints.shared.screenDisappeared() }
+            .onDisappear { Hints.shared.screenDisappeared([.renameProject]) }
             // Room so the last row can scroll above the floating button.
             .contentMargins(.bottom, 76, for: .scrollContent)
         }

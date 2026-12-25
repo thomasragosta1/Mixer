@@ -77,6 +77,7 @@ private struct RecordArea: View {
             RecordButton(isRecording: model.isRecording) {
                 model.toggleRecord()
             }
+            .accessibilityIdentifier("recordButton")
             .accessibilityHint(model.isRecording ? "" : caption)
             .disabled(model.isSaving)
             .overlay(alignment: .trailing) {

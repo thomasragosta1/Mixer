@@ -61,6 +61,9 @@ struct ProjectView: View {
                 ExportSheet(model: model)
                     .presentationDetents([.medium, .large])
             }
+            .sheet(isPresented: Bindable(model).showingMetronome) {
+                MetronomeSheet(model: model)
+            }
             .sheet(isPresented: $showingSettings, onDismiss: {
                 model.developerModeChanged()
                 // In case Show Tips Again was just tapped.
@@ -88,14 +91,14 @@ struct ProjectView: View {
             }
             .onDisappear {
                 model.close()
-                Hints.shared.screenDisappeared()
+                Hints.shared.screenDisappeared(Self.hints)
             }
             .onChange(of: wantedHint, initial: true) { _, hint in
                 if let hint { Hints.shared.request(hint) } else { Hints.shared.cancelPending() }
             }
             // Nothing floats over a take or the mixer's sliders.
             .onChange(of: model.isRecording || model.mixMode) { _, busy in
-                if busy { Hints.shared.screenDisappeared() }
+                if busy { Hints.shared.screenDisappeared(Self.hints) }
             }
             .onChange(of: model.note) { _, note in
                 // Not during a take: the microphone would hear it.
@@ -148,7 +151,7 @@ struct ProjectView: View {
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 8)
-        .disabled(model.isRecording || model.isSaving)
+        .disabled(!model.canEditTracks)
     }
 
     /// The transport's column when it sits beside the tracks.
@@ -193,16 +196,18 @@ struct ProjectView: View {
 
     // MARK: Tips and notes
 
+    /// The tips this screen shows.
+    private static let hints: Set<HoldHint> = [
+        .dragTrackToBin, .padSound, .metronomeHolds, .addSecondPart, .tryAgain,
+        .cleanUpIsForVoices, .bluetoothDelay, .showPads, .pinchZoom,
+    ]
+
     /// A tip, and the short line that says what just happened. Always clear of
     /// the transport: just above it, or beside it in landscape. On the drum
     /// screen they sit over the slim lanes instead, so every pad stays playable.
     private var floatingMessages: some View {
         VStack(spacing: 8) {
-            CurrentHint(
-                hints: [.dragTrackToBin, .padSound, .metronomeHolds, .addSecondPart, .tryAgain,
-                        .cleanUpIsForVoices, .bluetoothDelay, .showPads, .pinchZoom],
-                edge: model.showsDrumPads ? .top : .bottom
-            )
+            CurrentHint(hints: Self.hints, edge: model.showsDrumPads ? .top : .bottom)
             if let note = model.note {
                 BriefNoteView(note: note)
                     .id(note.id)
@@ -332,7 +337,7 @@ struct ProjectView: View {
         content
             .alert("Newer Version in iCloud", isPresented: Bindable(model).newerVersionWaiting) {
                 Button("Use Newer Version") { model.useNewerVersion() }
-                Button("Keep This One", role: .cancel) {}
+                Button("Keep This One", role: .cancel) { model.keepThisVersion() }
             } message: {
                 Text("This project was also changed on another device. If you use the newer version, a copy of this one stays in Deleted Projects for 30 days.")
             }
@@ -374,7 +379,7 @@ struct ProjectView: View {
                 // a take starts.
                 .onAppear { showArmedLane(proxy, animated: false) }
                 .onChange(of: model.armedTrack) { showArmedLane(proxy) }
-                .onChange(of: model.visibleLanes) { showArmedLane(proxy) }
+                .onChange(of: model.visibleLanes) { showArmedLane(proxy, again: true) }
                 .onChange(of: model.isRecording) { _, recording in
                     if recording { showArmedLane(proxy) }
                 }
@@ -389,15 +394,32 @@ struct ProjectView: View {
     }
 
     /// Scrolls just far enough to show the whole armed card, once the list has
-    /// been laid out.
-    private func showArmedLane(_ proxy: ScrollViewProxy, animated: Bool = true) {
-        DispatchQueue.main.async {
-            guard laneDrag == nil else { return }
-            withAnimation(animated && !reduceMotion ? .easeOut(duration: 0.25) : nil) {
+    /// been laid out. `again`: a list that was scrolled to its end can't go
+    /// further until a card that's just been added has finished growing in.
+    private func showArmedLane(_ proxy: ScrollViewProxy, animated: Bool = true, again: Bool = false) {
+        DispatchQueue.main.async { scrollToArmedLane(proxy, animated: animated) }
+        guard again else { return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            scrollToArmedLane(proxy, animated: animated)
+        }
+    }
+
+    private func scrollToArmedLane(_ proxy: ScrollViewProxy, animated: Bool) {
+        guard laneDrag == nil, scrubStart == nil else { return }
+        // Add Track is below the last card. On a small phone it would
+        // otherwise be out of sight.
+        let showsAddTrack = model.armedTrack == model.visibleLanes.last && model.visibleTrackCount < Project.trackCount && !model.isRecording
+        withAnimation(animated && !reduceMotion ? .easeOut(duration: 0.25) : nil) {
+            if showsAddTrack {
+                proxy.scrollTo(Self.addTrackID)
+            } else {
                 proxy.scrollTo(model.armedTrack)
             }
         }
     }
+
+    private static let addTrackID = "addTrack"
 
     private var laneList: some View {
         let order = model.visibleLanes
@@ -430,8 +452,9 @@ struct ProjectView: View {
                         Hints.shared.dismiss(.addSecondPart)
                         model.addTrack(kind: kind)
                     }
-                        .disabled(model.isRecording || model.isSaving)
+                        .disabled(!model.canEditTracks)
                         .opacity(laneDrag == nil ? 1 : 0.3)
+                        .id(Self.addTrackID)
                 }
             }
             .padding(.horizontal, 16)
@@ -690,9 +713,7 @@ struct ProjectView: View {
 
     /// The track the ⋯ menu is about: the one on screen in Mixing, otherwise
     /// the armed one.
-    private var shownTrack: Int {
-        model.mixMode && model.visibleLanes.contains(model.mixPage) ? model.mixPage : model.armedTrack
-    }
+    private var shownTrack: Int { model.mixMode ? model.mixTrack : model.armedTrack }
 
     /// What holding and dragging a card does, for anyone who can't or doesn't
     /// know to. Under the track's name, so it's clear which one it is about.

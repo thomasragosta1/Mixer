@@ -165,6 +165,35 @@ final class ProjectEditingTests: XCTestCase {
         XCTAssertTrue(exists(store.fileURL(binned, in: model.project.id)), "redo puts it back in the bin, with its audio")
     }
 
+    /// The app can be killed right after an undo or redo, or the project can't
+    /// be saved. The one on disk still has all of its audio then.
+    func testUndoLeavesTheSavedProjectWholeUntilItIsSavedAgain() async throws {
+        let model = try openProject(takes: [1])
+        let id = model.project.id
+        let folder = store.directory(for: id)
+        let json = store.metadataURL(for: id)
+        model.deleteTrack(0)
+        for redoes in [false, true] {
+            let listed = try onDisk(model).syncedAudioNames
+            let good = try Data(contentsOf: json)
+            try FileManager.default.removeItem(at: json)
+            // A folder in its place: the project can't be written.
+            try FileManager.default.createDirectory(at: json.appendingPathComponent("blocked"), withIntermediateDirectories: true)
+            if redoes { model.redo() } else { model.undo() }
+            XCTAssertNotNil(model.errorMessage, "it couldn't be saved")
+            XCTAssertEqual(listed.count, 1)
+            for name in listed { XCTAssertTrue(exists(store.fileURL(name, in: id)), name) }
+
+            try FileManager.default.removeItem(at: json)
+            try good.write(to: json)
+            model.errorMessage = nil
+            XCTAssertTrue(model.saveNow())
+            let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { !$0.hasPrefix(".") && $0.hasSuffix(".caf") }
+            XCTAssertEqual(Set(files), try onDisk(model).syncedAudioNames, "nothing is left behind")
+            XCTAssertNotEqual(Set(files), listed)
+        }
+    }
+
     /// Without room to keep the audio there is now, undo does nothing at all.
     func testUndoThatCantKeepTheAudioChangesNothing() async throws {
         let model = try openProject(takes: [1])
@@ -293,6 +322,25 @@ final class ProjectEditingTests: XCTestCase {
         XCTAssertNotNil(try onDisk(model).tracks[0].audioFileName)
         await wait { self.store.waitingDrumTakes(project: model.project.id).isEmpty }
         XCTAssertTrue(store.waitingDrumTakes(project: model.project.id).isEmpty)
+    }
+
+    /// The take that's done over begins where the bad one did.
+    func testUndoOfADrumTakeGoesBackToWhereItBegan() async throws {
+        let model = try openProject { self.makeDrums(&$0, track: 0, hits: [0.1, 3]) }
+        await saved(model)
+        model.seek(to: 1)
+        await model.startRecording()
+        XCTAssertTrue(model.isRecording, model.errorMessage ?? "")
+        await wait { model.engineForTesting.currentSeconds > 1.3 }
+        model.hitPad(1)
+        model.stopRecording()
+        await saved(model)
+        XCTAssertEqual(model.project.tracks[0].drumHits.count, 3)
+        XCTAssertGreaterThan(model.playhead, 1.2)
+        model.undo()
+        XCTAssertEqual(model.project.tracks[0].drumHits.count, 2)
+        XCTAssertEqual(model.playhead, 1, accuracy: 0.001)
+        await saved(model)
     }
 
     /// Recording silence over every hit empties the track, on disk too.
@@ -438,6 +486,31 @@ final class ProjectEditingTests: XCTestCase {
         XCTAssertTrue(exists(cleaned))
     }
 
+    /// Opening a project finishes its Clean Up. Nobody changed anything, so it
+    /// mustn't look newer than a take another device recorded into it.
+    func testCleanUpThatFinishesByItselfIsNoEdit() async throws {
+        let model = try openProject(takes: [1]) { $0.tracks[0].cleanup = 1 }
+        let opened = try onDisk(model).updatedAt
+        await saved(model)
+        let cleaned = try onDisk(model)
+        XCTAssertNotNil(cleaned.tracks[0].cleanedFileName, "written down")
+        XCTAssertEqual(cleaned.updatedAt, opened)
+        XCTAssertTrue(model.canAcceptRemoteUpdate, "still as it was opened")
+        model.close()
+        XCTAssertEqual(try onDisk(model).updatedAt, opened)
+
+        // Switched on by the person, it is one.
+        let again = try reopen(model.project.id)
+        again.toggleCleanup(0)
+        again.saveNow()
+        try FileManager.default.removeItem(at: store.cleanedURL(project: model.project.id, track: 0))
+        again.toggleCleanup(0)
+        let switchedOn = try onDisk(again).updatedAt
+        await saved(again)
+        XCTAssertGreaterThan(try onDisk(again).updatedAt, switchedOn)
+        XCTAssertFalse(again.canAcceptRemoteUpdate)
+    }
+
     /// Clean Up that finishes while someone plays along with the track isn't
     /// swapped in under them.
     func testCleanUpDoneDuringATakeWaitsForIt() async throws {
@@ -487,6 +560,61 @@ final class ProjectEditingTests: XCTestCase {
         model.mixPage = -1
         model.mixMode = false
         XCTAssertEqual(model.armedTrack, 2)
+    }
+
+    /// Looking at another track in Mixing mustn't be enough to have it recorded
+    /// over: an empty track stays armed for the next part.
+    func testLeavingMixingKeepsAnEmptyTrackArmed() async throws {
+        let model = try openProject(takes: [1, 1], lanes: 4)
+        XCTAssertEqual(model.armedTrack, 2)
+        model.mixMode = true
+        model.mixPage = 0
+        model.mixMode = false
+        XCTAssertEqual(model.armedTrack, 2)
+        // Another empty one can take over.
+        model.mixMode = true
+        model.mixPage = 3
+        model.mixMode = false
+        XCTAssertEqual(model.armedTrack, 3)
+    }
+
+    /// The track on screen in Mixing is deleted, or an undo takes its lane
+    /// away: the page, the ⋯ menu and Record are all about the armed one then.
+    func testMixingAndRecordAgreeOnceATrackIsGone() async throws {
+        let model = try openProject(takes: [1, 1, 1])
+        model.arm(2)
+        model.mixMode = true
+        model.mixPage = 1
+        XCTAssertEqual(model.mixTrack, 1)
+        model.deleteTrack(1)
+        XCTAssertEqual(model.mixTrack, 2)
+        model.mixMode = false
+        XCTAssertEqual(model.armedTrack, 2)
+
+        model.addTrack()
+        let added = model.armedTrack
+        model.mixMode = true
+        XCTAssertEqual(model.mixTrack, added)
+        model.undo()
+        XCTAssertFalse(model.visibleLanes.contains(added))
+        XCTAssertEqual(model.mixTrack, model.armedTrack)
+        XCTAssertTrue(model.visibleLanes.contains(model.mixTrack))
+    }
+
+    /// Simple Mode has no metronome, so its sheet goes when the version from
+    /// another device is a simple one.
+    func testTheMetronomeSheetGoesWithTheMetronome() async throws {
+        let model = try openProject(takes: [1])
+        model.showingMetronome = true
+        var other = try onDisk(model)
+        other.name = "Song, louder"
+        try store.save(other)
+        model.remoteUpdateApplied()
+        XCTAssertTrue(model.showingMetronome, "still a Full Mode project")
+        other.mode = .simple
+        try store.save(other)
+        model.remoteUpdateApplied()
+        XCTAssertFalse(model.showingMetronome)
     }
 
     /// Moving one Tone slider leaves the other bands as Developer Mode set them.
@@ -559,7 +687,50 @@ final class ProjectEditingTests: XCTestCase {
         await sleep(1.2)
         XCTAssertNil(hints.current)
         XCTAssertFalse(hints.hasSeen(.dragTrackToBin), "it still gets its turn")
-        hints.screenDisappeared()
+        hints.screenDisappeared(Set(HoldHint.allCases))
+    }
+
+    /// While a project slides in, the list underneath goes away. That takes
+    /// the list's own tip along, not the one the project has just asked for.
+    func testAScreenThatGoesAwayTakesOnlyItsOwnTip() async throws {
+        let tips = "tips-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: tips))
+        defer { UserDefaults.standard.removePersistentDomain(forName: tips) }
+        let hints = Hints(defaults: defaults)
+        hints.request(.bluetoothDelay)
+        hints.screenDisappeared([.renameProject])
+        await sleep(1.2)
+        XCTAssertEqual(hints.current, .bluetoothDelay)
+        hints.screenDisappeared([.renameProject])
+        XCTAssertEqual(hints.current, .bluetoothDelay)
+        hints.screenDisappeared([.bluetoothDelay, .tryAgain])
+        XCTAssertNil(hints.current)
+
+        let more = Hints(defaults: defaults)
+        more.request(.renameProject)
+        more.screenDisappeared([.renameProject])
+        await sleep(1.2)
+        XCTAssertNil(more.current)
+        XCTAssertFalse(more.hasSeen(.renameProject))
+    }
+
+    // MARK: Export
+
+    /// Another device renames the project while the Export screen is open.
+    /// Closing that screen mustn't put the old name back.
+    func testTheExportNameFollowsTheProjectUntilSomethingIsTyped() {
+        var name = NameDraft()
+        name.load("New Project")
+        name.follow("Love Song")
+        XCTAssertEqual(name.text, "Love Song")
+        XCTAssertFalse(name.isTyped, "nothing to write back")
+        name.text = "Love Song (Demo)"
+        XCTAssertTrue(name.isTyped)
+        name.follow("Hate Song")
+        XCTAssertEqual(name.text, "Love Song (Demo)", "what was typed stays")
+        XCTAssertTrue(name.isTyped)
+        name.load("Love Song (Demo)")
+        XCTAssertFalse(name.isTyped, "saved")
     }
 }
 

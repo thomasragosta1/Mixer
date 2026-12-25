@@ -213,6 +213,24 @@ final class ProjectListTests: XCTestCase {
         XCTAssertFalse(exists(store.directory(for: project.id)))
     }
 
+    /// The screen of the project before is still closing, or its last take is
+    /// still being saved, when the red button is pressed: the new project has
+    /// to be there for its own screen.
+    func testANewRecordingIsNotClearedBeforeItsScreenAppears() async throws {
+        let list = ProjectsViewModel(store: store)
+        let before = try XCTUnwrap(list.createProjectForRecording())
+        list.projectScreenOpened(before.id)
+        let project = try XCTUnwrap(list.createProjectForRecording())
+        list.projectScreenClosed(before.id)
+        XCTAssertEqual(list.projects.map(\.id), [project.id], "only the one that was backed out of goes")
+        NotificationCenter.default.post(name: .projectSavedInBackground, object: before.id)
+        XCTAssertNotNil(list.projectToOpen(project.id))
+        // Backing out of this one, too, still clears it.
+        list.projectScreenOpened(project.id)
+        list.projectScreenClosed(project.id)
+        XCTAssertEqual(list.projects, [])
+    }
+
     func testProjectsWithSomethingInThemStay() throws {
         let list = ProjectsViewModel(store: store)
         func close(_ project: Project) {

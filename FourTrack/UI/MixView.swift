@@ -18,8 +18,9 @@ struct MixView: View {
         model.visibleLanes + (model.developerMode ? [Self.masterPage] : [])
     }
 
+    /// Never another track than the ⋯ menu is about: see `mixTrack`.
     private var currentPage: Int {
-        pages.contains(model.mixPage) ? model.mixPage : (pages.first ?? 0)
+        pages.contains(model.mixPage) ? model.mixPage : model.mixTrack
     }
 
     var body: some View {

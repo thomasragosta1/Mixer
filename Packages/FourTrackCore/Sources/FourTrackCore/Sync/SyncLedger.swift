@@ -59,6 +59,9 @@ public struct ProjectSyncState: Codable, Equatable, Sendable {
     public var metadataHash: UInt64?
     /// Audio confirmed in iCloud, by local file name.
     public var files: [String: SyncedFile] = [:]
+    /// Hash of the project.json another device last sent here. While that's
+    /// what is on disk, nothing has been changed on this device since.
+    public var receivedHash: UInt64?
 
     public init(metadataHash: UInt64? = nil, files: [String: SyncedFile] = [:]) {
         self.metadataHash = metadataHash
@@ -155,6 +158,15 @@ extension Project {
         var mine = self
         mine.playheadSeconds = other.playheadSeconds
         return mine == other
+    }
+
+    /// Nothing is lost when one replaces the other: at most the playhead, the
+    /// time of the edit and whether it's in the bin are different.
+    public func hasSameContent(as other: Project) -> Bool {
+        var mine = self
+        mine.updatedAt = other.updatedAt
+        mine.deletedAt = other.deletedAt
+        return mine.isSameVersion(as: other)
     }
 }
 

@@ -22,6 +22,11 @@ final class UndoHistory {
         var project: Project
         var label: String
         var files: FileSnapshot?
+        /// Where the take this step is about began, in seconds.
+        var takeStart: Double?
+        /// Audio nothing uses any more once `project` has been saved. Until
+        /// then the project on disk may still list it.
+        var leftovers: Set<String> = []
     }
 
     static let limit = 1_000
@@ -57,7 +62,7 @@ final class UndoHistory {
 
     /// Records the state before a change. `key` merges rapid repeats of the same
     /// edit (a slider drag) into one step; `audio` also keeps the audio files.
-    func checkpoint(_ project: Project, label: String, key: String? = nil, audio: Bool = false) {
+    func checkpoint(_ project: Project, label: String, key: String? = nil, audio: Bool = false, takeStart: Double? = nil) {
         let now = Date()
         if !audio, let key, key == lastKey, now.timeIntervalSince(lastTime) < Self.mergeWindow {
             lastTime = now
@@ -76,7 +81,7 @@ final class UndoHistory {
             discard(&replacedRedo)
             return
         }
-        undoSteps.append(Step(project: project, label: label, files: files))
+        undoSteps.append(Step(project: project, label: label, files: files, takeStart: takeStart))
         if undoSteps.count > Self.limit {
             let dropped = undoSteps.removeFirst()
             remove(dropped.files)
@@ -126,21 +131,25 @@ final class UndoHistory {
     /// The step that returns to `current`, or nil if its audio can't be kept.
     private func reversed(_ step: Step, current: Project) -> Step? {
         guard let files = step.files else { return Step(project: current, label: step.label, files: nil) }
-        return snapshotFiles(of: current, also: files.names).map { Step(project: current, label: step.label, files: $0) }
+        return snapshotFiles(of: current, also: files.names).map { Step(project: current, label: step.label, files: $0, takeStart: step.takeStart) }
     }
 
     private func goBack(to step: Step, from current: Project) -> Step {
         lastKey = nil
         discard(&replacedRedo)
+        var step = step
         guard let files = step.files else {
-            var step = step
             step.project = Self.keepingAudio(of: current, in: step.project)
             return step
         }
-        restore(files)
         // Files the project no longer refers to (the audio of a track that was
-        // deleted and is now back in its lane) would never be removed.
-        for name in fileNames(of: current).subtracting(files.names) {
+        // deleted and is now back in its lane) would never be removed. Audio
+        // waits until the project has been saved; a waveform cache, or audio
+        // the step's project was missing, would be taken for the right one.
+        let unused = fileNames(of: current).union(files.names).subtracting(files.present)
+        step.leftovers = unused.filter { $0.hasSuffix(".caf") }.subtracting(step.project.syncedAudioNames)
+        restore(files)
+        for name in unused.subtracting(step.leftovers) {
             try? fm.removeItem(at: store.fileURL(name, in: projectID))
         }
         return step
@@ -224,16 +233,13 @@ final class UndoHistory {
         return FileSnapshot(folder: snap, names: names, present: present)
     }
 
-    /// Puts the project folder's files back exactly as in the snapshot, which
-    /// is used up. Each file moves over the current one in a single step, so
-    /// there's always a whole one in place.
+    /// Puts the files in the snapshot back into the project folder, which uses
+    /// it up. Each file moves over the current one in a single step, so there's
+    /// always a whole one in place.
     private func restore(_ snapshot: FileSnapshot) {
         let dir = store.directory(for: projectID)
         for name in snapshot.present {
             try? AtomicFile.replace(dir.appendingPathComponent(name), with: snapshot.folder.appendingPathComponent(name))
-        }
-        for name in snapshot.names.subtracting(snapshot.present) {
-            try? fm.removeItem(at: dir.appendingPathComponent(name))
         }
         remove(snapshot)
     }

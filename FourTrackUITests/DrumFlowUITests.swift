@@ -151,6 +151,19 @@ final class DrumFlowUITests: XCTestCase {
         for name in ["Return to start", "Play", "Skip back 15 seconds", "Kick"] {
             XCTAssertTrue(app.buttons[name].firstMatch.isHittable, "\(name) is off screen in landscape")
         }
+        // By its identifier: its label is "Record", like the Record tab's.
+        XCTAssertTrue(app.buttons["recordButton"].firstMatch.isHittable, "Record is off screen in landscape")
+
+        // The metronome's sheet stays open when the phone is turned back.
+        app.descendants(matching: .any)["Tempo"].firstMatch.tap()
+        let click = app.navigationBars["Metronome"].firstMatch
+        XCTAssertTrue(click.waitForExistence(timeout: 5), "tapping the tempo should open the metronome sheet in landscape")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(3)
+        XCTAssertTrue(click.exists, "turning the phone closed the metronome sheet")
+        click.buttons["Done"].tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
         app.buttons["Mixing"].firstMatch.tap()
         sleep(1)
         let volumes = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH ' Volume'"))

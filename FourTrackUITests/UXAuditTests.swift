@@ -90,9 +90,10 @@ final class UXAuditTests: XCTestCase {
     }
 
     private func closeMenu() {
-        // A tap beside the menu; if it's still up, one more.
+        // A tap beside the menu, at the very bottom: with large text it fills
+        // most of the screen. If it's still up, one more.
         for _ in 0..<2 {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.55)).tap()
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.93)).tap()
             sleep(1)
             if app.buttons["More"].firstMatch.isHittable { return }
         }
@@ -170,7 +171,9 @@ final class UXAuditTests: XCTestCase {
         if tap("Share / Export") {
             shot("14-export", audit: true)
             tap("Export Mix")
-            sleep(8)
+            let shared = app.otherElements["ActivityListView"].firstMatch.waitForExistence(timeout: 40)
+            say("SHARE SHEET \(shared)")
+            sleep(2)
             shot("15-share-sheet")
             say("FIRST SONG TO SHARE SHEET taps=\(taps)")
             // Did it fail without saying so? The project screen's alert only
@@ -187,6 +190,7 @@ final class UXAuditTests: XCTestCase {
         let row = app.cells.firstMatch
         if row.waitForExistence(timeout: 3) {
             row.swipeLeft(velocity: .slow)
+            say("SWIPE SHOWS DELETE \(app.buttons["Delete"].firstMatch.waitForExistence(timeout: 3))")
             shot("17-swipe-row")
         }
     }
@@ -318,6 +322,7 @@ final class UXAuditTests: XCTestCase {
             tap("Add Track 4")
         }
         sleep(1)
+        say("TRACK 4 IN SIGHT \(app.buttons["Clean Up Track 4"].firstMatch.isHittable)")
         shot("03-four-tracks", audit: true)
         app.scrollViews.firstMatch.swipeUp()
         shot("04-four-tracks-scrolled")

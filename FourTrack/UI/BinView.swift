@@ -101,7 +101,7 @@ struct BinView: View {
                     })
                 }
             } footer: {
-                Text("What iCloud sync replaced or removed on this iPhone is kept for 30 days. Recover brings it back as a new project.")
+                Text("What iCloud sync replaced or removed on this iPhone is kept for up to 30 days. Recover brings it back as a new project.")
             }
         }
     }

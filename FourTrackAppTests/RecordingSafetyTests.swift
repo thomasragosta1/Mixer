@@ -316,7 +316,50 @@ final class RecordingSafetyTests: XCTestCase {
         XCTAssertEqual(try audio(song, track: 0), [Float](repeating: 0.2, count: 48_000))
     }
 
+    /// "Tap undo, then record again": the next take has to begin where the bad
+    /// one did, not where it stopped.
+    func testUndoOfATakeGoesBackToWhereItBegan() async throws {
+        let song = try project([(3, 0.2)])
+        try leaveTake(in: song, at: 48_000, samples: [Float](repeating: 0.6, count: 24_000))
+        let model = try openProject(song)
+        await saved(model)
+        for _ in 0..<2 {
+            model.seek(to: 1.5)
+            model.undo()
+            XCTAssertEqual(model.playhead, 1)
+            XCTAssertEqual(model.recordCaption, "Replaces Track 1 from 0:01")
+            model.seek(to: 2)
+            model.redo()
+            XCTAssertEqual(model.playhead, 2, "only undo moves it")
+        }
+        // Any other step leaves the playhead alone.
+        model.toggleMute(0)
+        model.undo()
+        XCTAssertEqual(model.playhead, 2)
+    }
+
     // MARK: When saving fails
+
+    /// Export hides Clean Up's own message, because it says it itself. That
+    /// the take it waited for couldn't be saved still has to be told.
+    func testExportKeepsTheMessageAboutATake() async throws {
+        let song = try project([(1, 0.2), (1, 0.2)], lanes: 3)
+        // Saving the first take takes a moment. There's no room for the other
+        // one, a minute into the song.
+        try leaveTake(in: song, track: 2, samples: [Float](repeating: 0.6, count: 48_000))
+        try leaveTake(in: song, track: 0, at: 60 * 48_000, samples: [Float](repeating: 0.6, count: 4_800))
+        let model = try openProject(song, freeBytes: 5_000_000)
+        XCTAssertTrue(model.isSaving)
+        // Clean Up doesn't work either.
+        try Data("not audio".utf8).write(to: store.audioURL(project: song.id, track: 1))
+        model.update(track: 1) { $0.cleanup = 1 }
+        model.export(.mix)
+        await wait { model.exportProgress == nil }
+        XCTAssertNil(model.exportProgress)
+        XCTAssertFalse(model.project.tracks[2].isEmpty)
+        let message = try XCTUnwrap(model.errorMessage)
+        XCTAssertTrue(message.hasPrefix("A take from last time still has to be saved"), message)
+    }
 
     /// Saving copies the whole track, so a short take into a long track needs
     /// room for the long one. Without it the take waits, and nothing changes.
@@ -346,6 +389,56 @@ final class RecordingSafetyTests: XCTestCase {
         XCTAssertTrue(exists(url))
         XCTAssertTrue(model.errorMessage?.contains("all four tracks") == true, model.errorMessage ?? "no message")
         for (i, level) in [Float(0.1), 0.2, 0.3, 0.4].enumerated() { XCTAssertEqual(try audio(song, track: i).first, level) }
+    }
+
+    /// Record first saves the take that had to wait for storage. The same tap
+    /// mustn't go on to record over it.
+    func testSavingAnEarlierTakeDoesNotRecordOverIt() async throws {
+        let song = try project([(3, 0.2)], lanes: 2)
+        let scratch = try leaveTake(in: song, track: 1, samples: [Float](repeating: 0.6, count: 24_000))
+        let model = try openProject(song, freeBytes: 1_000)
+        await saved(model)
+        XCTAssertTrue(exists(scratch))
+        XCTAssertEqual(model.recordCaption, "Records on Track 2", "it still looks empty")
+
+        model.errorMessage = nil
+        model.freeBytesForTesting = 10_000_000_000
+        model.seek(to: 0)
+        await model.startRecording()
+        XCTAssertFalse(model.isRecording)
+        XCTAssertEqual(model.note?.text, "Your earlier take is saved")
+        XCTAssertNil(model.errorMessage)
+        let result = try audio(song, track: 1)
+        XCTAssertEqual(result.count, 24_000)
+        XCTAssertEqual(result[at: 12_000], 0.6)
+        XCTAssertFalse(exists(scratch))
+        XCTAssertEqual(model.recordCaption, "Replaces Track 2 from 0:00")
+
+        // The next press would replace it, so it asks, even though that
+        // question normally comes only once.
+        _ = settings.firstTime(.recordOver)
+        model.toggleRecord()
+        XCTAssertEqual(model.recordOverQuestion?.trackIndex, 1)
+        XCTAssertFalse(model.isRecording)
+        model.recordOverQuestion = nil
+    }
+
+    /// One of two waiting takes can't be read. The other one is on the armed
+    /// track now, so the tap stops there, too.
+    func testSavingOneOfTwoEarlierTakesDoesNotRecordOverIt() async throws {
+        let song = try project([(3, 0.2)], lanes: 2)
+        try leaveTake(in: song, track: 1, samples: [Float](repeating: 0.6, count: 24_000))
+        let unreadable = try leaveTake(in: song, track: 0, samples: [0.6])
+        try Data("not audio".utf8).write(to: unreadable)
+        let model = try openProject(song, freeBytes: 1_000)
+        await saved(model)
+        model.freeBytesForTesting = 10_000_000_000
+        await model.startRecording()
+        XCTAssertFalse(model.isRecording)
+        let result = try audio(song, track: 1)
+        XCTAssertEqual(result.count, 24_000)
+        XCTAssertEqual(result[at: 12_000], 0.6)
+        XCTAssertEqual(store.waitingTakes(project: song.id).map(\.isSetAside), [true], "kept, and tried again another time")
     }
 
     /// A recording that can't be read is never deleted, and the track it was

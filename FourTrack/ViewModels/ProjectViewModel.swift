@@ -54,9 +54,12 @@ final class ProjectViewModel {
                 // Open Mixing on the armed track.
                 mixPage = armedTrack
                 mixOpenedOn = armedTrack
-            } else if mixPage != mixOpenedOn {
+            } else if mixPage != mixOpenedOn, project.tracks.indices.contains(mixPage),
+                      !project.tracks[armedTrack].isEmpty || project.tracks[mixPage].isEmpty {
                 // Moved on to another track there: that's the one Record is
-                // expected to use now. (`arm` leaves the master page alone.)
+                // expected to use now. Except from an empty track, armed for
+                // the next part, to one that has a take: looking at a take
+                // mustn't be enough to have it recorded over.
                 arm(mixPage)
             }
         }
@@ -64,12 +67,29 @@ final class ProjectViewModel {
     /// Track index shown in Mixing (or MixView.masterPage).
     var mixPage = 0
     @ObservationIgnored private var mixOpenedOn = 0
+    /// The track Mixing is about. Once the one in `mixPage` is gone (deleted,
+    /// or its lane went with an undo), that's the armed one.
+    var mixTrack: Int { visibleLanes.contains(mixPage) ? mixPage : armedTrack }
+
+    /// The metronome's sheet is open. Kept here because the row that opens it
+    /// is made anew when the phone is turned.
+    var showingMetronome = false
 
     /// Cleanup progress per track (nil = not running).
     private(set) var cleanupProgress: [Int: Double] = [:]
 
     var showPermissionDenied = false
-    var errorMessage: String?
+    var errorMessage: String? {
+        didSet {
+            // iOS shows one alert at a time, so the question about another
+            // device's version waits until this message has gone.
+            guard errorMessage == nil, oldValue != nil, updateIsWaiting else { return }
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                self?.checkWaitingUpdate()
+            }
+        }
+    }
 
     private(set) var meterLevels: [MeterStore.Level] = Array(repeating: .init(), count: Project.trackCount + 1)
 
@@ -118,6 +138,10 @@ final class ProjectViewModel {
     /// The track the question is about. Kept apart, because the question may
     /// already be gone when its button's action runs.
     @ObservationIgnored private var recordOverTrack: Int?
+    /// Tracks an earlier take was just saved into because Record was pressed.
+    /// The person hasn't seen it there before, so Record asks about these
+    /// again, even after the one time.
+    @ObservationIgnored private var justSavedInto: Set<Int> = []
 
     /// "Record Over"
     func recordOver() {
@@ -146,7 +170,10 @@ final class ProjectViewModel {
     }
 
     /// The title for `errorMessage`.
-    var errorTitle: String { canTryRecordingAgain ? "Can't Record Right Now" : "Something Went Wrong" }
+    var errorTitle: String {
+        if canTryRecordingAgain { return "Can't Record Right Now" }
+        return errorMessage == CloudSync.WaitingUpdateError.downloading.errorDescription ? "Still Downloading" : "Something Went Wrong"
+    }
     /// `errorMessage` says recording couldn't start, for a reason that may be
     /// gone in a moment: "Try Again" fits next to "OK".
     var canTryRecordingAgain: Bool { errorMessage == Self.microphoneProblem || errorMessage == Self.drumTakeProblem }
@@ -206,9 +233,7 @@ final class ProjectViewModel {
         // Sync keeps a copy of this version, which has to be the latest one. It
         // then tells this screen to show the other one (`remoteUpdateApplied`).
         guard saveNow() else { return }
-        if !CloudSync.shared.applyWaitingUpdate(project.id) {
-            errorMessage = "The newer version couldn't be loaded. Check your internet connection, then close this project and open it again."
-        }
+        do { try CloudSync.shared.applyWaitingUpdate(project.id) } catch { errorMessage = error.localizedDescription }
     }
 
     /// A take or drum render of this project is still being written, possibly
@@ -223,6 +248,9 @@ final class ProjectViewModel {
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var cleanupJobs: [Int: ProgressBox] = [:]
+    /// Tracks whose running Clean Up nobody just asked for: it makes a copy
+    /// the project should already have. Not an edit: see `didCleanup`.
+    @ObservationIgnored private var catchingUp: Set<Int> = []
     @ObservationIgnored private var take: TakeInProgress?
     @ObservationIgnored private var tailTask: Task<Void, Never>?
     /// When the take began (system uptime), so a double tap on the record
@@ -239,6 +267,9 @@ final class ProjectViewModel {
     @ObservationIgnored private var takesToClear: [WaitingTake] = []
     /// The same for drum takes that are in their track.
     @ObservationIgnored private var drumTakesToClear: [UUID] = []
+    /// Audio an undo or redo took out of the project: it goes once that has
+    /// been saved.
+    @ObservationIgnored private var leftovers: Set<String> = []
     /// A Clean Up finished while a take was starting or running. Its audio is
     /// loaded once that's over: see `didCleanup`.
     @ObservationIgnored private var reloadIsWaiting = false
@@ -386,7 +417,7 @@ final class ProjectViewModel {
     /// made, or an undo went back to before it was.
     private func renderMissingAudio() {
         for i in project.tracks.indices where project.tracks[i].needsDrumRerender { renderDrums(i) }
-        for i in project.tracks.indices where needsCleanUp(i) && audioFingerprint(i) != nil { runCleanup(i) }
+        for i in project.tracks.indices where needsCleanUp(i) && audioFingerprint(i) != nil { runCleanup(i, isEdit: false) }
     }
 
     /// This project was closed moments ago while a take was still being
@@ -435,7 +466,10 @@ final class ProjectViewModel {
         if !project.visibleLanes.contains(armedTrack) {
             armedTrack = project.visibleLanes.first(where: { project.tracks[$0].isEmpty }) ?? project.visibleLanes.last ?? 0
         }
-        if isSimple { mixMode = false }
+        if isSimple {
+            mixMode = false
+            showingMetronome = false
+        }
         routePadsIfNeeded()
         playhead = min(playhead, project.durationSeconds)
         engine.seek(to: playhead)
@@ -757,7 +791,7 @@ final class ProjectViewModel {
         // Recording drums needs the pads.
         if isDrumArmed && drumPadsHidden { drumPadsHidden = false }
         // Asked only from a stop: punching in while the song plays is seamless.
-        if !isPlaying, canEditTracks, wouldReplaceAudio, settings.firstTime(.recordOver) {
+        if !isPlaying, canEditTracks, wouldReplaceAudio, justSavedInto.remove(armedTrack) != nil || settings.firstTime(.recordOver) {
             recordOverTrack = armedTrack
             recordOverQuestion = RecordOverQuestion(
                 trackIndex: armedTrack,
@@ -791,12 +825,12 @@ final class ProjectViewModel {
             startDrumTake(punch: punch)
             return
         }
+        guard await saveEarlierTakes() else { return }
         guard await AudioSessionManager.shared.requestPermission() else {
             if isPlaying { pause() }
             showPermissionDenied = true
             return
         }
-        guard !isClosed, await saveEarlierTakes() else { return }
         // A take needs room for itself and for the copy made while it's saved.
         if let free = await freeBytes(), free < bytesToSave(onto: index, upTo: Self.frame(playhead)) + Self.takeMargin {
             if isPlaying { pause() }
@@ -1103,7 +1137,7 @@ final class ProjectViewModel {
             case nil:
                 if cutOut { self.showNote("The microphone cut out for a moment") }
             case .noSpace:
-                self.errorMessage = "The take couldn't be saved because this iPhone is out of storage. It's kept. Free up some space, then press record: this take is saved first."
+                self.errorMessage = "The take couldn't be saved because this iPhone is out of storage. It's kept. Free up some space, then press record to save it."
             case .allTracksInUse, .failed:
                 self.errorMessage = "The take couldn't be saved. It's kept, and saving it is tried again when you press record or open this project."
             }
@@ -1141,7 +1175,7 @@ final class ProjectViewModel {
 
         // A screen that has closed has no undo.
         let undoes = !isClosed
-        if undoes { checkpoint("Recording", audio: true) }
+        if undoes { checkpoint("Recording", audio: true, takeStart: Double(marker.insertFrame) / EngineFormat.sampleRate) }
         let undoFolder = undoes ? history.undoSteps.last?.files?.folder : nil
 
         let store = self.store
@@ -1239,28 +1273,34 @@ final class ProjectViewModel {
     }
 
     /// Before a new take: one that couldn't be saved goes first. False if
-    /// there's no room for it, and so none for another either.
+    /// there's no room for it, and so none for another either. Also false once
+    /// it is saved, so that the same tap doesn't record over it: it can be on
+    /// the armed track now, and the next tap is made with that on screen.
     private func saveEarlierTakes() async -> Bool {
         let waiting = waitingTakes().filter { !$0.isSetAside }
         guard !waiting.isEmpty else { return true }
         if isPlaying { pause() }
+        let before = takeGeneration
         beginSave()
         let result = await recover(waiting)
         endSave()
         guard !isClosed else { return false }
         switch result.problem {
         case nil:
-            return true
+            break
         case .noSpace:
-            errorMessage = "Your last take still has to be saved, and there isn't enough free storage. Free up some space on this iPhone, then press record again."
+            errorMessage = "Your last take still has to be saved, and there isn't enough free storage. Free up some space on this iPhone, then press record to save it."
             return false
         case .allTracksInUse, .failed:
             // It would fail every time, and recording has to go on: it's kept
             // under another name and tried again when the project opens.
             waitingTakes().filter { !$0.isSetAside }.forEach { store.setAside($0, project: project.id) }
             showNote("Your earlier take is kept for later")
-            return true
         }
+        guard result.saved > 0 else { return true }
+        justSavedInto = Set(project.tracks.indices.filter { takeGeneration[$0] != before[$0] })
+        showNote("Your earlier take is saved")
+        return false
     }
 
     private enum Recovery {
@@ -1678,7 +1718,7 @@ final class ProjectViewModel {
             return
         }
         if let copy { drumTakesToClear.append(copy) }
-        checkpoint("Drum Recording", audio: true)
+        checkpoint("Drum Recording", audio: true, takeStart: drumTakeStart)
         project.tracks[index].drumHits = hits
         renderDrums(index)
     }
@@ -1694,13 +1734,13 @@ final class ProjectViewModel {
                 clearDrumTake(waiting.id)
                 continue
             case .itsTrack:
-                checkpoint("Drum Recording", audio: true)
+                checkpoint("Drum Recording", audio: true, takeStart: waiting.start)
             case .newTrack:
                 guard let slot = project.freeSlotForRecovery() else {
                     errorMessage = "A take from last time is waiting, but all four tracks are in use. Delete a track, then open this project again to get it back."
                     continue
                 }
-                checkpoint("Drum Recording", audio: true)
+                checkpoint("Drum Recording", audio: true, takeStart: waiting.start)
                 var track = Track(index: slot, name: "Recovered Take")
                 track.kind = .drums
                 track.drumKit = waiting.kit
@@ -1988,8 +2028,8 @@ final class ProjectViewModel {
     // MARK: Undo / redo
 
     /// Records the project before a change. See `UndoHistory`.
-    private func checkpoint(_ label: String, key: String? = nil, audio: Bool = false) {
-        history.checkpoint(project, label: label, key: key, audio: audio)
+    private func checkpoint(_ label: String, key: String? = nil, audio: Bool = false, takeStart: Double? = nil) {
+        history.checkpoint(project, label: label, key: key, audio: audio, takeStart: takeStart)
         refreshUndoState()
     }
 
@@ -2014,6 +2054,11 @@ final class ProjectViewModel {
         guard let step = history.undo(current: project) else {
             errorMessage = "That couldn't be undone. Check that this iPhone has free storage, then try again."
             return
+        }
+        // To do a take over, back to where it began, not to where it stopped.
+        if !isPlaying, let start = step.takeStart {
+            playhead = start
+            playFromStartNext = false
         }
         restore(step)
         showNote("Undid \(step.label)")
@@ -2041,6 +2086,7 @@ final class ProjectViewModel {
         restored.updatedAt = project.updatedAt
         if step.files != nil { restored.markEdited() }
         project = restored
+        leftovers.formUnion(step.leftovers)
         // Simple Mode has no Mixing (and no button to leave it with).
         if isSimple { mixMode = false }
         refreshUndoState()
@@ -2397,8 +2443,11 @@ final class ProjectViewModel {
 
     // MARK: Cleanup
 
-    func runCleanup(_ index: Int) {
-        guard let name = project.tracks[index].audioFileName, cleanupProgress[index] == nil else { return }
+    /// `isEdit`: because of something the person just did.
+    func runCleanup(_ index: Int, isEdit: Bool = true) {
+        guard let name = project.tracks[index].audioFileName else { return }
+        if isEdit { catchingUp.remove(index) } else { catchingUp.insert(index) }
+        guard cleanupProgress[index] == nil else { return }
         let input = store.fileURL(name, in: project.id)
         let output = store.cleanedURL(project: project.id, track: index)
         let projectID = project.id
@@ -2437,6 +2486,7 @@ final class ProjectViewModel {
     private func didCleanup(index: Int, projectID: UUID, generation: Int, error: Error?) {
         cleanupProgress[index] = nil
         cleanupJobs[index] = nil
+        let isEdit = catchingUp.remove(index) == nil
         defer { checkWaitingUpdate() }
         guard !isClosed, projectID == project.id else { return }
         guard generation == takeGeneration[index] else {
@@ -2444,7 +2494,7 @@ final class ProjectViewModel {
             if error == nil {
                 try? FileManager.default.removeItem(at: store.cleanedURL(project: project.id, track: index))
             }
-            if needsCleanUp(index) { runCleanup(index) }
+            if needsCleanUp(index) { runCleanup(index, isEdit: isEdit) }
             return
         }
         if let error {
@@ -2454,7 +2504,13 @@ final class ProjectViewModel {
             return
         }
         project.tracks[index].cleanedFileName = ProjectStore.cleanedFileName(track: index)
-        saveNow()
+        if !isEdit {
+            // Nobody changed anything: opening a project mustn't make it look
+            // newer than a take another device has recorded into it.
+            lastSaved.tracks[index].cleanedFileName = project.tracks[index].cleanedFileName
+            openedAs.tracks[index].cleanedFileName = project.tracks[index].cleanedFileName
+        }
+        saveNow(evenIfUnchanged: !isEdit)
         if isRecording || isStartingRecording {
             // Loading it now would turn this track down, or off, for whoever is
             // playing along with it.
@@ -2556,14 +2612,17 @@ final class ProjectViewModel {
     /// the app was closed) gets it now. Returns the names of the tracks that
     /// couldn't be cleaned; those are exported as recorded.
     private func finishPendingWork(before kind: ExportKind, job: ProgressBox) async -> [String] {
-        let errorBefore = errorMessage
+        var errorBefore: String?
         var tried: Set<Int> = []
         while !job.isCancelled, !isClosed {
             if isSaving {
                 exportStatus = "Saving…"
             } else {
                 let waiting = tracksInExport(kind).filter { needsCleanUp($0) }
-                for i in waiting where cleanupProgress[i] == nil && !tried.contains(i) { runCleanup(i) }
+                // Not earlier: a take that was still being saved can have left
+                // a message of its own.
+                if tried.isEmpty { errorBefore = errorMessage }
+                for i in waiting where cleanupProgress[i] == nil && !tried.contains(i) { runCleanup(i, isEdit: false) }
                 let running = waiting.filter { cleanupProgress[$0] != nil }
                 if running.isEmpty {
                     // Clean Up's own message would only show once the export
@@ -2656,9 +2715,10 @@ final class ProjectViewModel {
     /// a newer version from another device can take its place.
     @ObservationIgnored private var openedAs: Project
 
-    /// False if it couldn't be written.
+    /// False if it couldn't be written. `evenIfUnchanged`: there's something to
+    /// write that is no edit.
     @discardableResult
-    func saveNow() -> Bool {
+    func saveNow(evenIfUnchanged: Bool = false) -> Bool {
         saveTask?.cancel()
         // What's on screen is from before the take that is still being saved:
         // writing it would undo that.
@@ -2671,7 +2731,7 @@ final class ProjectViewModel {
             // Already marked as edited (a new take changes audio, not always the project).
         } else if Self.sameContent(project, lastSaved) {
             // At most the playhead moved: keep it without counting as an edit.
-            guard project.playheadSeconds != lastSaved.playheadSeconds else {
+            guard evenIfUnchanged || project.playheadSeconds != lastSaved.playheadSeconds else {
                 clearSavedTakes()
                 return true
             }
@@ -2690,12 +2750,21 @@ final class ProjectViewModel {
         }
     }
 
-    /// The saved project has these takes, so their recovery copies can go.
+    /// The saved project has these takes, so their recovery copies can go. So
+    /// can audio it no longer uses.
     private func clearSavedTakes() {
         takesToClear.forEach { store.clear($0, project: project.id) }
         takesToClear = []
         drumTakesToClear.forEach { clearDrumTake($0) }
         drumTakesToClear = []
+        // Not a lane's file while a take or a render is being written: it may
+        // be that very file, before the project lists it.
+        let isWriting = saveJobs > 0 || !cleanupProgress.isEmpty
+        let unused = isWriting ? leftovers.filter { $0.hasPrefix("deleted-") } : leftovers
+        leftovers.subtract(unused)
+        for name in unused.subtracting(project.syncedAudioNames) {
+            try? FileManager.default.removeItem(at: store.fileURL(name, in: project.id))
+        }
     }
 
     private static func sameContent(_ a: Project, _ b: Project) -> Bool {
@@ -2752,19 +2821,28 @@ extension ProjectViewModel: OpenProjectSyncDelegate {
         checkWaitingUpdate()
     }
 
+    /// "Keep This One": this version becomes the newest edit, even if this
+    /// device's clock is behind the other one's, and replaces it in iCloud.
+    func keepThisVersion() {
+        let other = CloudSync.shared.waitingUpdateDate(project.id) ?? .distantPast
+        project.markEdited(now: max(Date(), other.addingTimeInterval(0.001)))
+        guard saveNow() else { return }
+        CloudSync.shared.keepOurs(project.id)
+    }
+
     /// Takes over a waiting version once nothing is going on, or asks which to
     /// keep if this one was changed. Called whenever something finishes.
     private func checkWaitingUpdate() {
         guard updateIsWaiting else { return }
         // Not from inside whatever just finished.
         Task { [weak self] in
-            guard let self, self.updateIsWaiting, !self.isClosed, self.canEditTracks else { return }
+            guard let self, self.updateIsWaiting, !self.isClosed, self.canEditTracks, self.errorMessage == nil else { return }
             if self.isEdited {
                 self.updateIsWaiting = false
                 self.newerVersionWaiting = true
             } else if self.canAcceptRemoteUpdate {
                 self.updateIsWaiting = false
-                CloudSync.shared.applyWaitingUpdate(self.project.id)
+                try? CloudSync.shared.applyWaitingUpdate(self.project.id)
             }
         }
     }

@@ -14,7 +14,6 @@ import FourTrackCore
 /// into the gaps between them and the space above and below the row.
 struct MetronomeBar: View {
     @Bindable var model: ProjectViewModel
-    @State private var showingSheet = false
 
     /// How tall the row is drawn, and how far each control reaches past its drawing.
     static let height: CGFloat = 32
@@ -52,13 +51,14 @@ struct MetronomeBar: View {
         // Usable while recording too: switch the click on, or change tempo, mid-take.
         .disabled(model.isSaving)
         .animation(.easeOut(duration: 0.2), value: m.mode)
-        .sheet(isPresented: $showingSheet) { MetronomeSheet(model: model) }
     }
 
     /// The tempo. Tap it to set it exactly, or to reach the other click settings.
     private var tempoButton: some View {
         Button {
-            showingSheet = true
+            // `ProjectView` shows it, so it stays open when the phone is
+            // turned and this row is laid out anew.
+            model.showingMetronome = true
         } label: {
             VStack(spacing: -2) {
                 Text("\(Int(m.bpm))")

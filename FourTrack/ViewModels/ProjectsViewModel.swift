@@ -98,6 +98,8 @@ final class ProjectsViewModel {
     @ObservationIgnored private var openScreens: [UUID: Int] = [:]
     /// Projects the red button made since launch, and the name each was given.
     @ObservationIgnored private var madeByRecordButton: [UUID: String] = [:]
+    /// Projects whose screen has been open since launch.
+    @ObservationIgnored private var hasBeenOpened: Set<UUID> = []
 
     /// The project as it is on disk, for its screen. Never the copy in
     /// `projects`: that can be older than a take that was still being saved,
@@ -106,6 +108,7 @@ final class ProjectsViewModel {
 
     func projectScreenOpened(_ id: UUID) {
         openScreens[id, default: 0] += 1
+        hasBeenOpened.insert(id)
     }
 
     /// Call once the screen has closed its project, so what it saved last is
@@ -119,9 +122,11 @@ final class ProjectsViewModel {
 
     /// Backing out before anything was recorded (the microphone was refused,
     /// say) shouldn't leave an empty project behind. Only projects the red
-    /// button made, with nothing recorded, renamed or set up in them.
+    /// button made, with nothing recorded, renamed or set up in them. (One that
+    /// was made a moment ago is still waiting for its screen.)
     private func removeEmptyRecordings() {
-        for (id, name) in madeByRecordButton where openScreens[id] == nil && !ProjectViewModel.isSavingInBackground(id) {
+        for (id, name) in madeByRecordButton
+        where hasBeenOpened.contains(id) && openScreens[id] == nil && !ProjectViewModel.isSavingInBackground(id) {
             madeByRecordButton[id] = nil
             guard let project = try? store.load(id: id), project.deletedAt == nil,
                   project.name == name, project.mode == .simple,

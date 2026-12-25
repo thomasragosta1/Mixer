@@ -26,8 +26,8 @@ final class SyncApplyTests: XCTestCase {
 
     func testTheNewestEditWins() throws {
         let project = Project(name: "Song", updatedAt: Date(timeIntervalSince1970: 1000))
-        func decide(at time: TimeInterval, open: IncomingUpdate.OpenScreen? = nil, sameEdit: Bool? = nil) -> IncomingUpdate.Decision {
-            let update = IncomingProject(json: Data(), manifest: [:], updatedAt: Date(timeIntervalSince1970: time), isSameEdit: sameEdit)
+        func decide(at time: TimeInterval, open: IncomingUpdate.OpenScreen? = nil, sameEdit: Bool? = nil, chosenOver: TimeInterval? = nil) -> IncomingUpdate.Decision {
+            let update = IncomingProject(json: Data(), manifest: [:], updatedAt: Date(timeIntervalSince1970: time), isSameEdit: sameEdit, chosenOver: chosenOver.map(Date.init(timeIntervalSince1970:)))
             return IncomingUpdate.decide(update, local: project, open: open)
         }
         XCTAssertEqual(decide(at: 1001), .apply)
@@ -42,6 +42,12 @@ final class SyncApplyTests: XCTestCase {
         XCTAssertEqual(decide(at: 1001, open: playing), .wait)
         XCTAssertEqual(decide(at: 1001, open: edited), .ask)
         XCTAssertEqual(decide(at: 999, open: edited), .ask, "the version that was opened was already out of date")
+
+        // "Use Newer Version", when it couldn't be used yet.
+        XCTAssertEqual(decide(at: 999, chosenOver: 1000), .apply, "though a take was saved here after it")
+        XCTAssertEqual(decide(at: 999, open: idle, chosenOver: 1000), .apply)
+        XCTAssertEqual(decide(at: 999, open: edited, chosenOver: 1000), .ask, "a take may be running")
+        XCTAssertEqual(decide(at: 999, chosenOver: 998), .keepOurs, "edited or moved to the bin here since the choice")
 
         let new = IncomingProject(json: Data(), manifest: [:], updatedAt: .distantPast)
         XCTAssertEqual(IncomingUpdate.decide(new, local: nil, open: nil), .apply, "not on this device yet")
@@ -171,6 +177,24 @@ final class SyncApplyTests: XCTestCase {
         XCTAssertTrue(SafetyCopies.list(in: copies).isEmpty)
     }
 
+    func testADeleteLeavesADrumTakeThatWasCutShort() throws {
+        let hits = [DrumHit(time: 1, pad: 0), DrumHit(time: 2, pad: 1)]
+        var project = try store.create(name: "Song")
+        project.tracks[0].kind = .drums
+        try store.save(project)
+        var take = DrumTakeInProgress(on: project.tracks[0], from: 0)
+        take.update(hits: hits, until: 3)
+        try store.saveDrumTake(take, project: project.id)
+        func notes() throws -> ProjectSyncState { ProjectSyncState(metadataHash: SyncPlanner.hash(try XCTUnwrap(store.metadataData(for: project.id)))) }
+        XCTAssertFalse(try IncomingUpdate.applyDeletion(of: project.id, store: store, synced: notes(), copies: copies))
+        XCTAssertEqual(store.waitingDrumTakes(project: project.id), [take])
+
+        // The take was saved after all, only its file was left behind.
+        project.tracks[0].drumHits = hits
+        try store.save(project)
+        XCTAssertTrue(try IncomingUpdate.applyDeletion(of: project.id, store: store, synced: notes(), copies: copies))
+    }
+
     // MARK: Audio lost on this device
 
     func testLostAudioIsPutBack() throws {
@@ -213,6 +237,87 @@ final class SyncApplyTests: XCTestCase {
 
         for copy in left { SafetyCopies.delete(copy, in: copies) }
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: copies.path), [])
+    }
+
+    /// "Use Newer Version" after recording over the take it was made with.
+    func testAudioRecordedOverIsDownloadedAgainForAnUpdate() throws {
+        let (id, notes) = try song([0.1])
+        var update = try store.load(id: id)
+        update.markEdited()
+        func missing() throws -> [String: String] {
+            IncomingUpdate.missingAudio(for: try incoming(update, manifest: ["track1.caf": "r0"]), project: id, store: store, synced: notes, arrived: arrived)
+        }
+        XCTAssertTrue(IncomingUpdate.isHere("r0", in: id, store: store, synced: notes, missing: try missing()))
+        try write(0.8, to: store.audioURL(project: id, track: 0))
+        XCTAssertEqual(try missing(), ["track1.caf": "r0"])
+        XCTAssertFalse(IncomingUpdate.isHere("r0", in: id, store: store, synced: notes, missing: try missing()))
+        XCTAssertTrue(IncomingUpdate.isHere("r0", in: id, store: store, synced: notes, missing: [:]), "nothing needs it")
+    }
+
+    /// Same recordings, another mix: that's lost too without a copy.
+    func testAnUpdateToTheMixKeepsACopy() throws {
+        let (id, notes) = try song([0.1])
+        var update = try store.load(id: id)
+        update.playheadSeconds = 0.05
+        update.markEdited()
+        let after = try IncomingUpdate.apply(incoming(update, manifest: ["track1.caf": "r0"]), to: id, store: store, synced: notes, arrived: arrived, copies: copies)
+        XCTAssertTrue(SafetyCopies.list(in: copies).isEmpty, "only the playhead moved")
+
+        update.tracks[0].volume = 0.2
+        update.markEdited()
+        _ = try IncomingUpdate.apply(incoming(update, manifest: ["track1.caf": "r0"]), to: id, store: store, synced: after, arrived: arrived, copies: copies)
+        XCTAssertEqual(try store.load(id: id).tracks[0].volume, 0.2)
+        let copy = try XCTUnwrap(SafetyCopies.list(in: copies).first)
+        XCTAssertEqual(try SafetyCopies.restore(copy, to: store, folder: copies).tracks[0].volume, 0.75)
+    }
+
+    /// Another device is being worked on while the project is closed here.
+    func testManySmallUpdatesLeaveOnlyAFewCopies() throws {
+        let (id, first) = try song([0.1, 0.2])
+        var notes = first
+        var update = try store.load(id: id)
+        for i in 1...30 {
+            update.name = "Change \(i)"
+            update.markEdited()
+            notes = try IncomingUpdate.apply(incoming(update, manifest: ["track1.caf": "r0", "track2.caf": "r1"]), to: id, store: store, synced: notes, arrived: arrived, copies: copies)
+        }
+        let names = SafetyCopies.list(in: copies).map(\.projectName)
+        XCTAssertLessThanOrEqual(names.count, SafetyCopies.keptOfReceived + 2)
+        XCTAssertTrue(names.contains("Song"), "the version from this device stays")
+    }
+
+    func testNoCopyGoesThatHasTheOnlyRecording() throws {
+        let (id, _) = try song([0.1, 0.2])
+        var minute = 0
+        func copy(_ name: String, isReceived: Bool = true, _ change: (inout Project) throws -> Void = { _ in }) throws {
+            var project = try store.load(id: id)
+            project.name = name
+            try change(&project)
+            try store.save(project)
+            minute += 1
+            try SafetyCopies.make(of: id, in: store, isReceived: isReceived, folder: copies, now: Date(timeIntervalSince1970: 1_800_000_000 + Double(minute) * 60))
+        }
+        try copy("Before")
+        try write(0.8, to: store.audioURL(project: id, track: 0))
+        try copy("Another guitar")
+        try copy("Drums") {
+            $0.tracks[2].kind = .drums
+            $0.tracks[2].audioFileName = ProjectStore.audioFileName(track: 2)
+            $0.tracks[2].drumHits = [DrumHit(time: 1, pad: 0)]
+            try write(0.3, to: store.audioURL(project: id, track: 2))
+        }
+        // Drums rendered again every time, from the same hits.
+        for i in 1...20 {
+            try write(0.3 + Float(i) / 100, to: store.audioURL(project: id, track: 2))
+            try copy("Change \(i)")
+        }
+        try copy("Mixed here", isReceived: false)
+        try copy("Other drums") { $0.tracks[2].drumHits = [DrumHit(time: 2, pad: 1)] }
+        for i in 21...40 { try copy("Change \(i)") }
+
+        let left = SafetyCopies.list(in: copies)
+        XCTAssertEqual(left.map(\.projectName), (30...40).reversed().map { "Change \($0)" } + ["Mixed here", "Before"])
+        XCTAssertEqual(level(try SafetyCopies.restore(XCTUnwrap(left.last), to: store, folder: copies).id, 0), 0.1)
     }
 
     func testAnIncompleteCopyStaysAfterRecovering() throws {
@@ -274,5 +379,166 @@ final class SyncApplyTests: XCTestCase {
         let other = try ProjectStore(rootURL: root.appendingPathComponent("Sender-\(UUID().uuidString)", isDirectory: true))
         try other.save(project)
         return IncomingProject(json: try XCTUnwrap(other.metadataData(for: project.id)), manifest: manifest, updatedAt: project.updatedAt)
+    }
+}
+
+// MARK: With a project screen
+
+/// Sync and the screen a project is open on, without iCloud. Screens talk to
+/// the app's own sync, so it's lent this test's projects.
+@MainActor
+final class WaitingUpdateTests: XCTestCase {
+    private var root = URL(fileURLWithPath: "/")
+    private var store: ProjectStore!
+    private var suite = ""
+    private var models: [ProjectViewModel] = []
+    /// The app's sync notes, put back at the end.
+    private let notesURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("CloudSync/ledger.json")
+    private var notes: Data?
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("WaitingUpdateTests-\(UUID().uuidString)", isDirectory: true)
+        store = try ProjectStore(rootURL: root)
+        suite = "waiting-update-\(UUID().uuidString)"
+        notes = try? Data(contentsOf: notesURL)
+        CloudSync.shared.setEnabled(false)
+        CloudSync.shared.configure(store: store, enabled: false)
+        store.onChange = nil
+    }
+
+    override func tearDown() async throws {
+        models.forEach { $0.close() }
+        await wait { !self.models.contains { ProjectViewModel.isSavingInBackground($0.project.id) } }
+        models.forEach { CloudSync.shared.keepOurs($0.project.id) }
+        models = []
+        try? FileManager.default.removeItem(at: notesURL)
+        try? notes?.write(to: notesURL, options: .atomic)
+        CloudSync.shared.configure(store: ProjectsViewModel.makeStore(), enabled: AppSettings.shared.iCloudSync)
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    private func wait(until done: () -> Bool) async {
+        let end = Date().addingTimeInterval(10)
+        while !done(), Date() < end { try? await Task.sleep(nanoseconds: 10_000_000) }
+    }
+
+    private func open(_ project: Project) throws -> ProjectViewModel {
+        let model = ProjectViewModel(project: project, store: store, settings: AppSettings(defaults: try XCTUnwrap(UserDefaults(suiteName: suite))))
+        model.freeBytesForTesting = 10_000_000_000
+        models.append(model)
+        model.activate()
+        return model
+    }
+
+    /// The other device's version. Its audio, if any, is still to be downloaded.
+    private func update(_ project: Project, in seconds: TimeInterval, manifest: [String: String] = [:]) throws -> IncomingProject {
+        var update = project
+        update.name = "From the iPad"
+        update.updatedAt = Date().addingTimeInterval(seconds)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .secondsSince1970
+        return IncomingProject(json: try encoder.encode(update), manifest: manifest, updatedAt: update.updatedAt)
+    }
+
+    /// The answer holds even if the app is killed right after it, and though
+    /// the other device's clock runs ahead.
+    func testKeepThisOneCountsAtOnce() async throws {
+        let model = try open(store.create(name: "Song"))
+        let id = model.project.id
+        model.toggleMute(0)
+        let update = try update(model.project, in: 3600)
+        CloudSync.shared.receiveForTesting(update, for: id)
+        XCTAssertNotNil(CloudSync.shared.waitingUpdateDate(id))
+
+        model.keepThisVersion()
+        XCTAssertNil(CloudSync.shared.waitingUpdateDate(id), "nothing left that could replace it")
+        let saved = try store.load(id: id)
+        XCTAssertEqual(saved.name, "Song")
+        XCTAssertTrue(saved.tracks[0].mute)
+        XCTAssertEqual(IncomingUpdate.decide(update, local: saved, open: nil), .keepOurs)
+    }
+
+    func testANewerVersionThatIsStillDownloadingKeepsWaiting() async throws {
+        let model = try open(store.create(name: "Song"))
+        let id = model.project.id
+        model.toggleMute(0)
+        CloudSync.shared.receiveForTesting(try update(model.project, in: 1, manifest: ["track1.caf": "late"]), for: id)
+        model.useNewerVersion()
+        XCTAssertEqual(model.errorMessage, CloudSync.WaitingUpdateError.downloading.errorDescription)
+        XCTAssertEqual(model.errorTitle, "Still Downloading")
+        XCTAssertNotNil(CloudSync.shared.waitingUpdateDate(id))
+        XCTAssertEqual(model.project.name, "Song")
+
+        // It's no longer there to be used.
+        CloudSync.shared.keepOurs(id)
+        model.useNewerVersion()
+        XCTAssertEqual(model.errorMessage, CloudSync.WaitingUpdateError.gone.errorDescription)
+    }
+
+    /// The audio can arrive while the message about it is still up. iOS shows
+    /// one alert at a time, so the question comes after it.
+    func testTheQuestionWaitsForTheMessage() async throws {
+        let model = try open(store.create(name: "Song"))
+        model.toggleMute(0)
+        model.errorMessage = CloudSync.WaitingUpdateError.downloading.errorDescription
+        model.remoteUpdateWaiting()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertFalse(model.newerVersionWaiting)
+        model.errorMessage = nil
+        await wait { model.newerVersionWaiting }
+        XCTAssertTrue(model.newerVersionWaiting)
+    }
+
+    /// The choice is about the version that was here then. Later work isn't
+    /// replaced by it, not even in another session.
+    func testChoosingTheNewerVersionDoesNotReplaceLaterWork() async throws {
+        let model = try open(store.create(name: "Song"))
+        let id = model.project.id
+        model.toggleMute(0)
+        XCTAssertTrue(model.saveNow())
+        CloudSync.shared.receiveForTesting(try update(model.project, in: -5, manifest: ["track1.caf": "late"]), for: id)
+        model.useNewerVersion()
+        model.close()
+        CloudSync.shared.receiveForTesting(nil, for: id)
+        XCTAssertNotNil(CloudSync.shared.waitingUpdateDate(id), "chosen, but still to be downloaded")
+
+        try store.moveToBin(id: id)
+        CloudSync.shared.receiveForTesting(nil, for: id)
+        XCTAssertNil(CloudSync.shared.waitingUpdateDate(id))
+        let saved = try store.load(id: id)
+        XCTAssertEqual(saved.name, "Song")
+        XCTAssertNotNil(saved.deletedAt, "it stays in the bin")
+    }
+
+    /// The screen has closed and another project is open, but a take is still
+    /// being saved into this one.
+    func testAnUpdateWaitsUntilTheTakeIsSaved() async throws {
+        let project = try store.create(name: "Song")
+        let update = try update(project, in: 0)
+        let take = UUID()
+        let writer = try CAFWriter(url: store.recordingTempURL(project: project.id, take: take))
+        try writer.write([Float](repeating: 0.6, count: 24_000))
+        try writer.finish()
+        try store.savePendingRecording(PendingRecording(
+            trackIndex: 0, insertFrame: 0, skipFrames: 0, frameLimit: nil, inputGainDB: 0, route: .wired,
+            take: take, trackBefore: PendingRecording.TrackAudio(file: nil)
+        ), project: project.id)
+        // Opening the project saves the take that was left behind.
+        try open(project).close()
+        _ = try open(store.create(name: "Other"))
+        XCTAssertTrue(ProjectViewModel.isSavingInBackground(project.id))
+        CloudSync.shared.receiveForTesting(IncomingProject(json: Data(), manifest: [:], updatedAt: update.updatedAt, deleted: true), for: project.id)
+        XCTAssertEqual(try store.load(id: project.id).name, "Song", "a delete waits too")
+        CloudSync.shared.receiveForTesting(update, for: project.id)
+        XCTAssertEqual(try store.load(id: project.id).name, "Song")
+        XCTAssertNotNil(CloudSync.shared.waitingUpdateDate(project.id))
+
+        await wait { !ProjectViewModel.isSavingInBackground(project.id) }
+        CloudSync.shared.receiveForTesting(update, for: project.id)
+        XCTAssertNil(CloudSync.shared.waitingUpdateDate(project.id), "the take made this device's version the newer one")
+        let saved = try store.load(id: project.id)
+        XCTAssertEqual(saved.name, "Song")
+        XCTAssertEqual(try CAFReader(url: store.fileURL(XCTUnwrap(saved.tracks[0].audioFileName), in: project.id)).frameCount, 24_000)
     }
 }

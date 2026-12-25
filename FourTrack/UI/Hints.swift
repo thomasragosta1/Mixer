@@ -152,9 +152,11 @@ final class Hints {
         withAnimation(.easeOut(duration: 0.2)) { current = nil }
     }
 
-    /// Hides whatever is up when its screen goes away (or a take starts); an
-    /// unshown pending tip stays unseen so it can appear next time.
-    func screenDisappeared() {
+    /// Hides the tip that's up when its screen goes away (or a take starts); an
+    /// unshown pending one stays unseen so it can appear next time. `hints` are
+    /// the screen's own: the next screen may already have asked for one of its.
+    func screenDisappeared(_ hints: Set<HoldHint>) {
+        guard let hint = current ?? pending, hints.contains(hint) else { return }
         task?.cancel()
         task = nil
         pending = nil

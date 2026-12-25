@@ -980,6 +980,7 @@ struct DrumTransport: View {
                     .disabled(!model.hasAnyAudio && !model.isRecording)
 
                 RecordButton(isRecording: model.isRecording, size: recordSize) { model.toggleRecord() }
+                    .accessibilityIdentifier("recordButton")
                     .accessibilityHint(model.isRecording ? "" : model.recordCaption)
                     .frame(maxWidth: .infinity)
 

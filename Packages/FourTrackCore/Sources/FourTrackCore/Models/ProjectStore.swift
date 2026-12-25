@@ -258,6 +258,11 @@ public final class ProjectStore: @unchecked Sendable {
         guard let slot = project.freeSlotForRecovery() else { throw TrackBinError.noFreeLane }
         var updated = project
         var track = entry.track
+        // Its audio is gone: leave the entry alone rather than recover an empty
+        // track. What's in the slot stays, too: it may be that very audio.
+        if let name = track.audioFileName, !fm.fileExists(atPath: fileURL(name, in: project.id).path) {
+            throw CocoaError(.fileNoSuchFile)
+        }
         // Clear whatever an empty slot may still have on disk.
         for name in [ProjectStore.audioFileName(track: slot), ProjectStore.cleanedFileName(track: slot), ProjectStore.peaksFileName(track: slot)] {
             try? fm.removeItem(at: fileURL(name, in: project.id))
@@ -266,7 +271,6 @@ public final class ProjectStore: @unchecked Sendable {
         do {
             if track.audioFileName != nil {
                 track.audioFileName = try files.rename(track.audioFileName, to: ProjectStore.audioFileName(track: slot))
-                // Its audio is gone: leave the entry alone rather than recover an empty track.
                 guard track.audioFileName != nil else { throw CocoaError(.fileNoSuchFile) }
             }
             // Clean Up can be rendered again, so a lost copy doesn't stop this.
@@ -362,11 +366,6 @@ public final class ProjectStore: @unchecked Sendable {
         guard project.id == id else { throw CocoaError(.fileReadCorruptFile) }
         try fm.createDirectory(at: directory(for: id), withIntermediateDirectories: true)
         try data.write(to: metadataURL(for: id), options: .atomic)
-    }
-
-    /// Removes a project deleted on another device. Doesn't call `onChange`.
-    public func removeSynced(id: UUID) {
-        try? fm.removeItem(at: directory(for: id))
     }
 
     /// The audio files sync carries for a project, with fingerprints.

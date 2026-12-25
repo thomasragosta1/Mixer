@@ -83,6 +83,9 @@ final class CloudSync {
     @ObservationIgnored private weak var openScreen: OpenProjectSyncDelegate?
     /// Its last-edited time when it was opened.
     @ObservationIgnored private var openedVersion: Date?
+    /// The edit times this device has sent since then. Another device can send
+    /// the same edit back with a Clean Up copy added: that's nothing new.
+    @ObservationIgnored private var ownEdits: Set<Date> = []
     /// The waiting update the person has been told about, by its edit time.
     @ObservationIgnored private var toldAbout: Date?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
@@ -347,6 +350,7 @@ final class CloudSync {
         openProject = id
         openScreen = delegate
         openedVersion = localProject(id)?.updatedAt
+        ownEdits = []
         toldAbout = nil
         // Replaced while the screen was being built: it may show the old version.
         if let lastApplied, lastApplied.id == id, Date().timeIntervalSince(lastApplied.at) < 5 {
@@ -359,7 +363,6 @@ final class CloudSync {
 
     func projectClosed(_ id: UUID) {
         if openProject == id {
-            keepOursIfAsked(id)
             openProject = nil
             openScreen = nil
         }
@@ -370,21 +373,52 @@ final class CloudSync {
         updateStatus()
     }
 
-    /// The person was asked which version to keep and stayed with this one. It
-    /// wins, even if this device's clock is behind the other one's.
-    private func keepOursIfAsked(_ id: UUID) {
-        guard let store, let incoming = disk.incoming[id], toldAbout == incoming.updatedAt,
-              var project = localProject(id), project.updatedAt <= incoming.updatedAt else { return }
-        project.markEdited(now: max(Date(), incoming.updatedAt.addingTimeInterval(0.001)))
-        try? store.save(project)
+    /// When the other device's version that's waiting was edited. nil if none
+    /// is (any more).
+    func waitingUpdateDate(_ id: UUID) -> Date? {
+        guard let incoming = disk.incoming[id], !incoming.deleted else { return nil }
+        return incoming.updatedAt
     }
 
-    /// The person chose the other device's version. This device's goes to the
-    /// safety copies first. False if there was nothing (left) to apply.
-    @discardableResult
-    func applyWaitingUpdate(_ id: UUID) -> Bool {
-        guard let incoming = disk.incoming[id], !incoming.deleted else { return false }
-        return applyIncoming(id, alwaysCopy: true)
+    /// The person chose this device's version, and it has been saved as the
+    /// newest edit: it replaces the other one in iCloud.
+    func keepOurs(_ id: UUID) {
+        guard let incoming = disk.incoming[id], !incoming.deleted else { return }
+        dropIncoming(id)
+        replaceRemote(id, manifest: incoming.manifest, isOlder: true)
+        saveDisk()
+        updateStatus()
+    }
+
+    /// Why the other device's version isn't on screen yet.
+    enum WaitingUpdateError: LocalizedError {
+        case gone
+        case downloading
+        case failed
+
+        var errorDescription: String? {
+            switch self {
+            case .gone: "The newer version isn't available any more, so this one stays."
+            case .downloading: "The newer version is still downloading. You'll be asked again when it's here. If you close this project before that, the newer version replaces it, unless you've made more changes here."
+            case .failed: "The newer version couldn't be saved. Free up some space on this iPhone, then close this project and open it again."
+            }
+        }
+    }
+
+    /// The person chose the other device's version, or changed nothing here.
+    /// This device's goes to the safety copies first. If it can't be done yet,
+    /// a choice is remembered, and carried out once the project is closed.
+    func applyWaitingUpdate(_ id: UUID) throws {
+        guard waitingUpdateDate(id) != nil else { throw WaitingUpdateError.gone }
+        if applyIncoming(id) { return }
+        // With nothing changed here, nobody was asked: the newest edit still wins.
+        if openScreen?.canAcceptRemoteUpdate != true { disk.incoming[id]?.chosenOver = localProject(id)?.updatedAt }
+        saveDisk()
+        guard !missingAudio(id).isEmpty else { throw WaitingUpdateError.failed }
+        // The person may be recording by then, so the screen asks once more.
+        toldAbout = nil
+        fetchMissingAudio()
+        throw WaitingUpdateError.downloading
     }
 
     // MARK: Safety copies
@@ -715,6 +749,7 @@ final class CloudSync {
             record["files"] = SyncNames.encodeManifest(manifest) as CKRecordValue
             record["updatedAt"] = project.updatedAt as CKRecordValue
             let hash = SyncPlanner.hash(data)
+            if openProject == projectID { ownEdits.insert(project.updatedAt) }
             sentProjects[name] = SentProject(hash: hash, remoteIDs: Set(manifest.values), tried: (sentProjects[name]?.tried ?? []).union([hash]))
         } else {
             guard let out = disk.ledger.outgoing[name], let url = stagedURL(name) else { return nil }
@@ -742,8 +777,7 @@ final class CloudSync {
               let asset = record["audio"] as? CKAsset, let url = asset.fileURL else { return }
         // Our own upload coming back.
         if disk.ledger.outgoing[name] != nil { return }
-        if let known = disk.ledger.projects[projectID]?.files.first(where: { $0.value.remoteID == remoteID })?.key,
-           FileManager.default.fileExists(atPath: store.fileURL(known, in: projectID).path) { return }
+        if IncomingUpdate.isHere(remoteID, in: projectID, store: store, synced: disk.ledger.projects[projectID], missing: missingAudio(projectID)) { return }
         let ext = (record["codec"] as? String) == "caf" ? "caf" : "m4a"
         let copy = Self.incomingFolder.appendingPathComponent(name + ".download").appendingPathExtension(ext)
         let target = arrivedURL(remoteID, in: projectID)
@@ -793,6 +827,9 @@ final class CloudSync {
         remember(record)
         let state = disk.ledger.projects[id]
         let since = disk.incoming[id].flatMap { $0.manifest == manifest ? $0.waitingSince : nil }
+        // Chosen over this device's version, it stays chosen when the other
+        // device edits it again.
+        let chosenOver = disk.incoming[id]?.chosenOver
         var isSameEdit: Bool?
 
         if let local = localProject(id) {
@@ -807,11 +844,16 @@ final class CloudSync {
                 let isOurs = state?.metadataHash == hash || sentProjects[record.recordID.recordName]?.tried.contains(hash) == true
                 // The project on screen was already out of date when it was
                 // opened, and has been edited since: the person chooses.
-                let isUnseen = openProject == id && openScreen != nil && !isOurs && openedVersion.map { remote.updatedAt > $0 } ?? false
+                // Not when they already did ("Keep This One"), or when it's an
+                // edit made here.
+                let isAnswered = disk.incoming[id] == nil && toldAbout == remote.updatedAt
+                let isUnseen = openProject == id && openScreen != nil && !isOurs && !isAnswered && !ownEdits.contains(remote.updatedAt)
+                    && openedVersion.map { remote.updatedAt > $0 } ?? false
+                let isChosen = disk.incoming[id]?.isChosen(over: local) == true
                 // Otherwise a project on this device is only replaced by a
                 // strictly newer edit from another device. Anything else
                 // leaves this device's version alone, and it gets sent.
-                guard isUnseen else {
+                guard isUnseen || isChosen else {
                     dropIncoming(id)
                     replaceRemote(id, manifest: manifest, isOlder: remote.updatedAt < local.updatedAt && !isOurs)
                     return
@@ -823,7 +865,7 @@ final class CloudSync {
             let used = Set(manifest.values)
             removeArrived(id, old.manifest.values.filter { !used.contains($0) })
         }
-        disk.incoming[id] = IncomingProject(json: data, manifest: manifest, updatedAt: remote.updatedAt, waitingSince: since, isSameEdit: isSameEdit)
+        disk.incoming[id] = IncomingProject(json: data, manifest: manifest, updatedAt: remote.updatedAt, waitingSince: since, isSameEdit: isSameEdit, chosenOver: chosenOver)
         saveDisk()
         settleIncoming(id)
     }
@@ -873,6 +915,9 @@ final class CloudSync {
     private func settleIncoming(_ id: UUID) {
         guard let incoming = disk.incoming[id] else { return }
         let isOpen = openProject == id
+        // Its screen has closed, but a take is still being saved: the project
+        // is looked at once that's done (see `projectClosed`).
+        if !isOpen, ProjectViewModel.isSavingInBackground(id) { return }
         if incoming.deleted {
             if !isOpen { applyDeletion(id) }
             return
@@ -908,6 +953,13 @@ final class CloudSync {
         }
     }
 
+    /// An update that has just arrived, or (nil) another look at the one that's
+    /// waiting. For the in-app tests only.
+    func receiveForTesting(_ incoming: IncomingProject?, for id: UUID) {
+        if let incoming { disk.incoming[id] = incoming }
+        settleIncoming(id)
+    }
+
     /// The project is open with nothing edited, but it's playing (or busy some
     /// other way): the update goes in once that's over.
     private func settleSoon(_ id: UUID) {
@@ -928,11 +980,11 @@ final class CloudSync {
     /// Applies a waiting update once all its audio has arrived (`partly`: with
     /// what there is, for a project that isn't on this device yet).
     @discardableResult
-    private func applyIncoming(_ id: UUID, alwaysCopy: Bool = false, partly: Bool = false) -> Bool {
+    private func applyIncoming(_ id: UUID, partly: Bool = false) -> Bool {
         guard let store, let incoming = disk.incoming[id], partly || missingAudio(id).isEmpty else { return false }
         let before = disk.ledger.projects[id]
         do {
-            disk.ledger.projects[id] = try IncomingUpdate.apply(incoming, to: id, store: store, synced: before, arrived: Self.incomingFolder, alwaysCopy: alwaysCopy)
+            disk.ledger.projects[id] = try IncomingUpdate.apply(incoming, to: id, store: store, synced: before, arrived: Self.incomingFolder)
         } catch {
             // Nothing has been lost: the update waits, and is tried again when
             // the app is next opened.
@@ -988,9 +1040,9 @@ final class CloudSync {
     }
 
     /// Audio this device lost, once it's back from iCloud (and the project
-    /// isn't on screen).
+    /// isn't on screen, or still saving a take).
     private func putBackLostAudio(_ id: UUID) {
-        guard let store, openProject != id, disk.incoming[id] == nil, let state = disk.ledger.projects[id],
+        guard let store, openProject != id, !ProjectViewModel.isSavingInBackground(id), disk.incoming[id] == nil, let state = disk.ledger.projects[id],
               let restored = IncomingUpdate.putBackLostAudio(in: id, store: store, synced: state, arrived: Self.incomingFolder) else { return }
         disk.ledger.projects[id] = restored
         saveDisk()

@@ -106,6 +106,21 @@ final class SyncTests: XCTestCase {
         XCTAssertFalse(project.isSameVersion(as: other))
     }
 
+    /// Decides whether sync keeps a copy of a version it replaces.
+    func testOnlyTheMusicAndItsSettingsCountAsContent() {
+        let mine = Project(name: "Song")
+        var other = mine
+        other.playheadSeconds = 12
+        other.deletedAt = Date()
+        other.markEdited()
+        XCTAssertTrue(mine.hasSameContent(as: other))
+        var renamed = other
+        renamed.name = "Song 2"
+        XCTAssertFalse(mine.hasSameContent(as: renamed))
+        other.tracks[0].volume = 0.2
+        XCTAssertFalse(mine.hasSameContent(as: other))
+    }
+
     func testAllAudioAProjectNamesIsSynced() {
         var project = Project(name: "Song")
         project.tracks[0].audioFileName = "track1.caf"

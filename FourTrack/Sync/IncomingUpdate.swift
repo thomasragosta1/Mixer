@@ -25,6 +25,13 @@ struct IncomingProject: Codable, Equatable {
     /// The edit this device already has, with other audio behind it (uploaded
     /// again, or an undo by an earlier version of the app).
     var isSameEdit: Bool?
+    /// The person chose this version ("Use Newer Version"), but it couldn't be
+    /// applied yet: when the version it was chosen over was edited. It replaces
+    /// that one, though that one may be the newer edit, but not what's changed
+    /// here afterwards.
+    var chosenOver: Date?
+
+    func isChosen(over local: Project) -> Bool { chosenOver.map { local.updatedAt <= $0 } ?? false }
 }
 
 /// What happens to a project on this device when another device changed or
@@ -56,12 +63,13 @@ enum IncomingUpdate {
         case audioMissing
     }
 
-    /// The newest edit wins. `local` is nil when the project isn't on this
-    /// device, `open` when it isn't on screen.
+    /// The newest edit wins, unless the person chose. `local` is nil when the
+    /// project isn't on this device, `open` when it isn't on screen.
     static func decide(_ incoming: IncomingProject, local: Project?, open: OpenScreen?) -> Decision {
         guard let local else { return open == nil ? .apply : .wait }
         if let open, open.hasEdits { return .ask }
-        guard incoming.updatedAt > local.updatedAt || (incoming.isSameEdit == true && incoming.updatedAt == local.updatedAt) else { return .keepOurs }
+        let isNewer = incoming.updatedAt > local.updatedAt || (incoming.isSameEdit == true && incoming.updatedAt == local.updatedAt)
+        guard isNewer || incoming.isChosen(over: local) else { return .keepOurs }
         guard let open else { return .apply }
         return open.canAccept ? .apply : .wait
     }
@@ -77,20 +85,30 @@ enum IncomingUpdate {
             .filter { !FileManager.default.fileExists(atPath: arrivedURL($0.value, project: id, in: folder).path) }
     }
 
+    /// Audio from iCloud that this device has already. Not if a waiting update
+    /// misses it (`missing`): its track has been recorded over since.
+    static func isHere(_ remoteID: String, in id: UUID, store: ProjectStore, synced: ProjectSyncState?, missing: [String: String]) -> Bool {
+        guard !missing.values.contains(remoteID), let name = synced?.files.first(where: { $0.value.remoteID == remoteID })?.key else { return false }
+        return FileManager.default.fileExists(atPath: store.fileURL(name, in: id).path)
+    }
+
     /// This device's version holds something iCloud never received. When
     /// that's not known (the sync notes were lost), it counts as yes.
     static func hasUnsentEdits(_ id: UUID, in store: ProjectStore, synced: ProjectSyncState?) -> Bool {
         // A take that still has to be saved into its track.
         guard store.waitingTakes(project: id).isEmpty else { return true }
-        guard let synced, let data = store.metadataData(for: id), synced.metadataHash == SyncPlanner.hash(data) else { return true }
+        guard let synced, let data = store.metadataData(for: id), synced.metadataHash == SyncPlanner.hash(data), let project = store.decodeProject(data) else { return true }
+        // A drum take that was cut short, unless it was saved after all.
+        guard !store.waitingDrumTakes(project: id).contains(where: { $0.place(in: project) != .nothingToDo }) else { return true }
         return !SyncPlanner.outgoing(local: store.syncableFiles(in: id), synced: synced.files, uploading: [:]).uploads.isEmpty
     }
 
     /// Replaces this device's version with the update and returns the new sync
-    /// notes. Whatever is replaced or removed, or was never in iCloud, is
-    /// copied aside first; if that fails, nothing changes. A project that
-    /// isn't on this device yet may be made without audio iCloud doesn't have.
-    static func apply(_ incoming: IncomingProject, to id: UUID, store: ProjectStore, synced: ProjectSyncState?, arrived folder: URL, alwaysCopy: Bool = false, copies: URL = SafetyCopies.folder) throws -> ProjectSyncState {
+    /// notes. This device's version is copied aside first, unless the update
+    /// has everything that's in it (only the playhead moved, say); if that
+    /// fails, nothing changes. A project that isn't on this device yet may be
+    /// made without audio iCloud doesn't have.
+    static func apply(_ incoming: IncomingProject, to id: UUID, store: ProjectStore, synced: ProjectSyncState?, arrived folder: URL, copies: URL = SafetyCopies.folder) throws -> ProjectSyncState {
         guard let update = store.decodeProject(incoming.json), update.id == id else { throw Problem.unreadable }
         let fm = FileManager.default
         let dir = store.directory(for: id)
@@ -107,9 +125,12 @@ enum IncomingUpdate {
         let needed = update.syncedAudioNames
         let removals = plan.removals.filter { local[$0] == known[$0]?.fingerprint && !needed.contains($0) }
 
+        let replaced = store.metadataData(for: id)
         let losesAudio = !removals.isEmpty || downloads.keys.contains { local[$0] != nil }
-        if isHere, alwaysCopy || losesAudio || hasUnsentEdits(id, in: store, synced: synced) {
-            try SafetyCopies.make(of: id, in: store, folder: copies)
+        let losesEdits = replaced.flatMap(store.decodeProject)?.hasSameContent(as: update) != true
+        if isHere, losesAudio || losesEdits {
+            let isReceived = replaced.map { SyncPlanner.hash($0) == synced?.receivedHash } ?? false
+            try SafetyCopies.make(of: id, in: store, isReceived: isReceived, folder: copies)
         }
 
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -129,7 +150,9 @@ enum IncomingUpdate {
         for (fileName, remoteID) in incoming.manifest where missing[fileName] == nil {
             if let fingerprint = now[fileName] { files[fileName] = SyncedFile(fingerprint: fingerprint, remoteID: remoteID) }
         }
-        return ProjectSyncState(metadataHash: SyncPlanner.hash(incoming.json), files: files)
+        var state = ProjectSyncState(metadataHash: SyncPlanner.hash(incoming.json), files: files)
+        state.receivedHash = state.metadataHash
+        return state
     }
 
     /// The project was deleted on another device: moves it aside, to be kept
@@ -185,6 +208,12 @@ struct SafetyCopy: Identifiable, Equatable {
 /// Application Support/SyncBackups/<date>/<project>/.
 enum SafetyCopies {
     static let keptFor: TimeInterval = 30 * 86_400
+    /// How many copies are kept of a project's versions that only passed
+    /// through here (see `thinOut`).
+    static let keptOfReceived = 10
+    /// A hidden file in the copy of a version that came from another device and
+    /// was never changed here.
+    private static let receivedMark = ".from-another-device"
 
     static var folder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -205,7 +234,8 @@ enum SafetyCopies {
 
     /// Copies project.json and all of the project's audio. (On the iPhone's
     /// file system a copy takes no space until the original changes.)
-    static func make(of id: UUID, in store: ProjectStore, folder: URL = SafetyCopies.folder, now: Date = Date()) throws {
+    /// `isReceived`: it came from another device and was never changed here.
+    static func make(of id: UUID, in store: ProjectStore, isReceived: Bool = false, folder: URL = SafetyCopies.folder, now: Date = Date()) throws {
         let fm = FileManager.default
         let target = try newPlace(for: id, in: folder, now: now)
         do {
@@ -213,13 +243,53 @@ enum SafetyCopies {
             if fm.fileExists(atPath: store.metadataURL(for: id).path) {
                 try fm.copyItem(at: store.metadataURL(for: id), to: target.appendingPathComponent("project.json"))
             }
-            for name in store.syncableFiles(in: id).keys {
-                try fm.copyItem(at: store.fileURL(name, in: id), to: target.appendingPathComponent(name))
+            for (name, original) in store.syncableFiles(in: id) {
+                let copy = target.appendingPathComponent(name)
+                try fm.copyItem(at: store.fileURL(name, in: id), to: copy)
+                // The same in every copy of this audio: `thinOut` goes by it.
+                try? fm.setAttributes([.modificationDate: Date(timeIntervalSince1970: original.modified)], ofItemAtPath: copy.path)
             }
+            if isReceived { try? Data().write(to: target.appendingPathComponent(receivedMark)) }
         } catch {
             remove(target)
             throw error
         }
+        thinOut(id, in: folder)
+    }
+
+    /// Another device being worked on can send a change every minute. Of the
+    /// versions that only passed through here, the newest few are kept, and
+    /// every one with a take that no newer copy has. Versions that were made
+    /// or changed on this device are all kept.
+    private static func thinOut(_ id: UUID, in folder: URL) {
+        var inNewerCopies: Set<String> = []
+        var count = 0
+        for stamp in stamps(in: folder).sorted(by: { $0.compare($1, options: .numeric) == .orderedDescending }) {
+            let copy = folder.appendingPathComponent(stamp, isDirectory: true).appendingPathComponent(id.uuidString, isDirectory: true)
+            guard FileManager.default.fileExists(atPath: copy.path), let store = try? ProjectStore(rootURL: copy.deletingLastPathComponent()) else { continue }
+            let found = takes(in: id, store: store)
+            let isSpare = found.isSubset(of: inNewerCopies) && FileManager.default.fileExists(atPath: copy.appendingPathComponent(receivedMark).path)
+            inNewerCopies.formUnion(found)
+            guard isSpare else { continue }
+            count += 1
+            if count > keptOfReceived { remove(copy) }
+        }
+    }
+
+    /// What nothing could bring back if a copy went: its recordings, and what
+    /// was played on its drum tracks. (Their audio is rendered from that, and
+    /// Clean Up's from the recording.)
+    private static func takes(in id: UUID, store: ProjectStore) -> Set<String> {
+        var recordings = store.syncableFiles(in: id)
+        var takes: Set<String> = []
+        let project = try? store.load(id: id)
+        for track in (project?.tracks ?? []) + (project?.deletedTracks.map(\.track) ?? []) {
+            if let cleaned = track.cleanedFileName { recordings[cleaned] = nil }
+            guard track.isDrums else { continue }
+            if let rendered = track.audioFileName { recordings[rendered] = nil }
+            takes.insert("\(track.drumHits)")
+        }
+        return takes.union(recordings.values.map { "\($0)" })
     }
 
     /// Moves a whole project out of the store. Needs almost no space, and the

@@ -7,7 +7,7 @@ struct ExportSheet: View {
     @Bindable var model: ProjectViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var choosingTrack = false
-    @State private var name = ""
+    @State private var name = NameDraft()
     @FocusState private var editingName: Bool
 
     private var isExporting: Bool { model.exportProgress != nil }
@@ -33,7 +33,8 @@ struct ExportSheet: View {
         // Solid enough that the red record button doesn't glow through the text.
         .presentationBackground(.thickMaterial)
         .interactiveDismissDisabled(isExporting)
-        .onAppear { name = model.project.name }
+        .onAppear { name.load(model.project.name) }
+        .onChange(of: model.project.name) { _, new in name.follow(new) }
         .onDisappear { saveName() }
         .onChange(of: editingName) { _, editing in
             if !editing { saveName() }
@@ -89,7 +90,7 @@ struct ExportSheet: View {
     private var nameSection: some View {
         Section {
             LabeledContent("Name") {
-                TextField("Project Name", text: $name)
+                TextField("Project Name", text: $name.text)
                     .multilineTextAlignment(.trailing)
                     .submitLabel(.done)
                     .focused($editingName)
@@ -183,7 +184,27 @@ struct ExportSheet: View {
 
     /// An empty name isn't a name: the project keeps the one it had.
     private func saveName() {
-        model.renameProject(to: name)
-        name = model.project.name
+        if name.isTyped { model.renameProject(to: name.text) }
+        name.load(model.project.name)
+    }
+}
+
+/// What's in the Name field. Until something is typed it follows the project,
+/// which another device can rename while the sheet is open: writing back the
+/// name it opened with would undo that.
+struct NameDraft {
+    var text = ""
+    private var loaded = ""
+
+    var isTyped: Bool { text != loaded }
+
+    mutating func load(_ name: String) {
+        text = name
+        loaded = name
+    }
+
+    /// The project's name changed.
+    mutating func follow(_ name: String) {
+        if !isTyped { load(name) }
     }
 }
