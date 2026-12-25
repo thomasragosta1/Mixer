@@ -193,9 +193,14 @@ struct DrumTrackControls: View {
 
     private var track: Track { model.project.tracks[index] }
 
+    /// The last moment a finger was swiping down here. A swipe that starts and
+    /// ends on a button only puts the pads away; the button would act as well.
+    @State private var swipedAt = Date.distantPast
+
     /// Invisible touch area around M, S and Q, over the edge of the handle's:
-    /// a tap just above a button used to put the pads away.
-    private static let above: CGFloat = 10
+    /// a tap just above a button used to put the pads away. It stops short of
+    /// the bar that's drawn, which M reaches on the narrowest screens.
+    private static let above: CGFloat = 8
     private static let below: CGFloat = 6
 
     var body: some View {
@@ -203,7 +208,7 @@ struct DrumTrackControls: View {
             GrabberBar()
                 .onTapGesture { hidePads() }
                 // On the handle itself a swipe always works, wherever the column is scrolled to.
-                .simultaneousGesture(SwipeDownToHide.drag { hidePads() }, including: isInScroller ? .all : .subviews)
+                .simultaneousGesture(SwipeDownToHide.drag(onSwipe: { swipedAt = .now }, hide: { hidePads() }), including: isInScroller ? .all : .subviews)
                 .accessibilityElement()
                 .accessibilityLabel("Hide drum pads")
                 .accessibilityHint("Shows every track full size")
@@ -229,22 +234,26 @@ struct DrumTrackControls: View {
                         model.setDrumKit(index, $0)
                     }
                     .disabled(!model.canEditDrums)
-                    .padding(.top, 6)
+                    .padding(.top, 4)
                 }
                 ToggleChip(title: "M", isOn: track.mute, onColor: .orange, accessibilityName: "Mute \(track.name)", reach: chipReach) {
-                    model.toggleMute(index)
+                    if !wasSwipe { model.toggleMute(index) }
                 }
                 ToggleChip(title: "S", isOn: track.solo, onColor: .yellow, accessibilityName: "Solo \(track.name)", reach: chipReach) {
-                    model.toggleSolo(index)
+                    if !wasSwipe { model.toggleSolo(index) }
                 }
-                QuantizeChip(model: model, index: index, reach: EdgeInsets(top: Self.above, leading: 2, bottom: Self.below, trailing: 0))
+                QuantizeChip(model: model, index: index, reach: EdgeInsets(top: Self.above, leading: 2, bottom: Self.below, trailing: 0)) {
+                    !wasSwipe
+                }
             }
             .padding(.top, -Self.above)
         }
         .contentShape(Rectangle())
-        .modifier(SwipeDownToHide(isInScroller: isInScroller) { hidePads() })
+        .modifier(SwipeDownToHide(isInScroller: isInScroller, onSwipe: { swipedAt = .now }, hide: { hidePads() }))
         .padding(.bottom, -Self.below)
     }
+
+    private var wasSwipe: Bool { Date.now.timeIntervalSince(swipedAt) < 0.4 }
 
     private var chipReach: EdgeInsets {
         EdgeInsets(top: Self.above, leading: 2, bottom: Self.below, trailing: 2)
@@ -260,25 +269,34 @@ struct DrumTrackControls: View {
 /// Swipe down anywhere on the drum header to put the pads away.
 private struct SwipeDownToHide: ViewModifier {
     let isInScroller: Bool
+    /// While the finger is moving, before it's known where it will lift.
+    let onSwipe: () -> Void
     let hide: () -> Void
 
     func body(content: Content) -> some View {
         if !isInScroller {
-            content.simultaneousGesture(Self.drag(hide))
+            content.simultaneousGesture(Self.drag(onSwipe: onSwipe, hide: hide))
         } else if #available(iOS 18.0, *) {
             // SwiftUI's own drag would stop the column scrolling here.
             content.gesture(SwipeDownFromTop(onSwipe: hide))
         } else {
-            content.simultaneousGesture(Self.drag(hide))
+            content.simultaneousGesture(Self.drag(onSwipe: onSwipe, hide: hide))
         }
     }
 
-    static func drag(_ hide: @escaping () -> Void) -> some Gesture {
+    static func drag(onSwipe: @escaping () -> Void, hide: @escaping () -> Void) -> some Gesture {
         DragGesture(minimumDistance: 10)
+            .onChanged { if isSwipe($0) { onSwipe() } }
             .onEnded { g in
-                guard abs(g.translation.height) > abs(g.translation.width) else { return }
-                if g.translation.height > 20 || g.predictedEndTranslation.height > 70 { hide() }
+                guard isSwipe(g) else { return }
+                onSwipe()
+                hide()
             }
+    }
+
+    private static func isSwipe(_ g: DragGesture.Value) -> Bool {
+        guard abs(g.translation.height) > abs(g.translation.width) else { return false }
+        return g.translation.height > 20 || g.predictedEndTranslation.height > 70
     }
 }
 
@@ -349,6 +367,8 @@ struct QuantizeChip: View {
     let index: Int
     /// Invisible touch area around the chip.
     var reach = EdgeInsets()
+    /// Asked when it's tapped: false for a swipe that only ended on it.
+    var takesTap: () -> Bool = { true }
 
     private var q: QuantizeSettings { model.project.tracks[index].quantize }
 
@@ -398,6 +418,7 @@ struct QuantizeChip: View {
                 .padding(reach)
                 .contentShape(Rectangle())
         } primaryAction: {
+            guard takesTap() else { return }
             model.toggleQuantize(index)
             UISelectionFeedbackGenerator().selectionChanged()
         }

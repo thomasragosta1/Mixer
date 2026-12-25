@@ -164,11 +164,24 @@ final class DrumFlowUITests: XCTestCase {
         let show = app.descendants(matching: .any)["Show drum pads"].firstMatch
         XCTAssertTrue(show.waitForExistence(timeout: 5))
         sleep(1)
-        // Clear of the home indicator too (21 pt), or this only fails on the
-        // smallest iPhones.
-        XCTAssertLessThanOrEqual(record.frame.maxY, app.windows.firstMatch.frame.maxY - 20, "Record is cut off in landscape")
+        // Clear of the home indicator too, or this only fails on the smallest
+        // iPhones. An iPhone SE, the only one this short and wide, has none.
+        let window = app.windows.firstMatch.frame
+        let homeIndicator: CGFloat = window.width > window.height * 1.9 ? 20 : 0
+        XCTAssertLessThanOrEqual(record.frame.maxY, window.maxY - homeIndicator, "Record is cut off in landscape")
+
+        // Swiping the pads away over M doesn't mute as well.
+        show.tap()
+        let mute = app.buttons["Mute Beat"].firstMatch
+        XCTAssertTrue(mute.waitForExistence(timeout: 5))
+        sleep(1)
+        let above = mute.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05))
+        above.press(forDuration: 0.05, thenDragTo: above.withOffset(CGVector(dx: 0, dy: 30)))
+        XCTAssertTrue(show.waitForExistence(timeout: 5), "swiping down on the header should put the pads away")
+        sleep(1)
         show.tap()
         XCTAssertTrue(app.buttons["Kick"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(mute.isSelected, "swiping the pads away over M muted the track")
         sleep(1)
 
         // The metronome's sheet stays open when the phone is turned back.
