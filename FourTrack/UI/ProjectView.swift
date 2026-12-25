@@ -14,6 +14,7 @@ struct ProjectView: View {
     @State private var showingExport = false
     @State private var showingSettings = false
     @State private var renamingProject = false
+    @State private var renamingTrack: Int?
     @State private var draftName = ""
     @State private var scrubStart: Double?
     /// iOS 17's lane gestures are SwiftUI ones, which never call `onEnded` when
@@ -189,8 +190,10 @@ struct ProjectView: View {
                 // there's a tab above the transport, which takes the room it
                 // needs on a phone held sideways: a smaller button then, and
                 // scrolling only when even that doesn't fit (large text).
+                // Without the tab, some phones are only a few points short.
                 ViewThatFits(in: .vertical) {
                     transport()
+                    transport(recordSize: 70)
                     transport(recordSize: 50)
                     ScrollView { transport(recordSize: 50) }
                         .scrollBounceBehavior(.basedOnSize)
@@ -241,7 +244,8 @@ struct ProjectView: View {
         }
         // Bigger than the cards' text can go, but still short enough to fit.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .frame(maxWidth: 440)
+        // Beside the pads, no wider than the column with the lanes.
+        .frame(maxWidth: isWide && model.showsDrumPads && !model.mixMode ? 380 : 440)
         .padding(floatingInsets)
         .animation(.easeOut(duration: 0.2), value: model.note)
     }
@@ -292,6 +296,11 @@ struct ProjectView: View {
         renamingProject = true
     }
 
+    private func renameTrack(_ i: Int) {
+        draftName = model.project.tracks[i].name
+        renamingTrack = i
+    }
+
     private func trackAlerts(_ content: some View) -> some View {
         content
             .alert(
@@ -324,7 +333,16 @@ struct ProjectView: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Save") { model.renameProject(to: draftName) }
             }
-            .selectsName(whenRenaming: renamingProject)
+            .alert(
+                "Rename Track",
+                isPresented: Binding(get: { renamingTrack != nil }, set: { if !$0 { renamingTrack = nil } }),
+                presenting: renamingTrack
+            ) { i in
+                TextField("Name", text: $draftName)
+                Button("Cancel", role: .cancel) {}
+                Button("Save") { model.rename(track: i, to: draftName) }
+            }
+            .selectsName(whenRenaming: renamingProject || renamingTrack != nil)
     }
 
     private var recordOverTitle: String {
@@ -661,12 +679,14 @@ struct ProjectView: View {
         if #available(iOS 18.0, *) {
             TrackRowView(model: model, index: i,
                          onScrub: RecognizerModifier(recognizer: horizontalScrub),
-                         onHold: EmptyModifier())
+                         onHold: EmptyModifier(),
+                         onRename: { renameTrack(i) })
                 .gesture(laneHold(index: i, position: position, count: count))
         } else {
             TrackRowView(model: model, index: i,
                          onScrub: SimultaneousGestureModifier(gesture: scrubGesture),
-                         onHold: SimultaneousGestureModifier(gesture: laneGesture(index: i, position: position, count: count)))
+                         onHold: SimultaneousGestureModifier(gesture: laneGesture(index: i, position: position, count: count)),
+                         onRename: { renameTrack(i) })
         }
     }
 

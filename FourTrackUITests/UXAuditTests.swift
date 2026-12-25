@@ -139,6 +139,11 @@ final class UXAuditTests: XCTestCase {
         scene = "1first"
         launch([])
         shot("01-empty", audit: true)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        shot("01b-empty-landscape")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(3)
         tap("New Project")
         shot("02-new-project", audit: true)
         tap("Cancel")
@@ -478,6 +483,10 @@ final class UXAuditTests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(4)
         shot("08-landscape", audit: true)
+        hold("Snare")
+        shot("08b-landscape-pad-sheet", audit: true)
+        XCTAssertTrue(tap("Cancel"), "a pad's sheet needs a way out that saves nothing when the phone is sideways")
+        sleep(1)
         XCUIDevice.shared.orientation = .portrait
         sleep(3)
         tap("Mixing")

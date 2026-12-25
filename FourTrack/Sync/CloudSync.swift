@@ -1038,6 +1038,8 @@ final class CloudSync {
             openedVersion = incoming.updatedAt
             openScreen?.remoteUpdateApplied()
         }
+        // Nothing may be sent or fetched after this for a while.
+        updateStatus()
         return true
     }
 

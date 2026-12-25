@@ -23,6 +23,7 @@ struct PadSettingsSheet: View {
     /// taken away (a call, a system gesture), which never reaches `onEnded`.
     @GestureState private var isComparing = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     init(model: ProjectViewModel, trackIndex: Int, pad: Int) {
         self.model = model
@@ -157,6 +158,20 @@ struct PadSettingsSheet: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
+            // Sideways on a phone the sheet fills the screen, with nothing to
+            // swipe away.
+            if verticalSizeClass == .compact {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.body)
+                        .frame(width: 24, height: 24)
+                }
+                .glassButton()
+                .accessibilityLabel("Cancel")
+                .accessibilityHint("Closes without saving this sound")
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(.title2.bold())

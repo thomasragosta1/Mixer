@@ -176,9 +176,12 @@ struct CompactTrackCard: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 10) {
-                ToggleChip(title: "S", isOn: track.solo, onColor: .yellow, accessibilityName: "Solo \(track.name)") {
+                // Its touch area reaches the card's edge and halfway to the waveform.
+                ToggleChip(title: "S", isOn: track.solo, onColor: .yellow, accessibilityName: "Solo \(track.name)",
+                           reach: EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 5)) {
                     model.toggleSolo(index)
                 }
+                .padding(EdgeInsets(top: -8, leading: -10, bottom: -8, trailing: -5))
                 waveform
             }
             .frame(height: 40)
@@ -378,6 +381,9 @@ struct TrackMixPage: View {
     let index: Int
     let onAdvanced: () -> Void
 
+    /// Beside the pinned column on an iPhone SE held sideways.
+    @State private var isNarrow = false
+
     private var track: Track { model.project.tracks[index] }
     private var name: String { track.name }
 
@@ -388,12 +394,20 @@ struct TrackMixPage: View {
 
             if track.isDrums {
                 Section {
-                    DrumKitPicker(kit: track.drumKit) { model.setDrumKit(index, $0) }
+                    if isNarrow {
+                        // "Hand Percussion" would be cut off side by side.
+                        Picker("Kit", selection: Binding(get: { track.drumKit }, set: { model.setDrumKit(index, $0) })) {
+                            ForEach(DrumKit.menuOrder) { Text($0.displayName).tag($0) }
+                        }
                         .disabled(model.isRecording)
-                        // The page's full width: "Hand Percussion" doesn't fit
-                        // a row's on the smallest iPhones.
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                    } else {
+                        DrumKitPicker(kit: track.drumKit) { model.setDrumKit(index, $0) }
+                            .disabled(model.isRecording)
+                            // The page's full width: "Hand Percussion" doesn't fit
+                            // a row's on the smallest iPhones.
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                    }
                 } header: {
                     Text("Drum Kit")
                 } footer: {
@@ -472,6 +486,7 @@ struct TrackMixPage: View {
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
+        .onGeometryChange(for: Bool.self, of: { $0.size.width < 340 }) { isNarrow = $0 }
     }
 
     private var levelSection: some View {

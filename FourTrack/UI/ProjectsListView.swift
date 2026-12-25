@@ -17,6 +17,9 @@ struct ProjectsListView: View {
     @State private var explaining: UnreadableProject?
     @State private var pendingDelete: UnreadableProject?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// Clears the floating New Project button, which grows with the text size.
+    @ScaledMetric(relativeTo: .headline) private var newProjectRoom: CGFloat = 84
     let settings: AppSettings
 
     enum Route: Hashable {
@@ -252,16 +255,37 @@ struct ProjectsListView: View {
         renaming = project
     }
 
+    private static let howToStart = "Tap the record button to start a song, or New Project to set one up first. Each project has four tracks: record a part, then layer the next one over it."
+
     @ViewBuilder
     private var list: some View {
         if model.projects.isEmpty && model.unreadable.isEmpty {
-            ContentUnavailableView {
-                Label("No Projects", systemImage: "waveform")
-            } description: {
-                Text("Tap the record button to start a song, or New Project to set one up first. Each project has four tracks: record a part, then layer the next one over it.")
+            if verticalSizeClass == .compact {
+                // Sideways on a phone there's no room for the symbol: New
+                // Project would cover the end of the text.
+                ScrollView {
+                    VStack(spacing: 4) {
+                        Text("No Projects")
+                            .font(.headline)
+                        Text(Self.howToStart)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 20)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .contentMargins(.bottom, newProjectRoom, for: .scrollContent)
+            } else {
+                ContentUnavailableView {
+                    Label("No Projects", systemImage: "waveform")
+                } description: {
+                    Text(Self.howToStart)
+                }
+                .frame(maxHeight: .infinity)
+                .padding(.bottom, 60)
             }
-            .frame(maxHeight: .infinity)
-            .padding(.bottom, 60)
         } else {
             List {
                 ForEach(model.projects) { project in

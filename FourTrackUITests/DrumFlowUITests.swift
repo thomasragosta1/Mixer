@@ -164,7 +164,9 @@ final class DrumFlowUITests: XCTestCase {
         let show = app.descendants(matching: .any)["Show drum pads"].firstMatch
         XCTAssertTrue(show.waitForExistence(timeout: 5))
         sleep(1)
-        XCTAssertLessThanOrEqual(record.frame.maxY, app.windows.firstMatch.frame.maxY, "Record is cut off in landscape")
+        // Clear of the home indicator too (21 pt), or this only fails on the
+        // smallest iPhones.
+        XCTAssertLessThanOrEqual(record.frame.maxY, app.windows.firstMatch.frame.maxY - 20, "Record is cut off in landscape")
         show.tap()
         XCTAssertTrue(app.buttons["Kick"].firstMatch.waitForExistence(timeout: 5))
         sleep(1)
@@ -183,6 +185,34 @@ final class DrumFlowUITests: XCTestCase {
         sleep(1)
         let volumes = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH ' Volume'"))
         XCTAssertTrue(volumes.allElementsBoundByIndex.contains { $0.isHittable }, "Mixing should open with the volume in view in landscape")
+    }
+
+    /// Turning the phone rebuilds the track cards. The rename box used to go
+    /// with them, and what had been typed.
+    func testRenameBoxStaysWhenThePhoneTurns() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-hintsDisabled", "YES", "-demoContent", "YES"]
+        app.launch()
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let song = app.staticTexts["Late Night Demo"].firstMatch
+        XCTAssertTrue(song.waitForExistence(timeout: 15))
+        song.tap()
+        let name = app.buttons["Bass, armed"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 15))
+        name.tap()
+        let rename = app.alerts["Rename Track"].firstMatch
+        XCTAssertTrue(rename.waitForExistence(timeout: 5), "tapping the armed track's name should rename it")
+        let field = rename.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        field.typeText("Low End")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        XCTAssertTrue(rename.exists, "turning the phone closed the rename box")
+        XCTAssertEqual(field.value as? String, "Low End", "turning the phone lost what was typed")
+        rename.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Low End, armed"].firstMatch.waitForExistence(timeout: 5), "the new name should be saved")
     }
 
     /// Every pad of every kit: a tap in the middle, near each corner, and just

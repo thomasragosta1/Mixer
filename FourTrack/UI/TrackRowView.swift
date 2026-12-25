@@ -12,8 +12,9 @@ struct TrackRowView<Scrub: ViewModifier, Hold: ViewModifier>: View {
     /// Goes on the card without its volume bar, so holding the fader never
     /// picks up the card (iOS 17; later versions tell the touches apart).
     let onHold: Hold
-    @State private var renaming = false
-    @State private var draftName = ""
+    /// The project screen shows the rename box: a card is rebuilt when the
+    /// phone turns, and its box would close.
+    let onRename: () -> Void
 
     static func cardHeight(simple: Bool) -> CGFloat { simple ? 136 : 112 }
 
@@ -57,12 +58,6 @@ struct TrackRowView<Scrub: ViewModifier, Hold: ViewModifier>: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(isArmed ? .isSelected : [])
         .accessibilityAction(named: "Arm for recording") { model.arm(index) }
-        .alert("Rename Track", isPresented: $renaming) {
-            TextField("Name", text: $draftName)
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { model.rename(track: index, to: draftName) }
-        }
-        .selectsName(whenRenaming: renaming)
     }
 
     /// Simple mode's only mix control: the track's volume, full width.
@@ -160,8 +155,7 @@ struct TrackRowView<Scrub: ViewModifier, Hold: ViewModifier>: View {
     private var nameButton: some View {
         Button {
             if isArmed {
-                draftName = track.name
-                renaming = true
+                onRename()
             } else {
                 arm()
             }

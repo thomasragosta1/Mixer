@@ -473,9 +473,14 @@ What changed in behaviour after the full code audit and usability walkthrough. W
 - **Metronome in Mixing:** its button appears in Mixing's transport while the metronome is on, so the click can be turned off there.
 - **Mixing pages start with Level.** Volume is the control used most, so it comes first instead of last. The other sections keep their order.
 - **A silent track says why in Mixing.** The card at the top shows "Muted. Tap to unmute" or "Silent: Vocal is soloed. Tap to turn solo off" only when the track can't be heard. There is still no permanent M button in Mixing.
-- **Track screen in landscape with a drum track selected:** the tab that brings the pads up needs room, so the red button is smaller there. It was partly off the screen.
+- **Track screen in landscape:** the red button gets smaller (70 pt, then 50 pt) when the full transport doesn't fit: mostly with a drum track selected, whose tab needs room. It was partly off the screen.
 - **The keyboard never changes the project screen's layout.** On an iPhone SE it left an area wider than tall, so the screen turned to its landscape layout and the rename box closed at once: tracks couldn't be renamed there.
-- **Mixing in landscape:** the track card and transport sit in a column on the left (350 pt) and the slider pages on the right.
+- **The project screen shows the rename box, not the track's card,** which is rebuilt when the phone turns: the box closed and what had been typed was gone.
+- **M, S, Q and the kit on the drum screen, and S in Mixing, have larger touch areas** than they look, as on the track cards. A tap just above M used to put the pads away.
+- **A pad's sound sheet has a Cancel button in landscape on a phone,** where it fills the screen and there's nothing to swipe away.
+- **An empty projects list in landscape** shows its text without the symbol, clear of New Project.
+- **Turning the phone in Mixing starts the sliders at the top again.** Keeping the pages alive across the turn is known to leave them between two tracks on older iOS versions, which is worse.
+- **Mixing in landscape:** the track card and transport sit in a column on the left (350 pt) and the slider pages on the right. On an iPhone SE that leaves too little width for three kit names side by side, so the kit is a menu there.
 - **Drum screen in landscape:** the handle, name, kit (as a menu), M, S and Q sit in one line that stays put above the transport; only the track rows scroll. Below the rows they were out of sight with four tracks.
 - **Nothing to revert, no Revert button.** In the pad sound sheet it appears once the sound differs from the kit's, like Hold to Compare.
 - **Drum screen on short phones (iPhone SE and mini):** with under 650 pt of height the track rows, gaps and transport get slimmer and pads can shrink to 56 pt, so four tracks fit. If there is still too little room, only the track rows scroll.

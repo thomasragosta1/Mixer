@@ -193,6 +193,11 @@ struct DrumTrackControls: View {
 
     private var track: Track { model.project.tracks[index] }
 
+    /// Invisible touch area around M, S and Q, over the edge of the handle's:
+    /// a tap just above a button used to put the pads away.
+    private static let above: CGFloat = 10
+    private static let below: CGFloat = 6
+
     var body: some View {
         VStack(spacing: 0) {
             GrabberBar()
@@ -204,7 +209,7 @@ struct DrumTrackControls: View {
                 .accessibilityHint("Shows every track full size")
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { hidePads() }
-            HStack(spacing: 4) {
+            HStack(spacing: 0) {
                 // A tap gesture, not a button: a swipe down that starts on the
                 // name must only put the pads away.
                 Text(track.name)
@@ -217,21 +222,32 @@ struct DrumTrackControls: View {
                     .accessibilityAddTraits(.isButton)
                     .accessibilityHint("Renames the track")
                     .accessibilityAction { onRename() }
+                    .padding(EdgeInsets(top: Self.above, leading: 0, bottom: Self.below, trailing: 2))
                 if showsKit {
-                    KitMenu(kit: track.drumKit) { model.setDrumKit(index, $0) }
-                        .disabled(!model.canEditDrums)
+                    // It sits under the handle itself, so it takes less of it.
+                    KitMenu(kit: track.drumKit, reach: EdgeInsets(top: 6, leading: 2, bottom: 8, trailing: 2)) {
+                        model.setDrumKit(index, $0)
+                    }
+                    .disabled(!model.canEditDrums)
+                    .padding(.top, 6)
                 }
-                ToggleChip(title: "M", isOn: track.mute, onColor: .orange, accessibilityName: "Mute \(track.name)") {
+                ToggleChip(title: "M", isOn: track.mute, onColor: .orange, accessibilityName: "Mute \(track.name)", reach: chipReach) {
                     model.toggleMute(index)
                 }
-                ToggleChip(title: "S", isOn: track.solo, onColor: .yellow, accessibilityName: "Solo \(track.name)") {
+                ToggleChip(title: "S", isOn: track.solo, onColor: .yellow, accessibilityName: "Solo \(track.name)", reach: chipReach) {
                     model.toggleSolo(index)
                 }
-                QuantizeChip(model: model, index: index)
+                QuantizeChip(model: model, index: index, reach: EdgeInsets(top: Self.above, leading: 2, bottom: Self.below, trailing: 0))
             }
+            .padding(.top, -Self.above)
         }
         .contentShape(Rectangle())
         .modifier(SwipeDownToHide(isInScroller: isInScroller) { hidePads() })
+        .padding(.bottom, -Self.below)
+    }
+
+    private var chipReach: EdgeInsets {
+        EdgeInsets(top: Self.above, leading: 2, bottom: Self.below, trailing: 2)
     }
 
     private func hidePads() {
@@ -331,6 +347,8 @@ struct GrabberBar: View {
 struct QuantizeChip: View {
     @Bindable var model: ProjectViewModel
     let index: Int
+    /// Invisible touch area around the chip.
+    var reach = EdgeInsets()
 
     private var q: QuantizeSettings { model.project.tracks[index].quantize }
 
@@ -377,6 +395,7 @@ struct QuantizeChip: View {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
                         .fill(q.enabled ? Color.green : Color(uiColor: .tertiarySystemFill))
                 )
+                .padding(reach)
                 .contentShape(Rectangle())
         } primaryAction: {
             model.toggleQuantize(index)
