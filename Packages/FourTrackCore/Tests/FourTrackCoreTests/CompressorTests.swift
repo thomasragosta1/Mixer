@@ -92,6 +92,10 @@ final class CompressorTests: XCTestCase {
         let light = settings(20)
         let deep = settings(40)
         let dsp = CompressorDSP(params: light)
+        // Settled first: from rest, the very first sample of a deep setting is
+        // rightly up to 5 dB hot while the gain reduction catches up.
+        var block = [Float](repeating: 1, count: 16)
+        dsp.process(&block)
         let changer = expectation(description: "settings changed throughout")
         let audioDone = NSLock()
         audioDone.lock()
@@ -103,7 +107,6 @@ final class CompressorTests: XCTestCase {
             changer.fulfill()
         }
         var loudest: Float = 0
-        var block = [Float](repeating: 1, count: 16)
         for _ in 0..<150_000 {
             for i in block.indices { block[i] = 1 }
             dsp.process(&block)
