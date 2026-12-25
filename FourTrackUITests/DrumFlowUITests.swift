@@ -156,7 +156,18 @@ final class DrumFlowUITests: XCTestCase {
             XCTAssertTrue(app.buttons[name].firstMatch.isHittable, "\(name) is off screen in landscape")
         }
         // By its identifier: its label is "Record", like the Record tab's.
-        XCTAssertTrue(app.buttons["recordButton"].firstMatch.isHittable, "Record is off screen in landscape")
+        let record = app.buttons["recordButton"].firstMatch
+        XCTAssertTrue(record.isHittable, "Record is off screen in landscape")
+
+        // With the pads away, the tab that brings them back takes room.
+        app.descendants(matching: .any)["Hide drum pads"].firstMatch.tap()
+        let show = app.descendants(matching: .any)["Show drum pads"].firstMatch
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        sleep(1)
+        XCTAssertLessThanOrEqual(record.frame.maxY, app.windows.firstMatch.frame.maxY, "Record is cut off in landscape")
+        show.tap()
+        XCTAssertTrue(app.buttons["Kick"].firstMatch.waitForExistence(timeout: 5))
+        sleep(1)
 
         // The metronome's sheet stays open when the phone is turned back.
         app.descendants(matching: .any)["Tempo"].firstMatch.tap()

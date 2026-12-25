@@ -181,24 +181,32 @@ struct ProjectView: View {
             HStack(alignment: .top, spacing: 0) {
                 lanes
                     .zIndex(laneDrag != nil ? 1 : 0)
-                ScrollView { transport }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .frame(width: Self.sideColumn)
+                // The red button must be whole. With a drum track selected
+                // there's a tab above the transport, which takes the room it
+                // needs on a phone held sideways: a smaller button then, and
+                // scrolling only when even that doesn't fit (large text).
+                ViewThatFits(in: .vertical) {
+                    transport()
+                    transport(recordSize: 50)
+                    ScrollView { transport(recordSize: 50) }
+                        .scrollBounceBehavior(.basedOnSize)
+                }
+                .frame(width: Self.sideColumn)
             }
             .transition(.opacity)
         } else {
             lanes
                 .zIndex(laneDrag != nil ? 1 : 0)
                 .transition(.opacity)
-            transport
+            transport()
                 .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { transportHeight = $0 }
         }
     }
 
-    private var transport: some View {
+    private func transport(recordSize: CGFloat = 80) -> some View {
         VStack(spacing: 0) {
             if model.isDrumArmed { PadsPullTab(model: model) }
-            TransportView(model: model)
+            TransportView(model: model, recordSize: recordSize)
                 .padding(.vertical, 4)
                 .glassPanel()
                 .padding(.horizontal, 12)

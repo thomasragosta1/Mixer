@@ -7,6 +7,7 @@ import FourTrackCore
 /// every point here is one less for the tracks.
 struct TransportView: View {
     @Bindable var model: ProjectViewModel
+    var recordSize: CGFloat = 80
 
     var body: some View {
         VStack(spacing: 2) {
@@ -38,7 +39,7 @@ struct TransportView: View {
             .buttonStyle(.plain)
             .disabled(model.isSaving)
 
-            RecordArea(model: model)
+            RecordArea(model: model, size: recordSize)
         }
         .padding(.horizontal)
         .padding(.top, 6)
@@ -64,6 +65,7 @@ struct TransportView: View {
 /// nothing moves under the thumb.
 private struct RecordArea: View {
     let model: ProjectViewModel
+    let size: CGFloat
 
     var body: some View {
         VStack(spacing: 2) {
@@ -74,7 +76,7 @@ private struct RecordArea: View {
                 .minimumScaleFactor(0.7)
                 .opacity(model.isRecording ? 0 : 1)
                 .accessibilityHidden(model.isRecording || caption.isEmpty)
-            RecordButton(isRecording: model.isRecording) {
+            RecordButton(isRecording: model.isRecording, size: size) {
                 model.toggleRecord()
             }
             .accessibilityIdentifier("recordButton")
