@@ -97,7 +97,7 @@ No login, sample files or setup are needed.
 - Today tab: the day's article. Tap a length or weight for a size comparison. The three-dot button has highlight, find, share and bookmark.
 - Quiz: scroll to the end of the article and tap Take the quiz. The answers are in the article. All three must be right, and you can try again at once. Then tap Meet my next animal.
 - Journal tab: every animal met. The gear opens Settings: Focus (which animals appear), daily reminder, units, Privacy Policy, Contact support, Sources & Licenses.
-- Bookmarks tab: saved articles and highlights.
+- Bookmarks tab: articles you have bookmarked.
 
 4. EXTERNAL SERVICES
 - jsDelivr delivers the animal library, a file we publish in a public GitHub repository.
