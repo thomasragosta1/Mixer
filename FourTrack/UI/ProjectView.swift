@@ -152,6 +152,10 @@ struct ProjectView: View {
         }
         .animation(.spring(response: 0.25, dampingFraction: 0.8), value: laneDrag != nil)
         .animation(PadsDrawer.animation, value: model.showsDrumPads)
+        // Only the rename boxes type here, and they float. On an iPhone SE
+        // what the keyboard leaves is wider than tall: the screen would change
+        // to its sideways layout and take the box with it.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
     private var modePicker: some View {

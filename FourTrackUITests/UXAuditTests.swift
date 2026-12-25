@@ -110,7 +110,7 @@ final class UXAuditTests: XCTestCase {
     @discardableResult
     private func alert(_ name: String, press label: String? = nil) -> Bool {
         let a = app.alerts.firstMatch
-        guard a.waitForExistence(timeout: 2) else { return false }
+        guard a.waitForExistence(timeout: 2) else { say("NO ALERT \(name)"); return false }
         say("ALERT \(name): \(a.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " / "))")
         shot(name)
         if let label, a.buttons[label].exists { a.buttons[label].tap() } else { a.buttons.element(boundBy: a.buttons.count - 1).tap() }
@@ -227,7 +227,8 @@ final class UXAuditTests: XCTestCase {
         shot("05-more-menu")
         closeMenu()
         tap("Bass, armed")
-        alert("06-rename-track", press: "Cancel")
+        // On the smallest iPhone the keyboard used to close it again.
+        XCTAssertTrue(alert("06-rename-track", press: "Cancel"), "tapping a track's name should open the rename box")
         tap("Skip forward 15 seconds")
         tap("Solo Vocal")
         tap("Mute Acoustic")
@@ -454,6 +455,9 @@ final class UXAuditTests: XCTestCase {
         tap("Drum Track")
         sleep(1)
         shot("02-pads", audit: true)
+        app.descendants(matching: .any)["Drums"].firstMatch.tap()
+        XCTAssertTrue(alert("02b-rename-drums", press: "Cancel"), "tapping the drum track's name should open the rename box")
+        sleep(1)
         for pad in ["Kick", "Snare", "Closed Hat"] { tap(pad) }
         hold("Snare")
         shot("03-pad-settings", audit: true)

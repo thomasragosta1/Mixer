@@ -474,6 +474,7 @@ What changed in behaviour after the full code audit and usability walkthrough. W
 - **Mixing pages start with Level.** Volume is the control used most, so it comes first instead of last. The other sections keep their order.
 - **A silent track says why in Mixing.** The card at the top shows "Muted. Tap to unmute" or "Silent: Vocal is soloed. Tap to turn solo off" only when the track can't be heard. There is still no permanent M button in Mixing.
 - **Track screen in landscape with a drum track selected:** the tab that brings the pads up needs room, so the red button is smaller there. It was partly off the screen.
+- **The keyboard never changes the project screen's layout.** On an iPhone SE it left an area wider than tall, so the screen turned to its landscape layout and the rename box closed at once: tracks couldn't be renamed there.
 - **Mixing in landscape:** the track card and transport sit in a column on the left (350 pt) and the slider pages on the right.
 - **Drum screen in landscape:** the handle, name, kit (as a menu), M, S and Q sit in one line that stays put above the transport; only the track rows scroll. Below the rows they were out of sight with four tracks.
 - **Nothing to revert, no Revert button.** In the pad sound sheet it appears once the sound differs from the kit's, like Hold to Compare.
