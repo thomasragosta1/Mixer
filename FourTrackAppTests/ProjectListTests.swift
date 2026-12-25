@@ -256,6 +256,25 @@ final class ProjectListTests: XCTestCase {
         XCTAssertEqual(store.loadLibrary().projects.count, 2)
     }
 
+    /// The take is written along with the name its screen knew. A new name from
+    /// the list waits for that.
+    func testRenamingWhileATakeIsBeingSaved() async throws {
+        var song = try store.create(mode: .full)
+        song.tracks[0].kind = .drums
+        song.tracks[0].drumHits = [DrumHit(time: 0.2, pad: 0)]
+        try store.save(song)
+        let list = ProjectsViewModel(store: store)
+        let screen = ProjectViewModel(project: song, store: store)
+        screen.activate()
+        screen.close()
+        XCTAssertTrue(ProjectViewModel.isSavingInBackground(song.id), "the drums are being rendered")
+        list.rename(song, to: "Renamed")
+        XCTAssertEqual(list.projects.first { $0.id == song.id }?.name, "Renamed")
+        await waitUntil("the name is saved") { (try? store.load(id: song.id))?.name == "Renamed" && !ProjectViewModel.isSavingInBackground(song.id) }
+        XCTAssertEqual(try store.load(id: song.id).name, "Renamed")
+        XCTAssertNotNil(try store.load(id: song.id).tracks[0].audioFileName, "and so is the take")
+    }
+
     func testProjectsWithSomethingInThemStay() throws {
         let list = ProjectsViewModel(store: store)
         func close(_ project: Project) {

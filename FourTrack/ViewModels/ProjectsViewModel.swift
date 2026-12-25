@@ -379,10 +379,26 @@ final class ProjectsViewModel {
 
     func rename(_ project: Project, to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, var loaded = try? store.load(id: project.id) else { return }
-        loaded.name = trimmed
-        loaded.markEdited()
-        try? store.save(loaded)
+        guard !trimmed.isEmpty else { return }
+        // Its last take is still being saved, along with the old name.
+        guard !ProjectViewModel.isSavingInBackground(project.id) else {
+            if let row = projects.firstIndex(where: { $0.id == project.id }) { projects[row].name = trimmed }
+            Task {
+                while ProjectViewModel.isSavingInBackground(project.id) || openScreens[project.id] != nil {
+                    try? await Task.sleep(nanoseconds: 50_000_000)
+                }
+                rename(project, to: trimmed)
+            }
+            return
+        }
+        do {
+            var loaded = try store.load(id: project.id)
+            loaded.name = trimmed
+            loaded.markEdited()
+            try store.save(loaded)
+        } catch {
+            errorMessage = "Couldn't rename \(project.name). \(Self.advice(for: error))"
+        }
         reload()
     }
 }

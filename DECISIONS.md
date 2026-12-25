@@ -267,7 +267,7 @@ Now one UIKit surface (`PadTouchSurface` / `PadTouchView`, multitouch on) covers
 
 ## Pinch zoom (owner request, Full mode)
 
-- Pinch the track list to zoom the waveforms from 0.25× to 4× (12.5–200 points per second), with a detent and tick at the standard 1×. Scrubbing follows the zoom, and so do the slim lanes on the drum screen. The zoom isn't saved; Simple mode always uses 1×. VoiceOver users can use the zoom rotor action.
+- Pinch the track list to zoom the waveforms from 0.25× to 4× (12.5–200 points per second), with a detent and tick at the standard 1×. Scrubbing follows the zoom, and so do the slim lanes on the drum screen and the waveform in Mixing. The zoom isn't saved; Simple mode always uses 1×. VoiceOver users can use the zoom rotor action.
 
 ## Importing audio (owner request)
 
@@ -418,12 +418,12 @@ What changed in behaviour after the full code audit and usability walkthrough. W
 - **Sync and the open project** (replaces 'waits until it's closed' under Conflicts): an update for a project that's open but not edited is applied right away, or as soon as playback stops, and the screen reloads. If it has edits, the person is asked. 'Use Newer Version' keeps a copy of this one; 'Keep This One' counts at once: this version is saved as the newest edit and sent, even if this device's clock is behind. While the question is open, neither version replaces the other in iCloud. Closing the project without answering lets the newest edit win, with a copy of the other version kept.
 - **'Use Newer Version' while it's still downloading** is remembered. The person is asked again once the audio is here. If they close the project first, the chosen version replaces the one it was chosen over, even if that was edited later. Anything changed or binned here after the choice stays.
 - **Another device finishing Clean Up on a take from here is not a newer version,** so nobody is asked about it.
-- **Updates and deletes from other devices wait while a take or drum render is still being saved**, also when its project is closed and another one is open.
+- **Updates and deletes from other devices wait while a take or drum render is still being saved**, also when its project is closed and another one is open. So does renaming that project from the list. Names, mute and sliders changed after opening it again meanwhile are kept.
 - **A drum take that was cut short counts as unsent work**, like a microphone take: a delete from another device doesn't take the project away.
 - **Sync deletes are dated.** A permanent delete is sent only right after a look at iCloud. If the project was edited on another device after the delete, it comes back instead of being deleted.
 - **Sync and missing projects** (replaces the '3 or more, and over half' rule): projects the person deleted for good are always deleted from iCloud, however many. A project that's missing from disk without having been deleted, even one, is never passed on as a deletion, and Settings says so.
 - **A different Apple Account turns sync off** and says why, so one person's projects are never copied into another account without being asked. Turning the switch on again copies them. Signing out and back in to the same account carries on without uploading everything again.
-- **iCloud data gone:** if the person deleted it, sync turns itself off. If the zone is missing for any other reason, every project is uploaded again with its audio.
+- **iCloud data gone:** if the person deleted it, sync turns itself off. Whenever it does that, Settings keeps the reason, also after a restart, until the switch is used again. If the zone is missing for any other reason, every project is uploaded again with its audio.
 - **Missing takes in sync:** a project that isn't on this device yet is made after ten minutes with the takes that are in iCloud, and the status names it until the rest arrives. A project that's already here is never changed for lack of audio; that update is dropped after a day.
 - **Lost audio comes back:** if a track's file disappears from this device while the project still uses it, iCloud's copy is kept and downloaded again.
 - **Same edit, other audio:** if iCloud has the same edit of a project with a different audio file behind it, that audio is downloaded and applied (this device's goes to the safety copies) instead of being taken for the same take.

@@ -511,6 +511,29 @@ final class RecordingSafetyTests: XCTestCase {
         XCTAssertTrue(second.saveNow())
     }
 
+    /// What's changed on screen in the meantime isn't lost when the saved
+    /// version takes its place.
+    func testChangesWhileWaitingForThatSaveAreKept() async throws {
+        let song = try project([(1, 0.2)], lanes: 2)
+        try leaveTake(in: song, samples: [Float](repeating: 0.6, count: 96_000))
+        try openProject(song).close()
+        let second = try openProject(song)
+        XCTAssertTrue(second.isSaving)
+        second.toggleMute(1)
+        second.setVolume(0, 0.4)
+        second.rename(track: 0, to: "Guitar")
+        second.renameProject(to: "Later name")
+        await saved(second)
+        XCTAssertEqual(second.duration, 2, accuracy: 0.001, "with the take")
+        XCTAssertTrue(second.saveNow())
+        let onDisk = try store.load(id: song.id)
+        XCTAssertEqual(onDisk.name, "Later name")
+        XCTAssertEqual(onDisk.tracks[0].name, "Guitar")
+        XCTAssertEqual(onDisk.tracks[0].volume, 0.4)
+        XCTAssertTrue(onDisk.tracks[1].mute)
+        XCTAssertEqual(onDisk.tracks[0].durationSeconds, 2, accuracy: 0.001)
+    }
+
     // MARK: Record over
 
     /// The line above the red button always says what it will do.
@@ -525,6 +548,23 @@ final class RecordingSafetyTests: XCTestCase {
         XCTAssertEqual(model.recordCaption, "Replaces Guitar from 0:00")
         model.seek(to: 3)
         XCTAssertEqual(model.recordCaption, "Adds to Guitar from 0:03")
+    }
+
+    /// Quantized hits count where they're heard, as they do when a take
+    /// replaces them.
+    func testCaptionGoesByWhenHitsAreHeard() async throws {
+        var song = try project([], lanes: 1)
+        song.mode = .full
+        song.tracks[0].kind = .drums
+        song.tracks[0].drumHits = [DrumHit(time: 3.8, pad: 0)]
+        song.tracks[0].quantize = QuantizeSettings(enabled: true, division: .quarter, bpm: 120)
+        try store.save(song)
+        let model = try openProject(song)
+        await saved(model)
+        model.seek(to: 3.9)
+        XCTAssertTrue(model.recordCaption.hasPrefix("Replaces"), "heard at 4 s: \(model.recordCaption)")
+        model.seek(to: 4.1)
+        XCTAssertTrue(model.recordCaption.hasPrefix("Adds to"), model.recordCaption)
     }
 
     /// The first Record that would replace a part asks, once ever.

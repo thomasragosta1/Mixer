@@ -93,7 +93,8 @@ final class CloudSync {
     @ObservationIgnored private var lastApplied: (id: UUID, at: Date)?
 
     // Problems, shown as the status until they're solved.
-    @ObservationIgnored private var isStorageFull = false
+    /// Records that didn't fit in the person's iCloud storage.
+    @ObservationIgnored private var didNotFit: Set<String> = []
     @ObservationIgnored private var lastSendError: String?
     /// Uploads whose compressed copy couldn't be written.
     @ObservationIgnored private var stagingFailures: Set<String> = []
@@ -137,6 +138,7 @@ final class CloudSync {
         if UserDefaults.standard.stringArray(forKey: Self.deletedKey) != nil { Self.deletedHere = Self.deletedHere }
         purgeSafetyCopies()
         isWanted = enabled
+        if !enabled, let reason = UserDefaults.standard.string(forKey: Self.offReasonKey) { status = .failed(reason) }
         guard Self.isAvailable else { return }
         // Signed in to iCloud (or it became available) while the app is open.
         _ = NotificationCenter.default.addObserver(forName: .CKAccountChanged, object: nil, queue: .main) { _ in
@@ -152,6 +154,7 @@ final class CloudSync {
 
     func setEnabled(_ on: Bool) {
         isWanted = on
+        UserDefaults.standard.removeObject(forKey: Self.offReasonKey)
         if on {
             acceptsNewAccount = true
             startIfWanted()
@@ -249,7 +252,7 @@ final class CloudSync {
     }
 
     private func clearProblems() {
-        isStorageFull = false
+        didNotFit = []
         lastSendError = nil
         stagingFailures = []
         failedUpdates = []
@@ -263,7 +266,12 @@ final class CloudSync {
         AppSettings.shared.iCloudSync = false
         isWanted = false
         status = .failed(reason)
+        UserDefaults.standard.set(reason, forKey: Self.offReasonKey)
     }
+
+    /// Why sync turned itself off, until the switch is used again: Settings may
+    /// not be opened before the app has been restarted.
+    private static let offReasonKey = "syncOffReason"
 
     /// Someone else's iCloud: never fill it with this device's projects
     /// without being asked.
@@ -1321,10 +1329,11 @@ final class CloudSync {
             }
         }
         if !changes.savedRecords.isEmpty { lastSendError = nil }
-        if failures.contains(where: { $0.error.code == .quotaExceeded }) {
-            isStorageFull = true
+        let tooMuch = failures.filter { $0.error.code == .quotaExceeded }.map(\.record.recordID.recordName)
+        if !tooMuch.isEmpty {
+            didNotFit.formUnion(tooMuch)
         } else if !changes.savedRecords.isEmpty {
-            isStorageFull = false
+            didNotFit = []
         }
         // A delete of something that's already gone is done too.
         let alreadyGone = changes.failedRecordDeletes.filter { $0.value.code == .unknownItem }.map(\.key)
@@ -1449,7 +1458,8 @@ final class CloudSync {
         if projectsAreMissing {
             return .failed("Some projects couldn't be read on this iPhone, so sync paused deletions to keep iCloud's copies safe.")
         }
-        if isStorageFull { return .storageFull }
+        // Not once the project that didn't fit has been deleted.
+        if didNotFit.contains(where: { UUID(uuidString: String($0.prefix(36))).map(isHere) ?? true }) { return .storageFull }
         if let id = stagingFailures.lazy.compactMap({ self.disk.ledger.outgoing[$0]?.projectID }).first {
             return .failed("\(quoted(localProject(id)?.name, or: "A project")) couldn't be prepared for iCloud. Free up some space on this iPhone.")
         }

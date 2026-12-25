@@ -193,6 +193,7 @@ struct CompactTrackCard: View {
         WaveformView(
             peaks: model.peaks[index],
             clock: model.clock,
+            pointsPerSecond: WaveformView.defaultPointsPerSecond * model.effectiveZoom,
             color: model.project.isAudible(index) ? .primary : .secondary,
             beatGrid: model.beatGrid
         )
@@ -226,7 +227,7 @@ struct CompactTrackCard: View {
                     scrubStart = model.playhead
                     model.beginScrub()
                 }
-                model.scrub(to: (scrubStart ?? 0) - Double(g.translation.width / WaveformView.defaultPointsPerSecond))
+                model.scrub(to: (scrubStart ?? 0) - Double(g.translation.width / (WaveformView.defaultPointsPerSecond * model.effectiveZoom)))
             }
             .onEnded { _ in endScrub() }
     }
@@ -474,7 +475,7 @@ struct TrackMixPage: View {
     }
 
     private var levelSection: some View {
-        Section("Level") {
+        Section {
             SliderRow(title: "Volume", value: SliderSpeech.shortDB(MacroCurves.volumeDB(track.volume))) {
                 VolumeFader(label: "\(name) Volume", value: Binding(
                     get: { track.volume },
@@ -485,6 +486,10 @@ struct TrackMixPage: View {
                 HorizontalMeter(level: model.meterLevels[index]) { model.resetClip(index) }
                     .frame(height: 22)
             }
+        } header: {
+            Text("Level")
+        } footer: {
+            Text("0 dB means unchanged, here and under Tone.")
         }
     }
 

@@ -123,7 +123,8 @@ final class ProjectViewModel {
     /// adding to its end.
     private var wouldReplacePart: Bool {
         let track = project.tracks[armedTrack]
-        if track.isDrums { return track.drumHits.contains { $0.time >= playhead } }
+        // By when they're heard, like recording over them.
+        if track.isDrums { return track.drumHits.contains { track.quantize.heardTime(of: $0) >= playhead - 0.0005 } }
         return !track.isEmpty && track.durationSeconds > playhead + 0.05
     }
 
@@ -442,6 +443,7 @@ final class ProjectViewModel {
     /// saved. Wait for that save, then show what it wrote.
     private func waitForEarlierSave() {
         let id = project.id
+        let opened = project
         isWaitingForEarlierSave = true
         isSaving = true
         Task {
@@ -449,12 +451,35 @@ final class ProjectViewModel {
                 try? await Task.sleep(nanoseconds: 50_000_000)
             }
             guard !self.isClosed else { return }
+            let changed = self.project
             if let fresh = try? self.store.load(id: id) { self.show(fresh) }
             self.isWaitingForEarlierSave = false
+            self.carryOver(from: opened, to: changed)
             // If that save failed, its scratch recording is still waiting.
             self.finishOpening()
             self.isSaving = self.saveJobs > 0
         }
+    }
+
+    /// What was changed on screen while that save was still running (names,
+    /// mute, sliders, the metronome) goes into the version it wrote.
+    private func carryOver(from before: Project, to after: Project) {
+        let shown = project
+        if after.name != before.name { project.name = after.name }
+        if after.metronome != before.metronome { project.metronome = after.metronome }
+        for i in project.tracks.indices {
+            let old = before.tracks[i], new = after.tracks[i]
+            func carry<Value: Equatable>(_ value: WritableKeyPath<Track, Value>) {
+                if new[keyPath: value] != old[keyPath: value] { project.tracks[i][keyPath: value] = new[keyPath: value] }
+            }
+            carry(\.name); carry(\.mute); carry(\.solo); carry(\.volume)
+            carry(\.eqLow); carry(\.eqMid); carry(\.eqHigh)
+            carry(\.compressor); carry(\.space); carry(\.warmth)
+            carry(\.cleanup); carry(\.cleanupLevel); carry(\.devOverrides)
+        }
+        guard project != shown else { return }
+        applyAll()
+        scheduleSave()
     }
 
     /// Replaces what's on screen with a version that was written to disk by
