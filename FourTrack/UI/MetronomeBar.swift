@@ -7,35 +7,28 @@ import FourTrackCore
 ///   switching it on starts it keeping time at once, on its own or with the song,
 /// - the time signature cycles 4/4 → 3/4 → 2/4 (press and hold for more),
 /// - the arrows change the tempo by the project's step (press and hold for 1 BPM steps),
+/// - the tempo itself opens the metronome sheet: an exact tempo, tap tempo, count-in, click volume,
 /// - the beat lights pulse in time whenever the metronome runs.
+///
+/// Every control is drawn 32 pt tall but can be touched over 44 pt, reaching
+/// into the gaps between them and the space above and below the row.
 struct MetronomeBar: View {
     @Bindable var model: ProjectViewModel
+
+    /// How tall the row is drawn, and how far each control reaches past its drawing.
+    static let height: CGFloat = 32
+    static let reach: CGFloat = 3
 
     private var m: MetronomeSettings { model.project.metronome }
 
     var body: some View {
-        HStack(spacing: 6) {
-            modeButton
+        HStack(spacing: 0) {
+            MetronomeModeButton(model: model)
             signatureButton
-                .opacity(m.enabled ? 1 : 0.45)
             TempoArrow(systemName: "chevron.left", label: "Slower") {
                 model.nudgeTempo(-1, fine: $0)
             }
-            VStack(spacing: -2) {
-                Text("\(Int(m.bpm))")
-                    .font(.system(size: 17, weight: .semibold, design: .rounded).monospacedDigit())
-                Text("BPM")
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            }
-            .frame(width: 38)
-            .opacity(m.enabled ? 1 : 0.45)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Tempo")
-            .accessibilityValue("\(Int(m.bpm)) beats per minute")
-            .accessibilityAdjustableAction { direction in
-                model.nudgeTempo(direction == .increment ? 1 : -1, fine: false)
-            }
+            tempoButton
             TempoArrow(systemName: "chevron.right", label: "Faster") {
                 model.nudgeTempo(1, fine: $0)
             }
@@ -48,72 +41,68 @@ struct MetronomeBar: View {
                     emphasized: m.mode == .visual
                 )
                 .frame(maxWidth: 64)
+                .padding(.trailing, Self.reach)
                 .transition(.opacity)
             }
         }
+        // The touch areas stick out of the row without taking up room.
+        .padding(.horizontal, -Self.reach)
+        .padding(.vertical, (Self.height - SliderMetrics.hitTarget) / 2)
         // Usable while recording too: switch the click on, or change tempo, mid-take.
         .disabled(model.isSaving)
         .animation(.easeOut(duration: 0.2), value: m.mode)
     }
 
-    private var modeButton: some View {
+    /// The tempo. Tap it to set it exactly, or to reach the other click settings.
+    private var tempoButton: some View {
         Button {
-            model.cycleMetronomeMode()
-            UISelectionFeedbackGenerator().selectionChanged()
+            // `ProjectView` shows it, so it stays open when the phone is
+            // turned and this row is laid out anew.
+            model.showingMetronome = true
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
-                Text(title)
-                    .font(.footnote.weight(.semibold))
+            VStack(spacing: -2) {
+                Text("\(Int(m.bpm))")
+                    .font(.system(.body, design: .rounded).weight(.semibold).monospacedDigit())
+                Text("BPM")
+                    .font(.system(size: 11, weight: .semibold))
             }
-            .padding(.horizontal, 6)
-            .frame(width: 76, height: 32)
-            .foregroundStyle(m.mode == .on ? Color.white : (m.mode == .visual ? Color.accentColor : Color.secondary))
-            .background(Capsule().fill(m.mode == .on ? Color.accentColor : (m.mode == .visual ? Color.accentColor.opacity(0.16) : Color(uiColor: .tertiarySystemFill))))
-            .contentShape(Capsule())
+            .foregroundStyle(Color.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: 40, height: SliderMetrics.hitTarget)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Metronome")
-        .accessibilityValue(m.mode == .on ? "Click on" : (m.mode == .visual ? "Silent, beats shown" : "Off"))
-        .accessibilityHint("Cycles click, silent and off")
-    }
-
-    private var icon: String {
-        switch m.mode {
-        case .on: return "metronome.fill"
-        case .visual: return "eye.fill"
-        case .off: return "metronome"
+        .accessibilityLabel("Tempo")
+        .accessibilityValue("\(Int(m.bpm)) beats per minute")
+        .accessibilityHint("Opens tap tempo, count-in and click volume. Swipe up or down to change the tempo by 1.")
+        // Single steps here; the arrows take the big ones.
+        .accessibilityAdjustableAction { direction in
+            model.nudgeTempo(direction == .increment ? 1 : -1, fine: true)
         }
-    }
-
-    private var title: String {
-        switch m.mode {
-        case .on: return "Click"
-        case .visual: return "Silent"
-        case .off: return "Off"
-        }
+        .accessibilityShowsLargeContentViewer { Text("\(Int(m.bpm)) BPM") }
     }
 
     /// Tap cycles the common signatures; press and hold opens the rest.
     private var signatureButton: some View {
         Menu {
             Section("Common") {
-                ForEach(TimeSignature.quick, id: \.self) { sig in
-                    Button(sig.label) { model.setTimeSignature(sig) }
-                }
+                ForEach(TimeSignature.quick, id: \.self) { signatureChoice($0) }
             }
             Section("More") {
-                ForEach(TimeSignature.more, id: \.self) { sig in
-                    Button(sig.label) { model.setTimeSignature(sig) }
-                }
+                ForEach(TimeSignature.more, id: \.self) { signatureChoice($0) }
             }
         } label: {
             Text(m.timeSignature.label)
-                .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
-                .frame(width: 46, height: 32)
+                .font(.system(.subheadline, design: .rounded).weight(.semibold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 4)
+                .frame(width: 46, height: Self.height)
                 .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
-                .contentShape(Capsule())
+                .padding(.horizontal, Self.reach)
+                .frame(height: SliderMetrics.hitTarget)
+                .contentShape(Rectangle())
         } primaryAction: {
             model.cycleTimeSignature()
             UISelectionFeedbackGenerator().selectionChanged()
@@ -126,6 +115,93 @@ struct MetronomeBar: View {
         .accessibilityLabel("Time signature")
         .accessibilityValue(m.timeSignature.label)
         .accessibilityHint("Tap to cycle 4/4, 3/4 and 2/4. Press and hold for more.")
+        .accessibilityShowsLargeContentViewer { Text("Time signature: \(m.timeSignature.label)") }
+    }
+
+    private func signatureChoice(_ signature: TimeSignature) -> some View {
+        Button {
+            model.setTimeSignature(signature)
+        } label: {
+            if signature == m.timeSignature {
+                Label(signature.label, systemImage: "checkmark")
+            } else {
+                Text(signature.label)
+            }
+        }
+    }
+}
+
+/// Click → Silent → Off, in the metronome row and (while it's on) in Mixing's
+/// transport. After the song stops, the click rests with it: the button goes
+/// quiet too, and one tap starts it ticking again.
+struct MetronomeModeButton: View {
+    @Bindable var model: ProjectViewModel
+    /// Mixing's transport only has room for the symbol.
+    var iconOnly = false
+
+    private var mode: MetronomeMode { model.project.metronome.mode }
+
+    var body: some View {
+        Button {
+            model.cycleMetronomeMode()
+            UISelectionFeedbackGenerator().selectionChanged()
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .semibold))
+                if !iconOnly {
+                    Text(title)
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .padding(.horizontal, 6)
+            .frame(width: iconOnly ? 38 : 76, height: MetronomeBar.height)
+            .foregroundStyle(foreground)
+            .background(Capsule().fill(background))
+            .padding(.horizontal, MetronomeBar.reach)
+            .frame(height: SliderMetrics.hitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Metronome")
+        .accessibilityValue(mode == .on ? "Click on" : (mode == .visual ? "Silent, beats shown" : "Off"))
+        .accessibilityHint(model.isClickResting ? "Not ticking now. Tap to start it again." : "Cycles click, silent and off")
+        .accessibilityShowsLargeContentViewer { Label("Metronome: \(title)", systemImage: icon) }
+    }
+
+    private var icon: String {
+        switch mode {
+        case .on: return model.isClickResting ? "metronome" : "metronome.fill"
+        case .visual: return "eye.fill"
+        case .off: return "metronome"
+        }
+    }
+
+    private var title: String {
+        switch mode {
+        case .on: return "Click"
+        case .visual: return "Silent"
+        case .off: return "Off"
+        }
+    }
+
+    private var foreground: Color {
+        switch mode {
+        case .on: return model.isClickResting ? Color.accentColor : Color.white
+        case .visual: return Color.accentColor
+        case .off: return Color.secondary
+        }
+    }
+
+    private var background: Color {
+        let quiet = Color(uiColor: .tertiarySystemFill)
+        switch mode {
+        case .on: return model.isClickResting ? quiet : Color.accentColor
+        case .visual: return model.isClickResting ? quiet : Color.accentColor.opacity(0.16)
+        case .off: return quiet
+        }
     }
 }
 
@@ -137,52 +213,72 @@ struct TempoArrow: View {
     let onStep: (Bool) -> Void
     @State private var holdTask: Task<Void, Never>?
     @State private var didRepeat = false
-    @State private var pressed = false
+    /// Resets by itself however the press ends. When a call or a scroll takes
+    /// the touch away, SwiftUI never calls `onEnded`, and the repeats would run
+    /// on to the slowest or fastest tempo.
+    @GestureState private var pressed = false
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: 15, weight: .bold))
-            .frame(width: 36, height: 32)
+            .frame(width: 36, height: MetronomeBar.height)
             .background(Capsule().fill(Color(uiColor: .tertiarySystemFill).opacity(pressed ? 1 : 0.6)))
-            .contentShape(Rectangle())
+            .opacity(isEnabled ? 1 : 0.4)
             .scaleEffect(pressed ? 0.92 : 1)
             .animation(.easeOut(duration: 0.1), value: pressed)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard holdTask == nil else { return }
-                        pressed = true
-                        didRepeat = false
-                        holdTask = Task { @MainActor in
-                            try? await Task.sleep(nanoseconds: 400_000_000)
-                            if !Task.isCancelled {
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                                Hints.shared.dismiss(.metronomeHolds)
-                            }
-                            var interval: UInt64 = 150_000_000
-                            while !Task.isCancelled {
-                                didRepeat = true
-                                onStep(true)
-                                UISelectionFeedbackGenerator().selectionChanged()
-                                try? await Task.sleep(nanoseconds: interval)
-                                interval = max(45_000_000, interval * 85 / 100)
-                            }
-                        }
-                    }
-                    .onEnded { _ in
-                        holdTask?.cancel()
-                        holdTask = nil
-                        pressed = false
-                        if !didRepeat {
-                            onStep(false)
-                            UISelectionFeedbackGenerator().selectionChanged()
-                        }
-                    }
-            )
+            .padding(.horizontal, MetronomeBar.reach)
+            .frame(height: SliderMetrics.hitTarget)
+            .contentShape(Rectangle())
+            .gesture(press)
+            .onChange(of: pressed) { _, down in
+                if !down { stopRepeating() }
+            }
+            .onChange(of: isEnabled) { _, enabled in
+                if !enabled { stopRepeating() }
+            }
+            .onDisappear { stopRepeating() }
             .accessibilityElement()
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onStep(false) }
+    }
+
+    private var press: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($pressed) { _, state, _ in state = true }
+            .onChanged { _ in startRepeating() }
+            .onEnded { _ in
+                stopRepeating()
+                if !didRepeat && isEnabled {
+                    onStep(false)
+                    UISelectionFeedbackGenerator().selectionChanged()
+                }
+            }
+    }
+
+    private func startRepeating() {
+        guard holdTask == nil, isEnabled else { return }
+        didRepeat = false
+        holdTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(HoldRepeat.startDelay))
+            guard !Task.isCancelled else { return }
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Hints.shared.dismiss(.metronomeHolds)
+            var step = 0
+            while !Task.isCancelled {
+                didRepeat = true
+                onStep(true)
+                UISelectionFeedbackGenerator().selectionChanged()
+                try? await Task.sleep(for: .seconds(HoldRepeat.pause(after: step)))
+                step += 1
+            }
+        }
+    }
+
+    private func stopRepeating() {
+        holdTask?.cancel()
+        holdTask = nil
     }
 }
 

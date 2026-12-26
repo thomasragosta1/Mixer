@@ -216,6 +216,28 @@ public struct DrumHit: Codable, Equatable, Sendable {
     }
 }
 
+extension Track {
+    /// The name a new drum track gets: "Drums", or "Drums 2" and so on.
+    public var hasDefaultDrumName: Bool {
+        guard name != Project.drumTrackName else { return true }
+        guard name.hasPrefix(Project.drumTrackName + " ") else { return false }
+        return Int(name.dropFirst(Project.drumTrackName.count + 1)) != nil
+    }
+}
+
+extension Project {
+    static let drumTrackName = "Drums"
+
+    /// "Drums", then "Drums 2", so two drum tracks can be told apart.
+    public func nextDrumTrackName() -> String {
+        let names = Set(tracks.map(\.name))
+        guard names.contains(Project.drumTrackName) else { return Project.drumTrackName }
+        var n = 2
+        while names.contains("\(Project.drumTrackName) \(n)") { n += 1 }
+        return "\(Project.drumTrackName) \(n)"
+    }
+}
+
 /// How pads cut each other off, like real drums and drum machines: hitting a
 /// drum again stops its previous ring (the stick re-strikes the same head), and
 /// the closed and open hi-hat are one instrument, so either chokes the other.
@@ -254,10 +276,18 @@ public enum DrumRenderer {
     /// levels. 3: saturated 808 kick, lifted 5 dB.
     public static let version = 3
 
-    /// Replaces the hits in [start, end) with `newHits` (tape-style overwrite)
-    /// and returns the merged, time-sorted list.
-    public static func overwrite(_ existing: [DrumHit], from start: Double, to end: Double, with newHits: [DrumHit]) -> [DrumHit] {
-        let kept = existing.filter { $0.time < start || $0.time >= end }
+    /// Replaces the hits heard in [start, end) with `newHits` (tape-style
+    /// overwrite) and returns the merged list, sorted by played time. With
+    /// quantize on, a hit played just before a beat is heard on it, so what's
+    /// replaced goes by where hits sound, not where they were played.
+    public static func overwrite(_ existing: [DrumHit], from start: Double, to end: Double, with newHits: [DrumHit], quantize: QuantizeSettings = QuantizeSettings()) -> [DrumHit] {
+        // Half a millisecond of slack, so rounding can't move a hit that sounds
+        // exactly on an edge to the wrong side of it.
+        let slack = 0.0005
+        let kept = existing.filter { hit in
+            let heard = quantize.heardTime(of: hit)
+            return heard < start - slack || heard >= end - slack
+        }
         return (kept + newHits.filter { $0.time >= 0 }).sorted { $0.time < $1.time }
     }
 

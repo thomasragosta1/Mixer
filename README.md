@@ -7,7 +7,7 @@ A native iOS multitrack recorder that feels like Voice Memos, not a DAW. It has 
 
 ## Requirements
 
-- Xcode 26 or later (App Store uploads require the iOS 26 SDK); the app targets iOS 17+, iPhone.
+- Xcode 26 or later (App Store uploads require the iOS 26 SDK, and from April 2027 the iOS 27 SDK in Xcode 27); the app targets iOS 17+, iPhone.
 - An Apple Developer account for running on a device.
 
 ## Open and run
@@ -44,11 +44,25 @@ Packages/FourTrackCore/       Platform-independent core (no AVFoundation / Swift
 
 ## Tests
 
-The core package tests run anywhere Swift runs:
+The core package tests (splicing, files, mixing math, sync decisions) run anywhere Swift runs:
 
 ```sh
 cd Packages/FourTrackCore
 swift test
 ```
 
-In Xcode, **Product → Test** on the FourTrack scheme runs the same suite.
+In Xcode, **Product → Test** on the FourTrack scheme runs them too, together with the app tests and a UI test that taps through the drum screens (that one takes over ten minutes). One app test records through the microphone: allow it for the app on that simulator first, or the test is skipped.
+
+Two suites only run when asked for, because they are long or only make pictures:
+
+- **Stress tests**, 500 random sessions, about half an hour:
+
+  ```sh
+  TEST_RUNNER_STRESS=1 xcodebuild test -project FourTrack.xcodeproj -scheme FourTrack \
+    -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:FourTrackTests/StressTests
+  ```
+
+  Or on GitHub: Actions → **iOS** → Run workflow, with `FourTrackTests/StressTests` as the test to run.
+- **App Store screenshots**: Actions → **Screenshots** → Run workflow.
+
+On GitHub, every push runs the core tests on Linux and the app tests in a simulator; a push to the default branch then goes to TestFlight. Running the **iOS** workflow by hand uploads only from the default branch, if you tick the upload box and don't pick a single test.

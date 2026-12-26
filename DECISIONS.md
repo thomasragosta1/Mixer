@@ -8,7 +8,7 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
 |---|---|---|
 | Live cleanup at launch? | **Post-record polish only.** | `CleanupPipeline` is offline-only. |
 | Minimum iPhone / iOS | **iOS 17.0**, iPhone only, portrait. No API needed iOS 18. | `project.yml` → `deploymentTarget`, `TARGETED_DEVICE_FAMILY` |
-| Warmth in v1? | **First update.** The code ships behind a flag (Settings → Developer Mode → Experimental → Warmth Macro), off by default. | `AppSettings.warmthEnabled` |
+| Warmth in v1? | **First update.** The code ships behind a flag (Settings → Developer Mode → Experimental → Warmth), off by default. | `AppSettings.warmthEnabled` |
 | App name and icon | Display name **"Four-Track"**, placeholder icon (four waveform lanes + red playhead). | `project.yml` → `CFBundleDisplayName`; `FourTrack/Resources/Assets.xcassets/AppIcon.appiconset` |
 | Bundle ID / team | Placeholder `com.fourtrack.app`, no team. | `project.yml` → `PRODUCT_BUNDLE_IDENTIFIER`, `DEVELOPMENT_TEAM` |
 
@@ -35,14 +35,14 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
   - Sampled pads carry **two recorded takes** that alternate on repeated hits (live and in the rendered track), so fast patterns don't sound machine-gunned. Samples are 48 kHz mono 16-bit CAF, trimmed to start within 1 ms of the hit and normalized; about 3.6 MB in total. Both licenses ship next to the samples and are credited in Settings → Acknowledgements. The samples ship as a plain `Drums` folder in the app (`FourTrack/Resources/Drums`), not as a Swift package resource bundle: a missing package bundle makes `Bundle.module` crash, which is what crashed build 25 when a drum track was created. If a sample is ever missing, that pad falls back to its synthesized sound. CI fails the upload if the folder isn't in the app.
   - Paid libraries were not used: their licenses allow use in your own music, not redistribution of the raw samples inside another app.
 - **Drum layout (owner request).** Arming a drum track rearranges Record mode around playing:
-  - **Lanes shrink to slim rows** (name, small waveform, armed dot). Tap a row to arm it (an audio lane brings the normal layout back), drag sideways to scrub, press and hold for Delete Track (with the usual confirmation). "+" stays available as a slim row.
+  - **Lanes shrink to slim rows** (name, small waveform, armed dot). Tap a row to arm it (an audio lane brings the normal layout back), drag sideways to scrub, press and hold for Rename, Mute and Delete Track (with the usual confirmation). "+" stays available as a slim row.
   - **The pads fill the rest of the screen** (up to 150 pt tall). They fire on touch-down, play polyphonically through the drum track's chain, flash, and give a light haptic.
   - **Pad placement is the same in every kit,** like a finger-drumming controller: the groove sits on the bottom row under the thumbs (kick bottom-left, then snare, then hats or shaker/tambourine), with toms and cymbals or colour sounds on top, low on the left and high on the right. Pads are coloured by what they are, the same across kits: kick red, snare/clap orange, hats/shakers yellow, toms purple, cymbals teal, other accents blue. `DrumKit.padLayout` and `family(of:)` hold this; a test checks every pad appears once with kick and snare bottom-left.
   - **One-row transport:** time (and BPM when the click is on), return to start, play, a smaller record button in the middle, and a **metronome** toggle (press and hold for tempo and count-in). The metronome is shown for drum tracks even with Developer Mode off, because a click is essential for drums; it still never ends up in an export.
 - **Drum takes start at the playhead (owner request),** even on an empty drum track; the rendered track is silent before the first hit. (Audio tracks still start an empty track at 0:00.)
 - **Recording drums records hits, not the microphone.** Each hit is stored with its timeline time, shifted earlier by the output latency so it lands where the player heard it. On stop, hits in the recorded span replace the old ones (the same overwrite-anywhere rule as audio), and the whole track is rendered to its audio file. Mixing, export, mute/solo and waveforms then work exactly as for audio tracks.
 - **Changing a kit re-renders every existing hit** with the new kit.
-- **Play along without recording (owner request).** The pads always sound, whether the song is stopped or playing; tapping a drum track during playback brings up the pads without stopping the song. Hits are only recorded after pressing record. A caption over the pads says which is happening. An in-app test plays the song, switches to the drum track and checks the pads are heard and nothing is recorded.
+- **Play along without recording (owner request).** The pads always sound, whether the song is stopped or playing; tapping a drum track during playback brings up the pads without stopping the song. Hits are only recorded after pressing record. The line above the record button says what Record will do. An in-app test plays the song, switches to the drum track and checks the pads are heard and nothing is recorded.
 - **Drum screen track row (owner request):** the armed drum track's name with **M**, **S** and **Q** above the kit picker.
 - **Quantize (owner request), non-destructive.** Drum tracks already store hits (like MIDI), so quantize snaps them only when they are rendered and played; the hits keep their played timing. **Q** tap: on (1/16 by default) or off; press and hold Q to pick 1/4, 1/8, 1/16, 1/32, 1/8T or 1/16T. The grid is built from the tempo and beat unit at the moment quantize is turned on (stored with the track), so a later tempo change doesn't drag the drums away from the audio tracks; turn Q off and on to re-grid at a new tempo. Two hits of the same pad landing on one grid line merge into the louder one. New hits recorded while Q is on are snapped too.
 - **Swing grids and Strength (owner: 1/8T felt off on the Pink Panther groove).** A triplet grid has three slots per beat, but a swing groove only plays the first and last, so hits near the middle got pulled onto a spot the groove never uses. Press and hold Q now also offers **1/8 Swing** and **1/16 Swing**: two slots per beat (or per eighth), the second on the last third (triplet / shuffle swing, 2:1). **Strength** (100% exact, 75%, 50%) moves hits only part of the way to the grid so the played feel survives. Older projects open at 100%.
@@ -137,8 +137,8 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
 - **Lanes are iOS cards** (owner request): fixed-height rounded cards on the grouped background, separated by spacing, each with its own centered playhead. Dragging a waveform sideways scrubs every lane together; tapping a card arms it.
 - **Press and hold to reorder lanes** (owner request), via `List.onMove`, disabled while recording. Track indices and their audio files never change. `Project.laneOrder` stores only the display order, which the mixer and export list also follow.
 - **Mixing mode (owner request) replaces the side-by-side strips.** A segmented **Record | Mixing** switch sits under the nav bar. Mixing shows one track per page: swipe sideways, or tap the ‹ › arrows; the title and dots show where you are. The current track (compact card with M/S and a scrubbable waveform) and a one-line transport stay pinned at the top, so you can play and rewind while adjusting. Controls are native-style horizontal sliders in grouped sections: Clean Up (toggle + amount), Tone (High/Mid/Low), Character (Compressor, Space, Warmth when enabled), Level (Volume, meter in Developer Mode). Developer Mode adds a Master page and an "Advanced Controls…" row. This replaces the spec's "vertical sliders in mix strips"; every slider is now horizontal.
-- **"Custom" macros.** Editing a section in Developer Mode stores an override. The macro then shows "Custom" (dimmed fill) while the override differs from its curve. Moving the macro slider again drops that section's override (the macro takes back control). "Reset to Macros" clears all of them.
-- **Developer Mode off:** overrides, input gain and metronome settings are kept and overrides still apply (they're visible as "Custom"), but the master volume returns to unity and the metronome, meters, Warmth and export options switch off. The master volume has no visible indicator outside Developer Mode, so it shouldn't silently stay attenuated.
+- **"Custom" macros.** Editing a section in Developer Mode stores an override. The macro then shows "Custom" (dimmed fill) while the override differs from its curve. Moving the macro slider again drops that section's override (the macro takes back control); a Tone slider drops only its own band's. "Reset to Mixing Sliders" (called "Reset to Macros" before) clears all of them.
+- **Developer Mode off:** overrides, input gain and metronome settings are kept and overrides still apply (they're visible as "Custom"), but input gain doesn't, because nothing on screen shows it, and the master volume returns to unity and the metronome, meters, Warmth and export options switch off. The master volume has no visible indicator outside Developer Mode, so it shouldn't silently stay attenuated.
 - **Metronome for everyone (owner request), one row in the transport** (and on top of the drum transport):
   - **Mode button:** tap cycles **Click** (audible) → **Silent** (no sound, the beat lights still pulse; bigger lights) → **Off**. Silent mode runs the same click track at zero volume, so count-in and timing are identical.
   - **Time signature:** tap cycles 4/4 → 3/4 → 2/4; press and hold for 5/4, 6/4, 6/8, 7/8, 9/8, 12/8. In x/8 meters the BPM counts eighth notes.
@@ -149,7 +149,7 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
   - **No separate play button (owner request; it replaced the earlier click-preview button).** Turning the metronome on (Click or Silent) starts it keeping time at once: on its own if the song isn't playing, or joining the song on the right beat if it is. It runs on the song's beat grid from the playhead, so when you press play or record it carries straight on, and after you pause or stop (once a take has saved) it keeps going from where the song stopped. Moving the playhead re-aligns it. Off stops it. Silent runs the same click at zero volume so the lights keep time.
   - **Beat lights:** one dot per beat, the current one pulses (downbeat in red), including during a count-in.
   - **No headphones pop-up (owner request; it was removed after first shipping as a once-per-install tip).** Recording with the click on the speaker just records; echo cancellation keeps the click out of the take.
-  - **Project Settings → Metronome (This Project):** tempo-arrow step (1–40 BPM), count-in (none / 1 / 2 bars, default 1) and click volume. Old projects keep their tempo and on/off state.
+  - **Metronome sheet (tap the tempo number):** tempo wheel and Tap, time signature, count-in (none / 1 / 2 bars, default 1), click volume and tempo-arrow step (1–40 BPM). Kept per project. It used to be a section in Settings.
   - The click grid is anchored to timeline 0, the count-in plays the bars before the playhead, and the click is never part of an export.
   - **Usable while recording (owner request).** The metronome row stays live during a take: switch the click on (it joins on the beat of what's playing, no count-in), off, Click/Silent, or change tempo and signature. Only the stand-alone click preview is disabled while the song plays or records.
   - **Beat lines behind the waveforms (owner request, may be removed):** whenever the metronome is Click or Silent, every lane (record, drum and mixing screens) draws a faint hairline per bar and a fainter, shorter one per beat, scrolling with the audio. Beat lines drop out below 9 pt spacing so fast tempos stay calm. Turning the metronome Off removes them; simple projects never show them. While playing they follow the click's live grid (so tempo changes bend them), and when stopped they show the timeline-0 grid the next play starts on.
@@ -200,7 +200,9 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
 - **Renaming a track to the same name** no longer adds an undo step.
 - Removed the leftover "Clean up this take?" banner code (the pop-up was already switched off).
 
-## CI minutes (repo stays private)
+## CI minutes
+
+- This was written when the repository was to stay private. It is public now; which one it should be is the owner's choice (`docs/app-store.md` has what each needs).
 
 - GitHub counts macOS minutes ten times against the plan's 2,000 free minutes. To stretch them: the core package tests run on Linux (1x); the app tests, archive and upload share one macOS job (one runner, one checkout, no separate build step); and pushes that only touch Markdown don't build at all. Pushes still ship to TestFlight automatically, so changes are batched into fewer pushes.
 
@@ -229,7 +231,7 @@ The app is built and tested in CI (core tests on Linux, app and UI tests on an i
   - the record screen puts the transport in a 360 pt column beside the track cards;
   - the drum screen puts the slim lanes, kit and transport in a 380 pt scrolling column on the left and the pads fill the rest.
   - The pad sound bubble scrolls when it's short.
-- **SDK:** full iPhone Duo resizing needs apps built with the iOS 27 SDK. The GitHub macOS runners only have Xcode 26.x so far; CI now picks the newest Xcode 27 automatically when it appears (falling back to the newest 26, with a warning). Not tested on an iPhone Duo or its simulator (needs Xcode 27.1).
+- **SDK:** full iPhone Duo resizing needs apps built with the iOS 27 SDK. CI builds on `macos-26` with Xcode 26. Xcode 27 is only on a separate GitHub runner, `xcode-27`, which the iOS workflow can be run on by hand; the default has to change before April 2027, when Apple requires the iOS 27 SDK. Not tested on an iPhone Duo or its simulator (needs Xcode 27.1).
 
 ## Hide the drum pads (owner request, reworked twice)
 
@@ -257,7 +259,7 @@ Now one UIKit surface (`PadTouchSurface` / `PadTouchView`, multitouch on) covers
 
 ## The click stops with the song (owner request)
 
-- Turning the metronome on while nothing plays still starts it ticking on its own. Once Play or Record takes over, pausing or stopping silences it again; it doesn't keep going after the song. Turning it off and on restarts it.
+- Turning the metronome on while nothing plays still starts it ticking on its own. Once Play or Record takes over, pausing or stopping silences it again; it doesn't keep going after the song. One tap on the resting metronome starts it again.
 
 ## Press-and-hold tips (owner request)
 
@@ -265,7 +267,7 @@ Now one UIKit surface (`PadTouchSurface` / `PadTouchView`, multitouch on) covers
 
 ## Pinch zoom (owner request, Full mode)
 
-- Pinch the track list to zoom the waveforms from 0.25× to 4× (12.5–200 points per second), with a detent and tick at the standard 1×. Scrubbing follows the zoom, and so do the slim lanes on the drum screen. The zoom isn't saved; Simple mode always uses 1×. VoiceOver users can use the zoom rotor action.
+- Pinch the track list to zoom the waveforms from 0.25× to 4× (12.5–200 points per second), with a detent and tick at the standard 1×. Scrubbing follows the zoom, and so do the slim lanes on the drum screen and the waveform in Mixing. The zoom isn't saved; Simple mode always uses 1×. VoiceOver users can use the zoom rotor action.
 
 ## Importing audio (owner request)
 
@@ -296,19 +298,19 @@ Now one UIKit surface (`PadTouchSurface` / `PadTouchView`, multitouch on) covers
 - **Shape in iCloud:** one zone ("Projects"). Each project is a `Project` record (its project.json as an asset, a manifest of its audio files, and its last-edited time). Each audio file is its own immutable `AudioFile` record named `<project>.<remoteID>`. A file that changes gets a new remote ID and record, and the old one is deleted. So a slider change sends a few KB, and re-recording sends only that track. Tracks, Clean Up renders and binned tracks sync. Waveform caches, scratch recordings and splice temps don't sync; waveforms are rebuilt from the audio.
 - **Audio format in transit:** Apple Lossless at 24 bits (about half the 32-bit float file, exact to 24 bits). A take with samples beyond full scale, which 24-bit can't hold, travels as the original CAF.
 - **Change detection:** saves to the project store trigger a scan, 1.5 s after the last save. A scan compares each project.json hash and each audio file's size and modification time with the ledger of what iCloud has. Opening and closing a project without editing no longer bumps its last-edited time.
-- **Conflicts:** per project, the newest edit wins. An update arriving for a project that's open waits until it's closed, then is applied unless the project was edited more recently on this device. An update is applied only once all of its audio has arrived. Missing audio is fetched directly; audio that no longer exists is dropped, so an update can't wait forever.
-- **Deletes:** emptying a project from Recently Deleted deletes it, and its audio, in iCloud and then on the other devices. Moving a project to the bin syncs as a normal edit.
-- **Off by default** while it's tested on real devices (Settings → Sync with iCloud). Signing out of iCloud or switching accounts stops sync and clears the sync state, never the projects. If the person deletes the app's iCloud data in iOS Settings, sync turns itself off instead of uploading everything again.
+- **Conflicts:** per project, the newest edit wins. An update for a project that's open is applied when nothing is playing or being saved, if the project hasn't been edited; if it has, the person is asked which version to keep. An update is applied only once all of its audio has arrived. Missing audio is fetched directly; audio that no longer exists is dropped, so an update can't wait forever.
+- **Deletes:** deleting a project for good from Deleted Projects deletes it, and its audio, in iCloud and then on the other devices. Moving a project to the bin syncs as a normal edit.
+- **Off by default** while it's tested on real devices (Settings → Sync with iCloud). Signing out of iCloud stops sync; signing in to a different Apple Account turns it off and says why. Projects on the device are never touched. If the person deletes the app's iCloud data in iOS Settings, sync turns itself off instead of uploading everything again.
 - **No push notifications yet:** another device's changes are picked up when the app comes to the front and when a project is opened. Push would need the Push Notifications capability; it can be added later for instant updates.
 - **Environment:** TestFlight builds use the CloudKit **Development** environment (`com.apple.developer.icloud-container-environment = Development`), where the record types are created automatically. Before the App Store release: CloudKit Console → Deploy Schema Changes to Production, then switch that entitlement to Production.
 - **Signing:** the CI archive is unsigned, so the workflow signs the entitlements in ad hoc before export (export re-signs for distribution and keeps them). It also enables iCloud on the App ID through the App Store Connect API. The container `iCloud.<bundle ID>` is created by automatic signing, or once by hand in the developer portal.
 - Privacy policy, support page and listing were updated (CLAUDE.md §14). App Privacy stays "Data Not Collected". The privacy manifest now declares the file-timestamp API (reason C617.1), which is used to spot changed audio files.
-- **Until the iCloud container is set up** on the App ID (a one-time step in the developer portal; the App Store Connect API key can't create containers), CI automatically exports the build without iCloud. In that build `FTCloudSyncAvailable = false` in Info.plist hides the switch, so a build is never blocked and never crashes for lack of the entitlement.
+- **Until the iCloud container is set up** on the App ID (a one-time step in the developer portal; the App Store Connect API key can't create containers), a build without iCloud can be exported by ticking `allow_without_icloud` on a manual run (a failed export otherwise fails the run). In that build `FTCloudSyncAvailable = false` in Info.plist hides the switch, so a build is never blocked and never crashes for lack of the entitlement.
 - **Safety review (owner: "I care about the projects on my phone").** Hardened before device testing:
   - A project already on the device is replaced only by a strictly newer edit from another device. Ties and older copies (including the device's own upload echoing back) leave the local version alone and re-send it.
   - Before sync replaces or removes anything (a project deleted on another device, audio replaced by a newer take, a dropped track), the old project.json and files are copied to Application Support/SyncBackups/<date>/<project>/ and kept for 30 days.
   - Only audio files this device knows were already in iCloud can be removed by an incoming update. Audio that never uploaded is never deleted.
-  - If several synced projects vanish at once (3 or more, and over half), sync treats it as a storage problem, not deletions. It doesn't pass them on to iCloud, and the status explains this.
+  - A project that's missing from disk without having been deleted by the person is never passed on to iCloud as a deletion, even a single one, and the status says so.
 
 ## Track list scrolling (owner: couldn't scroll to the bottom of the last track)
 
@@ -318,6 +320,7 @@ Now one UIKit surface (`PadTouchSurface` / `PadTouchView`, multitouch on) covers
 
 ## Audit fixes
 
+- **Opening a project doesn't start the audio hardware.** The engine used to be connected to the output and prepared while the project screen was being built. In one walkthrough on a simulated iPhone SE the app died right there, after the red button was tapped on an empty list. iOS ends an app whose audio service doesn't answer in time, and Swift code can't catch that. The engine is now connected to the output by the first play, take, click or pad, once the audio session is active, so a service that isn't there shows the usual "couldn't start" message. A phone without a usable output, or a microphone whose sample rate just changed with the headphones, gives that message or a fresh engine too, instead of an exception that ends the app. It also cured a first take that failed: in the stress sessions, where echo cancellation is on, every full run so far had said "The microphone couldn't start" at the first take and made no microphone takes after that. They now make real ones in all 500 sessions, which is why they take about twice as long.
 - **The audio hardware rests when nothing plays.** After 30 s with nothing playing, recording or clicking (and at once when the app goes to the background), the engine stops; if the microphone had been set up, the engine is rebuilt without it so the microphone indicator goes off. Closing a project deactivates the audio session, so other apps' music can resume. The cost: the first punch-in after a rest isn't seamless (the microphone is set up again, as for the very first take).
 - **Export matches playback.** With Developer Mode off the master plays at unity, and the export now does too.
 - **Storage.** A take won't start with under 50 MB free, and a take stops with a message (keeping what was captured) if a write fails. Undo keeps audio for the last 20 audio steps (takes, drum renders, deleted tracks); older ones are dropped with everything before them. The privacy manifest declares the disk-space API (reason E174.1).
@@ -348,3 +351,158 @@ Now one UIKit surface (`PadTouchSurface` / `PadTouchView`, multitouch on) covers
 
 - `FourTrackAppTests/StressTests.swift` runs up to 500 seeded random sessions against the project model (every fifth with the real screen drawn). They take about half an hour, so CI skips them unless the iOS workflow is run by hand with `only` set to `FourTrackTests/StressTests`.
 - Finding: "export didn't finish" (88 of 486 sessions in the full run) was the test, not the app. The stress test runs as an async test, so it executes as a main-queue job, and a run loop spun inside a main-queue job doesn't drain the main queue: the app's main-actor work (an export clearing its progress, a save finishing) waited until the test next suspended. The test's waits now also suspend. Two real bugs were found on the way and fixed: the progress poll wrote one last value after an export or Clean Up finished (the next export then did nothing, and Clean Up stayed on "Cleaning…", blocking undo), and long background jobs shared Swift's small thread pool (they now run on GCD queues).
+
+## Full audit, fixed December 2026
+
+What changed in behaviour after the full code audit and usability walkthrough. Where an older entry above says something else, this section is what the app does.
+
+
+### Recording and saving
+
+- **The end of a take is kept.** Stop ends playback and shows the take as stopped at once, but the microphone runs on for the route's delay plus a moment (at most 1 s), because the last note arrives late. The take then ends exactly where Stop was pressed. A call, unplugged headphones or closing the project ends it immediately.
+- **Every take has its own scratch and marker files** (`.recording-<id>.caf` and `.json`), so saving one can't touch another. The old single names are still recovered.
+- **A take that can't be saved is never lost.** Pressing record saves it first and says so, and that press does no more: the next one records. If that would replace the take that was just saved, the record-over question comes again. Without enough storage, recording is refused with a message; if it fails for another reason, it's set aside (`.kept-recording-<id>`), recording goes on, and it's tried again when the project next opens.
+- **Recovery never replaces anything newer.** If the track's audio changed since the take, or its marker is missing, the take gets a free track named "Recovered Take". If all four tracks are in use, it's kept and a message says so.
+- **The recovery copy goes only after the project is saved.** If the app dies in between, the take that is already in its track is attached, not added a second time.
+- **Storage check (replaces the plain 50 MB check):** saving a take copies the whole track, so a take needs room for that copy plus 50 MB. It's checked before recording and every 5 s during it.
+- **Missing microphone audio becomes silence.** If the iPhone drops microphone audio, the same length of silence is written, so the rest of the take stays in time, and a short note says the microphone cut out.
+- **Interfaces with several inputs are recorded as the sum of all their inputs**, so an instrument is heard whichever socket it's in.
+- **The line above the record button always says what it will do:** "Records on Track 2", "Replaces Guitar from 0:00", "Adds to Guitar from 0:19".
+- **"Record over?" is asked once ever**, the first time Record from a stop would replace audio. Punching in while the song plays never asks. "New Track" isn't offered when all four tracks are in use. Drum takes ask too, because a second pass replaces the first; "New Track" then records on a drum track that is still empty, with its own kit, or adds one with the same kit and pad sounds. A drum take whose sound couldn't be made yet (no storage, say) counts as a take, so its track is never used or switched to audio as if it were empty.
+- **Undo of a take goes back to where it began.** Undoing a take (microphone or drums) from a stop puts the playhead where that take started, so undo and record does it over in the same place. Redo, and undo of anything else, leave the playhead alone.
+- **Double tap on record:** a second tap within 0.4 s of the take starting doesn't stop it.
+- **Muted tracks run along silently during a take**, so unmuting one or clearing a solo mid-take brings it in on time.
+- **Calibration can't be disturbed:** play, record and seeking wait while the clicks are measured.
+- **A newer version from another device** replaces an open project that hasn't been changed. If it has been changed, the app asks which version to keep. It never happens while playing, recording or saving.
+
+### Drums, undo, Clean Up and mixing state
+
+- **Drum takes survive a crash too.** While drums are recorded, the hits so far are written to `.drum-take-<id>.json` in the project folder about once a second (it never syncs). If the app dies, the next open puts them into their track as one undo step, or into a new track called "Recovered Take" if that track has changed since. At Stop the project is saved right away with the hits marked as not rendered, so a render that didn't finish is done again on the next open.
+- **A pad played just before the first beat counts.** Hits in the last 150 ms of the count-in (at most half a beat) are recorded on the first beat. Earlier ones only sound. On Bluetooth headphones with a longer delay than that, hits up to that delay ahead of the beat (as heard) are kept too: a strict limit would drop the first hits of a take without a count-in.
+- **Recording over drums goes by what you hear.** With Quantize on, old hits stay or go by where they are heard, not where they were played, and the take ends with what the headphones had played when Stop was pressed.
+- **Picking another quantize grid keeps the drums' own tempo.** Only turning Quantize off and on moves them to the metronome's current tempo.
+- **Drum changes can follow each other.** Kit, pad sound and quantize can change while the last render still runs; renders take turns. While a take is being saved, those changes, track type, Add Track and permanent deletes wait.
+- **A drum take that changes nothing is no undo step** (stopped in the count-in, or nothing played where nothing was), and redo still works after it.
+- **Undo of a step without audio never touches audio.** A take or Clean Up that finished after a slider move or a mute stays when that move is undone.
+- **Undo is all or nothing.** If the current audio can't be kept (no storage), undo changes nothing and says so. If the audio before a change can't be kept, the change still happens and the history starts over after it.
+- **Undo and redo delete audio only after the project is saved.** Until then the project on disk may still list it, so being killed right after an undo loses nothing.
+- **Undo and redo count as new edits** for iCloud sync, so other devices get the audio that came back. An edit is always dated later than the one before it, even if the device's clock is behind.
+- **Undo and redo say what they did** for a moment ("Undid Recording"). Metronome changes stay in the history.
+- **M, S and Q explain themselves once,** in one line the first time each is used. Show Tips Again brings the lines back.
+- **Clean Up that is on always gets finished.** If the app closed before it was done, or undo went back to before it was, it's made again when the project opens. If it finishes while a take is recorded, the track you play along with doesn't change until the take stops.
+- **Finishing Clean Up is not an edit.** Clean Up that is made again when a project opens, after an undo or for an export keeps the project's last-edited time, so opening a project never makes it look newer than a take recorded on another device. Clean Up the person switches on, or that follows a new take, belongs to that edit.
+- **Leaving Mixing on another track's page arms that track,** so Record goes onto the track you were working on. Not if the armed track is empty and that one has a take: Record then stays on the empty track. The master page doesn't count.
+- **When the track shown in Mixing goes away** (deleted, or its lane undone), Mixing shows the armed track, and the ⋯ menu and Record are about that one too.
+- **The drum pads come back** when a drum track is added or the drum track that's already armed is tapped. Otherwise hidden stays hidden while switching tracks.
+- **Drum tracks are numbered:** "Drums", then "Drums 2".
+- **A resting metronome starts again with one tap.** After the song stopped the click, a tap turns it back on instead of moving to Silent. (Replaces "Turning it off and on restarts it".)
+- **Moving a Tone slider only takes back its own band.** The other two keep their Developer Mode values. (Changes "drops that section's override" for Tone; the other sections are unchanged.)
+- **Input gain only counts while Developer Mode is on.** The value is kept for when it's turned on again. (Changes "overrides, input gain and metronome settings are kept and overrides still apply": nothing on screen shows an input gain.)
+- **A track recovered in Simple Mode comes back without mute, solo or effects** that Simple Mode has no control for.
+- **With Developer Mode on, the meters rest** about a second after everything has gone quiet, so an open project doesn't keep redrawing.
+
+### Projects, bins and importing
+
+- **The two bins have their own names.** The home screen's bin is "Deleted Projects" and a project's own is "Deleted Tracks" (both were "Recently Deleted"). The empty home bin says where to look for a deleted track.
+- **What iCloud sync replaced can be recovered.** Deleted Projects also lists the 30-day safety copies ("Replaced by iCloud, 2 days ago"). Recover brings one back as a new project called "<name> (Recovered)" next to the current version. Delete erases it, after asking.
+- **Projects that can't be read are shown, not hidden.** A project.json that is damaged, or has a track type this version doesn't know, appears as a "Couldn't open" row. It can't be opened or changed, only deleted after a question. Unknown settings (audio route, Developer Mode values, metronome) fall back to their defaults. A deleted track this version can't read is kept in the file as it is.
+- **Deleting or recovering a track never leaves audio unreachable.** The audio gets its new name as a hard link, project.json is saved, and only then does the old name go. The store saves the project itself; if that fails, nothing has changed.
+- **Imports go through a temporary file.** The list is covered while a recording is converted. The project is then read from disk again and the first free lane chosen, all in one step.
+- **The red button's empty projects clean up after themselves.** Backing out before anything was recorded (a refused microphone, say) removes the project it made, unless it was renamed or holds any audio. Never while its screen hasn't opened yet. Projects made with New Project stay. One that was still open when the app closed goes at the next launch (iOS closes the app when its microphone access is changed in Settings). Sync dates such a removal at the project's last change, so a take recorded into it on another device brings it back.
+- **A song shared from Four-Track back into Four-Track** gets "This Song Is Already in Four-Track" instead of the import question. Import Anyway still adds the finished mix as one track.
+- **No recording into temporary storage.** If the projects folder can't be created, the app says so and doesn't record. Projects that earlier versions put in temporary storage are moved back at launch.
+- **Shared-in copies older than a day are cleared at launch**, if the import was never finished.
+- **The New Project bubble's text stops growing at XXXL**, because the bubble is as wide as an alert. It scrolls when the keyboard leaves little room.
+
+### iCloud sync
+
+- **Sync and the open project** (replaces 'waits until it's closed' under Conflicts): an update for a project that's open but not edited is applied right away, or as soon as playback stops, and the screen reloads. If it has edits, the person is asked. 'Use Newer Version' keeps a copy of this one; 'Keep This One' counts at once: this version is saved as the newest edit and sent, even if this device's clock is behind. While the question is open, neither version replaces the other in iCloud. Closing the project without answering lets the newest edit win, with a copy of the other version kept.
+- **'Use Newer Version' while it's still downloading** is remembered. The person is asked again once the audio is here. If they close the project first, the chosen version replaces the one it was chosen over, even if that was edited later. Anything changed or binned here after the choice stays.
+- **Another device finishing Clean Up on a take from here is not a newer version,** so nobody is asked about it.
+- **Updates and deletes from other devices wait while a take or drum render is still being saved**, also when its project is closed and another one is open. What's changed in that project meanwhile (its name from the list, or names, mute, sliders and the mode after opening it again) goes on top once the save is done, in the order it was changed, also if the project has been left again by then.
+- **A drum take that was cut short counts as unsent work**, like a microphone take: a delete from another device doesn't take the project away.
+- **Sync deletes are dated.** A permanent delete is sent only right after a look at iCloud. If the project was edited on another device after the delete, it comes back instead of being deleted.
+- **Sync and missing projects** (replaces the '3 or more, and over half' rule): projects the person deleted for good are always deleted from iCloud, however many. A project that's missing from disk without having been deleted, even one, is never passed on as a deletion, and Settings says so.
+- **A different Apple Account turns sync off** and says why, so one person's projects are never copied into another account without being asked. Turning the switch on again copies them. Signing out and back in to the same account carries on without uploading everything again.
+- **iCloud data gone:** sync turns itself off, whatever the reason CloudKit gives, when a fetch says the zone was deleted. Uploading again what someone may have deleted on purpose would be worse; the projects are still on the device, and switching sync on again uploads them. Whenever sync turns itself off, Settings keeps the reason, also after a restart, until the switch is used again. If a send finds the zone missing without the person having deleted it, every project is uploaded again with its audio.
+- **Missing takes in sync:** a project that isn't on this device yet is made after ten minutes with the takes that are in iCloud, and the status names it until the rest arrives. A project that's already here is never changed for lack of audio; that update is dropped after a day.
+- **Lost audio comes back:** if a track's file disappears from this device while the project still uses it, iCloud's copy is kept and downloaded again.
+- **Same edit, other audio:** if iCloud has the same edit of a project with a different audio file behind it, that audio is downloaded and applied (this device's goes to the safety copies) instead of being taken for the same take.
+- **Projects saved by a newer version** of the app that this one can't read are never overwritten. This device stops sending that project and asks for an update; other projects keep syncing.
+- **Safety copies are whole projects.** They're made before anything is replaced or removed; if a copy can't be made, nothing changes and the update waits. Every version that differs in more than the playhead, the edit time or being in the bin is copied, also when only its mix or names changed. They can be recovered as a new project from Deleted Projects, and go after 30 days, checked every time the app is opened, whether sync is on or not. When another device sends many changes, only the newest 10 versions that merely passed through this device are kept, plus every one with a take that is in no newer copy.
+- **Edit times never go backwards** on a project (`Project.markEdited()`), so a phone whose clock is behind can't lose an edit made on top of a newer-dated version. Two devices edited at the same time, one with a clock that runs ahead, still go by the clock; the losing version stays in the safety copies.
+- **Leaving the app** asks iOS for background time to compress and send a take that was just recorded.
+- **Audio in transit:** if the Apple Lossless copy can't be written (no space, or the take can't be converted), the original CAF is sent instead.
+
+### Export and sound
+
+- **Output sits 1 dB below the limiter.** The main mixer runs at -1 dB in playback and export, so converting to 44.1 kHz or AAC has room for peaks the limiter can't see. The metronome click is 1 dB quieter too. The master meter still reads the limiter.
+- **Reverb rings out in exports.** The tail is rendered until it falls below -70 dBFS, at most 8 s, with a short fade, instead of a fixed 2 s. Without Space, an export ends 0.1 s after the last take.
+- **Export waits for the finished sound.** It first waits for a take that's still saving and for Clean Up, and starts Clean Up on tracks that have it on but were never cleaned. If Clean Up fails, the export goes ahead with the original sound and says which track.
+- **A damaged or missing take stops the export** with a message naming the track, instead of leaving it out. A muted track isn't checked for a mix.
+- **Exported tracks with the same name are numbered** ("Song - Drums 2"), and Export All Tracks goes in lane order.
+- **An export can be cancelled.** Whatever was written is deleted, and nothing is shared.
+- **Export screen: Name row.** Editing it renames the project; the exported file takes that name. Until something is typed it follows the project, also when another device renames it.
+- **Export screen: a line under Export Mix names what is left out** (muted tracks, or everything but the soloed ones). It shows only when something is.
+- **Export format in the export screen.** With Developer Mode on, Format and Sample Rate can be changed there too (same settings as before). With it off, the line about the format also says that WAV is in Developer Mode.
+- **Songs shared back into Four-Track are recognised.** The app keeps the name, size and a checksum of its last 50 exports on the device, so its own file isn't offered as an import.
+
+### Project screen
+
+- **The transport says what Record will do.** One quiet line sits above the red button ("Replaces Guitar from 0:00") and keeps its room while recording, so nothing moves. The first time Record would replace a part, a question offers New Track (default), Record Over or Cancel.
+- **Song position bar.** Under the time readout is a thin bar with the song's length. Drag anywhere on the readout or bar, sideways, to move through the whole song. It is hidden while the project is empty and while recording. The transport is no taller than before: the play row and gaps gave up the space. Mixing and the drum screen show the same bar without the readout (not on the drum screen of short phones or in landscape, where the pads need the room).
+- **Tips moved to the bottom of the screen** (above New Project, above the transport, beside it in landscape; over the slim lanes on the drum screen), and only the bubble takes taps. They stay until dismissed with VoiceOver, Switch Control or accessibility text sizes, and VoiceOver has its own wording. New tips: add a second part (first after the first take), try a take again, Clean Up is for voices, Bluetooth delay, bring the pads back, pinch to zoom. The hold-to-move-or-delete tip waits until two tracks have takes. The Clean Up and Bluetooth tips skip the 25 s spacing because they only help at that moment.
+- **A screen that goes away only takes its own tips along,** so a tip the next screen has just asked for still appears.
+- **The Bluetooth pop-up is now a tip**, shown before recording along with another part instead of over the first take.
+- **The project title is the system's own**, so it shortens to the room between the buttons. Tapping it opens a small menu with Rename Project, one tap more than before.
+- **The ⋯ menu can move and delete tracks.** A section named after the armed track (or the one shown in Mixing) has Move Up, Move Down and Delete, for anyone who can't or doesn't know to hold and drag. The Clean Up entry is gone; the button on the track does the same.
+- **Recently Deleted inside a project is now called Deleted Tracks**, to tell it apart from Deleted Projects on the home screen.
+- **Simple Mode stays one two-way switch** in the ⋯ menu, now with a second line that says what the other mode has.
+- **Touch areas on the track cards fill the left column.** M, S, Clean Up and the name look the same, but their touch areas reach the card's edge and halfway to each other. Tapping the name of a track that isn't armed arms it, as before; so does the rest of the card.
+- **The armed track is always on screen.** The list scrolls to it when a project opens, the phone turns, a track is added or armed, and a take starts. When it's the last one, Add Track below it is shown too.
+- **Record and Mixing can't be switched while a take is starting,** recording or being saved, because Mixing has no Stop button.
+- **While a tip is up, the track list has extra room at its end**, so the last card can be scrolled clear of it. A tip that waits to be dismissed shows an x.
+- **With VoiceOver on, the red button on the home screen waits two seconds** after the project opens before it records, so the microphone doesn't hear the new screen being read out.
+- **In landscape the delete bin rises over the transport**, not over the lower track cards.
+- **Half-height sheets have a thick material background** (Export, Deleted Tracks, Import), because the record button and transport showed through thinner glass.
+
+### Mixing, metronome and drum screen
+
+- **Metronome settings live with the metronome.** Tapping the tempo number opens a small sheet, which stays open when the phone is turned: tempo wheel, Tap (tap tempo), time signature, count-in, click volume and the arrows' step. They are still kept per project. The "Metronome (This Project)" section is gone from Settings, which now holds only app-wide choices. (Replaces the Project Settings line under the metronome.)
+- **Holding a tempo arrow** still steps 1 BPM at a time, but the first steps come about a third of a second apart so you can stop on a number, then it speeds up. With VoiceOver, swiping on the tempo changes it by 1 BPM and the arrows take the big step.
+- **The tempo and time signature are not faded when the metronome is off**, since they still work. While Click is on but resting after the song stops, the metronome button goes quiet instead, and one tap starts it again.
+- **Metronome in Mixing:** its button appears in Mixing's transport while the metronome is on, so the click can be turned off there.
+- **Mixing pages start with Level.** Volume is the control used most, so it comes first instead of last. The other sections keep their order.
+- **A silent track says why in Mixing.** The card at the top shows "Muted. Tap to unmute" or "Silent: Vocal is soloed. Tap to turn solo off" only when the track can't be heard. There is still no permanent M button in Mixing.
+- **Track screen in landscape:** the red button gets smaller (70 pt, then 50 pt) when the full transport doesn't fit: mostly with a drum track selected, whose tab needs room. It was partly off the screen.
+- **The keyboard never changes the project screen's layout.** On an iPhone SE it left an area wider than tall, so the screen turned to its landscape layout and the rename box closed at once: tracks couldn't be renamed there.
+- **The project screen shows the rename box, not the track's card,** which is rebuilt when the phone turns: the box closed and what had been typed was gone.
+- **M, S, Q and the kit on the drum screen, and S in Mixing, have larger touch areas** than they look, as on the track cards. A tap just above M used to put the pads away.
+- **A pad's sound sheet has a Cancel button in landscape on a phone,** where it fills the screen and there's nothing to swipe away.
+- **An empty projects list in landscape** shows its text without the symbol. **New Project stands beside the red button in landscape** (with or without projects): floating over the list it covered most of what was left of it with large text.
+- **An empty projects list with text above the default size** is laid out by the app instead of the system's empty view. That view picks its layout by the height it gets, which depends on the large title: with large text, turning the phone sideways and back hung the app, every time in the walkthrough.
+- **Turning the phone in Mixing starts the sliders at the top again.** Keeping the pages alive across the turn is known to leave them between two tracks on older iOS versions, which is worse.
+- **Mixing in landscape:** the track card and transport sit in a column on the left (350 pt) and the slider pages on the right. On an iPhone SE that leaves too little width for three kit names side by side, so the kit is a menu there.
+- **Drum screen in landscape:** the handle, name, kit (as a menu), M, S and Q sit in one line that stays put above the transport; only the track rows scroll. Below the rows they were out of sight with four tracks.
+- **Nothing to revert, no Revert button.** In the pad sound sheet it appears once the sound differs from the kit's, like Hold to Compare.
+- **Drum screen on short phones (iPhone SE and mini):** with under 650 pt of height the track rows, gaps and transport get slimmer and pads can shrink to 56 pt, so four tracks fit. If there is still too little room, only the track rows scroll.
+- **Drum screen in landscape:** the transport stays pinned below the scrolling left column, so play and record are always on screen, with a slightly smaller record button on phones. Swiping down on the drum header still puts the pads away; inside that column it counts only when the column is scrolled to its top, except on the handle, where it always works.
+- **Slim track rows on the drum screen:** press and hold gives Rename, Mute or Unmute, and Delete Track (it was Delete Track only). Tapping the drum track's name in the header renames it, but not during a take.
+- **Swipe back stays off while pads are on screen**, now also for iOS 26's swipe from anywhere, not just the edge.
+- **Pads with VoiceOver:** a touch plays the pad straight away (direct touch, silent on touch). "Adjust sound" is still an action on each pad.
+- **"Custom" is shown per EQ band**, only on the bands whose Developer Mode values differ from their slider.
+- **Text on light pad colours** (yellow, orange, teal) is black, as M and S are when lit.
+- **The Developer Mode setting is called "Warmth"** (it was "Warmth Macro").
+- **Settings can't be closed while latency calibration is running.**
+
+### CI, tests and policy
+
+- **CI runner:** the workflows run on `macos-26` (Xcode 26). GitHub keeps one major Xcode per macOS version, so Xcode 27 never appears there; it is on a separate runner, `xcode-27`. The iOS workflow has a `runner` choice to try it by hand, and the default has to change before April 2027, when Apple requires the iOS 27 SDK. (Corrects the 'SDK' entry that says CI switches by itself.)
+- **Only the default branch ships.** Pushes to it go to TestFlight as before. A manual run uploads only from that branch, with the upload box ticked and every test run.
+- **A failed export fails the run.** A build without iCloud is exported only when signing names iCloud as the reason and `allow_without_icloud` is ticked by hand. (Replaces the automatic fallback in 'Until the iCloud container is set up'.)
+- **Workflow logs hold no private details:** the crash workflow prints counts, app version and exception type only, and the app-record check asks about one bundle ID and prints found or not found. Read the reports themselves in App Store Connect.
+- **App Store Connect calls use no installed packages:** `scripts/asc.py` signs the token with `openssl`. Secrets are set only on the steps that need them, and only the Screenshots workflow may write to the repository.
+- **The microphone test runs with every push** and fails if recording doesn't start or comes out empty. It is skipped only where the simulator has no microphone or isn't allowed to use it, and CI warns about a skip.
+- **Product → Test runs the core tests too.** The stress sessions and the screenshots skip themselves unless `STRESS=1` or `SCREENSHOTS=1` is set. A stress batch that runs out of time now fails, and screenshots are committed only when all six were taken.
+- **Privacy policy, December 25, 2026:** says the microphone can stay on while a take is played back and for up to 30 seconds after everything stops, and describes the 30-day safety copies sync makes, including the limit of ten. The support page and review notes match.
+- **iCloud environment:** CI prints which CloudKit environment the exported app uses. The 'Environment' entry, which says TestFlight uses Development, may be wrong, because Apple sets this again at export: correct it once the first notice is in.

@@ -19,7 +19,11 @@ struct PadSettingsSheet: View {
     @State private var applied = false
     /// While "Hold to Compare" is held: the pads play the kit's original sound.
     @State private var hearingOriginal = false
+    /// A finger is on "Hold to Compare". Resets by itself when the touch is
+    /// taken away (a call, a system gesture), which never reaches `onEnded`.
+    @GestureState private var isComparing = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     init(model: ProjectViewModel, trackIndex: Int, pad: Int) {
         self.model = model
@@ -34,7 +38,10 @@ struct PadSettingsSheet: View {
         track.padSettings.indices.contains(pad) ? track.padSettings[pad] : .default
     }
     private var settings: PadSettings { draft }
-    private var color: Color { DrumPadGrid.color(track.drumKit.family(of: pad)) }
+    private var family: DrumKit.PadFamily { track.drumKit.family(of: pad) }
+    private var color: Color { DrumPadGrid.color(family) }
+    /// Text on the pad's own colour.
+    private var textOnColor: Color { DrumPadGrid.textColor(on: family) }
     private var name: String { track.drumKit.padNames[pad] }
 
     var body: some View {
@@ -138,7 +145,7 @@ struct PadSettingsSheet: View {
         .onDisappear {
             if !applied { model.endPadPreview() }
         }
-        .presentationDetents([.height(model.isSimple ? 380 : 556)])
+        .presentationDetents([.height(model.isSimple ? 380 : 590)])
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .presentationBackground {
@@ -151,6 +158,20 @@ struct PadSettingsSheet: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
+            // Sideways on a phone the sheet fills the screen, with nothing to
+            // swipe away.
+            if verticalSizeClass == .compact {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.body)
+                        .frame(width: 24, height: 24)
+                }
+                .glassButton()
+                .accessibilityLabel("Cancel")
+                .accessibilityHint("Closes without saving this sound")
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(.title2.bold())
@@ -158,10 +179,14 @@ struct PadSettingsSheet: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            Spacer()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
             revertButton
             Button {
                 cancelRevert()
+                // The sound on the sliders, even if the saved one was loaded since.
+                model.previewPadSettings(track: trackIndex, pad: pad, draft)
                 model.hitPad(pad)
             } label: {
                 Image(systemName: "play.fill")
@@ -184,7 +209,7 @@ struct PadSettingsSheet: View {
                 .contentTransition(.opacity)
         }
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(hearingOriginal ? Color.white : Color.primary)
+        .foregroundStyle(hearingOriginal ? textOnColor : Color.primary)
         .frame(maxWidth: .infinity, minHeight: 44)
         .background(
             Capsule().fill(hearingOriginal ? color : Color(uiColor: .tertiarySystemFill))
@@ -194,14 +219,15 @@ struct PadSettingsSheet: View {
         .animation(.spring(response: 0.2, dampingFraction: 0.8), value: hearingOriginal)
         .gesture(
             DragGesture(minimumDistance: 0)
-                .onChanged { _ in
-                    guard !hearingOriginal else { return }
-                    cancelRevert()
-                    Haptics.hold()
-                    hearingOriginal = true
-                }
-                .onEnded { _ in hearingOriginal = false }
+                .updating($isComparing) { _, state, _ in state = true }
         )
+        .onChange(of: isComparing) { _, comparing in
+            if comparing {
+                cancelRevert()
+                Haptics.hold()
+            }
+            hearingOriginal = comparing
+        }
         .opacity(draft.isDefault ? 0 : 1)
         .allowsHitTesting(!draft.isDefault)
         .accessibilityElement()
@@ -222,6 +248,7 @@ struct PadSettingsSheet: View {
         } label: {
             Text(draft == saved ? "Done" : "Apply")
                 .font(.headline)
+                .foregroundStyle(textOnColor)
                 .frame(maxWidth: .infinity, minHeight: 40)
         }
         .prominentGlassButton()
@@ -232,7 +259,16 @@ struct PadSettingsSheet: View {
 
     /// Small button at the top. First tap: "Are you sure?". Second tap: back to
     /// the kit's own sound, saved at once.
-    private var revertButton: some View {
+    @ViewBuilder private var revertButton: some View {
+        if saved.isDefault && draft.isDefault && !confirmingRevert {
+            // Keeps its room, like Hold to Compare, so the name doesn't move.
+            visibleRevertButton.hidden()
+        } else {
+            visibleRevertButton
+        }
+    }
+
+    private var visibleRevertButton: some View {
         Button {
             if confirmingRevert {
                 draft = .default
@@ -246,12 +282,14 @@ struct PadSettingsSheet: View {
         } label: {
             Text(confirmingRevert ? "Are you sure?" : "Revert")
                 .font(.footnote.weight(.semibold))
+                .foregroundStyle(confirmingRevert ? Color.red : Color.primary)
+                .lineLimit(1)
+                .fixedSize()
                 .padding(.horizontal, 4)
         }
         .glassButton()
         .controlSize(.small)
-        .tint(confirmingRevert ? .red : color)
-        .disabled(saved.isDefault && draft.isDefault && !confirmingRevert)
+        .tint(confirmingRevert ? Color.red : color)
         .accessibilityLabel(confirmingRevert ? "Are you sure?" : "Revert to Default")
         .accessibilityHint(confirmingRevert ? "Tap again to revert. Tap anywhere else to cancel." : "Asks before reverting.")
     }
@@ -299,7 +337,8 @@ struct PadSettingsSheet: View {
 
     private var tuneText: String {
         let st = Int(settings.semitones)
-        return st == 0 ? "0 st" : String(format: "%+d st", st)
+        if st == 0 { return "0 semitones" }
+        return String(format: abs(st) == 1 ? "%+d semitone" : "%+d semitones", st)
     }
 
     private var decayText: String {

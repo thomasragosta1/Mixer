@@ -122,19 +122,24 @@ public struct QuantizeSettings: Codable, Equatable, Sendable {
         quarterSeconds * division.quarters
     }
 
+    /// When a hit is heard: at its played time, or moved toward the grid.
+    public func heardTime(of hit: DrumHit) -> Double {
+        guard enabled else { return hit.time }
+        let pull = min(max(strength, 0), 1)
+        return max(0, hit.time + (gridLine(near: hit.time).time - hit.time) * pull)
+    }
+
     /// Hits moved toward the grid (all the way at strength 1). Two hits of the
     /// same pad nearest the same grid line become one (the louder), so quantize
     /// never doubles a hit.
     public func apply(to hits: [DrumHit]) -> [DrumHit] {
         guard enabled else { return hits }
-        let pull = min(max(strength, 0), 1)
         var best: [String: DrumHit] = [:]
         var order: [String] = []
         for hit in hits {
-            let line = gridLine(near: hit.time)
-            let slot = line.slot
+            let slot = gridLine(near: hit.time).slot
             var snapped = hit
-            snapped.time = max(0, hit.time + (line.time - hit.time) * pull)
+            snapped.time = heardTime(of: hit)
             let key = "\(hit.pad)@\(slot)"
             if let existing = best[key] {
                 if snapped.velocity > existing.velocity { best[key] = snapped }

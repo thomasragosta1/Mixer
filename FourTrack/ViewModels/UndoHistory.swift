@@ -22,6 +22,11 @@ final class UndoHistory {
         var project: Project
         var label: String
         var files: FileSnapshot?
+        /// Where the take this step is about began, in seconds.
+        var takeStart: Double?
+        /// Audio nothing uses any more once `project` has been saved. Until
+        /// then the project on disk may still list it.
+        var leftovers: Set<String> = []
     }
 
     static let limit = 1_000
@@ -36,6 +41,8 @@ final class UndoHistory {
     private let fm = FileManager.default
     private(set) var undoSteps: [Step] = []
     private(set) var redoSteps: [Step] = []
+    /// Redo steps the last checkpoint made obsolete, in case it's taken back.
+    private var replacedRedo: [Step] = []
     private var lastKey: String?
     private var lastTime = Date.distantPast
 
@@ -55,7 +62,7 @@ final class UndoHistory {
 
     /// Records the state before a change. `key` merges rapid repeats of the same
     /// edit (a slider drag) into one step; `audio` also keeps the audio files.
-    func checkpoint(_ project: Project, label: String, key: String? = nil, audio: Bool = false) {
+    func checkpoint(_ project: Project, label: String, key: String? = nil, audio: Bool = false, takeStart: Double? = nil) {
         let now = Date()
         if !audio, let key, key == lastKey, now.timeIntervalSince(lastTime) < Self.mergeWindow {
             lastTime = now
@@ -63,8 +70,18 @@ final class UndoHistory {
         }
         lastKey = audio ? nil : key
         lastTime = now
-        undoSteps.append(Step(project: project, label: label, files: audio ? snapshotFiles(of: project) : nil))
-        discard(&redoSteps)
+        discard(&replacedRedo)
+        replacedRedo = redoSteps
+        redoSteps = []
+        let files = audio ? snapshotFiles(of: project) : nil
+        guard !audio || files != nil else {
+            // The audio couldn't be kept, so there's no way back past this
+            // change. History has to stay continuous: it starts over after it.
+            discard(&undoSteps)
+            discard(&replacedRedo)
+            return
+        }
+        undoSteps.append(Step(project: project, label: label, files: files, takeStart: takeStart))
         if undoSteps.count > Self.limit {
             let dropped = undoSteps.removeFirst()
             remove(dropped.files)
@@ -84,34 +101,83 @@ final class UndoHistory {
     }
 
     /// Takes back the last checkpoint when the change it was for didn't
-    /// happen (a take stopped during the count-in).
+    /// happen (a take that couldn't be saved). What could be redone before
+    /// still can be.
     func discardLastCheckpoint() {
         guard let step = undoSteps.popLast() else { return }
         remove(step.files)
+        redoSteps = replacedRedo
+        replacedRedo = []
         lastKey = nil
     }
 
-    /// Takes back the last step. `current` becomes a redo step. Returns the project to restore.
+    /// Takes back the last step. `current` becomes a redo step. Returns the
+    /// project to restore, or nil (and changes nothing) if there's no step or
+    /// the audio there is now couldn't be kept for redo.
     func undo(current: Project) -> Step? {
-        guard let step = undoSteps.popLast() else { return nil }
-        lastKey = nil
-        redoSteps.append(Step(project: current, label: step.label, files: step.files == nil ? nil : snapshotFiles(of: current, also: step.files?.names ?? [])))
-        restore(step.files)
-        return step
+        guard let step = undoSteps.last, let back = reversed(step, current: current) else { return nil }
+        undoSteps.removeLast()
+        redoSteps.append(back)
+        return goBack(to: step, from: current)
     }
 
     func redo(current: Project) -> Step? {
-        guard let step = redoSteps.popLast() else { return nil }
+        guard let step = redoSteps.last, let back = reversed(step, current: current) else { return nil }
+        redoSteps.removeLast()
+        undoSteps.append(back)
+        return goBack(to: step, from: current)
+    }
+
+    /// The step that returns to `current`, or nil if its audio can't be kept.
+    private func reversed(_ step: Step, current: Project) -> Step? {
+        guard let files = step.files else { return Step(project: current, label: step.label, files: nil) }
+        return snapshotFiles(of: current, also: files.names).map { Step(project: current, label: step.label, files: $0, takeStart: step.takeStart) }
+    }
+
+    private func goBack(to step: Step, from current: Project) -> Step {
         lastKey = nil
-        undoSteps.append(Step(project: current, label: step.label, files: step.files == nil ? nil : snapshotFiles(of: current, also: step.files?.names ?? [])))
-        restore(step.files)
+        discard(&replacedRedo)
+        var step = step
+        guard let files = step.files else {
+            step.project = Self.keepingAudio(of: current, in: step.project)
+            return step
+        }
+        // Files the project no longer refers to (the audio of a track that was
+        // deleted and is now back in its lane) would never be removed. Audio
+        // waits until the project has been saved; a waveform cache, or audio
+        // the step's project was missing, would be taken for the right one.
+        let unused = fileNames(of: current).union(files.names).subtracting(files.present)
+        step.leftovers = unused.filter { $0.hasSuffix(".caf") }.subtracting(step.project.syncedAudioNames)
+        restore(files)
+        for name in unused.subtracting(step.leftovers) {
+            try? fm.removeItem(at: store.fileURL(name, in: projectID))
+        }
         return step
+    }
+
+    /// A step without audio files didn't change any audio. What has happened to
+    /// it since (a take was still being saved, a Clean Up finished) stays.
+    private static func keepingAudio(of current: Project, in old: Project) -> Project {
+        var restored = old
+        for i in restored.tracks.indices {
+            let now = current.tracks[i]
+            restored.tracks[i].audioFileName = now.audioFileName
+            restored.tracks[i].cleanedFileName = now.cleanedFileName
+            restored.tracks[i].durationSeconds = now.durationSeconds
+            restored.tracks[i].lastRecordedRoute = now.lastRecordedRoute
+            restored.tracks[i].drumRenderVersion = now.drumRenderVersion
+        }
+        restored.durationSeconds = current.durationSeconds
+        // Never hides a lane that has audio.
+        restored.normalizeTracks()
+        return restored
     }
 
     /// Deletes the history and its audio copies (when the project closes).
     func clear() {
         undoSteps.removeAll()
         redoSteps.removeAll()
+        replacedRedo.removeAll()
         try? fm.removeItem(at: folder)
     }
 
@@ -119,7 +185,7 @@ final class UndoHistory {
 
     /// Every audio-related file a project state depends on: the four tracks'
     /// takes, Cleanup renders and waveform caches (present or not), plus the
-    /// audio of tracks in the project's Recently Deleted.
+    /// audio of tracks in the project's Deleted Tracks.
     private func fileNames(of project: Project) -> Set<String> {
         var names = Set<String>()
         for i in 0..<Project.trackCount {
@@ -138,6 +204,8 @@ final class UndoHistory {
         return names
     }
 
+    /// nil if anything couldn't be copied: a snapshot with a hole in it would
+    /// look like there was no audio, and going back to it would delete some.
     private func snapshotFiles(of project: Project, also extra: Set<String> = []) -> FileSnapshot? {
         let dir = store.directory(for: projectID)
         let snap = folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -152,23 +220,26 @@ final class UndoHistory {
             let src = dir.appendingPathComponent(name)
             guard fm.fileExists(atPath: src.path) else { continue }
             // copyItem clones on APFS: instant, and no extra space until the original changes.
-            if (try? fm.copyItem(at: src, to: snap.appendingPathComponent(name))) != nil {
-                present.insert(name)
+            do {
+                try fm.copyItem(at: src, to: snap.appendingPathComponent(name))
+            } catch {
+                // Gone since a moment ago (a waveform cache, say): not there.
+                guard fm.fileExists(atPath: src.path) else { continue }
+                try? fm.removeItem(at: snap)
+                return nil
             }
+            present.insert(name)
         }
         return FileSnapshot(folder: snap, names: names, present: present)
     }
 
-    /// Puts the project folder's files back exactly as in the snapshot.
-    private func restore(_ snapshot: FileSnapshot?) {
-        guard let snapshot else { return }
+    /// Puts the files in the snapshot back into the project folder, which uses
+    /// it up. Each file moves over the current one in a single step, so there's
+    /// always a whole one in place.
+    private func restore(_ snapshot: FileSnapshot) {
         let dir = store.directory(for: projectID)
-        for name in snapshot.names {
-            let dest = dir.appendingPathComponent(name)
-            if fm.fileExists(atPath: dest.path) { try? fm.removeItem(at: dest) }
-            if snapshot.present.contains(name) {
-                try? fm.copyItem(at: snapshot.folder.appendingPathComponent(name), to: dest)
-            }
+        for name in snapshot.present {
+            try? AtomicFile.replace(dir.appendingPathComponent(name), with: snapshot.folder.appendingPathComponent(name))
         }
         remove(snapshot)
     }

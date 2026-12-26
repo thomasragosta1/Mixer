@@ -13,7 +13,9 @@ enum SyncAudio {
         let fm = FileManager.default
         try? fm.removeItem(at: alac)
         try? fm.removeItem(at: raw)
-        if try writeLossless(source, to: alac) { return alac }
+        // Also when there's no room for the compressed copy: copying the file
+        // itself takes no space until one of the two changes.
+        if (try? writeLossless(source, to: alac)) == true { return alac }
         try? fm.removeItem(at: alac)
         try fm.copyItem(at: source, to: raw)
         return raw
@@ -36,7 +38,8 @@ enum SyncAudio {
             let output = try AVAudioFile(forWriting: url, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: false)
             while input.framePosition < input.length {
                 try input.read(into: buffer, frameCount: min(chunk, AVAudioFrameCount(input.length - input.framePosition)))
-                guard buffer.frameLength > 0, let samples = buffer.floatChannelData?[0] else { break }
+                // Never a shortened copy.
+                guard buffer.frameLength > 0, let samples = buffer.floatChannelData?[0] else { return false }
                 for i in 0..<Int(buffer.frameLength) where abs(samples[i]) > 1 { return false }
                 try output.write(from: buffer)
             }

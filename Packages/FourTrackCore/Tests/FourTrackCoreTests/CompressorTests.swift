@@ -81,6 +81,45 @@ final class CompressorTests: XCTestCase {
         XCTAssertLessThan(peakDB(l[7_200...]), -6)
     }
 
+    /// Settings change on the main thread while the audio thread is
+    /// compressing: every block must use one complete set. Both sets here
+    /// bring a full-scale tone back to full scale; the threshold of one with
+    /// the make-up gain of the other would be 20 dB too loud.
+    func testChangingSettingsMidStreamNeverMixesTwoSets() {
+        func settings(_ depth: Double) -> CompressorParams {
+            CompressorParams(thresholdDB: -depth, ratio: 1_000_000, kneeDB: 0, attackSeconds: 0.00001, releaseSeconds: 0.0001, makeupGainDB: depth)
+        }
+        let light = settings(20)
+        let deep = settings(40)
+        let dsp = CompressorDSP(params: light)
+        // Settled first: from rest, the very first sample of a deep setting is
+        // rightly up to 5 dB hot while the gain reduction catches up.
+        var block = [Float](repeating: 1, count: 16)
+        dsp.process(&block)
+        let changer = expectation(description: "settings changed throughout")
+        let audioDone = NSLock()
+        audioDone.lock()
+        DispatchQueue.global(qos: .userInitiated).async {
+            while !audioDone.try() {
+                dsp.params = deep
+                dsp.params = light
+            }
+            changer.fulfill()
+        }
+        var loudest: Float = 0
+        for _ in 0..<150_000 {
+            for i in block.indices { block[i] = 1 }
+            dsp.process(&block)
+            for v in block { loudest = max(loudest, v) }
+        }
+        audioDone.unlock()
+        wait(for: [changer], timeout: 10)
+        // Going from light to deep lets a sample or two through up to 3 dB hot.
+        XCTAssertLessThan(loudest, 1.5)
+        dsp.params = deep
+        XCTAssertEqual(dsp.params, deep)
+    }
+
     func testOldOverridesDecode() throws {
         let json = #"{"thresholdDB":-18,"headroomDB":8,"attackSeconds":0.008,"releaseSeconds":0.12,"makeupGainDB":4}"#
         let p = try JSONDecoder().decode(CompressorParams.self, from: Data(json.utf8))

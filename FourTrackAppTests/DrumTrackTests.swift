@@ -75,7 +75,8 @@ final class DrumTrackTests: XCTestCase {
             try writer.finish()
             return url
         }
-        let tone = (0..<96_000).map { Float(0.6 * sin(Double($0) * 2 * .pi * 220 / 48_000)) }
+        let step: Double = 2 * Double.pi * 220 / 48_000
+        let tone: [Float] = (0..<96_000).map { (i: Int) -> Float in Float(0.6 * sin(Double(i) * step)) }
         let source = try write(tone, "tone.caf")
         let staged = try SyncAudio.stage(source, as: dir.appendingPathComponent("up"))
         XCTAssertEqual(staged.pathExtension, "m4a")
@@ -85,7 +86,8 @@ final class DrumTrackTests: XCTestCase {
         try SyncAudio.restore(staged, to: back)
         let restored = try CAFReader(url: back).readAll()
         XCTAssertEqual(restored.count, tone.count)
-        XCTAssertLessThan(zip(restored, tone).map { abs($0 - $1) }.max() ?? 1, 1e-6, "lossless at 24 bits")
+        let largest: Float = zip(restored, tone).map { (a: Float, b: Float) -> Float in abs(a - b) }.max() ?? 1
+        XCTAssertLessThan(largest, 1e-6, "lossless at 24 bits")
 
         let hot = try write(tone.map { $0 * 2 }, "hot.caf")
         let stagedHot = try SyncAudio.stage(hot, as: dir.appendingPathComponent("uphot"))
@@ -128,8 +130,10 @@ final class DrumTrackTests: XCTestCase {
         XCTAssertTrue(model.isDrumArmed)
         for kit in DrumKit.allCases {
             model.setDrumKit(model.armedTrack, kit)
+            XCTAssertEqual(model.project.tracks[model.armedTrack].drumKit, kit)
             for pad in 0..<DrumKit.padCount { model.hitPad(pad) }
             spin(0.2)
+            XCTAssertNil(model.errorMessage, "\(kit.rawValue)'s pads couldn't play")
         }
         model.close()
     }
@@ -159,7 +163,120 @@ final class DrumTrackTests: XCTestCase {
         window.makeKeyAndVisible()
         spin(1.5)
         host.view.layoutIfNeeded()
+
+        // The pads are really there: each has its own touch view, laid out on
+        // the screen at a size a finger can hit.
+        var pads: [Int: CGRect] = [:]
+        func collectPads(in view: UIView) {
+            if let pad = view as? PadTouchView { pads[pad.pad] = pad.convert(pad.bounds, to: window) }
+            for subview in view.subviews { collectPads(in: subview) }
+        }
+        collectPads(in: window)
+        XCTAssertEqual(Set(pads.keys), Set(0..<DrumKit.padCount), "every pad of the kit is on screen")
+        for (pad, frame) in pads {
+            XCTAssertTrue(window.bounds.contains(CGPoint(x: frame.midX, y: frame.midY)), "pad \(pad) is off screen: \(frame)")
+            XCTAssertGreaterThan(min(frame.width, frame.height), 40, "pad \(pad) has no room: \(frame)")
+        }
         window.isHidden = true
+    }
+
+    /// An iPhone SE leaves about 549 pt under the Record / Mixing switch. With
+    /// four tracks the drum screen needed some 640, which pushed the record
+    /// button off the bottom; now the track rows give way instead.
+    func testDrumScreenFitsASmallPhone() throws {
+        let room = CGSize(width: 375, height: 549)
+        try showDrumsWithFourTracks(in: room) { screen, _ in
+            XCTAssertLessThanOrEqual(screen.sizeThatFits(in: room).height, room.height + 0.5)
+        }
+    }
+
+    /// An iPhone 15 leaves about 660 pt: all four rows show without scrolling,
+    /// above the song position bar.
+    func testDrumScreenShowsFourTracksOnAnIPhone15() throws {
+        let room = CGSize(width: 393, height: 660)
+        try showDrumsWithFourTracks(in: room) { screen, window in
+            XCTAssertLessThanOrEqual(screen.sizeThatFits(in: room).height, room.height + 0.5)
+            var lists: [UIScrollView] = [], views: [UIView] = [window]
+            while let view = views.popLast() {
+                if let list = view as? UIScrollView { lists.append(list) }
+                views += view.subviews
+            }
+            XCTAssertFalse(lists.isEmpty)
+            for list in lists {
+                XCTAssertLessThanOrEqual(list.contentSize.height, list.bounds.height + 0.5, "a track is cut off")
+            }
+        }
+    }
+
+    private func showDrumsWithFourTracks(in room: CGSize, check: (UIHostingController<DrumStudioView>, UIWindow) -> Void) throws {
+        var project = try store.create(mode: .full)
+        project.visibleTrackCount = Project.trackCount
+        let drums = project.visibleLanes[Project.trackCount - 1]
+        project.tracks[drums].kind = .drums
+        try store.save(project)
+        let model = ProjectViewModel(project: project, store: store)
+        model.activate()
+        model.arm(drums)
+        XCTAssertTrue(model.showsDrumPads)
+
+        let screen = UIHostingController(rootView: DrumStudioView(model: model) { _ in })
+        screen.safeAreaRegions = []
+        // In a window, because the screen measures itself before it slims down.
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
+        window.frame = CGRect(origin: .zero, size: room)
+        window.rootViewController = screen
+        window.makeKeyAndVisible()
+        spin(0.5)
+        check(screen, window)
+        model.close()
+    }
+
+    /// Swiping back is off while pads are on screen, from the edge and (iOS 26)
+    /// from anywhere, and always comes back on, also when turning the phone puts
+    /// the new pads up before the old ones have gone.
+    func testSwipingBackIsOffWhilePadsAreOnScreen() throws {
+        let screen = UIViewController()
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        navigation.pushViewController(screen, animated: false)
+        spin(0.3)
+        var gestures = [navigation.interactivePopGestureRecognizer].compactMap { $0 }
+        if #available(iOS 26.0, *), let anywhere = navigation.interactiveContentPopGestureRecognizer {
+            gestures.append(anywhere)
+        }
+        XCTAssertFalse(gestures.isEmpty)
+        for gesture in gestures { gesture.isEnabled = true }
+
+        let old = PopGestureBlocker.BlockerView()
+        let new = PopGestureBlocker.BlockerView()
+        screen.view.addSubview(old)
+        XCTAssertTrue(gestures.allSatisfy { !$0.isEnabled }, "swiping back must be off while pads are up")
+        screen.view.addSubview(new)
+        old.removeFromSuperview()
+        XCTAssertTrue(gestures.allSatisfy { !$0.isEnabled }, "the new pads are still up")
+        new.removeFromSuperview()
+        XCTAssertTrue(gestures.allSatisfy { $0.isEnabled }, "swiping back must work again without pads")
+        window.isHidden = true
+    }
+
+    /// With VoiceOver a touch plays the pad at once. A pad played some other
+    /// way (Voice Control, Switch Control) isn't left looking pressed.
+    func testPadsArePlayableWithVoiceOver() {
+        let pad = PadTouchView(touches: PadTouches())
+        var played = 0
+        var pressed = 0
+        pad.onActivate = { played += 1 }
+        pad.onDown = { _ in pressed += 1 }
+        XCTAssertTrue(pad.isAccessibilityElement)
+        XCTAssertTrue(pad.accessibilityTraits.contains(.allowsDirectInteraction))
+        XCTAssertTrue(pad.accessibilityDirectTouchOptions.contains(.silentOnTouch))
+        XCTAssertTrue(pad.accessibilityActivate())
+        XCTAssertEqual(played, 1)
+        XCTAssertEqual(pressed, 0, "nothing would ever lift this finger again")
     }
 
     /// The whole track chain (EQ -> in-house compressor -> warmth -> reverb)
@@ -168,7 +285,8 @@ final class DrumTrackTests: XCTestCase {
         var project = try store.create(mode: .full)
         let url = store.audioURL(project: project.id, track: 0)
         let w = try CAFWriter(url: url)
-        try w.write((0..<48_000).map { 0.5 * Float(sin(2 * .pi * 220 * Double($0) / 48_000)) })
+        let step: Double = 2 * Double.pi * 220 / 48_000
+        try w.write((0..<48_000).map { (i: Int) -> Float in Float(0.5 * sin(step * Double(i))) })
         try w.finish()
         project.tracks[0].audioFileName = ProjectStore.audioFileName(track: 0)
         store.refreshDurations(&project)
@@ -382,6 +500,41 @@ final class DrumTrackTests: XCTestCase {
         model.close()
     }
 
+    /// iOS ends the app if its audio service doesn't answer in time, so opening
+    /// a project must not need it: only the first play, take or pad does. The
+    /// Developer Mode meters start with it.
+    func testOpeningAProjectLeavesTheAudioHardwareAlone() throws {
+        var project = try store.create(mode: .full)
+        let w = try CAFWriter(url: store.audioURL(project: project.id, track: 0))
+        try w.write([Float](repeating: 0.2, count: 48_000 * 3))
+        try w.finish()
+        project.tracks[0].audioFileName = ProjectStore.audioFileName(track: 0)
+        store.refreshDurations(&project)
+        try store.save(project)
+        let suite = "hardware-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))
+        settings.developerMode = true
+
+        let model = ProjectViewModel(project: project, store: store, settings: settings)
+        model.activate()
+        model.developerModeChanged()
+        _ = model.estimatedLatencyMs
+        NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: model.engineForTesting.engine)
+        spin(0.3)
+        XCTAssertFalse(model.engineForTesting.outputConnected, "opening a project started the audio hardware")
+        XCTAssertFalse(model.engineForTesting.engine.isRunning)
+
+        model.play()
+        XCTAssertTrue(model.isPlaying)
+        XCTAssertTrue(model.engineForTesting.outputConnected)
+        spin(1)
+        let levels = model.engineForTesting.meters.snapshot()
+        XCTAssertGreaterThan(levels[0].peak, 0.02, "the track's meter doesn't move")
+        XCTAssertGreaterThan(levels[MeterStore.masterIndex].peak, 0.02, "the master's meter doesn't move")
+        model.close()
+    }
+
     /// Recording a drum track while the song plays starts from the live spot,
     /// without restarting; adding a track mid-song doesn't stop or rewind it.
     func testPunchInAndAddTrackWhilePlaying() async throws {
@@ -506,6 +659,91 @@ final class DrumTrackTests: XCTestCase {
         try CleanupEngine.render(input: input, output: output, progress: { _ in }, isCancelled: { false })
         print("Cleanup of 30 s took \(Date().timeIntervalSince(start)) s (Voice Isolation available: \(VoiceIsolation.isAvailable))")
         XCTAssertEqual(try CAFReader(url: output).frameCount, Int64(frames))
+        // Every stretch still has sound in it. The input is about 0.15 RMS;
+        // even if all but the trace of the original that stays underneath
+        // (5%) were taken for noise, 0.008 would be left.
+        let cleaned = try CAFReader(url: output).readAll()
+        let stretch = 48_000 * 5
+        for start in stride(from: 0, to: cleaned.count - stretch / 2, by: stretch) {
+            let part = cleaned[start..<min(cleaned.count, start + stretch)]
+            let power = part.reduce(Double(0)) { $0 + Double($1) * Double($1) }
+            let rms = (power / Double(part.count)).squareRoot()
+            XCTAssertGreaterThan(rms, 0.003, "Clean Up left silence from \(start / 48_000) s")
+        }
+    }
+
+    /// The core of the app through the real microphone path: record, record
+    /// over the middle, undo, redo. A take that doesn't start or comes out
+    /// empty fails here. It's only skipped where there is nothing to record
+    /// with; CI allows the microphone beforehand and warns about a skip.
+    func testRecordOverdubAndUndoWithMicrophone() async throws {
+        let session = AudioSessionManager.shared
+        guard session.permission == .granted else { throw XCTSkip("The microphone isn't allowed on this simulator") }
+        try session.configure()
+        guard AVAudioSession.sharedInstance().isInputAvailable else { throw XCTSkip("This simulator has no microphone") }
+
+        let suite = "microphone-test-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        let project = try store.create(name: "Mic", mode: .simple)
+        let model = ProjectViewModel(project: project, store: store, settings: settings)
+        model.activate()
+        await pressRecord(model)
+        guard model.isRecording else {
+            let why = model.errorMessage ?? "no reason given"
+            model.close()
+            return XCTFail("Recording didn't start: \(why)")
+        }
+        await letAppWork(1.2)
+        model.stopRecording()
+        await letAppWork(10) { !model.isRecording && !model.isSaving && model.project.tracks[0].audioFileName != nil }
+        guard model.project.tracks[0].audioFileName != nil else {
+            let why = model.errorMessage ?? "the microphone delivered no audio"
+            model.close()
+            return XCTFail("The take wasn't kept: \(why)")
+        }
+        let first = model.duration
+        XCTAssertGreaterThan(first, 0.5)
+
+        model.seek(to: 0.3)
+        await pressRecord(model)
+        XCTAssertTrue(model.isRecording, model.errorMessage ?? "recording over the middle didn't start")
+        await letAppWork(0.3)
+        model.stopRecording()
+        await letAppWork(0.3)
+        await letAppWork(10) { !model.isRecording && !model.isSaving }
+        XCTAssertEqual(model.duration, first, accuracy: 0.1, "recording over the middle keeps what comes after")
+
+        model.undo()
+        await letAppWork(0.3)
+        XCTAssertEqual(model.duration, first, accuracy: 0.1)
+        model.undo()
+        await letAppWork(0.3)
+        XCTAssertNil(model.project.tracks[0].audioFileName, "undoing the first take empties the track")
+        model.redo()
+        await letAppWork(0.3)
+        XCTAssertNotNil(model.project.tracks[0].audioFileName)
+        XCTAssertNil(model.errorMessage)
+        model.close()
+    }
+
+    /// Record, and "Record Over" if the app asks about replacing a part.
+    private func pressRecord(_ model: ProjectViewModel) async {
+        await model.startRecording()
+        guard model.recordOverQuestion != nil else { return }
+        model.recordOver()
+        await letAppWork(5) { model.isRecording || model.errorMessage != nil }
+    }
+
+    /// For async tests: waits up to `seconds`, or until `done`. Suspending is
+    /// what lets the app's own main-actor work run; a run loop alone doesn't
+    /// (see `stressSpin`).
+    private func letAppWork(_ seconds: TimeInterval, until done: () -> Bool = { false }) async {
+        let end = Date().addingTimeInterval(seconds)
+        repeat {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+            try? await Task.sleep(nanoseconds: 2_000_000)
+        } while !done() && Date() < end
     }
 
     private func spin(_ seconds: TimeInterval) {

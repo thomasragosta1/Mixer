@@ -22,8 +22,10 @@ final class DrumFlowUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["Track 1 Volume"].firstMatch.waitForExistence(timeout: 10), "Simple mode is the default and shows a volume bar on each track")
         XCTAssertFalse(app.buttons["Metronome"].exists, "Simple mode hides the metronome")
         app.buttons["More"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Simple Mode"].firstMatch.waitForExistence(timeout: 3))
-        app.buttons["Simple Mode"].firstMatch.tap()
+        // (Its label also has the line underneath, "Turn off for drums…".)
+        let simpleMode = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Simple Mode'")).firstMatch
+        XCTAssertTrue(simpleMode.waitForExistence(timeout: 3))
+        simpleMode.tap()
         XCTAssertTrue(app.buttons["Metronome"].firstMatch.waitForExistence(timeout: 3), "switched to Full")
 
         let add = app.buttons["Add Track 2"].firstMatch
@@ -75,17 +77,28 @@ final class DrumFlowUITests: XCTestCase {
         sleep(1)
         XCTAssertEqual(metronome.value as? String, "Click on")
         metronome.tap(); metronome.tap()     // Silent, then Off
+        // The tempo number opens its settings: an exact tempo, tap tempo, count-in.
+        app.descendants(matching: .any)["Tempo"].firstMatch.tap()
+        let click = app.navigationBars["Metronome"].firstMatch
+        XCTAssertTrue(click.waitForExistence(timeout: 3), "tapping the tempo should open the metronome sheet")
+        XCTAssertTrue(app.buttons["Tap tempo"].firstMatch.exists)
+        click.buttons["Done"].tap()
+        sleep(1)
 
         // Press and hold a pad: its settings bubble, an edit, then revert (asks first).
         app.buttons["Snare"].firstMatch.press(forDuration: 1.2)
         let revert = app.buttons["Revert to Default"].firstMatch
-        XCTAssertTrue(revert.waitForExistence(timeout: 5), "pad settings didn't open")
-        app.descendants(matching: .any)["Snare tune"].firstMatch.swipeRight()
-        sleep(1)
+        let tune = app.descendants(matching: .any)["Snare tune"].firstMatch
+        XCTAssertTrue(tune.waitForExistence(timeout: 5), "pad settings didn't open")
+        XCTAssertFalse(revert.exists, "there's nothing to revert yet")
+        tune.swipeRight()
+        XCTAssertTrue(revert.waitForExistence(timeout: 3), "a changed sound can be reverted")
         revert.tap()
         XCTAssertTrue(app.buttons["Are you sure?"].firstMatch.waitForExistence(timeout: 3))
         app.buttons["Are you sure?"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Revert to Default"].firstMatch.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: 3), "back to the saved sound")
+        XCTAssertFalse(app.buttons["Are you sure?"].exists)
+        XCTAssertFalse(revert.exists, "nothing left to revert")
         app.buttons["Done"].firstMatch.tap()
         sleep(1)
 
@@ -105,6 +118,116 @@ final class DrumFlowUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
     }
 
+    /// The drum track's name renames it. Sideways, with four tracks, play and
+    /// record stay on screen beside the pads, and Mixing opens with the volume
+    /// in view. (That row used to be below the fold, and Mixing had no slider
+    /// on screen at all.)
+    func testRenamingAndLandscapeWithDrums() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-hintsDisabled", "YES", "-demoContent", "YES"]
+        app.launch()
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let song = app.staticTexts["Late Night Demo"].firstMatch
+        XCTAssertTrue(song.waitForExistence(timeout: 15))
+        song.tap()
+        let add = app.buttons["Add Track 4"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 15))
+        if !add.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        add.tap()
+        let drum = app.buttons["Drum Track"].firstMatch
+        XCTAssertTrue(drum.waitForExistence(timeout: 5))
+        drum.tap()
+        XCTAssertTrue(app.buttons["Kick"].firstMatch.waitForExistence(timeout: 5))
+
+        app.descendants(matching: .any)["Drums"].firstMatch.tap()
+        let rename = app.alerts["Rename Track"].firstMatch
+        XCTAssertTrue(rename.waitForExistence(timeout: 5), "tapping the drum track's name should rename it")
+        let field = rename.textFields.firstMatch
+        // The box opens with the whole name selected, so typing replaces it.
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        field.typeText("Beat")
+        rename.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Mute Beat"].firstMatch.waitForExistence(timeout: 5), "the new name should replace the old one")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        for name in ["Return to start", "Play", "Skip back 15 seconds", "Kick", "Mute Beat", "Drum kit", "Quantize"] {
+            XCTAssertTrue(app.buttons[name].firstMatch.isHittable, "\(name) is off screen in landscape")
+        }
+        // By its identifier: its label is "Record", like the Record tab's.
+        let record = app.buttons["recordButton"].firstMatch
+        XCTAssertTrue(record.isHittable, "Record is off screen in landscape")
+
+        // With the pads away, the tab that brings them back takes room.
+        app.descendants(matching: .any)["Hide drum pads"].firstMatch.tap()
+        let show = app.descendants(matching: .any)["Show drum pads"].firstMatch
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        sleep(1)
+        // Clear of the home indicator too, or this only fails on the smallest
+        // iPhones. An iPhone SE, the only one this short and wide, has none.
+        let window = app.windows.firstMatch.frame
+        let homeIndicator: CGFloat = window.width > window.height * 1.9 ? 20 : 0
+        XCTAssertLessThanOrEqual(record.frame.maxY, window.maxY - homeIndicator, "Record is cut off in landscape")
+
+        // Swiping the pads away over M doesn't mute as well.
+        show.tap()
+        let mute = app.buttons["Mute Beat"].firstMatch
+        XCTAssertTrue(mute.waitForExistence(timeout: 5))
+        sleep(1)
+        let above = mute.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05))
+        above.press(forDuration: 0.05, thenDragTo: above.withOffset(CGVector(dx: 0, dy: 30)))
+        XCTAssertTrue(show.waitForExistence(timeout: 5), "swiping down on the header should put the pads away")
+        sleep(1)
+        show.tap()
+        XCTAssertTrue(app.buttons["Kick"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(mute.isSelected, "swiping the pads away over M muted the track")
+        sleep(1)
+
+        // The metronome's sheet stays open when the phone is turned back.
+        app.descendants(matching: .any)["Tempo"].firstMatch.tap()
+        let click = app.navigationBars["Metronome"].firstMatch
+        XCTAssertTrue(click.waitForExistence(timeout: 5), "tapping the tempo should open the metronome sheet in landscape")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(3)
+        XCTAssertTrue(click.exists, "turning the phone closed the metronome sheet")
+        click.buttons["Done"].tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        app.buttons["Mixing"].firstMatch.tap()
+        sleep(1)
+        let volumes = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH ' Volume'"))
+        XCTAssertTrue(volumes.allElementsBoundByIndex.contains { $0.isHittable }, "Mixing should open with the volume in view in landscape")
+    }
+
+    /// Turning the phone rebuilds the track cards. The rename box used to go
+    /// with them, and what had been typed.
+    func testRenameBoxStaysWhenThePhoneTurns() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-hintsDisabled", "YES", "-demoContent", "YES"]
+        app.launch()
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let song = app.staticTexts["Late Night Demo"].firstMatch
+        XCTAssertTrue(song.waitForExistence(timeout: 15))
+        song.tap()
+        let name = app.buttons["Bass, armed"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 15))
+        name.tap()
+        let rename = app.alerts["Rename Track"].firstMatch
+        XCTAssertTrue(rename.waitForExistence(timeout: 5), "tapping the armed track's name should rename it")
+        let field = rename.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        field.typeText("Low End")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        XCTAssertTrue(rename.exists, "turning the phone closed the rename box")
+        XCTAssertEqual(field.value as? String, "Low End", "turning the phone lost what was typed")
+        rename.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Low End, armed"].firstMatch.waitForExistence(timeout: 5), "the new name should be saved")
+    }
+
     /// Every pad of every kit: a tap in the middle, near each corner, and just
     /// outside its edge (in the gap) plays that pad, and only that pad.
     func testEveryPadPlaysOnlyItself() {
@@ -118,7 +241,7 @@ final class DrumFlowUITests: XCTestCase {
         create.tap()
         XCTAssertTrue(app.buttons["More"].firstMatch.waitForExistence(timeout: 5))
         app.buttons["More"].firstMatch.tap()
-        app.buttons["Simple Mode"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Simple Mode'")).firstMatch.tap()
         let add = app.buttons["Add Track 2"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         add.tap()
@@ -180,6 +303,9 @@ final class DrumFlowUITests: XCTestCase {
         let last = app.descendants(matching: .any)["Track 4 Volume"].firstMatch
         XCTAssertTrue(last.waitForExistence(timeout: 5))
         let list = app.scrollViews.firstMatch
+        // Adding a track scrolls to it; start from the top again.
+        for _ in 0..<3 { list.swipeDown() }
+        sleep(1)
         func report(_ step: String) {
             print("SCROLLDIAG \(step): list=\(list.exists ? "\(list.frame)" : "none") last=\(last.frame) hittable=\(last.isHittable) window=\(app.windows.firstMatch.frame)")
         }

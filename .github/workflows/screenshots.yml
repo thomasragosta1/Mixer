@@ -10,20 +10,13 @@ permissions:
 
 jobs:
   shots:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
       - name: Select Xcode
-        run: |
-          XC=""
-          for v in 27 26; do
-            XC=$(ls -d /Applications/Xcode_$v*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
-            [ -n "$XC" ] && break
-          done
-          sudo xcode-select -s "$XC/Contents/Developer"
-          xcodebuild -version
+        run: bash scripts/select_xcode.sh
 
       - name: Boot a 6.9-inch iPhone
         run: |
@@ -45,6 +38,10 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
 
       - name: Capture
+        env:
+          TEST_RUNNER_SCREENSHOTS: "1"
+        # A screen that couldn't be reached fails the run here, so half a set
+        # is never committed.
         run: |
           set -o pipefail
           xcodebuild test \
@@ -53,7 +50,7 @@ jobs:
             -destination "id=$UDID" \
             -only-testing:FourTrackUITests/ScreenshotTests \
             -resultBundlePath "$RUNNER_TEMP/Shots.xcresult" \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | grep -E "error:|Test Case|\*\* TEST" || true
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | grep -E "error:|Test Case|\*\* TEST"
           mkdir -p "$RUNNER_TEMP/out"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Shots.xcresult" --output-path "$RUNNER_TEMP/out"
           ls -la "$RUNNER_TEMP/out"
@@ -62,7 +59,9 @@ jobs:
         run: |
           mkdir -p docs/screenshots
           python3 - <<'PY'
-          import json, os, shutil
+          import json, os, shutil, sys
+          wanted = ["01-projects", "02-tracks", "03-mixing", "04-drums", "05-simple", "06-export"]
+          found = {}
           out = os.path.join(os.environ["RUNNER_TEMP"], "out")
           manifest = json.load(open(os.path.join(out, "manifest.json")))
           for test in manifest:
@@ -70,10 +69,14 @@ jobs:
                   name = a.get("suggestedHumanReadableName") or a["exportedFileName"]
                   base = name.split("_")[0]
                   # Only the named screens (failure diagnostics have other names).
-                  if not (base[:2].isdigit() and base[2:3] == "-"):
-                      continue
-                  shutil.copy(os.path.join(out, a["exportedFileName"]), f"docs/screenshots/{base}.png")
-                  print("saved", base)
+                  if base in wanted:
+                      found[base] = os.path.join(out, a["exportedFileName"])
+          missing = [name for name in wanted if name not in found]
+          if missing:
+              sys.exit("::error::Screenshots missing, so none were saved: " + ", ".join(missing))
+          for name, path in found.items():
+              shutil.copy(path, f"docs/screenshots/{name}.png")
+              print("saved", name)
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

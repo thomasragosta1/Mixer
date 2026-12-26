@@ -1,0 +1,164 @@
+name: UX audit
+
+# Walks the app like a new user in the simulator, photographs every screen,
+# runs Apple's accessibility audit and lists small touch targets. It reports
+# only: it never ships, and it uses no secrets. Screenshots are kept as an
+# artifact and also printed (small, as text) in the log.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Walk only these, e.g. test1FirstRun test8Drums; empty walks everything"
+        type: string
+        default: ""
+      times:
+        description: "How often to walk each, on a freshly installed app (to catch something that happens now and then)"
+        type: string
+        default: "1"
+  push:
+    branches: ["claude/**"]
+    paths:
+      - .github/workflows/ux-audit.yml
+      - FourTrackUITests/UXAuditTests.swift
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ux-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  walk:
+    name: ${{ matrix.name }}
+    runs-on: macos-26
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: standard, device: iPhone-17, look: light, text: large, contrast: disabled }
+          - { name: small-dark, device: iPhone-SE-3rd-generation, look: dark, text: large, contrast: disabled }
+          - { name: big-text, device: iPhone-17, look: light, text: accessibility-extra-large, contrast: enabled }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: bash scripts/select_xcode.sh
+
+      - name: Prepare the simulator
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS']; r.sort(key=lambda x:[int(p) for p in x['version'].split('.')]); print(r[-1]['identifier'])")
+          UDID=$(xcrun simctl create UXAudit "com.apple.CoreSimulator.SimDeviceType.${{ matrix.device }}" "$RUNTIME")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance ${{ matrix.look }}
+          xcrun simctl ui "$UDID" content_size ${{ matrix.text }}
+          xcrun simctl ui "$UDID" increase_contrast ${{ matrix.contrast }}
+          echo "$RUNTIME $UDID"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project FourTrack.xcodeproj -scheme FourTrack \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee build.log | grep -E "error:|\*\* TEST BUILD" || { tail -60 build.log; exit 1; }
+          grep -q "TEST BUILD SUCCEEDED" build.log
+
+      - name: Walk through the app
+        env:
+          TEST_RUNNER_UX_AUDIT: "1"
+          # A commit message with "walk only: test8Drums" runs just those.
+          MESSAGE: ${{ github.event.head_commit.message }}
+          ASKED: ${{ inputs.only }}
+          TIMES: ${{ inputs.times || '1' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          ONLY=${ASKED:-$(printf '%s\n' "$MESSAGE" | sed -n 's/^walk only: //p' | head -1)}
+          case "$TIMES" in ''|*[!0-9]*) echo "::error::times must be a number"; exit 1;; esac
+          walk() {
+            if [ -n "$ONLY" ] && ! printf ' %s ' "$ONLY" | grep -q " $1 "; then return 0; fi
+            for i in $(seq "$TIMES"); do
+              if [ "$TIMES" -gt 1 ]; then
+                echo "UXLOG|$1|ROUND $i"
+                xcrun simctl uninstall "$UDID" com.fourtrack.app || true
+                xcrun simctl privacy "$UDID" reset all com.fourtrack.app || true
+              fi
+              walk_once "$1"
+            done
+          }
+          # While a test runs: when the app keeps a processor busy for half a
+          # minute, write down what its main thread is doing.
+          watch_for_hangs() {
+            local busy=0 pid
+            while sleep 5; do
+              pid=$(pgrep -f 'FourTrack.app/FourTrack' | head -1) || true
+              if [ -n "$pid" ] && ps -o %cpu= -p "$pid" | awk '{exit !($1 > 85)}'; then busy=$((busy + 1)); else busy=0; fi
+              if [ "$busy" -eq 6 ]; then sample "$pid" 3 -mayDie -file "$RUNNER_TEMP/hangs/$1-$(date +%s).txt" > /dev/null 2>&1 || true; fi
+            done
+          }
+          walk_once() {
+            rm -rf "$RUNNER_TEMP/$1.xcresult" "$RUNNER_TEMP/shots/$1" "$RUNNER_TEMP/hangs"
+            mkdir -p "$RUNNER_TEMP/hangs"
+            watch_for_hangs "$1" &
+            local watcher=$!
+            xcodebuild test-without-building \
+              -project FourTrack.xcodeproj -scheme FourTrack \
+              -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+              -parallel-testing-enabled NO \
+              -only-testing:"FourTrackUITests/UXAuditTests/$1" \
+              -resultBundlePath "$RUNNER_TEMP/$1.xcresult" 2>&1 | grep --line-buffered -E "^UX|UXLOG|UXA11Y|UXSMALL|error:|Test Case|crash|\*\* TEST" || true
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$1.xcresult" --output-path "$RUNNER_TEMP/shots/$1" > /dev/null || true
+            python3 scripts/print_crashes.py "$RUNNER_TEMP/shots/$1" | tee -a "$RUNNER_TEMP/crashes.txt"
+            kill "$watcher" 2> /dev/null || true
+            for f in "$RUNNER_TEMP"/hangs/*.txt; do
+              [ -e "$f" ] || continue
+              { echo "HANG in $1"; grep -m1 -A220 "main-thread" "$f" | cut -c1-260 | sed 's/^/HANG /'; } | tee -a "$RUNNER_TEMP/hangs.txt"
+            done
+          }
+          walk test12TurnedWhileEmpty
+          walk test1FirstRun
+          if [ "${{ matrix.name }}" = "standard" ]; then
+            xcrun simctl privacy "$UDID" revoke microphone com.fourtrack.app || true
+            walk test2MicrophoneRefused
+          fi
+          xcrun simctl privacy "$UDID" grant microphone com.fourtrack.app || true
+          walk test6LeaveWhileRecording
+          if [ "${{ matrix.name }}" = "standard" ]; then walk test7SpeakerOverdub; fi
+          walk test3FullProject
+          walk test4SimpleProject
+          walk test5DeveloperMode
+          walk test8Drums
+          walk test9UndoFullMode
+          walk test11RecordOver
+          walk test10Settings
+          if [ -s "$RUNNER_TEMP/crashes.txt" ]; then echo "::error::The app crashed: see the lines that start with CRASH"; exit 1; fi
+          if [ -s "$RUNNER_TEMP/hangs.txt" ]; then echo "::error::The app hung: see the lines that start with HANG"; exit 1; fi
+
+      - name: Print the screenshots
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64, glob, json, os, subprocess
+          root = os.path.join(os.environ["RUNNER_TEMP"], "shots")
+          out = os.path.join(root, "named"); os.makedirs(out, exist_ok=True)
+          for m in sorted(glob.glob(root + "/*/manifest.json")):
+              for test in json.load(open(m)):
+                  for a in test.get("attachments", []):
+                      name = (a.get("suggestedHumanReadableName") or "").split("_")[0]
+                      if not name[:1].isdigit(): continue
+                      jpg = os.path.join(out, name + ".jpg")
+                      subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "55", "-Z", "1150",
+                                      os.path.join(os.path.dirname(m), a["exportedFileName"]), "--out", jpg], check=True, stdout=subprocess.DEVNULL)
+                      data = base64.b64encode(open(jpg, "rb").read()).decode()
+                      for i in range(0, len(data), 8000): print(f"UXIMG|{name}|{i // 8000}|{data[i:i+8000]}")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux-${{ matrix.name }}
+          path: ${{ runner.temp }}/shots/named
+          retention-days: 30

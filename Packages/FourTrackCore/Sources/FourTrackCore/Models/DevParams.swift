@@ -82,6 +82,32 @@ public enum EQBandKind: String, Codable, Sendable {
     case highShelf
 }
 
+extension Track {
+    /// Developer Mode set this EQ band (0 Low, 1 Mid, 2 High) to something
+    /// other than what its slider gives.
+    public func isEQBandCustom(_ band: Int) -> Bool {
+        guard let custom = devOverrides?.eq else { return false }
+        let curve = MacroCurves.eqBands(low: eqLow, mid: eqMid, high: eqHigh)
+        guard curve.indices.contains(band) else { return false }
+        return !custom.indices.contains(band) || !custom[band].isApproximatelyEqual(to: curve[band])
+    }
+
+    /// Hands one EQ band back to its slider; the others keep their Developer
+    /// Mode values.
+    public mutating func resetEQBand(_ band: Int) {
+        guard var custom = devOverrides?.eq else { return }
+        let curve = MacroCurves.eqBands(low: eqLow, mid: eqMid, high: eqHigh)
+        if custom.count == curve.count, custom.indices.contains(band) {
+            custom[band] = curve[band]
+            devOverrides?.eq = custom
+        }
+        if custom.count != curve.count || !curve.indices.contains(where: isEQBandCustom) {
+            devOverrides?.eq = nil
+        }
+        if devOverrides?.isEmpty == true { devOverrides = nil }
+    }
+}
+
 public struct EQBandParams: Codable, Equatable, Sendable {
     public var kind: EQBandKind
     public var frequency: Double

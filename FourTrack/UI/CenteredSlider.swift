@@ -8,7 +8,8 @@ struct CenteredSlider: View {
     let label: String
     @Binding var value: Double
     var axis: SliderAxis = .horizontal
-    var dimmed = false
+    /// Developer Mode values no longer match this slider.
+    var isCustom = false
     var onEditingChanged: (Bool) -> Void = { _ in }
 
     /// One VoiceOver step = 1 dB.
@@ -22,12 +23,12 @@ struct CenteredSlider: View {
             detents: [0],
             resetValue: 0,
             axis: axis,
-            dimmed: dimmed,
+            dimmed: isCustom,
             onEditingChanged: onEditingChanged
         )
         .accessibilityElement()
         .accessibilityLabel(label)
-        .accessibilityValue(SliderSpeech.decibels(MacroCurves.eqGainDB(value)))
+        .accessibilityValue(isCustom ? "Custom" : SliderSpeech.decibels(MacroCurves.eqGainDB(value)))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: value = min(1, value + step)

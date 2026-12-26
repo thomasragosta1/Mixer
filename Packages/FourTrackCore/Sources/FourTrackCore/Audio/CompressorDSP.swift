@@ -3,11 +3,32 @@ import Foundation
 /// In-house feed-forward compressor (Giannoulis, Massberg & Reiss, "Digital
 /// Dynamic Range Compressor Design", JAES 2012): log-domain gain computer with
 /// a soft knee, and a smooth branching peak detector on the gain reduction.
-/// Stereo-linked, so the image never shifts. Allocation-free and lock-free,
-/// so it is safe to run on the audio render thread.
+/// Stereo-linked, so the image never shifts. Allocation-free and it never
+/// waits, so it is safe to run on the audio render thread.
 public final class CompressorDSP {
-    /// Written from the main thread, read once per render block.
-    public var params: CompressorParams
+    /// The settings in effect from the next block on. Assign a whole set at
+    /// once: the audio thread takes it over in one piece, so a block never
+    /// runs with, say, the old threshold and the new make-up gain.
+    public var params: CompressorParams {
+        get {
+            pthread_mutex_lock(lock)
+            defer { pthread_mutex_unlock(lock) }
+            return wanted
+        }
+        set {
+            pthread_mutex_lock(lock)
+            wanted = newValue
+            wantedChanged = true
+            pthread_mutex_unlock(lock)
+        }
+    }
+    /// Guards `wanted`. The audio thread only ever tries it; if the main
+    /// thread is just writing, the new settings start one block later.
+    private let lock: UnsafeMutablePointer<pthread_mutex_t>
+    private var wanted: CompressorParams
+    private var wantedChanged = false
+    /// The set the audio thread is working with; nothing else touches it.
+    private var current: CompressorParams
     public private(set) var sampleRate: Double
     /// Smoothed gain reduction in dB (>= 0).
     private var reductionDB: Float = 0
@@ -15,8 +36,16 @@ public final class CompressorDSP {
     public private(set) var lastReductionDB: Float = 0
 
     public init(params: CompressorParams, sampleRate: Double = CAFFormat.defaultSampleRate) {
-        self.params = params
+        wanted = params
+        current = params
+        lock = .allocate(capacity: 1)
+        pthread_mutex_init(lock, nil)
         self.sampleRate = sampleRate
+    }
+
+    deinit {
+        pthread_mutex_destroy(lock)
+        lock.deallocate()
     }
 
     public func reset(sampleRate: Double? = nil) {
@@ -37,7 +66,14 @@ public final class CompressorDSP {
 
     /// Processes up to two channels in place.
     public func process(_ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>?, frames: Int) {
-        let p = params
+        if pthread_mutex_trylock(lock) == 0 {
+            if wantedChanged {
+                current = wanted
+                wantedChanged = false
+            }
+            pthread_mutex_unlock(lock)
+        }
+        let p = current
         let ratio = Float(max(p.ratio, 1))
         let makeup = Float(p.makeupGainDB)
         guard ratio > 1.0001 else {

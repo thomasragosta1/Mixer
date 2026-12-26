@@ -9,7 +9,10 @@ struct FourTrackApp: App {
 
     init() {
         Exporter.purgeOldExports()
+        ProjectsViewModel.purgeOldImports()
         CloudSync.shared.configure(store: store, enabled: AppSettings.shared.iCloudSync)
+        // After sync is set up, so it hears about it.
+        ProjectsViewModel.removeLeftoverRecordings(in: store)
     }
 
     var body: some Scene {

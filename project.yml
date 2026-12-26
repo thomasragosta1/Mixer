@@ -112,6 +112,7 @@ schemes:
     test:
       config: Debug
       targets:
+        - package: FourTrackCore/FourTrackCoreTests
         - FourTrackTests
         - FourTrackUITests
     archive:

@@ -123,6 +123,103 @@ final class DrumTests: XCTestCase {
         XCTAssertEqual(merged.map(\.pad), [0, 3, 0])
     }
 
+    /// With quantize on, what's replaced goes by where hits are heard: an old
+    /// hit heard on the first replaced beat goes, one heard after the end stays.
+    func testOverwriteGoesByWhereQuantizedHitsAreHeard() {
+        let q = QuantizeSettings(enabled: true, division: .sixteenth, bpm: 120)
+        // Heard at 2.0, 3.0, 4.0 and 4.125. All but the last were played a little early.
+        let old = [1.97, 2.99, 3.98, 4.13].map { DrumHit(time: $0, pad: 0) }
+        let new = [DrumHit(time: 2.51, pad: 3)]
+        XCTAssertEqual(DrumRenderer.overwrite(old, from: 2, to: 3.99, with: new, quantize: q).map(\.time), [2.51, 3.98, 4.13])
+        // At half strength the first one is heard at 1.985, before the take.
+        var half = q
+        half.strength = 0.5
+        XCTAssertEqual(DrumRenderer.overwrite(old, from: 2, to: 3.98, with: new, quantize: half).map(\.time), [1.97, 2.51, 3.98, 4.13])
+        // Hits that sound as one keep both played times.
+        let flam = [1.0, 1.01].map { DrumHit(time: $0, pad: 1) }
+        XCTAssertEqual(DrumRenderer.overwrite(flam, from: 2, to: 3, with: [], quantize: q), flam)
+    }
+
+    /// Rounding mustn't put a hit that sounds exactly on the edge on the wrong side.
+    func testOverwriteEdgesOnTheGridAtAnyTempo() {
+        for bpm in stride(from: 61.0, through: 199, by: 7) {
+            let q = QuantizeSettings(enabled: true, division: .sixteenth, bpm: bpm)
+            for slot in 8..<40 {
+                let line = Double(slot) * q.gridSeconds
+                for played in [line - 0.02, line - 0.007, line + 0.013] {
+                    let hit = DrumHit(time: played, pad: 0)
+                    XCTAssertEqual(DrumRenderer.overwrite([hit], from: line, to: line + 1, with: [], quantize: q), [], "\(bpm) \(slot)")
+                    XCTAssertEqual(DrumRenderer.overwrite([hit], from: line - 1, to: line, with: [], quantize: q), [hit], "\(bpm) \(slot)")
+                }
+            }
+        }
+    }
+
+    // MARK: Names
+
+    func testDrumTracksAreNumbered() {
+        var p = Project(name: "Song")
+        XCTAssertEqual(p.nextDrumTrackName(), "Drums")
+        p.tracks[2].name = "Drums"
+        XCTAssertEqual(p.nextDrumTrackName(), "Drums 2")
+        p.tracks[0].name = "Drums 2"
+        XCTAssertEqual(p.nextDrumTrackName(), "Drums 3")
+        for (name, isDefault) in [("Drums", true), ("Drums 2", true), ("Drums 12", true), ("Drums loud", false), ("Drumset", false), ("Track 1", false)] {
+            XCTAssertEqual(Track(index: 0, name: name).hasDefaultDrumName, isDefault, name)
+        }
+    }
+
+    // MARK: Takes that were cut short
+
+    private func drumProject(_ hits: [Double]) -> Project {
+        var p = Project(name: "Song")
+        p.tracks[1].kind = .drums
+        p.tracks[1].drumHits = hits.map { DrumHit(time: $0, pad: 0) }
+        return p
+    }
+
+    func testCutShortDrumTakeIsKeptOnDiskAndNeverSyncs() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("drumtake-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = try ProjectStore(rootURL: root)
+        let project = try store.create(name: "Song")
+        XCTAssertEqual(store.waitingDrumTakes(project: project.id), [])
+
+        var take = DrumTakeInProgress(on: project.tracks[1], from: 1.0 / 3)
+        take.update(hits: [DrumHit(time: 0.1 + 0.2, pad: 2)], until: 1)
+        try store.saveDrumTake(take, project: project.id)
+        take.update(hits: take.hits + [DrumHit(time: 4.0 / 3, pad: 5)], until: 2.5)
+        try store.saveDrumTake(take, project: project.id)
+
+        // Opening a project tidies up temp files; this isn't one.
+        store.cleanTemporaryFiles(project: project.id, olderThan: 0)
+        XCTAssertEqual(store.waitingDrumTakes(project: project.id), [take], "read back exactly, last version only")
+        XCTAssertTrue(store.syncableFiles(in: project.id).isEmpty)
+        store.clearDrumTake(take.id, project: project.id)
+        XCTAssertEqual(store.waitingDrumTakes(project: project.id), [])
+    }
+
+    func testWhereACutShortDrumTakeGoes() {
+        var project = drumProject([1, 2])
+        var take = DrumTakeInProgress(on: project.tracks[1], from: 1.5)
+        XCTAssertEqual(take.place(in: project), .nothingToDo, "nothing was played")
+        take.update(hits: [DrumHit(time: 1.6, pad: 4)], until: 3)
+        XCTAssertEqual(take.place(in: project), .itsTrack)
+        // Mute, volume and so on don't matter.
+        project.tracks[1].mute = true
+        XCTAssertEqual(take.place(in: project), .itsTrack)
+
+        // It had been saved, and the app was killed before the copy was removed.
+        var saved = project
+        saved.tracks[1].drumHits = DrumRenderer.overwrite(project.tracks[1].drumHits, from: 1.5, to: 3, with: take.hits)
+        XCTAssertEqual(take.place(in: saved), .nothingToDo)
+
+        // Other hits arrived from another device, or the track is something else now.
+        XCTAssertEqual(take.place(in: drumProject([1, 2, 5])), .newTrack)
+        project.tracks[1].kind = .audio
+        XCTAssertEqual(take.place(in: project), .newTrack)
+    }
+
     func testWriteAndEmpty() throws {
         let dir = try makeTempDir()
         defer { try? FileManager.default.removeItem(at: dir) }

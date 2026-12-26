@@ -4,8 +4,8 @@ import FourTrackCore
 
 /// Wraps `CompressorDSP` as an in-process Audio Unit so it sits in the
 /// AVAudioEngine graph like Apple's effects, in live playback and in the
-/// offline export alike. Parameters are set with `AudioUnitSetParameter`
-/// using the addresses below.
+/// offline export alike. `apply` sets everything at once; the parameters are
+/// also there one by one, at the addresses below.
 final class CompressorAU: AUAudioUnit {
     enum Param: AUParameterAddress, CaseIterable {
         case threshold, ratio, knee, attack, release, makeup
@@ -87,6 +87,17 @@ final class CompressorAU: AUAudioUnit {
         }
         maximumFramesToRender = 4_096
     }
+
+    /// Hands the audio thread one complete set. Sent one parameter at a time,
+    /// a block in between could play with the compression already off and the
+    /// make-up gain still on: a loud blip.
+    func apply(_ params: CompressorParams) {
+        dsp.params = params
+    }
+
+    /// What the audio thread plays with. (The parameter tree keeps a cached
+    /// copy of its own, which `apply` doesn't touch.)
+    var params: CompressorParams { dsp.params }
 
     override var inputBusses: AUAudioUnitBusArray { _inputBusses }
     override var outputBusses: AUAudioUnitBusArray { _outputBusses }

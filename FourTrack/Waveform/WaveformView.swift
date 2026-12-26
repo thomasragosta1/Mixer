@@ -44,6 +44,9 @@ struct WaveformView: View {
     var livePeaks: [Float] = []
     var liveStart: Double = 0
     var showsLive = false
+    /// False once recording has stopped and the take is being saved: from then
+    /// on, what the track already had after the new part shows again.
+    var liveIsGrowing = true
     let clock: PlayheadClock
     /// 0...1 across the width: 0.5 for playback, 1 while recording.
     var anchor: CGFloat = 0.5
@@ -89,7 +92,7 @@ struct WaveformView: View {
             let t0 = Double(k) * dt
             let t1 = t0 + dt
             let level: Float
-            if showsLive && t0 >= liveStart {
+            if showsLive && t0 >= liveStart && (liveIsGrowing || t0 < liveEnd) {
                 // The take in progress; nothing exists past what's been captured.
                 guard t0 < liveEnd else { continue }
                 level = Self.level(in: livePeaks, from: t0 - liveStart, to: t1 - liveStart)

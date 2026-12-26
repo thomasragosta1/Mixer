@@ -30,6 +30,8 @@ final class TrackChain {
     /// DynamicsProcessor only if the unit can't be registered.
     let compressor: AVAudioUnitEffect
     private let usesInHouseCompressor: Bool
+    /// The in-house unit itself, to give it all its settings in one go.
+    let compressorUnit: CompressorAU?
     let warmth = AVAudioUnitDistortion()
     let reverb = AVAudioUnitReverb()
     let trackMixer = AVAudioMixerNode()
@@ -54,6 +56,7 @@ final class TrackChain {
             ))
             usesInHouseCompressor = false
         }
+        compressorUnit = compressor.auAudioUnit as? CompressorAU
         warmth.loadFactoryPreset(.multiDistortedCubed)
         warmth.bypass = true
     }
@@ -89,7 +92,7 @@ final class TrackChain {
     /// format doesn't match the player's connection raises an Objective-C
     /// exception that ends the app, so anything unexpected (a damaged or
     /// half-restored file) is treated as silence instead.
-    private static func openPlayable(_ url: URL) -> AVAudioFile? {
+    static func openPlayable(_ url: URL) -> AVAudioFile? {
         guard let f = try? AVAudioFile(forReading: url, commonFormat: .pcmFormatFloat32, interleaved: false) else { return nil }
         let format = f.processingFormat
         guard format.sampleRate == EngineFormat.sampleRate, format.channelCount == 1, f.length > 0 else { return nil }
@@ -159,7 +162,9 @@ final class TrackChain {
 
         // Compressor
         let c = track.resolvedCompressor
-        if usesInHouseCompressor {
+        if let compressorUnit {
+            compressorUnit.apply(c)
+        } else if usesInHouseCompressor {
             setCompressor(AudioUnitParameterID(CompressorAU.Param.threshold.rawValue), c.thresholdDB)
             setCompressor(AudioUnitParameterID(CompressorAU.Param.ratio.rawValue), c.ratio)
             setCompressor(AudioUnitParameterID(CompressorAU.Param.knee.rawValue), c.kneeDB)
@@ -228,9 +233,15 @@ extension ReverbPresetChoice {
     }
 }
 
-/// Master section: sum of tracks -> master volume -> peak limiter. The limiter
-/// guarantees that no macro combination can clip the output or the export.
+/// Master section: sum of tracks -> master volume -> peak limiter -> 1 dB
+/// down. The limiter guarantees that no macro combination can clip the output
+/// or the export.
 final class MasterChain {
+    /// -1 dB. Turning the mix into 44.1 kHz or AAC can lift its peaks a little
+    /// above where the limiter left them; this leaves room for that. Applied
+    /// to playback as well, so an export sounds the same as the app.
+    static let headroomGain: Float = 0.891
+
     let mixer = AVAudioMixerNode()
     let limiter = AVAudioUnitEffect(audioComponentDescription: AudioComponentDescription(
         componentType: kAudioUnitType_Effect,
@@ -245,16 +256,22 @@ final class MasterChain {
         engine.attach(limiter)
     }
 
-    /// Connects every track chain into the master and the master into the
-    /// engine's main mixer.
+    /// Connects every track chain into the master. The master itself goes on
+    /// to the engine's main mixer in `connectOutput`.
     func connect(tracks: [TrackChain], in engine: AVAudioEngine) {
         for chain in tracks {
             engine.connect(chain.trackMixer, to: mixer, fromBus: 0, toBus: chain.index, format: EngineFormat.stereo)
         }
         engine.connect(mixer, to: limiter, format: EngineFormat.stereo)
-        engine.connect(limiter, to: engine.mainMixerNode, fromBus: 0, toBus: 0, format: EngineFormat.stereo)
-        // Ceiling just under full scale.
+        // The limiter only holds peaks down; it adds no gain of its own.
         AudioUnitSetParameter(limiter.audioUnit, kLimiterParam_PreGain, kAudioUnitScope_Global, 0, 0, 0)
+    }
+
+    /// Connects the master to the engine's main mixer, which makes the engine
+    /// open the audio hardware.
+    func connectOutput(in engine: AVAudioEngine) {
+        engine.connect(limiter, to: engine.mainMixerNode, fromBus: 0, toBus: 0, format: EngineFormat.stereo)
+        engine.mainMixerNode.outputVolume = MasterChain.headroomGain
     }
 
     func apply(masterVolume: Double) {
