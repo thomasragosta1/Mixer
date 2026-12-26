@@ -5,13 +5,14 @@
 
 A step's time is the gap between its line and the next one. On a Mac, a step
 that takes over 3 seconds gets the app's main thread written to the output, to
-tell a wait from a freeze.
+tell a wait from a freeze: again every few seconds, for as long as it lasts.
 """
 import collections
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -23,23 +24,31 @@ last = None
 
 
 def main_thread(pid):
-    out = subprocess.run(["sample", pid, "1", "-mayDie"], capture_output=True, text=True).stdout
+    # `sample` only writes to a file.
+    with tempfile.NamedTemporaryFile(mode="r", suffix=".txt") as file:
+        ran = subprocess.run(["sample", pid, "1", "-mayDie", "-file", file.name], capture_output=True, text=True)
+        out = file.read()
+    if "com.apple.main-thread" not in out:
+        return ["no main thread in the sample: " + (ran.stderr or out).strip()[-200:]]
     lines = out[out.find("com.apple.main-thread"):].splitlines()[1:]
     end = next((i for i, l in enumerate(lines) if re.match(r"\s*\d+ Thread_", l)), len(lines))
     return [re.sub(r"^[\s+!:|]*", "", l)[:150] for l in lines[:end]]
 
 
 def watch():
-    seen = None
+    seen, due = None, 3
     while True:
-        time.sleep(0.5)
+        time.sleep(0.25)
         step = last
-        if not step or step is seen or time.monotonic() - step[2] < 3:
+        if step is not seen:
+            seen, due = step, 3
+        took = time.monotonic() - step[2] if step else 0
+        if took < due:
             continue
-        seen = step
+        due = took + 3
         pids = subprocess.run(["pgrep", "-f", "FourTrack.app/FourTrack"], capture_output=True, text=True).stdout.split()
         if pids:
-            print("%s LONG STEP %s" % (name, step[1]), flush=True)
+            print("%s LONG STEP %s, after %.1f s" % (name, step[1], took), flush=True)
             for line in main_thread(pids[0])[:90]:
                 print("%s LONG   %s" % (name, line), flush=True)
 
