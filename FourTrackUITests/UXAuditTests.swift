@@ -131,8 +131,8 @@ final class UXAuditTests: XCTestCase {
         for label in ["Allow", "OK"] where prompt.buttons[label].exists { prompt.buttons[label].tap(); taps += 1; return }
     }
 
-    /// The simulator has no microphone while echo cancellation is on, so it's
-    /// off here except where a test asks for the app's defaults.
+    /// Echo cancellation is off here except where a test asks for the app's
+    /// defaults: the simulator's microphone didn't always start with it on.
     private func launch(_ arguments: [String], defaults: Bool = false) {
         app.launchArguments = arguments + (defaults ? [] : ["-speakerEchoCancellation", "<false/>"])
         app.launch()
