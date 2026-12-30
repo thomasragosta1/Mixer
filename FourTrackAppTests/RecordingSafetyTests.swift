@@ -57,7 +57,8 @@ final class RecordingSafetyTests: XCTestCase {
     @discardableResult
     private func leaveTake(
         in project: Project, track: Int = 0, at insert: Int64 = 0, skip: Int64 = 0, limit: Int64? = nil,
-        samples: [Float], named take: UUID? = UUID(), after: PendingRecording.TrackAudio? = nil
+        samples: [Float], named take: UUID? = UUID(), after: PendingRecording.TrackAudio? = nil,
+        playedFrom: Int64? = nil, removals: Int? = nil
     ) throws -> URL {
         let url = store.recordingTempURL(project: project.id, take: take)
         try writeAudio(samples, to: url)
@@ -67,6 +68,8 @@ final class RecordingSafetyTests: XCTestCase {
             take: take, trackBefore: take == nil ? nil : PendingRecording.TrackAudio(file: audio)
         )
         marker.trackAfter = after
+        marker.playedFrom = playedFrom
+        marker.removals = removals
         try store.savePendingRecording(marker, project: project.id)
         return url
     }
@@ -108,9 +111,9 @@ final class RecordingSafetyTests: XCTestCase {
         sink.append(buffer, at: AVAudioTime(hostTime: host, sampleTime: 5_000 + offset, atRate: rate))
     }
 
-    private func sink(channels: AVAudioChannelCount = 1, rate: Double = 48_000, mixesChannels: Bool = false) throws -> RecordingSink {
+    private func sink(channels: AVAudioChannelCount = 1, rate: Double = 48_000, as use: RecordingSink.Channels = .first) throws -> RecordingSink {
         let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: rate, channels: channels))
-        return try RecordingSink(url: root.appendingPathComponent("\(UUID().uuidString).caf"), inputFormat: format, mixesChannels: mixesChannels)
+        return try RecordingSink(url: root.appendingPathComponent("\(UUID().uuidString).caf"), inputFormat: format, channels: use)
     }
 
     /// Lost microphone audio becomes silence of the same length, so what comes
@@ -144,7 +147,7 @@ final class RecordingSafetyTests: XCTestCase {
 
     /// An instrument plugged into the second input of an interface is recorded.
     func testEveryInputOfAnInterfaceIsHeard() async throws {
-        let sink = try sink(channels: 2, mixesChannels: true)
+        let sink = try sink(channels: 2, as: .mixed)
         try deliver([0, 0.4], at: 0, to: sink)
         try deliver([0.2, 0.4], at: 960, to: sink)
         // The same microphone on both channels counts once.
@@ -336,6 +339,152 @@ final class RecordingSafetyTests: XCTestCase {
         model.toggleMute(0)
         model.undo()
         XCTAssertEqual(model.playhead, 2)
+    }
+
+    // MARK: Takes through the speaker
+
+    /// What plays is written as it is: both sides, at its own level, in time.
+    func testPlaybackIsRecordedInStereo() async throws {
+        for rate in [48_000.0, 44_100] {
+            let sink = try sink(channels: 2, rate: rate, as: .stereo)
+            let frames = Int(rate / 50)
+            for k in 0..<10 where k != 4 {
+                try deliver([0.5, -0.25], frames: frames, at: Int64(k * frames), rate: rate, to: sink)
+            }
+            try sink.finish()
+            let reader = try CAFReader(url: sink.url)
+            XCTAssertEqual(Double(reader.frameCount), 9_600, accuracy: 40)
+            let (left, right) = try reader.readStereo(from: 0, count: 9_600)
+            for i in [1_000, 2_500, 6_000, 8_500] {
+                XCTAssertEqual(left[at: i], 0.5, accuracy: 0.01)
+                XCTAssertEqual(right[at: i], -0.25, accuracy: 0.01)
+            }
+            XCTAssertEqual(left[at: 4_300], 0, accuracy: 0.01, "the part that never arrived")
+        }
+    }
+
+    /// Four seconds in which the speaker plays bursts of noise and someone sings.
+    private func speakerTake() -> (person: [Float], played: [Float], mic: [Float]) {
+        var seed: UInt32 = 7
+        let n = 4 * 48_000
+        var person = [Float](repeating: 0, count: n), played = person
+        for i in 0..<n {
+            seed = seed &* 1_664_525 &+ 1_013_904_223
+            let noise = Float(seed >> 8) / Float(1 << 24) * 2 - 1
+            played[i] = 0.4 * noise * exp(-Float(i % 20_000) / 6_000)
+            // A note every second, with a breath after it.
+            let t = Float(i % 48_000) / 48_000
+            let pitch: Float = [220, 262, 294, 247][i / 48_000]
+            person[i] = t < 0.7 ? 0.2 * sin(2 * .pi * pitch * t) + 0.1 * sin(4 * .pi * pitch * t) : 0
+        }
+        let mic = (0..<n).map { i in
+            person[i] + (i < 1_000 ? 0 : 0.4 * played[i - 900] + 0.2 * played[i - 931]) + 1e-5
+        }
+        return (person, played, mic)
+    }
+
+    private func power(_ x: [Float]) -> Float { x.reduce(0) { $0 + $1 * $1 } / Float(x.count) }
+
+    private func scratchFiles(_ project: Project) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: store.directory(for: project.id).path).filter { $0.hasPrefix(".") }
+    }
+
+    /// Only what the person sang ends up in the track, at full level.
+    func testPlaybackIsTakenOutOfATake() async throws {
+        let (person, played, mic) = speakerTake()
+        let song = try project([(4, 0.2)], lanes: 2)
+        let take = UUID()
+        try leaveTake(in: song, track: 1, skip: 900, samples: mic, named: take, playedFrom: 0)
+        try writeAudio(played, to: store.waitingTake(project: song.id, take: take).playedURL)
+        let model = try openProject(song)
+        await saved(model)
+        let result = try audio(song, track: 1)
+        XCTAssertEqual(result.count, mic.count - 900)
+        let part = 24_000..<180_000
+        let left = part.map { result[$0] - person[$0 + 900] }
+        XCTAssertLessThan(power(left), power(part.map { mic[$0 + 900] - person[$0 + 900] }) / 100, "20 dB")
+        XCTAssertNil(model.errorMessage)
+        XCTAssertNil(model.removingPlayback)
+        XCTAssertEqual(try scratchFiles(song), [])
+        model.undo()
+        XCTAssertTrue(model.project.tracks[1].isEmpty)
+        model.redo()
+        XCTAssertEqual(try audio(song, track: 1), result)
+    }
+
+    /// The take is worth more than getting the playback out of it.
+    func testTakeIsSavedAsItIsWhenPlaybackCannotBeTakenOut() async throws {
+        let (_, played, mic) = speakerTake()
+        for (problem, removals) in [("missing", nil), ("damaged", nil), ("the app never survived it", 2)] as [(String, Int?)] {
+            let song = try project([(4, 0.2)], lanes: 2)
+            let take = UUID()
+            try leaveTake(in: song, track: 1, samples: mic, named: take, playedFrom: 0, removals: removals)
+            let url = store.waitingTake(project: song.id, take: take).playedURL
+            if problem == "damaged" { try Data("not audio".utf8).write(to: url) }
+            if removals != nil { try writeAudio(played, to: url) }
+            let model = try openProject(song)
+            await saved(model)
+            XCTAssertEqual(try audio(song, track: 1), mic, problem)
+            XCTAssertNil(model.errorMessage, problem)
+            XCTAssertEqual(try scratchFiles(song), [], problem)
+        }
+    }
+
+    /// It needs room for a copy. Without it the take waits, whole.
+    func testTakingPlaybackOutWaitsForStorage() async throws {
+        let (_, played, mic) = speakerTake()
+        let song = try project([(4, 0.2)], lanes: 2)
+        let take = UUID()
+        let scratch = try leaveTake(in: song, track: 1, samples: mic, named: take, playedFrom: 0)
+        try writeAudio(played, to: store.waitingTake(project: song.id, take: take).playedURL)
+        let model = try openProject(song, freeBytes: Int64(mic.count * 4 + 10_000))
+        await saved(model)
+        XCTAssertTrue(exists(scratch))
+        XCTAssertTrue(model.project.tracks[1].isEmpty)
+        XCTAssertNotNil(model.errorMessage)
+        model.freeBytesForTesting = 10_000_000_000
+        await model.startRecording()
+        await saved(model)
+        XCTAssertNotEqual(try audio(song, track: 1), mic)
+        XCTAssertEqual(try scratchFiles(song), [])
+    }
+
+    /// Everything that plays during a take is there afterwards, the click too,
+    /// and nothing about the microphone or the session changes for it: that
+    /// made playback quiet after a take.
+    func testWhatPlaysIsRecordedAlongWithATake() async throws {
+        guard await AudioSessionManager.shared.requestPermission() else { throw XCTSkip("no microphone access") }
+        let song = try project([(5, 0.2)], lanes: 2)
+        let model = try openProject(song)
+        model.armedTrack = 1
+        model.setMetronome { $0.mode = .on; $0.bpm = 120; $0.countInBars = 0 }
+        let engine = model.engineForTesting
+        await model.startRecording()
+        XCTAssertTrue(model.isRecording, model.errorMessage ?? "")
+        let usesSpeaker = AudioSessionManager.shared.currentRoute == .speaker
+        XCTAssertEqual(engine.playbackSink != nil, usesSpeaker)
+        XCTAssertFalse(engine.engine.inputNode.isVoiceProcessingEnabled)
+        XCTAssertEqual(AVAudioSession.sharedInstance().mode, .default)
+        await wait { engine.currentSeconds > 1.5 }
+        let running = engine.engine
+        let playback = engine.playbackSink, microphone = engine.recordingSink
+        let copy = root.appendingPathComponent("played.caf")
+        if let playback {
+            try? FileManager.default.copyItem(at: playback.url, to: copy)
+            let start = try XCTUnwrap(microphone?.frame(whereStarts: playback))
+            XCTAssertEqual(Double(start) / 48_000, 0, accuracy: 0.6)
+        }
+        model.stopRecording()
+        await saved(model)
+        XCTAssertTrue(engine.engine === running, "no new engine after a take")
+        XCTAssertFalse(engine.needsSetup)
+        XCTAssertNil(engine.playbackSink)
+        XCTAssertEqual(try scratchFiles(song), [])
+        guard usesSpeaker else { throw XCTSkip("this simulator doesn't play through a speaker") }
+        let (left, _) = try CAFReader(url: copy).readStereo(from: 0, count: 96_000)
+        let steady = left.filter { $0 > 0.05 }.count
+        XCTAssertGreaterThan(steady, 24_000, "the other track")
+        XCTAssertGreaterThan(left.max() ?? 0, 1.3 * left.sorted()[left.count - left.count / 10], "the click on top of it")
     }
 
     // MARK: When saving fails

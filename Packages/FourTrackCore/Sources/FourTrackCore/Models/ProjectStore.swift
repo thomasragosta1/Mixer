@@ -410,9 +410,9 @@ public final class ProjectStore: @unchecked Sendable {
         let dir = directory(for: id)
         guard let entries = try? fm.contentsOfDirectory(atPath: dir.path) else { return }
         let cutoff = Date().addingTimeInterval(-olderThan)
-        // A marker whose scratch recording never came to be has nothing to recover.
+        // What belongs to a scratch recording that never came to be, or is gone.
         let orphans = entries.filter { name in
-            ScratchName(marker: name).map { !entries.contains($0.audio) } ?? false
+            ScratchName(companion: name).map { !entries.contains($0.audio) } ?? false
         }
         for name in entries.filter(ProjectStore.isTemporary) + orphans {
             let url = dir.appendingPathComponent(name)
@@ -465,8 +465,9 @@ public final class ProjectStore: @unchecked Sendable {
     }
 
     private func clear(_ name: ScratchName, in id: UUID) {
-        try? fm.removeItem(at: fileURL(name.marker, in: id))
-        try? fm.removeItem(at: fileURL(name.audio, in: id))
+        for file in [name.marker, name.audio, name.played, name.dry] {
+            try? fm.removeItem(at: fileURL(file, in: id))
+        }
     }
 
     /// One take's scratch recording, whether or not anything has been written to it yet.
@@ -503,6 +504,8 @@ public final class ProjectStore: @unchecked Sendable {
         }
         // Without its marker the audio is still recovered, onto a free track.
         try? fm.moveItem(at: fileURL(waiting.name.marker, in: id), to: fileURL(kept.marker, in: id))
+        try? fm.moveItem(at: waiting.playedURL, to: fileURL(kept.played, in: id))
+        try? fm.removeItem(at: waiting.dryURL)
         return true
     }
 
@@ -558,6 +561,12 @@ public struct PendingRecording: Codable, Equatable, Sendable {
     /// The track's audio once this take was in it. Set as soon as the splice is
     /// done, before the project is saved.
     public var trackAfter: TrackAudio?
+    /// Frame of the scratch file at which the playback in `playedURL` started.
+    /// nil: there's no playback to take out of this recording.
+    public var playedFrom: Int64?
+    /// How often taking it out was started. If the app doesn't live to see the
+    /// end of it, the take is saved with the playback in it.
+    public var removals: Int?
 
     /// A track's audio file at one moment; `file` is nil for an empty track.
     public struct TrackAudio: Codable, Equatable, Sendable {

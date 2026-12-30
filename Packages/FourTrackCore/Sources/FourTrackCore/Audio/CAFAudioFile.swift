@@ -1,6 +1,6 @@
 import Foundation
 
-/// Minimal Core Audio Format (CAF) reader and writer for mono linear PCM.
+/// Minimal Core Audio Format (CAF) reader and writer for linear PCM.
 ///
 /// Track audio is stored as 48 kHz mono Float32 CAF, which AVAudioFile reads
 /// natively. Owning the file I/O in the core package keeps the splice path
@@ -29,18 +29,20 @@ public enum CAFError: Error, Equatable, CustomStringConvertible {
 
 // MARK: - Writer
 
-/// Streams Float32 mono samples into a CAF file. Call `finish()` to patch the
+/// Streams Float32 samples into a CAF file, mono unless told otherwise. Call `finish()` to patch the
 /// data chunk size; an unfinished file still reads correctly because the data
 /// chunk is written with size -1 ("extends to end of file") until then.
 public final class CAFWriter {
     public let url: URL
     public let sampleRate: Double
+    public let channelCount: Int
     public private(set) var framesWritten: Int64 = 0
     private var handle: FileHandle?
 
-    public init(url: URL, sampleRate: Double = CAFFormat.defaultSampleRate) throws {
+    public init(url: URL, sampleRate: Double = CAFFormat.defaultSampleRate, channelCount: Int = 1) throws {
         self.url = url
         self.sampleRate = sampleRate
+        self.channelCount = max(1, channelCount)
         let fm = FileManager.default
         if fm.fileExists(atPath: url.path) {
             try fm.removeItem(at: url)
@@ -49,14 +51,14 @@ public final class CAFWriter {
             throw CAFError.io("Could not create \(url.lastPathComponent)")
         }
         handle = try FileHandle(forWritingTo: url)
-        try handle?.write(contentsOf: CAFWriter.header(sampleRate: sampleRate, dataBytes: nil))
+        try handle?.write(contentsOf: CAFWriter.header(sampleRate: sampleRate, channelCount: self.channelCount, dataBytes: nil))
     }
 
     deinit {
         try? handle?.close()
     }
 
-    static func header(sampleRate: Double, dataBytes: Int64?) -> Data {
+    static func header(sampleRate: Double, channelCount: Int = 1, dataBytes: Int64?) -> Data {
         var d = Data()
         d.appendFourCC("caff")
         d.appendBE(UInt16(1)) // version
@@ -67,9 +69,9 @@ public final class CAFWriter {
         d.appendBE(sampleRate.bitPattern)
         d.appendFourCC("lpcm")
         d.appendBE(UInt32(1 | 2)) // kCAFLinearPCMFormatFlagIsFloat | IsLittleEndian
-        d.appendBE(UInt32(4)) // bytes per packet
+        d.appendBE(UInt32(4 * channelCount)) // bytes per packet
         d.appendBE(UInt32(1)) // frames per packet
-        d.appendBE(UInt32(1)) // channels
+        d.appendBE(UInt32(channelCount)) // channels
         d.appendBE(UInt32(32)) // bits per channel
 
         d.appendFourCC("data")
@@ -82,6 +84,7 @@ public final class CAFWriter {
         return d
     }
 
+    /// Whole frames; the channels of a file with more than one take turns.
     public func write(_ samples: UnsafeBufferPointer<Float>) throws {
         guard let handle else { throw CAFError.io("Writer is closed") }
         guard samples.count > 0, let base = samples.baseAddress else { return }
@@ -93,7 +96,7 @@ public final class CAFWriter {
             }
         }
         try handle.write(contentsOf: data)
-        framesWritten += Int64(samples.count)
+        framesWritten += Int64(samples.count / channelCount)
     }
 
     public func write(_ samples: [Float]) throws {
@@ -104,7 +107,7 @@ public final class CAFWriter {
     public func finish() throws {
         guard let handle else { return }
         try handle.seek(toOffset: 0)
-        try handle.write(contentsOf: CAFWriter.header(sampleRate: sampleRate, dataBytes: framesWritten * 4))
+        try handle.write(contentsOf: CAFWriter.header(sampleRate: sampleRate, channelCount: channelCount, dataBytes: framesWritten * Int64(4 * channelCount)))
         try handle.synchronize()
         try handle.close()
         self.handle = nil
@@ -207,29 +210,46 @@ public final class CAFReader {
     /// infinitely long.
     public func read(from start: Int64, count: Int) throws -> [Float] {
         var out = [Float](repeating: 0, count: max(0, count))
-        guard count > 0 else { return out }
+        let channels = channelCount
+        let scale = 1 / Float(channels)
+        try forEachFrame(from: start, count: count) { frame, sample in
+            var acc: Float = 0
+            for ch in 0..<channels { acc += sample(ch) }
+            out[frame] = channels == 1 ? acc : acc * scale
+        }
+        return out
+    }
+
+    /// The first two channels on their own; a mono file gives the same twice.
+    public func readStereo(from start: Int64, count: Int) throws -> (left: [Float], right: [Float]) {
+        var left = [Float](repeating: 0, count: max(0, count))
+        var right = left
+        let second = min(1, channelCount - 1)
+        try forEachFrame(from: start, count: count) { frame, sample in
+            left[frame] = sample(0)
+            right[frame] = sample(second)
+        }
+        return (left, right)
+    }
+
+    /// Calls `body` for the frames that exist, with their place in the request.
+    @inline(__always)
+    private func forEachFrame(from start: Int64, count: Int, _ body: (Int, (Int) -> Float) -> Void) throws {
+        guard count > 0 else { return }
         let readStart = max(start, 0)
         let readEnd = min(start + Int64(count), frameCount)
-        guard readEnd > readStart else { return out }
+        guard readEnd > readStart else { return }
         let n = Int(readEnd - readStart)
         try handle.seek(toOffset: dataOffset + UInt64(readStart) * UInt64(bytesPerFrame))
-        guard let bytes = try handle.read(upToCount: n * bytesPerFrame) else { return out }
+        guard let bytes = try handle.read(upToCount: n * bytesPerFrame) else { return }
         let framesRead = bytes.count / bytesPerFrame
         let dest = Int(readStart - start)
         let bytesPerSample = bitsPerChannel / 8
-        let channels = channelCount
-        let scale = 1 / Float(channels)
         bytes.withUnsafeBytes { raw in
             for f in 0..<framesRead {
-                var acc: Float = 0
-                for ch in 0..<channels {
-                    let o = f * bytesPerFrame + ch * bytesPerSample
-                    acc += decodeSample(raw, at: o)
-                }
-                out[dest + f] = channels == 1 ? acc : acc * scale
+                body(dest + f) { ch in decodeSample(raw, at: f * bytesPerFrame + ch * bytesPerSample) }
             }
         }
-        return out
     }
 
     @inline(__always)

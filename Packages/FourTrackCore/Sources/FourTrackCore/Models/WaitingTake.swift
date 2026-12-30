@@ -11,13 +11,22 @@ public struct WaitingTake: Equatable, Sendable {
     /// When it was last recorded into.
     public let modified: Date
 
+    /// What the speaker played during the take, if it's to be taken out again.
+    public var playedURL: URL { sibling(name.played) }
+    /// The recording without it, while the take is being saved.
+    public var dryURL: URL { sibling(name.dry) }
+
+    private func sibling(_ fileName: String) -> URL {
+        url.deletingLastPathComponent().appendingPathComponent(fileName)
+    }
+
     public var take: UUID? { name.take }
     /// Saving failed before for a reason that may not go away (`setAside`).
     public var isSetAside: Bool { name.isSetAside }
 }
 
-/// The names of a take's scratch recording and its marker. All start with a
-/// dot, so they never sync and are never mistaken for a track.
+/// The names of a take's scratch recording and the files that go with it. All
+/// start with a dot, so they never sync and are never mistaken for a track.
 struct ScratchName: Equatable, Sendable {
     /// nil: the one name all takes shared in earlier versions.
     var take: UUID?
@@ -25,6 +34,9 @@ struct ScratchName: Equatable, Sendable {
 
     var audio: String { stem + ".caf" }
     var marker: String { stem + ".json" }
+    // Not .caf: on their own these two aren't a recording.
+    var played: String { stem + ".played" }
+    var dry: String { stem + ".dry" }
 
     private var stem: String {
         guard let take else { return ScratchName.recording }
@@ -41,7 +53,11 @@ struct ScratchName: Equatable, Sendable {
     }
 
     init?(audio fileName: String) { self.init(fileName, suffix: ".caf") }
-    init?(marker fileName: String) { self.init(fileName, suffix: ".json") }
+    /// From any of the files that are worth nothing without the recording.
+    init?(companion fileName: String) {
+        guard let suffix = [".json", ".played", ".dry"].first(where: fileName.hasSuffix) else { return nil }
+        self.init(fileName, suffix: suffix)
+    }
 
     private init?(_ fileName: String, suffix: String) {
         guard fileName.hasSuffix(suffix) else { return nil }

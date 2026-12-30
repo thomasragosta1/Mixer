@@ -50,7 +50,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Recording Without Headphones")
                 } footer: {
-                    Text("When you record through the iPhone speaker while other tracks or the click play, they're removed from the microphone so only your new part is recorded. It's made for voices and can color instruments like piano; turn it off (or use headphones) for the most natural sound. Takes with nothing playing always use the plain microphone.")
+                    Text("When you record through the iPhone speaker, the microphone also hears the other tracks and the click. They're taken out right after you stop, so only your new part is left. Turn this off to keep exactly what the microphone hears. Headphones give the cleanest takes.")
                 }
 
                 if settings.developerMode {

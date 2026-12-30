@@ -148,7 +148,7 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
   - **First click was silent (fixed).** Turning the click on is often what first starts the audio engine; the first hardware render can come later than the 50 ms start lead, and a player whose start time has already passed silently skips everything queued after it. The engine now waits (up to 0.6 s, only on a fresh start) until the output has rendered before anything is scheduled.
   - **No separate play button (owner request; it replaced the earlier click-preview button).** Turning the metronome on (Click or Silent) starts it keeping time at once: on its own if the song isn't playing, or joining the song on the right beat if it is. It runs on the song's beat grid from the playhead, so when you press play or record it carries straight on, and after you pause or stop (once a take has saved) it keeps going from where the song stopped. Moving the playhead re-aligns it. Off stops it. Silent runs the same click at zero volume so the lights keep time.
   - **Beat lights:** one dot per beat, the current one pulses (downbeat in red), including during a count-in.
-  - **No headphones pop-up (owner request; it was removed after first shipping as a once-per-install tip).** Recording with the click on the speaker just records; echo cancellation keeps the click out of the take.
+  - **No headphones pop-up (owner request; it was removed after first shipping as a once-per-install tip).** Recording with the click on the speaker just records; the click is taken out of the take afterwards.
   - **Metronome sheet (tap the tempo number):** tempo wheel and Tap, time signature, count-in (none / 1 / 2 bars, default 1), click volume and tempo-arrow step (1–40 BPM). Kept per project. It used to be a section in Settings.
   - The click grid is anchored to timeline 0, the count-in plays the bars before the playhead, and the click is never part of an export.
   - **Usable while recording (owner request).** The metronome row stays live during a take: switch the click on (it joins on the beat of what's playing, no count-in), off, Click/Silent, or change tempo and signature. Only the stand-alone click preview is disabled while the song plays or records.
@@ -173,16 +173,19 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
 - Press and hold a card for 0.2 s (it lifts with a tap of haptics), then drag: up or down reorders, onto the bin that rises at the bottom deletes it after the "Are you sure you want to delete this track?" confirmation. The drum screen's slim rows keep press-and-hold → Delete.
 - Made faster and tighter after the owner found the first version slow and laggy: the hold is 0.2 s instead of 0.3 s, and the held card's position lives in its own small observable object read only by that card (`LaneMotion` / `FollowsFinger`). Before, every finger movement redrew the whole project screen, every waveform included, so the card trailed the finger. Now per-frame work is one offset; the rest of the screen only updates when the card crosses into another slot or reaches the bin. On drop, the reorder happens without animation while the card stays exactly under the finger, then it springs into its slot.
 
-## Recording through the speaker: echo cancellation on by default (owner request)
+## Recording through the speaker: playback is taken out after the take (owner request)
 
-- Voice Memos can play a recording out loud while you record over it without capturing the playback. We now do the same: when a take is recorded through the **iPhone speaker**, Apple's voice processing (`AVAudioInputNode.setVoiceProcessingEnabled`, acoustic echo cancellation) removes the playing tracks and the click from the microphone. It replaces spec §4.5's "Developer Mode toggle only, if it sounds acceptable": the owner wants this as the normal behaviour.
-- **Settings → Recording Without Headphones → Keep Playback Out of Recordings**, on by default, available in every project (Simple too).
-- **Only when there is something to cancel (owner: piano takes came out pumping and distorted).** Voice processing is voice-call DSP; on instruments it rides the level and adds harsh peaks. It's now used only for a speaker-route take while something is audible (another unmuted track with audio, or the click), and it's switched off again as soon as that take stops, so playback and solo takes always use the plain microphone, like Voice Memos. Previously it switched on for every speaker take and then stayed on.
-- Only used on the speaker route. With wired or Bluetooth headphones the mic hears nothing to cancel, so it's switched off and the mic's tone is untouched. Plugging headphones in while stopped turns it off again.
-- Tuned for music rather than calls: automatic gain control off, other apps' audio ducked as little as possible.
-- Switching it on or off restarts the engine, so it's only done while stopped. Once on, it stays on for speaker playback, so later punch-ins while playing stay seamless. If the first speaker punch-in needs it switched on, the take starts from that spot after a brief stop, just like the very first recording does.
-- Latency: echo cancellation adds its own delay, so a speaker calibration measured without it doesn't apply. While it's on, takes are moved by the engine's estimate of the processed path, plus any manual offset. Latency calibration always runs with it off, since it would cancel the calibration clicks.
-- **Needs checking on a device:** how much of the playback is removed at loud speaker volume, how the processed mic sounds on singing and guitar, and whether speaker overdubs line up.
+- Voice Memos can play a recording out loud while you record over it without capturing the playback. The owner wants this as the normal behaviour, so it replaces spec §4.5's "Developer Mode toggle only". **Settings → Recording Without Headphones → Keep Playback Out of Recordings**, on by default, available in every project (Simple too).
+- **Apple's voice processing is no longer used (owner, on build 124: "echo cancellation is eating a bit into the newer recordings", and both tracks played back quietly after a second take).** `setVoiceProcessingEnabled` is made for calls. It gates and suppresses while both sides sound, which cuts into a performance. It also puts the audio session in voice chat mode by itself; Apple's documentation says that this mode without the voice processing unit gives "a lower playback level", which is what was left once the app went back to its normal engine after the take. That explains why the third take sounded loud again while it was being recorded. Nothing switches it on any more.
+- **What happens instead.** The take is always the plain microphone. During a take through the speaker, a second tap on the engine's main mixer writes exactly what is played (tracks, pads, click, reverb, master and limiter included) to `.recording-<id>.played`. After Stop, `PlaybackRemover` learns from the take itself how that playback reached the microphone, and subtracts it before the take is spliced into its track.
+- **Nothing is ever turned down, gated or filtered.** The result is microphone minus estimated playback, and there is deliberately no "residual suppressor" after it, because that is the part of echo cancellers that eats performances. If some playback is left, it's quiet and in time with the same track in the mix.
+- **The method** (`PlaybackRemover.swift`, arithmetic in `Sources/CPlayback`, all in-house, no new dependency): find the delay by cross-correlation; then per frequency a least-squares fit over the whole take in which moments where the person is loud count little (4 rounds); the playback goes in as middle and side signals and as copies scaled with its own level, whole and per band, because a phone's speaker turns itself down when it gets loud; then a small correction per 6-second stretch for a phone that moves or a volume that changes. A correction, or the subtraction itself, is only used in a frequency range where it does better on audio it wasn't fitted to.
+- **It leaves a take alone** when the speaker was silent, when the playback can't be found in the recording, and when the take is under a second (too little to learn from). Takes of up to about four seconds use a simpler model.
+- **If it can't be done, the take is saved as it was recorded.** Only a full iPhone makes the take wait. If the app dies twice in the middle of it, the third time the take is saved with the playback in it (`PendingRecording.removals`). It needs room for one more copy of the recording, which the storage checks include.
+- **Simulated results** (made-up speaker, room, singer and guitar; the tests in `PlaybackRemoverTests` keep them that way): 30 to 37 dB less playback under a singer, 17 to 23 dB under a second guitar playing the same chords, 21 dB or more while the phone is moved, about 9 dB for the three seconds around a sudden change of volume. The singer comes out within 0.3 dB in every third of an octave.
+- Because the microphone path is now the same for every take, there's no fresh engine before and after a speaker take, punching in through the speaker is seamless, and a latency calibration made on the speaker applies.
+- **Looked at and not used:** `AVAudioSession.setPrefersEchoCancelledInput` (iOS 18.2, "certain 2024 or later iPhone models") is Apple's option for music rather than calls. It would leave older phones with another method anyway, Apple says nothing about its effect on sound or volume, and it can't be undone after the take.
+- **Needs checking on a device:** how much playback is left at medium and full speaker volume with singing, guitar and piano; that playback stays at full volume after a take; how long the wait after Stop is for a long take. To tune it, record a speaker overdub with the setting off and export both tracks as WAV: that is exactly what the method gets.
 
 ## Simple mode: audio only (owner request)
 
@@ -213,7 +216,7 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
 
 ## Not verified here
 
-The app is built and tested in CI (core tests on Linux, app and UI tests on an iOS Simulator), not on a phone. Everything in §11 that needs a device is still to be checked: latency ≤ 5 ms, no dropouts while playing three tracks and recording a fourth, a phone call during recording, how Cleanup sounds on guitar, and echo cancellation quality.
+The app is built and tested in CI (core tests on Linux, app and UI tests on an iOS Simulator), not on a phone. Everything in §11 that needs a device is still to be checked: latency ≤ 5 ms, no dropouts while playing three tracks and recording a fourth, a phone call during recording, how Cleanup sounds on guitar, and how well playback is taken out of speaker takes.
 
 ## Live pads ignore mute and solo (owner request)
 
@@ -339,13 +342,15 @@ Now one UIKit surface (`PadTouchSurface` / `PadTouchView`, multitouch on) covers
 
 ## Crash at the start of speaker takes (found by the stress tests)
 
+History: voice processing is gone since, see "Recording through the speaker".
+
 - The 500-session stress run crashed in every batch at the same place: `AVAudioInputNode.setVoiceProcessingEnabled` called from `MixerEngine.prepareInput`, when a take needed echo cancellation switched on an engine that had already been used. The engine's input and output are torn down inside that call while parts of them are still referenced.
 - Echo cancellation is now only ever switched on, and only on an engine that has never run. Any change (on for a speaker overdub, off again afterwards) starts from a fresh engine, and the project's audio and settings are loaded into it again. The cost is a slightly longer pause before a speaker overdub starts and after it ends.
 
 ## Export and Clean Up stuck "in progress" (found by the stress tests)
 
 - The task that copies progress to the screen wrote one last value after the job had finished and cleared it. Export then stayed on "Exporting…" (the sheet's Done button is disabled while exporting, and further exports are refused), and a track stayed on "Cleaning…", which also blocks undo. Both now stop as soon as they're cancelled.
-- If echo cancellation leaves the microphone without a usable format, the take is recorded with the plain microphone instead of failing with "No microphone is available".
+- If the microphone has no usable format (just after a route change), the take is recorded on a fresh engine instead of failing with "No microphone is available".
 
 ## Stress tests
 
@@ -360,7 +365,7 @@ What changed in behaviour after the full code audit and usability walkthrough. W
 ### Recording and saving
 
 - **The end of a take is kept.** Stop ends playback and shows the take as stopped at once, but the microphone runs on for the route's delay plus a moment (at most 1 s), because the last note arrives late. The take then ends exactly where Stop was pressed. A call, unplugged headphones or closing the project ends it immediately.
-- **Every take has its own scratch and marker files** (`.recording-<id>.caf` and `.json`), so saving one can't touch another. The old single names are still recovered.
+- **Every take has its own scratch and marker files** (`.recording-<id>.caf` and `.json`, plus `.played` and `.dry` for a take through the speaker), so saving one can't touch another. The old single names are still recovered.
 - **A take that can't be saved is never lost.** Pressing record saves it first and says so, and that press does no more: the next one records. If that would replace the take that was just saved, the record-over question comes again. Without enough storage, recording is refused with a message; if it fails for another reason, it's set aside (`.kept-recording-<id>`), recording goes on, and it's tried again when the project next opens.
 - **Recovery never replaces anything newer.** If the track's audio changed since the take, or its marker is missing, the take gets a free track named "Recovered Take". If all four tracks are in use, it's kept and a message says so.
 - **The recovery copy goes only after the project is saved.** If the app dies in between, the take that is already in its track is attached, not added a second time.

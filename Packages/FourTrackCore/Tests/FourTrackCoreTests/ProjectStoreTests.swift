@@ -104,6 +104,50 @@ final class ProjectStoreTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.recordingTempURL(project: p.id).path))
     }
 
+    /// What the speaker played goes wherever the recording goes.
+    func testFilesOfATakeStayTogether() throws {
+        let p = try store.create()
+        let take = store.waitingTake(project: p.id, take: UUID())
+        var marker = PendingRecording(trackIndex: 0, insertFrame: 0, skipFrames: 0, inputGainDB: 0, route: .speaker, take: take.take)
+        marker.playedFrom = -120
+        func write() throws {
+            try store.savePendingRecording(marker, project: p.id)
+            try writeCAF([0.1], to: take.playedURL)
+            try writeCAF([0.1], to: take.dryURL)
+        }
+        func names() throws -> [String] {
+            try FileManager.default.contentsOfDirectory(atPath: store.directory(for: p.id).path).filter { $0.hasPrefix(".") }.sorted()
+        }
+        try write()
+        XCTAssertFalse(store.holdsAudio(project: p.id), "worth nothing without the recording")
+        store.cleanTemporaryFiles(project: p.id, olderThan: 0)
+        XCTAssertEqual(try names(), [])
+
+        try write()
+        try writeCAF([0.1, 0.2], to: take.url)
+        store.cleanTemporaryFiles(project: p.id, olderThan: 0)
+        XCTAssertEqual(try names().count, 4)
+        XCTAssertEqual(store.waitingTakes(project: p.id).map(\.url), [take.url])
+        XCTAssertEqual(store.waitingTakes(project: p.id).first?.marker, marker)
+
+        XCTAssertTrue(store.setAside(take, project: p.id))
+        let kept = try XCTUnwrap(store.waitingTakes(project: p.id).first)
+        XCTAssertTrue(kept.isSetAside)
+        XCTAssertEqual(kept.marker?.playedFrom, -120)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: kept.playedURL.path))
+        XCTAssertEqual(try names().count, 3, "half a result is of no use")
+        store.clear(kept, project: p.id)
+        XCTAssertEqual(try names(), [])
+    }
+
+    /// A take left behind by an earlier version has no playback to take out.
+    func testMarkerFromAnEarlierVersion() throws {
+        let old = #"{"trackIndex":1,"insertFrame":48,"skipFrames":0,"inputGainDB":0,"route":"speaker"}"#
+        let marker = try JSONDecoder().decode(PendingRecording.self, from: Data(old.utf8))
+        XCTAssertNil(marker.playedFrom)
+        XCTAssertNil(marker.removals)
+    }
+
     func testCleanTemporaryFiles() throws {
         let p = try store.create()
         let junk = store.directory(for: p.id).appendingPathComponent(".track1.caf.splice-123")

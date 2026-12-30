@@ -46,6 +46,8 @@ final class ProjectViewModel {
             }
         }
     }
+    /// How far taking the playback out of a take is, when that takes a moment.
+    private(set) var removingPlayback: Double?
     var armedTrack = 0
     var mixMode = false {
         didSet {
@@ -113,6 +115,7 @@ final class ProjectViewModel {
         if isCountingIn { return "Counting in…" }
         if isRecording { return "Recording on \(track.name)" }
         if isStartingRecording { return "Starting…" }
+        if let removingPlayback { return "Taking out the playback… \(Int(removingPlayback * 100))%" }
         if isSaving { return "Saving…" }
         if track.isDrums ? track.drumHits.isEmpty : track.isEmpty { return "Records on \(track.name)" }
         return "\(wouldReplacePart ? "Replaces" : "Adds to") \(track.name) from \(TimeFormat.duration(playhead))"
@@ -328,6 +331,8 @@ final class ProjectViewModel {
     /// Takes and drum renders this screen is writing. Several can overlap, so
     /// the first one done must not end the others.
     @ObservationIgnored private var saveJobs = 0
+    /// Progress that arrives late belongs to an earlier one of these.
+    @ObservationIgnored private var removalRun = 0
     @ObservationIgnored private var isWaitingForEarlierSave = false
     /// The project as it was when that wait began.
     @ObservationIgnored private var shownWhileWaiting: Project
@@ -906,7 +911,7 @@ final class ProjectViewModel {
         let punch = isPlaying
         let index = armedTrack
         if project.tracks[index].isDrums {
-            if !punch, engine.needsSetup(echoCancellation: engine.voiceProcessingActive) { await letButtonRedraw() }
+            if !punch, engine.needsSetup { await letButtonRedraw() }
             guard !isClosed else { return }
             startDrumTake(punch: punch)
             return
@@ -924,7 +929,7 @@ final class ProjectViewModel {
             return
         }
         guard !isClosed else { return }
-        if !punch, engine.needsSetup(echoCancellation: wantsEchoCancellation(currentRoute)) {
+        if !punch, engine.needsSetup {
             await letButtonRedraw()
             guard !isClosed else { return }
         }
@@ -936,20 +941,20 @@ final class ProjectViewModel {
             return
         }
         let route = currentRoute
-        let echoCancellation = wantsEchoCancellation(route)
         // Every take has files of its own, so saving one can't touch another.
         let files = store.waitingTake(project: project.id, take: UUID())
+        let playbackURL = keepsPlaybackOut(route) ? files.playedURL : nil
 
-        if punch, isPlaying, !engine.needsSetup(echoCancellation: echoCancellation) {
+        if punch, isPlaying, !engine.needsSetup {
             let latency = latencyCompensation(route)
             guard let marker = mark(files, onto: index, at: engine.currentSeconds, latency: latency, route: route) else { return }
             if let plan = try? engine.punchInRecording(
                 trackIndex: index,
                 scratchURL: files.url,
+                playbackURL: playbackURL,
                 latency: latency,
                 route: route,
-                inputGainDB: inputGain(index),
-                echoCancellation: echoCancellation
+                inputGainDB: inputGain(index)
             ) {
                 // Seamless: the song never stops.
                 playhead = Double(plan.startFrame) / EngineFormat.sampleRate
@@ -960,18 +965,17 @@ final class ProjectViewModel {
             }
             discard(files)
         }
-        // Couldn't punch in seamlessly (first recording sets up the mic, or echo
-        // cancellation has to switch): stop and record from right here instead,
-        // with no count-in.
+        // Couldn't punch in seamlessly (the first recording sets up the mic):
+        // stop and record from right here instead, with no count-in.
         if isPlaying {
             pause()
             await letButtonRedraw()
             guard !isClosed else { return }
         }
-        // Set up the microphone (and echo cancellation) first, so the latency
-        // estimate reflects the path this take really uses.
+        // Set up the microphone first, so the latency estimate reflects the path
+        // this take really uses.
         do {
-            try engine.prepareInput(echoCancellation: echoCancellation)
+            try engine.prepareInput()
         } catch {
             errorMessage = Self.microphoneProblem
             return
@@ -992,9 +996,9 @@ final class ProjectViewModel {
                 from: playhead,
                 project: project,
                 scratchURL: files.url,
+                playbackURL: playbackURL,
                 latency: latency,
                 route: route,
-                echoCancellation: echoCancellation,
                 metronome: metronome
             )
         } catch {
@@ -1084,21 +1088,19 @@ final class ProjectViewModel {
         }
     }
 
-    /// Recording through the iPhone speaker while something plays back: Apple's
-    /// echo cancellation keeps the other tracks and the click out of the take.
-    /// It's voice-call processing and colours instruments (piano comes out
-    /// pumping and harsh), so it's only used when there is something to
-    /// cancel. A take with nothing playing, or on headphones, gets the plain
-    /// microphone, the same as Voice Memos.
-    private func wantsEchoCancellation(_ route: AudioRouteKind) -> Bool {
-        settings.speakerEchoCancellation && route == .speaker && backingIsAudible
+    /// Recording through the iPhone speaker while something plays back: the
+    /// microphone hears it too. What plays is recorded along with the take and
+    /// taken out of it after Stop (`PlaybackRemover`), so the take itself is
+    /// always the plain microphone, the same as Voice Memos.
+    private func keepsPlaybackOut(_ route: AudioRouteKind) -> Bool {
+        settings.speakerEchoCancellation && route == .speaker && backingMayBeHeard
     }
 
-    /// Whether anything will be heard through the speaker during a take on the
-    /// armed track: another audible track with audio, or the click.
-    private var backingIsAudible: Bool {
-        let click = metronomeIfEnabled.map { $0.volume > 0 } ?? false
-        return otherPartIsAudible || click
+    /// Whether anything can come out of the speaker during a take on the armed
+    /// track: another track with audio (one that's muted now can be switched on
+    /// during the take), or the click.
+    private var backingMayBeHeard: Bool {
+        metronomeIfEnabled != nil || project.visibleLanes.contains { $0 != armedTrack && !project.tracks[$0].isEmpty }
     }
 
     private var otherPartIsAudible: Bool {
@@ -1107,14 +1109,9 @@ final class ProjectViewModel {
         }
     }
 
-    /// How far to move a take earlier. Echo cancellation adds its own delay,
-    /// so a calibration measured without it doesn't apply; use the engine's
-    /// estimate of the processed path instead.
+    /// How far to move a take earlier.
     private func latencyCompensation(_ route: AudioRouteKind) -> Double {
-        if engine.voiceProcessingActive {
-            return max(0, engine.estimatedLatency + (settings.latency.manualOffsetMs[route] ?? 0) / 1000)
-        }
-        return settings.latency.compensation(for: route, estimate: engine.estimatedLatency)
+        settings.latency.compensation(for: route, estimate: engine.estimatedLatency)
     }
 
     /// The click without a count-in, for recording that starts mid-song.
@@ -1176,6 +1173,11 @@ final class ProjectViewModel {
               let stop = take?.stopFrame, stop > plan.startFrame else { return false }
         guard let first = sink.firstSampleHostTime else { return true }
         let placement = plan.placement(firstSampleHost: first)
+        if let playback = engine.playbackSink, !playback.didFail, let start = sink.frame(whereStarts: playback) {
+            // What played until Stop has to be there too, or it couldn't be taken out.
+            let end = placement.skip + stop - placement.insert - Self.frame(plan.latency)
+            if start + playback.framesWritten < end { return true }
+        }
         return sink.framesWritten < placement.skip + stop - placement.insert
     }
 
@@ -1193,6 +1195,7 @@ final class ProjectViewModel {
             let placement = capture.plan.placement(firstSampleHost: capture.sink.firstSampleHostTime)
             marker.insertFrame = placement.insert
             marker.skipFrames = placement.skip
+            marker.playedFrom = capture.playback.flatMap { $0.didFail ? nil : capture.sink.frame(whereStarts: $0) }
         }
         if let stop = take.stopFrame {
             // The take ends where Stop was pressed.
@@ -1200,9 +1203,6 @@ final class ProjectViewModel {
             marker.frameLimit = length
             livePeaks.removeLast(max(0, livePeaks.count - Int(length / Int64(PeakGenerator.framesPerPeak)) - 1))
         }
-        // Echo cancellation is only for the overdub itself: playback and the
-        // next take go back to the plain microphone and output.
-        engine.disableVoiceProcessingIfIdle()
 
         guard Self.framesToSave(marker, in: files.url) != 0 else {
             // Stopped during the count-in: nothing was recorded, so there's no
@@ -1257,7 +1257,9 @@ final class ProjectViewModel {
     /// of its own. When it doesn't work, the track is as it was.
     private func save(_ files: WaitingTake, _ marker: PendingRecording, onto index: Int, as newTrack: Track? = nil) async -> SaveProblem? {
         let length = Self.framesToSave(marker, in: files.url) ?? 0
-        if let free = await freeBytes(), free < bytesToSave(onto: index, upTo: marker.insertFrame + length) { return .noSpace }
+        // Taking the playback out makes a copy of the recording as well.
+        let copy = marker.playedFrom == nil ? 0 : (store.fingerprint(of: files.url)?.size ?? 0)
+        if let free = await freeBytes(), free < bytesToSave(onto: index, upTo: marker.insertFrame + length) + copy { return .noSpace }
 
         // A screen that has closed has no undo.
         let undoes = !isClosed
@@ -1269,12 +1271,15 @@ final class ProjectViewModel {
         let existing = newTrack == nil ? project.tracks[index].audioFileName.map { store.fileURL($0, in: projectID) } : nil
         let destination = store.audioURL(project: projectID, track: index)
         let peaksURL = store.peaksURL(project: projectID, track: index)
+        let removal = marker.playedFrom == nil ? nil : showRemoval()
+        defer { hideRemoval() }
         let outcome = await offMain(qos: .userInitiated) { () -> Result<[Float], Error> in
             do {
+                let recording = try Self.withoutPlayback(files, marker, in: store, project: projectID, progress: removal)
                 try Splicer.splice(.init(
                     trackURL: existing,
                     destinationURL: destination,
-                    recordingURL: files.url,
+                    recordingURL: recording,
                     recordingSkipFrames: marker.skipFrames,
                     recordingFrameLimit: marker.frameLimit,
                     insertFrame: marker.insertFrame,
@@ -1303,6 +1308,46 @@ final class ProjectViewModel {
             }
             return Self.isOutOfSpace(error) ? .noSpace : .failed
         }
+    }
+
+    /// The recording to save: without what the speaker played, if it was to be
+    /// kept out. When that can't be done the take is saved as it was recorded;
+    /// only a full iPhone is a reason to wait.
+    nonisolated private static func withoutPlayback(
+        _ files: WaitingTake, _ marker: PendingRecording, in store: ProjectStore, project: UUID,
+        progress: (@Sendable (Double) -> Void)?
+    ) throws -> URL {
+        guard let start = marker.playedFrom, (marker.removals ?? 0) < 2 else { return files.url }
+        var trying = marker
+        trying.removals = (marker.removals ?? 0) + 1
+        try? store.updateMarker(of: files, to: trying, project: project)
+        defer { try? store.updateMarker(of: files, to: marker, project: project) }
+        do {
+            let outcome = try PlaybackRemover.remove(.init(url: files.playedURL, startFrame: start), from: files.url, to: files.dryURL, progress: progress)
+            return outcome == .nothingToRemove ? files.url : files.dryURL
+        } catch where isOutOfSpace(error) {
+            throw error
+        } catch {
+            return files.url
+        }
+    }
+
+    /// Shows how far taking the playback out is, once it has taken a moment.
+    private func showRemoval() -> @Sendable (Double) -> Void {
+        let began = ProcessInfo.processInfo.systemUptime
+        let run = removalRun
+        return { [weak self] done in
+            guard ProcessInfo.processInfo.systemUptime - began > 0.7 else { return }
+            Task { @MainActor in
+                guard let self, self.removalRun == run else { return }
+                self.removingPlayback = done
+            }
+        }
+    }
+
+    private func hideRemoval() {
+        removalRun += 1
+        removingPlayback = nil
     }
 
     nonisolated private static func readPeaks(of audio: URL, cache: URL) -> [Float] {
@@ -1545,6 +1590,11 @@ final class ProjectViewModel {
         let placement = plan.placement(firstSampleHost: first)
         take.marker.insertFrame = placement.insert
         take.marker.skipFrames = placement.skip
+        if let playback = engine.playbackSink {
+            // Its first audio comes a moment later.
+            guard let start = sink.frame(whereStarts: playback) else { return }
+            take.marker.playedFrom = start
+        }
         take.isTimed = true
         self.take = take
         try? store.savePendingRecording(take.marker, project: project.id)
@@ -1559,7 +1609,8 @@ final class ProjectViewModel {
         Task {
             guard let free = await self.freeBytes(), self.isRecording, let take = self.take, take.files.take == id else { return }
             let end = Int64((self.playhead * EngineFormat.sampleRate).rounded())
-            guard free < self.bytesToSave(onto: take.marker.trackIndex, upTo: end) + Self.takeMargin / 2 else { return }
+            let copy = self.engine.playbackSink == nil ? 0 : (self.store.fingerprint(of: take.files.url)?.size ?? 0)
+            guard free < self.bytesToSave(onto: take.marker.trackIndex, upTo: end) + copy + Self.takeMargin / 2 else { return }
             self.stopRecordingAtOnce()
             self.errorMessage = "Recording stopped because this iPhone is almost out of storage. Everything up to then is kept. Free up some space before you go on."
         }
@@ -1572,7 +1623,6 @@ final class ProjectViewModel {
 
     func developerModeChanged() {
         engine.setMetersEnabled(settings.developerMode)
-        if !settings.speakerEchoCancellation { engine.disableVoiceProcessingIfIdle() }
         applyAll()
         if settings.developerMode { startTicker() }
     }
@@ -1599,12 +1649,8 @@ final class ProjectViewModel {
         case .outputDeviceLost:
             stopRecordingAtOnce()
             if isPlaying { pause() }
-            if !wantsEchoCancellation(AudioSessionManager.shared.currentRoute) { engine.disableVoiceProcessingIfIdle() }
         case .routeChanged:
-            // Headphones in: playback no longer needs echo cancellation.
-            if !isPlaying && !isRecording && !wantsEchoCancellation(AudioSessionManager.shared.currentRoute) {
-                engine.disableVoiceProcessingIfIdle()
-            }
+            break
         case .mediaServicesReset:
             stopClickPreview()
             stopRecordingAtOnce()

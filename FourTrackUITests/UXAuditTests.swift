@@ -131,10 +131,8 @@ final class UXAuditTests: XCTestCase {
         for label in ["Allow", "OK"] where prompt.buttons[label].exists { prompt.buttons[label].tap(); taps += 1; return }
     }
 
-    /// Echo cancellation is off here except where a test asks for the app's
-    /// defaults: the simulator's microphone didn't always start with it on.
-    private func launch(_ arguments: [String], defaults: Bool = false) {
-        app.launchArguments = arguments + (defaults ? [] : ["-speakerEchoCancellation", "<false/>"])
+    private func launch(_ arguments: [String]) {
+        app.launchArguments = arguments
         app.launch()
         _ = app.buttons["New recording"].firstMatch.waitForExistence(timeout: 20)
     }
@@ -484,7 +482,7 @@ final class UXAuditTests: XCTestCase {
 
     func test7SpeakerOverdub() {
         scene = "7overdub"
-        launch(["-hintsDisabled", "YES"], defaults: true)
+        launch(["-hintsDisabled", "YES"])
         tap("New recording")
         allowMicrophone("00-mic-prompt")
         sleep(4)

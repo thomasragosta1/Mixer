@@ -2,10 +2,11 @@ import AVFoundation
 import FourTrackCore
 
 
-/// Receives input-tap buffers on the audio tap thread, converts them to the
-/// 48 kHz mono working format, writes them to the scratch file and keeps a
-/// live peak array for the waveform. Thread-safe: the tap thread writes,
-/// the main thread reads snapshots.
+/// Receives tap buffers on the audio tap thread, converts them to the 48 kHz
+/// working format, writes them to a scratch file and keeps a live peak array
+/// for the waveform. Thread-safe: the tap thread writes, the main thread reads
+/// snapshots. One takes the microphone, and during a take through the speaker
+/// another takes what is played.
 ///
 /// A buffer that never arrives, or can't be converted, is replaced by the same
 /// length of silence, so the rest of the take stays in time.
@@ -14,9 +15,11 @@ final class RecordingSink: @unchecked Sendable {
     private let writer: CAFWriter
     private var converter: AVAudioConverter?
     private let inputFormat: AVAudioFormat
-    /// What the converter gets: the input, or its channels already made mono.
-    private let monoInput: AVAudioFormat
-    private let mixesChannels: Bool
+    /// What the converter gets: the input, or only the channels that are used.
+    private let usedInput: AVAudioFormat
+    /// What is written.
+    private let output: AVAudioFormat
+    private let channels: Channels
     private let lock = NSLock()
     private var peaks = PeakAccumulator()
     private var firstHostTime: UInt64?
@@ -27,27 +30,36 @@ final class RecordingSink: @unchecked Sendable {
     private var failed = false
     private var finished = false
 
-    /// `mixesChannels`: record every input of a multi-channel interface.
-    /// Otherwise only the first is used, which is the processed one when echo
-    /// cancellation is on.
-    init(url: URL, inputFormat: AVAudioFormat, mixesChannels: Bool = false) throws {
+    enum Channels {
+        /// Only the first, for a microphone.
+        case first
+        /// Every input of a multi-channel interface, added up.
+        case mixed
+        /// The first two as they are, for what the speaker plays.
+        case stereo
+    }
+
+    init(url: URL, inputFormat: AVAudioFormat, channels: Channels = .first) throws {
         self.url = url
         self.inputFormat = inputFormat
-        self.mixesChannels = mixesChannels
-        writer = try CAFWriter(url: url, sampleRate: EngineFormat.sampleRate)
-        if inputFormat.channelCount > 1, inputFormat.commonFormat == .pcmFormatFloat32, !inputFormat.isInterleaved,
-           let mono = AVAudioFormat(standardFormatWithSampleRate: inputFormat.sampleRate, channels: 1) {
-            monoInput = mono
+        self.channels = channels
+        let count: AVAudioChannelCount = channels == .stereo ? min(2, inputFormat.channelCount) : 1
+        output = count == 2 ? EngineFormat.stereo : EngineFormat.mono
+        writer = try CAFWriter(url: url, sampleRate: EngineFormat.sampleRate, channelCount: Int(count))
+        if inputFormat.channelCount > count, inputFormat.commonFormat == .pcmFormatFloat32, !inputFormat.isInterleaved,
+           let used = AVAudioFormat(standardFormatWithSampleRate: inputFormat.sampleRate, channels: count) {
+            usedInput = used
         } else {
-            monoInput = inputFormat
+            usedInput = inputFormat
         }
-        if monoInput.sampleRate != EngineFormat.sampleRate || monoInput.channelCount != 1 || monoInput.commonFormat != .pcmFormatFloat32 {
-            converter = AVAudioConverter(from: monoInput, to: EngineFormat.mono)
-            converter?.downmix = mixesChannels
+        if usedInput.sampleRate != EngineFormat.sampleRate || usedInput.channelCount != count
+            || usedInput.commonFormat != .pcmFormatFloat32 || (count > 1 && usedInput.isInterleaved) {
+            converter = AVAudioConverter(from: usedInput, to: output)
+            converter?.downmix = channels == .mixed
         }
     }
 
-    /// Called from the input tap.
+    /// Called from the tap.
     func append(_ buffer: AVAudioPCMBuffer, at time: AVAudioTime) {
         lock.withLock {
             guard !finished, !failed, buffer.frameLength > 0 else { return }
@@ -62,13 +74,19 @@ final class RecordingSink: @unchecked Sendable {
                 : nil
             do {
                 try writeSilence(inputFrames: missing)
-                guard let mono = convert(buffer), let data = mono.floatChannelData else {
+                guard let converted = convert(buffer), let data = converted.floatChannelData else {
                     try writeSilence(inputFrames: length)
                     return
                 }
-                let samples = UnsafeBufferPointer(start: data[0], count: Int(mono.frameLength))
-                try writer.write(samples)
-                peaks.append(samples)
+                let count = Int(converted.frameLength)
+                guard channels == .stereo else {
+                    let samples = UnsafeBufferPointer(start: data[0], count: count)
+                    try writer.write(samples)
+                    peaks.append(samples)
+                    return
+                }
+                let width = writer.channelCount
+                try writer.write((0..<count * width).map { data[$0 % width][$0 / width] })
             } catch {
                 failed = true
             }
@@ -96,24 +114,25 @@ final class RecordingSink: @unchecked Sendable {
         guard inputFrames > 0 else { return }
         var left = Int64((Double(inputFrames) * EngineFormat.sampleRate / inputFormat.sampleRate).rounded())
         filled += left
-        let silence = [Float](repeating: 0, count: Int(min(left, 48_000)))
+        let width = writer.channelCount
+        let silence = [Float](repeating: 0, count: Int(min(left, 48_000)) * width)
         while left > 0 {
-            let part = Int(min(left, Int64(silence.count)))
+            let part = Int(min(left, 48_000))
             try silence.withUnsafeBufferPointer { samples in
-                let samples = UnsafeBufferPointer(rebasing: samples[..<part])
+                let samples = UnsafeBufferPointer(rebasing: samples[..<(part * width)])
                 try writer.write(samples)
-                peaks.append(samples)
+                if channels != .stereo { peaks.append(samples) }
             }
             left -= Int64(part)
         }
     }
 
     private func convert(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
-        guard let buffer = singleChannel(buffer) else { return nil }
+        guard let buffer = usedChannels(buffer) else { return nil }
         guard let converter else { return buffer }
-        let ratio = EngineFormat.sampleRate / monoInput.sampleRate
+        let ratio = EngineFormat.sampleRate / usedInput.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio + 64)
-        guard let out = AVAudioPCMBuffer(pcmFormat: EngineFormat.mono, frameCapacity: capacity) else { return nil }
+        guard let out = AVAudioPCMBuffer(pcmFormat: output, frameCapacity: capacity) else { return nil }
         var consumed = false
         var error: NSError?
         let status = converter.convert(to: out, error: &error) { _, outStatus in
@@ -128,18 +147,18 @@ final class RecordingSink: @unchecked Sendable {
         return status == .error ? nil : out
     }
 
-    /// The first channel, or every channel added up, so an instrument is heard
+    /// The first channels, or every channel added up, so an instrument is heard
     /// at full level whichever input it's plugged into. A microphone that sends
     /// the same signal on two channels counts once.
-    private func singleChannel(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
-        guard monoInput !== inputFormat else { return buffer }
+    private func usedChannels(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        guard usedInput !== inputFormat else { return buffer }
         guard let data = buffer.floatChannelData,
-              let out = AVAudioPCMBuffer(pcmFormat: monoInput, frameCapacity: buffer.frameLength),
+              let out = AVAudioPCMBuffer(pcmFormat: usedInput, frameCapacity: buffer.frameLength),
               let mixed = out.floatChannelData else { return nil }
         let frames = Int(buffer.frameLength)
         out.frameLength = buffer.frameLength
-        mixed[0].update(from: data[0], count: frames)
-        guard mixesChannels else { return out }
+        for channel in 0..<Int(usedInput.channelCount) { mixed[channel].update(from: data[channel], count: frames) }
+        guard channels == .mixed else { return out }
         for channel in 1..<Int(inputFormat.channelCount)
         where memcmp(data[channel], data[0], frames * MemoryLayout<Float>.size) != 0 {
             for i in 0..<frames { mixed[0][i] += data[channel][i] }
@@ -152,7 +171,7 @@ final class RecordingSink: @unchecked Sendable {
 
     var framesWritten: Int64 { lock.withLock { writer.framesWritten } }
 
-    /// Seconds of silence put in where the microphone's audio went missing.
+    /// Seconds of silence put in where audio went missing.
     var filledSeconds: Double { lock.withLock { Double(filled) / EngineFormat.sampleRate } }
 
     /// A write to the scratch file failed (the iPhone is out of storage).
@@ -207,5 +226,15 @@ struct RecordingPlan {
         // Capture began after the timeline start (should not happen, since the
         // tap is installed before playback starts): place it later instead.
         return (0, startFrame - offsetFrames)
+    }
+}
+
+extension RecordingSink {
+    /// Frame of this recording at which `other` started, by the clock. nil
+    /// until both have.
+    func frame(whereStarts other: RecordingSink) -> Int64? {
+        guard let own = firstSampleHostTime, let its = other.firstSampleHostTime else { return nil }
+        let seconds = AVAudioTime.seconds(forHostTime: its) - AVAudioTime.seconds(forHostTime: own)
+        return Int64((seconds * EngineFormat.sampleRate).rounded())
     }
 }

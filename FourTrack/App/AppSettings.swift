@@ -20,8 +20,9 @@ final class AppSettings {
         didSet { defaults.set(warmthEnabled, forKey: Keys.warmthEnabled) }
     }
 
-    /// Recording through the iPhone speaker: Apple's echo cancellation keeps
-    /// the playing tracks (and the click) out of the microphone. On by default.
+    /// Recording through the iPhone speaker: the playing tracks and the click
+    /// are taken out of the take afterwards. On by default. (The name is from
+    /// when Apple's echo cancellation did this.)
     var speakerEchoCancellation: Bool {
         didSet { defaults.set(speakerEchoCancellation, forKey: Keys.speakerEchoCancellation) }
     }

@@ -21,13 +21,20 @@ let package = Package(
             ]
         ),
         .target(
+            name: "CPlayback",
+            path: "Sources/CPlayback",
+            // Nothing but arithmetic, while someone waits: without this a debug
+            // build takes ten times as long.
+            cSettings: [.unsafeFlags(["-O3"])]
+        ),
+        .target(
             name: "FourTrackCore",
-            dependencies: ["CRNNoise"],
+            dependencies: ["CRNNoise", "CPlayback"],
             path: "Sources/FourTrackCore"
         ),
         .testTarget(
             name: "FourTrackCoreTests",
-            dependencies: ["FourTrackCore"],
+            dependencies: ["FourTrackCore", "CPlayback"],
             path: "Tests/FourTrackCoreTests"
         ),
     ]
