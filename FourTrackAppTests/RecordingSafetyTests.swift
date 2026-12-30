@@ -367,18 +367,26 @@ final class RecordingSafetyTests: XCTestCase {
     private func speakerTake() -> (person: [Float], played: [Float], mic: [Float]) {
         var seed: UInt32 = 7
         let n = 4 * 48_000
+        let pitches: [Float] = [220, 262, 294, 247]
         var person = [Float](repeating: 0, count: n), played = person
         for i in 0..<n {
             seed = seed &* 1_664_525 &+ 1_013_904_223
-            let noise = Float(seed >> 8) / Float(1 << 24) * 2 - 1
-            played[i] = 0.4 * noise * exp(-Float(i % 20_000) / 6_000)
+            let noise: Float = Float(seed >> 8) / 8_388_608 - 1
+            let fade: Float = exp(-Float(i % 20_000) / 6_000)
+            played[i] = 0.4 * noise * fade
             // A note every second, with a breath after it.
             let t = Float(i % 48_000) / 48_000
-            let pitch: Float = [220, 262, 294, 247][i / 48_000]
-            person[i] = t < 0.7 ? 0.2 * sin(2 * .pi * pitch * t) + 0.1 * sin(4 * .pi * pitch * t) : 0
+            guard t < 0.7 else { continue }
+            let phase: Float = 2 * Float.pi * pitches[i / 48_000] * t
+            let first: Float = sin(phase), second: Float = sin(2 * phase)
+            person[i] = 0.2 * first + 0.1 * second
         }
-        let mic = (0..<n).map { i in
-            person[i] + (i < 1_000 ? 0 : 0.4 * played[i - 900] + 0.2 * played[i - 931]) + 1e-5
+        var mic = person
+        for i in 0..<n {
+            mic[i] += 1e-5
+            guard i >= 1_000 else { continue }
+            let direct: Float = played[i - 900], bounced: Float = played[i - 931]
+            mic[i] += 0.4 * direct + 0.2 * bounced
         }
         return (person, played, mic)
     }
@@ -400,9 +408,12 @@ final class RecordingSafetyTests: XCTestCase {
         await saved(model)
         let result = try audio(song, track: 1)
         XCTAssertEqual(result.count, mic.count - 900)
-        let part = 24_000..<180_000
-        let left = part.map { result[$0] - person[$0 + 900] }
-        XCTAssertLessThan(power(left), power(part.map { mic[$0 + 900] - person[$0 + 900] }) / 100, "20 dB")
+        var left: [Float] = [], before: [Float] = []
+        for i in 24_000..<180_000 {
+            left.append(result[i] - person[i + 900])
+            before.append(mic[i + 900] - person[i + 900])
+        }
+        XCTAssertLessThan(power(left), power(before) / 100, "20 dB")
         XCTAssertNil(model.errorMessage)
         XCTAssertNil(model.removingPlayback)
         XCTAssertEqual(try scratchFiles(song), [])
@@ -484,7 +495,8 @@ final class RecordingSafetyTests: XCTestCase {
         let (left, _) = try CAFReader(url: copy).readStereo(from: 0, count: 96_000)
         let steady = left.filter { $0 > 0.05 }.count
         XCTAssertGreaterThan(steady, 24_000, "the other track")
-        XCTAssertGreaterThan(left.max() ?? 0, 1.3 * left.sorted()[left.count - left.count / 10], "the click on top of it")
+        let usual: Float = left.sorted()[left.count * 9 / 10]
+        XCTAssertGreaterThan(left.max() ?? 0, 1.3 * usual, "the click on top of it")
     }
 
     // MARK: When saving fails
