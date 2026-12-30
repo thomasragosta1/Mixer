@@ -177,6 +177,9 @@ final class RecordingSink: @unchecked Sendable {
     /// A write to the scratch file failed (the iPhone is out of storage).
     var didFail: Bool { lock.withLock { failed } }
 
+    /// The file is closed: nothing more is added to it.
+    var isFinished: Bool { lock.withLock { finished } }
+
     /// Finished peaks from `index` on, and the one that is still filling up.
     /// Only the new ones, so a long take costs no more per update than a short one.
     func livePeaks(from index: Int) -> (finished: [Float], pending: Float?) {

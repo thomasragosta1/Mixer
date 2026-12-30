@@ -391,10 +391,20 @@ final class RecordingSafetyTests: XCTestCase {
         return (person, played, mic)
     }
 
-    private func power(_ x: [Float]) -> Float { x.reduce(0) { $0 + $1 * $1 } / Float(x.count) }
+    /// The power of what's wrong in a take, compared with the recording it was made from.
+    private func playbackLeft(in take: [Float], from skipped: Int = 0, person: [Float], mic: [Float]) -> Float {
+        var left: Float = 0, before: Float = 0
+        for i in 24_000..<min(180_000, take.count) {
+            let wrong: Float = take[i] - person[i + skipped], recorded: Float = mic[i + skipped] - person[i + skipped]
+            left += wrong * wrong
+            before += recorded * recorded
+        }
+        return left / before
+    }
 
+    /// What a take leaves behind until it's saved. (Undo has a folder of its own.)
     private func scratchFiles(_ project: Project) throws -> [String] {
-        try FileManager.default.contentsOfDirectory(atPath: store.directory(for: project.id).path).filter { $0.hasPrefix(".") }
+        try FileManager.default.contentsOfDirectory(atPath: store.directory(for: project.id).path).filter { $0.contains("recording") }
     }
 
     /// Only what the person sang ends up in the track, at full level.
@@ -408,12 +418,7 @@ final class RecordingSafetyTests: XCTestCase {
         await saved(model)
         let result = try audio(song, track: 1)
         XCTAssertEqual(result.count, mic.count - 900)
-        var left: [Float] = [], before: [Float] = []
-        for i in 24_000..<180_000 {
-            left.append(result[i] - person[i + 900])
-            before.append(mic[i + 900] - person[i + 900])
-        }
-        XCTAssertLessThan(power(left), power(before) / 100, "20 dB")
+        XCTAssertLessThan(playbackLeft(in: result, from: 900, person: person, mic: mic), 0.01, "20 dB")
         XCTAssertNil(model.errorMessage)
         XCTAssertNil(model.removingPlayback)
         XCTAssertEqual(try scratchFiles(song), [])
@@ -435,7 +440,10 @@ final class RecordingSafetyTests: XCTestCase {
             if removals != nil { try writeAudio(played, to: url) }
             let model = try openProject(song)
             await saved(model)
-            XCTAssertEqual(try audio(song, track: 1), mic, problem)
+            let result = try audio(song, track: 1)
+            XCTAssertEqual(result.count, mic.count, problem)
+            // Both ends of a take are faded, over 5 ms.
+            XCTAssertEqual(Array(result[240..<(mic.count - 240)]), Array(mic[240..<(mic.count - 240)]), problem)
             XCTAssertNil(model.errorMessage, problem)
             XCTAssertEqual(try scratchFiles(song), [], problem)
         }
@@ -443,7 +451,7 @@ final class RecordingSafetyTests: XCTestCase {
 
     /// It needs room for a copy. Without it the take waits, whole.
     func testTakingPlaybackOutWaitsForStorage() async throws {
-        let (_, played, mic) = speakerTake()
+        let (person, played, mic) = speakerTake()
         let song = try project([(4, 0.2)], lanes: 2)
         let take = UUID()
         let scratch = try leaveTake(in: song, track: 1, samples: mic, named: take, playedFrom: 0)
@@ -456,7 +464,7 @@ final class RecordingSafetyTests: XCTestCase {
         model.freeBytesForTesting = 10_000_000_000
         await model.startRecording()
         await saved(model)
-        XCTAssertNotEqual(try audio(song, track: 1), mic)
+        XCTAssertLessThan(playbackLeft(in: try audio(song, track: 1), person: person, mic: mic), 0.01)
         XCTAssertEqual(try scratchFiles(song), [])
     }
 
@@ -465,7 +473,9 @@ final class RecordingSafetyTests: XCTestCase {
     /// made playback quiet after a take.
     func testWhatPlaysIsRecordedAlongWithATake() async throws {
         guard await AudioSessionManager.shared.requestPermission() else { throw XCTSkip("no microphone access") }
-        let song = try project([(5, 0.2)], lanes: 2)
+        var song = try project([(5, 0.2)], lanes: 2)
+        song.mode = .full // Simple projects have no click
+        try store.save(song)
         let model = try openProject(song)
         model.armedTrack = 1
         model.setMetronome { $0.mode = .on; $0.bpm = 120; $0.countInBars = 0 }
@@ -497,6 +507,29 @@ final class RecordingSafetyTests: XCTestCase {
         XCTAssertGreaterThan(steady, 24_000, "the other track")
         let usual: Float = left.sorted()[left.count * 9 / 10]
         XCTAssertGreaterThan(left.max() ?? 0, 1.3 * usual, "the click on top of it")
+    }
+
+    /// The click can be switched on in the middle of a first take, when
+    /// nothing else plays, so what the speaker gets is recorded from the start.
+    func testClickSwitchedOnDuringAFirstTakeIsRecordedAlong() async throws {
+        guard await AudioSessionManager.shared.requestPermission() else { throw XCTSkip("no microphone access") }
+        var song = try project()
+        song.mode = .full
+        try store.save(song)
+        let model = try openProject(song)
+        let engine = model.engineForTesting
+        await model.startRecording()
+        XCTAssertTrue(model.isRecording, model.errorMessage ?? "")
+        guard AudioSessionManager.shared.currentRoute == .speaker else { throw XCTSkip("this simulator doesn't play through a speaker") }
+        XCTAssertNotNil(engine.playbackSink)
+        // Headphones take over: nothing more is written, and Stop doesn't wait for it.
+        engine.endPlaybackCapture()
+        XCTAssertEqual(engine.playbackSink?.isFinished, true)
+        await wait { engine.currentSeconds > 0.5 }
+        model.stopRecording()
+        await saved(model)
+        XCTAssertFalse(model.project.tracks[0].isEmpty)
+        XCTAssertEqual(try scratchFiles(song), [])
     }
 
     // MARK: When saving fails

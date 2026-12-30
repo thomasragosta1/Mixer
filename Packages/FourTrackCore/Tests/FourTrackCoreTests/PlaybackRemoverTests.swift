@@ -284,6 +284,27 @@ final class PlaybackRemoverTests: XCTestCase {
         XCTAssertGreaterThan(result.clean, 45)
     }
 
+    /// One broken sample in what was played must not reach the take. It's an
+    /// error, so the app keeps the recording as it was made.
+    func testBrokenPlaybackIsAnError() throws {
+        var played = guitar(6, seed: 11)
+        let mic = try write(take(voice(6, seed: 3), left: played, right: played).mic, "mic.caf")
+        played[100_000] = .nan
+        XCTAssertThrowsError(try PlaybackRemover.remove(
+            .init(url: write(played, "played.caf"), startFrame: 0), from: mic, to: dir.appendingPathComponent("out.caf")))
+    }
+
+    /// In the background it works slower, with the same result.
+    func testSameResultWhenItTakesItsTime() throws {
+        let played = guitar(4, seed: 11)
+        let mic = try write(take(voice(4, seed: 3), left: played, right: played).mic, "mic.caf")
+        let playback = try PlaybackRemover.Playback(url: write(played, "played.caf"), startFrame: 0)
+        let fast = dir.appendingPathComponent("fast.caf"), slow = dir.appendingPathComponent("slow.caf")
+        XCTAssertNotEqual(try PlaybackRemover.remove(playback, from: mic, to: fast), .nothingToRemove)
+        _ = try PlaybackRemover.remove(playback, from: mic, to: slow, takesItsTime: { true })
+        XCTAssertEqual(try CAFReader(url: fast).readAll(), try CAFReader(url: slow).readAll())
+    }
+
     func testSilentPlaybackWritesNothing() throws {
         let nothing = [Float](repeating: 0, count: 5 * Self.rate)
         let result = try clean(take(voice(5, seed: 3), left: nothing, right: nothing), left: nothing, right: nothing)

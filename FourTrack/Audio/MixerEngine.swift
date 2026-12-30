@@ -502,6 +502,15 @@ final class MixerEngine {
         return sink
     }
 
+    /// The sound moved from the speaker to headphones during a take: from here
+    /// on the microphone doesn't hear the playback, so there's nothing to take
+    /// out. What was written so far is kept.
+    func endPlaybackCapture() {
+        guard let playbackSink, !playbackSink.isFinished else { return }
+        if outputConnected { engine.mainMixerNode.removeTap(onBus: 0) }
+        try? playbackSink.finish()
+    }
+
     /// Punch-in: starts recording onto `trackIndex` while the song is already
     /// playing, without stopping or restarting anything. Recording begins at
     /// the current playback position; the other tracks and the click keep

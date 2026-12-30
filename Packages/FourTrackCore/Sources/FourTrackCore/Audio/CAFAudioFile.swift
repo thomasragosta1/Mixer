@@ -95,7 +95,7 @@ public final class CAFWriter {
                 out[i] = base[i].bitPattern.littleEndian
             }
         }
-        try handle.write(contentsOf: data)
+        try lettingGo { try handle.write(contentsOf: data) }
         framesWritten += Int64(samples.count / channelCount)
     }
 
@@ -241,7 +241,7 @@ public final class CAFReader {
         guard readEnd > readStart else { return }
         let n = Int(readEnd - readStart)
         try handle.seek(toOffset: dataOffset + UInt64(readStart) * UInt64(bytesPerFrame))
-        guard let bytes = try handle.read(upToCount: n * bytesPerFrame) else { return }
+        guard let bytes = try lettingGo({ try handle.read(upToCount: n * bytesPerFrame) }) else { return }
         let framesRead = bytes.count / bytesPerFrame
         let dest = Int(readStart - start)
         let bytesPerSample = bitsPerChannel / 8
@@ -286,6 +286,16 @@ public final class CAFReader {
     public func readAll() throws -> [Float] {
         try read(from: 0, count: Int(frameCount))
     }
+}
+
+/// On iOS a file handle leaves its buffers to the thread's autorelease pool,
+/// so a loop over an hour of audio would hold all of it until the loop ends.
+private func lettingGo<T>(_ body: () throws -> T) rethrows -> T {
+    #if canImport(ObjectiveC)
+    return try autoreleasepool(invoking: body)
+    #else
+    return try body()
+    #endif
 }
 
 // MARK: - Atomic replace

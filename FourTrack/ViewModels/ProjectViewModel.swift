@@ -2,6 +2,7 @@ import AVFoundation
 import Foundation
 import Observation
 import FourTrackCore
+import UIKit
 
 /// Drives one open project. The UI talks only to this; it talks to
 /// `MixerEngine` and the `ProjectStore`.
@@ -1097,10 +1098,10 @@ final class ProjectViewModel {
     }
 
     /// Whether anything can come out of the speaker during a take on the armed
-    /// track: another track with audio (one that's muted now can be switched on
-    /// during the take), or the click.
+    /// track: another track with audio, or the click. A track that's muted now,
+    /// and in Full mode the click, can still be switched on during the take.
     private var backingMayBeHeard: Bool {
-        metronomeIfEnabled != nil || project.visibleLanes.contains { $0 != armedTrack && !project.tracks[$0].isEmpty }
+        !isSimple || project.visibleLanes.contains { $0 != armedTrack && !project.tracks[$0].isEmpty }
     }
 
     private var otherPartIsAudible: Bool {
@@ -1173,7 +1174,7 @@ final class ProjectViewModel {
               let stop = take?.stopFrame, stop > plan.startFrame else { return false }
         guard let first = sink.firstSampleHostTime else { return true }
         let placement = plan.placement(firstSampleHost: first)
-        if let playback = engine.playbackSink, !playback.didFail, let start = sink.frame(whereStarts: playback) {
+        if let playback = engine.playbackSink, !playback.didFail, !playback.isFinished, let start = sink.frame(whereStarts: playback) {
             // What played until Stop has to be there too, or it couldn't be taken out.
             let end = placement.skip + stop - placement.insert - Self.frame(plan.latency)
             if start + playback.framesWritten < end { return true }
@@ -1272,10 +1273,12 @@ final class ProjectViewModel {
         let destination = store.audioURL(project: projectID, track: index)
         let peaksURL = store.peaksURL(project: projectID, track: index)
         let removal = marker.playedFrom == nil ? nil : showRemoval()
+        let background = BackgroundState.shared
+        background.update()
         defer { hideRemoval() }
         let outcome = await offMain(qos: .userInitiated) { () -> Result<[Float], Error> in
             do {
-                let recording = try Self.withoutPlayback(files, marker, in: store, project: projectID, progress: removal)
+                let recording = try Self.withoutPlayback(files, marker, in: store, project: projectID, takesItsTime: { background.isInBackground }, progress: removal)
                 try Splicer.splice(.init(
                     trackURL: existing,
                     destinationURL: destination,
@@ -1286,6 +1289,7 @@ final class ProjectViewModel {
                     inputGainDB: marker.inputGainDB
                 ))
             } catch {
+                try? FileManager.default.removeItem(at: files.dryURL)
                 return .failure(error)
             }
             // From here on the take is in the track, even if the app is killed
@@ -1315,7 +1319,7 @@ final class ProjectViewModel {
     /// only a full iPhone is a reason to wait.
     nonisolated private static func withoutPlayback(
         _ files: WaitingTake, _ marker: PendingRecording, in store: ProjectStore, project: UUID,
-        progress: (@Sendable (Double) -> Void)?
+        takesItsTime: @escaping @Sendable () -> Bool, progress: (@Sendable (Double) -> Void)?
     ) throws -> URL {
         guard let start = marker.playedFrom, (marker.removals ?? 0) < 2 else { return files.url }
         var trying = marker
@@ -1323,9 +1327,14 @@ final class ProjectViewModel {
         try? store.updateMarker(of: files, to: trying, project: project)
         defer { try? store.updateMarker(of: files, to: marker, project: project) }
         do {
-            let outcome = try PlaybackRemover.remove(.init(url: files.playedURL, startFrame: start), from: files.url, to: files.dryURL, progress: progress)
+            let outcome = try PlaybackRemover.remove(
+                .init(url: files.playedURL, startFrame: start), from: files.url, to: files.dryURL,
+                takesItsTime: takesItsTime, progress: progress
+            )
             return outcome == .nothingToRemove ? files.url : files.dryURL
         } catch where isOutOfSpace(error) {
+            // Half a result would take up the space that's missing.
+            try? FileManager.default.removeItem(at: files.dryURL)
             throw error
         } catch {
             return files.url
@@ -1650,7 +1659,7 @@ final class ProjectViewModel {
             stopRecordingAtOnce()
             if isPlaying { pause() }
         case .routeChanged:
-            break
+            if currentRoute != .speaker { engine.endPlaybackCapture() }
         case .mediaServicesReset:
             stopClickPreview()
             stopRecordingAtOnce()
@@ -3016,4 +3025,24 @@ final class ProgressBox: @unchecked Sendable {
     var isCancelled: Bool { lock.withLock { _cancelled } }
 
     func cancel() { lock.withLock { _cancelled = true } }
+}
+
+/// Whether the app is in the background, for work on other threads.
+final class BackgroundState: @unchecked Sendable {
+    static let shared = BackgroundState()
+    private let lock = NSLock()
+    private var value = false
+
+    private init() {
+        let center = NotificationCenter.default
+        center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil) { [weak self] _ in self?.set(true) }
+        center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: nil) { [weak self] _ in self?.set(false) }
+    }
+
+    var isInBackground: Bool { lock.withLock { value } }
+
+    private func set(_ new: Bool) { lock.withLock { value = new } }
+
+    /// For when it's first asked in the background already.
+    @MainActor func update() { set(UIApplication.shared.applicationState == .background) }
 }

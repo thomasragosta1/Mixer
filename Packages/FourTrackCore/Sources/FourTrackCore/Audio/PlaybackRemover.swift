@@ -42,6 +42,10 @@ public enum PlaybackRemover {
         case nothingToRemove
     }
 
+    enum Problem: Error {
+        case notANumber
+    }
+
     /// Below this nothing audible left the speaker (-80 dB).
     static let silence: Float = 1e-4
     /// The delays that are looked for: the clock can be a little off, and some
@@ -62,14 +66,21 @@ public enum PlaybackRemover {
     /// A long take doesn't teach more after this (about six minutes).
     private static let mostPartsToLearn = 128
 
-    /// - Parameter progress: 0...1, from any thread.
-    public static func remove(_ playback: Playback, from recording: URL, to output: URL, progress: (@Sendable (Double) -> Void)? = nil) throws -> Outcome {
+    /// - Parameters:
+    ///   - takesItsTime: asked again and again, from any thread. While it says
+    ///     yes, half of one core does the work: iOS ends an app that works
+    ///     harder than that in the background.
+    ///   - progress: 0...1, from any thread.
+    public static func remove(
+        _ playback: Playback, from recording: URL, to output: URL,
+        takesItsTime: (@Sendable () -> Bool)? = nil, progress: (@Sendable (Double) -> Void)? = nil
+    ) throws -> Outcome {
         let mic = try CAFReader(url: recording)
         let played = try CAFReader(url: playback.url)
         let total = mic.frameCount
         guard total >= shortest, played.frameCount > 0 else { return .nothingToRemove }
 
-        let crew = try Crew(recording: recording, playback: playback.url)
+        let crew = try Crew(recording: recording, playback: playback.url, takesItsTime: takesItsTime)
         guard let levels = try measure(crew, frames: played.frameCount), levels.peak >= silence else { return .nothingToRemove }
         guard let delay = try findDelay(crew, startFrame: playback.startFrame, loudest: levels.loudest, total: total) else { return .nothingToRemove }
 
@@ -302,6 +313,8 @@ public enum PlaybackRemover {
             var out = try crew.workers[0].mic.read(from: start, count: playback.count)
             var silent = 0
             for (i, heard) in zip(out.indices, playback) {
+                // Something in the playback was broken. The recording isn't.
+                guard heard.isFinite else { throw Problem.notANumber }
                 let dry = out[i]
                 out[i] = dry - heard
                 silent = dry == 0 ? silent + 1 : 0
@@ -350,7 +363,10 @@ public enum PlaybackRemover {
         let workers: [Worker]
         let sums: [Sums]
 
-        init(recording: URL, playback: URL) throws {
+        private let takesItsTime: (@Sendable () -> Bool)?
+
+        init(recording: URL, playback: URL, takesItsTime: (@Sendable () -> Bool)?) throws {
+            self.takesItsTime = takesItsTime
             // More than this would only cost memory, about 40 MB each.
             let count = min(6, max(1, ProcessInfo.processInfo.activeProcessorCount))
             workers = try (0..<count).map { _ in try Worker(recording: recording, playback: playback) }
@@ -365,6 +381,14 @@ public enum PlaybackRemover {
             var problem: Error?
             DispatchQueue.concurrentPerform(iterations: min(count, workers.count)) { w in
                 while true {
+                    let slowly = takesItsTime?() ?? false
+                    if slowly, w > 0 {
+                        // The first one does it alone for now.
+                        guard lock.whileLocked({ problem == nil && next < count }) else { return }
+                        Thread.sleep(forTimeInterval: 0.05)
+                        continue
+                    }
+                    let began = DispatchTime.now().uptimeNanoseconds
                     let task: Int? = lock.whileLocked { () -> Int? in
                         guard problem == nil, next < count else { return nil }
                         next += 1
@@ -372,10 +396,11 @@ public enum PlaybackRemover {
                     }
                     guard let task else { return }
                     do {
-                        try drained { try body(workers[w], task) }
+                        try body(workers[w], task)
                     } catch {
                         lock.whileLocked { problem = problem ?? error }
                     }
+                    if slowly { Thread.sleep(forTimeInterval: Double(DispatchTime.now().uptimeNanoseconds - began) / 1e9) }
                 }
             }
             if let problem { throw problem }
@@ -407,15 +432,6 @@ public enum PlaybackRemover {
             return x
         }
     }
-}
-
-/// What the file reads leave behind is let go of right away, not at the end.
-private func drained(_ body: () throws -> Void) rethrows {
-    #if canImport(ObjectiveC)
-    try autoreleasepool(invoking: body)
-    #else
-    try body()
-    #endif
 }
 
 private extension NSLock {
