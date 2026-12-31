@@ -103,7 +103,11 @@ public enum PlaybackRemover {
     /// (dB) when it's taken out.
     private static let makesLouder = 2.0
     /// To stop taking it out for a while has to be worth this, in dB x frames.
-    private static let changeCost = 10.0
+    private static let changeCost = 4.0
+    /// When the volume is followed: how far down (dB) counts as silent, how much
+    /// quieter (dB) a frame must get for the playback to be there all the same,
+    /// and the most that one frame can say.
+    private static let silentVolume = -17.0, makesQuieter = -0.2, mostPerFrame = 10.0
     /// Samples it takes one side to take over from the other (0.1 s).
     private static let changeoverFade = 4_800
 
@@ -264,7 +268,9 @@ public enum PlaybackRemover {
         /// Where the playback can't be heard, because the volume was all the
         /// way down. Nothing is taken out there.
         private var silences: [Range<Int64>] = []
-        private var hasSilences = false
+        /// Lessons that are left out although the playback is in them. The way
+        /// may be another one there.
+        private var quiet: [Range<Int>] = []
         /// Where the playback's first sample is in the recording, less the lead.
         private var shift: Int64 = 0
         /// Those of the take's parts that are learned from: evenly spread over
@@ -340,13 +346,18 @@ public enum PlaybackRemover {
             return try addUp(parts, each: each) { worker, own, sums in
                 let loaded = max(0, own.lowerBound - context)..<min(frames, own.upperBound + context)
                 let start = Int64(loaded.lowerBound * hop - frame / 2), count = (loaded.count - 1) * hop + frame
-                let mic = try worker.mic.read(from: start, count: count)
+                var mic = try worker.mic.read(from: start, count: count)
+                // Nothing is expected where the microphone gave nothing.
+                for silence in silences {
+                    let from = max(silence.lowerBound - start, 0), to = min(silence.upperBound - start, Int64(count))
+                    for i in stride(from: from, to: to, by: 1) { mic[Int(i)] = 0 }
+                }
                 let (left, right) = try readPlayed(worker, from: start, count: count)
                 sums.use {
                     pb_learn(
                         plan.pointer, model.pointer, mic, left, right, Int64(loaded.lowerBound * hop), total, Int32(loaded.count),
                         Int32(own.lowerBound - loaded.lowerBound), Int32(own.upperBound - loaded.lowerBound),
-                        Array(usable[loaded]), Int32(what), $0, gains.baseAddress
+                        Array(take.usable[loaded]), Array(usable[loaded]), Int32(what), $0, gains.baseAddress
                     )
                 }
             }
@@ -385,21 +396,43 @@ public enum PlaybackRemover {
         /// How much louder each frame is without what would be taken out, in
         /// dB. 0 for all that aren't in `parts`.
         private func louder(_ parts: [Range<Int>], gains: Bool) throws -> [Double] {
-            var all = [Double](repeating: 0, count: frames)
-            try crew.run(parts.count) { (worker: Worker, k: Int) -> (Range<Int>, [Double]) in
+            try compare(parts) { mic, worker, start in [(mic, try without(mic, worker, from: start, gains: gains))] }[0]
+        }
+
+        /// How much louder the second of two sounds is in each frame, in dB, for
+        /// each pair that `sounds` gives. 0 for all that aren't in `parts`.
+        private func compare(_ parts: [Range<Int>], _ sounds: ([Float], Worker, Int64) throws -> [([Float], [Float])]) throws -> [[Double]] {
+            var all = [[Double]]()
+            try crew.run(parts.count) { (worker: Worker, k: Int) -> (Range<Int>, [[Double]]) in
                 let start = Int64(parts[k].lowerBound * hop - frame / 2), count = (parts[k].count - 1) * hop + frame
                 let mic = try worker.mic.read(from: start, count: count)
-                let rest = try without(mic, worker, from: start, gains: gains)
-                var own = [Double](repeating: 0, count: parts[k].count)
-                pb_louder(plan.pointer, model.pointer, mic, rest, Int32(own.count), &own)
-                return (parts[k], own)
+                return (parts[k], try sounds(mic, worker, start).map { first, second in
+                    var own = [Double](repeating: 0, count: parts[k].count)
+                    pb_louder(plan.pointer, model.pointer, first, second, Int32(own.count), &own)
+                    return own
+                })
             } inOrder: { part, own in
-                all.replaceSubrange(part, with: own)
+                if all.isEmpty { all = own.map { _ in [Double](repeating: 0, count: frames) } }
+                for i in own.indices { all[i].replaceSubrange(part, with: own[i]) }
             }
             return all
         }
 
         // MARK: Is it there?
+
+        /// What a scan of one lesson, or of all, adds up to.
+        private struct Scan {
+            var cross = [Double](repeating: 0, count: 2 * Int(PB_DELAYS))
+            var spectrum = [Double](repeating: 0, count: Int(PB_BINS))
+            var power = [0.0, 0.0]
+            var isTelling = false
+
+            mutating func add(_ other: Scan) {
+                for i in cross.indices { cross[i] += other.cross[i] }
+                for i in spectrum.indices { spectrum[i] += other.spectrum[i] }
+                for i in power.indices { power[i] += other.power[i] }
+            }
+        }
 
         private struct Match {
             var found: pb_found
@@ -408,22 +441,12 @@ public enum PlaybackRemover {
             /// How clearly each of the lessons has the playback in it at that
             /// delay, compared to how clearly it could.
             var clarity: [Double]
+            var scans: [Scan]
         }
 
         /// `damp`: how much of the playback is always taken to be left.
         private func search(knowingThePath: Bool, damp: Double) throws -> Match {
-            struct Part {
-                var cross = [Double](repeating: 0, count: 2 * Int(PB_DELAYS))
-                var spectrum = [Double](repeating: 0, count: Int(PB_BINS))
-                var power = [0.0, 0.0]
-                var isTelling = false
-                mutating func add(_ other: Part) {
-                    for i in cross.indices { cross[i] += other.cross[i] }
-                    for i in spectrum.indices { spectrum[i] += other.spectrum[i] }
-                    for i in power.indices { power[i] += other.power[i] }
-                }
-            }
-            var all = Part(), parts = [Part]()
+            var all = Scan(), parts = [Scan]()
             let before = Int64(PB_SCAN_BEFORE), scale = pb_model_scale(model.pointer)
             try crew.run(lessons.count) { worker, k in
                 let first = Int64(lessons[k].lowerBound * hop), start = first - Int64(frame / 2)
@@ -431,7 +454,7 @@ public enum PlaybackRemover {
                 let mic = try worker.mic.read(from: start, count: count)
                 let rest = knowingThePath ? try without(mic, worker, from: start, gains: false) : mic
                 let (left, right) = try worker.played.readStereo(from: start - before - take.startFrame, count: count + Int(before) - Int(PB_FIRST_DELAY))
-                var part = Part()
+                var part = Scan()
                 part.isTelling = usable[lessons[k]].contains(1)
                     && (left.contains { Double(abs($0)) >= silence } || right.contains { Double(abs($0)) >= silence })
                 pb_scan(
@@ -448,40 +471,88 @@ public enum PlaybackRemover {
             let ratio = all.power[0] / max(all.power[1], 1e-30), expected = knowingThePath ? scale : ratio
             let found = pb_find_delay(plan.pointer, all.cross, all.spectrum, expected)
             let clarity = parts.map { pb_clarity(plan.pointer, $0.cross, $0.spectrum, expected, found.delay) }
-            return Match(found: found, ratio: ratio, clarity: clarity)
+            return Match(found: found, ratio: ratio, clarity: clarity, scans: parts)
+        }
+
+        private struct Try {
+            let hz: Double, match: Match
+        }
+
+        private func isClear(_ found: pb_found) -> Bool {
+            let easy = found.elsewhere > sameNotes && plausibleDelays.contains(Int(found.delay))
+            return found.evidence >= (easy ? clear : clearDespiteSameNotes)
+        }
+
+        /// What only those lessons say that have the playback in them for sure.
+        /// nil unless at least two do, at the same delay: with this many tries,
+        /// one alone could be chance.
+        private func onlyWhereClear(_ match: Match) -> Match? {
+            func find(_ scan: Scan) -> (found: pb_found, ratio: Double) {
+                let ratio = scan.power[0] / max(scan.power[1], 1e-30)
+                return (pb_find_delay(plan.pointer, scan.cross, scan.spectrum, ratio), ratio)
+            }
+            var clearOnes = [(scan: Scan, found: pb_found)]()
+            for scan in match.scans where scan.isTelling {
+                let found = find(scan).found
+                if isClear(found) { clearOnes.append((scan, found)) }
+            }
+            guard let best = clearOnes.max(by: { $0.found.evidence < $1.found.evidence }) else { return nil }
+            let agreeing = clearOnes.filter { abs($0.found.delay - best.found.delay) <= Int32(PB_LEAD) }
+            guard agreeing.count >= 2 else { return nil }
+            var sum = Scan()
+            for one in agreeing { sum.add(one.scan) }
+            let (found, ratio) = find(sum)
+            let clarity = match.scans.map { pb_clarity(plan.pointer, $0.cross, $0.spectrum, ratio, found.delay) }
+            return Match(found: found, ratio: ratio, clarity: clarity, scans: match.scans)
         }
 
         /// Finds the playback in the recording and learns a first path. nil if
         /// it isn't there, or can't be told from the person.
         func find() throws -> Int? {
             pb_model_reset(model.pointer, take.floor)
-            func best(damp: Double) throws -> (hz: Double, match: Match, isClear: Bool) {
-                let tries = try lowest.map { hz in
+            func tries(damp: Double) throws -> [Try] {
+                try lowest.map { hz in
                     pb_model_set_lowest(model.pointer, hz)
-                    return (hz: hz, match: try search(knowingThePath: false, damp: damp))
+                    return Try(hz: hz, match: try search(knowingThePath: false, damp: damp))
                 }
-                let best = tries.dropFirst().reduce(tries[0]) { $1.match.found.evidence > $0.match.found.evidence ? $1 : $0 }
-                let found = best.match.found
-                let easy = found.elsewhere > sameNotes && plausibleDelays.contains(Int(found.delay))
-                return (best.hz, best.match, found.evidence >= (easy ? clear : clearDespiteSameNotes))
             }
-            var first = try best(damp: 0)
+            func likeliest(_ tries: [Try]) -> Try {
+                tries.dropFirst().reduce(tries[0]) { $1.match.found.evidence > $0.match.found.evidence ? $1 : $0 }
+            }
+            var all = try tries(damp: 0)
+            var first = likeliest(all)
             guard isTelling.contains(true) else { return nil }
-            if !first.isClear {
+            if !isClear(first.match.found) {
                 // Moments in which the microphone hears next to nothing count
                 // most, but if the volume was all the way down then, they hide
                 // the playback in the others.
-                let again = try best(damp: 0.01 * first.match.ratio)
-                if again.isClear { first = again }
+                let again = try tries(damp: 0.01 * first.match.ratio)
+                all += again
+                // Or it's only looked for where it's heard.
+                let inParts = all.compactMap { one in onlyWhereClear(one.match).map { Try(hz: one.hz, match: $0) } }
+                if isClear(likeliest(again).match.found) {
+                    first = likeliest(again)
+                } else if !inParts.isEmpty {
+                    first = likeliest(inParts)
+                }
             }
             pb_model_set_lowest(model.pointer, first.hz)
-            isClear = first.isClear
+            isClear = isClear(first.match.found)
             progress.advance(by: 0.06)
             var found = first.match.found
-            let ratio = first.match.ratio
+            var ratio = first.match.ratio
             if isClear {
                 let clarity = zip(first.match.clarity, isTelling).filter(\.1).map(\.0)
-                if clarity.min()! < faint * clarity.max()! { try leaveOutSilences(at: Int(found.delay), ratio: ratio) }
+                if clarity.min()! < faint * clarity.max()! {
+                    // Those that don't have it only blur what the others say.
+                    if let better = onlyWhereClear(first.match), better.found.evidence > found.evidence {
+                        found = better.found
+                        ratio = better.ratio
+                        try leaveOutSilences(better)
+                    } else {
+                        try leaveOutSilences(first.match)
+                    }
+                }
                 try start(at: Int(found.delay), ratio: ratio, passes: 2)
                 return Int(found.delay)
             }
@@ -520,7 +591,8 @@ public enum PlaybackRemover {
         /// Keeps frames in which the playback can't be heard from being learned
         /// from. They are often the quietest ones, which count most, and say
         /// that nothing reaches the microphone.
-        private func leaveOutSilences(at delay: Int, ratio: Double) throws {
+        private func leaveOutSilences(_ match: Match) throws {
+            let delay = Int(match.found.delay), ratio = match.ratio
             // A path that all frames have the same say in is too weak, but where
             // the playback can't be heard it still makes things louder. Without
             // those frames the next one is better.
@@ -535,14 +607,44 @@ public enum PlaybackRemover {
                 for t in usable.indices { usable[t] = louder[t] > makesLouder ? 0 : take.usable[t] }
                 if usable == known { break }
             }
-            hasSilences = usable != take.usable
+            for (k, lesson) in lessons.enumerated() where !usable[lesson].contains(where: { $0 > 0 }) {
+                // Turned down a lot, or with a hand on the microphone, it's
+                // quieter than that path says but still there.
+                if isTelling[k], isHeard(in: match.scans[k], at: delay, ratio) { quiet.append(lesson) } else { isTelling[k] = false }
+            }
             // From here on as if this hadn't happened.
             pb_model_set_scale(model.pointer, 0)
         }
 
+        /// Whether the playback is in one lesson, up to 40 dB quieter than in all.
+        private func isHeard(in scan: Scan, at delay: Int, _ ratio: Double) -> Bool {
+            (0...4).contains { step in
+                let found = pb_find_delay(plan.pointer, scan.cross, scan.spectrum, ratio * pow(10, -Double(step)))
+                return found.evidence >= clear && abs(Int(found.delay) - delay) <= Int(PB_LEAD)
+            }
+        }
+
+        /// With the volume followed, taking the playback out makes hardly any
+        /// frame louder. This is as if it wasn't followed, but far below 0 where
+        /// the playback is quieter and still there.
+        private func louderWithoutVolume(_ parts: [Range<Int>]) throws -> [Double] {
+            let all = try compare(parts) { mic, worker, start in
+                let atFull = try without(mic, worker, from: start, gains: false)
+                let asHeard = try without(mic, worker, from: start, gains: true)
+                let takenAtFull: [Float] = zip(mic, atFull).map { $0 - $1 }
+                let takenAsHeard: [Float] = zip(mic, asHeard).map { $0 - $1 }
+                return [(mic, asHeard), (mic, atFull), (takenAtFull, takenAsHeard)]
+            }
+            return (0..<frames).map { t in
+                if all[0][t] < makesQuieter { return -mostPerFrame }
+                return min(max(all[1][t], silentVolume - all[2][t], -mostPerFrame), mostPerFrame)
+            }
+        }
+
         /// The stretches in which taking the playback out makes things louder.
         private func findSilences() throws {
-            let louder = try louder(take.parts.filter { $0.overlaps(covers) }, gains: volumeMoves)
+            let parts = take.parts.filter { $0.overlaps(covers) }
+            let louder = volumeMoves ? try louderWithoutVolume(parts) : try louder(parts, gains: false)
             // The best way through the take, where each change costs something.
             var on = 0.0, off = 0.0
             var cameFrom: [(on: Bool, off: Bool)] = []
@@ -556,7 +658,11 @@ public enum PlaybackRemover {
             for t in louder.indices.reversed() {
                 let before = isOn ? cameFrom[t].on : cameFrom[t].off
                 if before != isOn || t == 0 {
-                    if !isOn { silences.append(try edge(at: t, silentAfter: true)..<edge(at: end, silentAfter: false)) }
+                    if !isOn {
+                        let from = try edge(at: t, silentAfter: true), to = try edge(at: end, silentAfter: false)
+                        // The two are looked for apart, so those of a short one can cross.
+                        if from < to { silences.append(from..<to) }
+                    }
                     end = t
                 }
                 isOn = before
@@ -567,16 +673,19 @@ public enum PlaybackRemover {
         private func edge(at t: Int, silentAfter: Bool) throws -> Int64 {
             guard t > 0 else { return -Int64(changeoverFade) }
             guard t < frames else { return total + Int64(changeoverFade) }
-            let start = Int64(max(0, t - 2) * hop), end = min(total, Int64((t + 1) * hop))
-            var change = pb_change(sum: 0, least: 0, at: 0, seen: 0)
+            // A frame reaches two hops to each side, and counts as silent only
+            // when hardly any of the playback is left in it.
+            let before = silentAfter ? 4 : 1, after = silentAfter ? 1 : 4
+            let start = Int64(max(0, t - before) * hop), end = min(total, Int64((t + after) * hop))
+            var change = 0
             try crew.run(1) { (worker: Worker, _: Int) -> [[Float]] in
                 let mic = try worker.mic.read(from: start, count: Int(end - start) + hop - 1)
                 let out = try without(Array(mic.prefix(mic.count / hop * hop)), worker, from: start, gains: volumeMoves)
                 return silentAfter ? [out, mic] : [mic, out]
             } inOrder: { sides in
-                pb_changeover(sides[0], sides[1], Int32(end - start), &change)
+                change = Int(pb_middle_of_change(sides[0], sides[1], Int32(end - start)))
             }
-            return start + change.at + Int64(silentAfter ? -changeoverFade / 2 : changeoverFade / 2)
+            return start + Int64(change) + Int64(silentAfter ? -changeoverFade / 2 : changeoverFade / 2)
         }
 
         // MARK: Learning it well
@@ -596,6 +705,7 @@ public enum PlaybackRemover {
             let length = Int(PB_TAPS) * (take.sent.isStereo ? 2 : 1)
             pulls.reserveCapacity(length * telling.count)
             var isTelling = isTelling.makeIterator()
+            for lesson in quiet { usable.replaceSubrange(lesson, with: take.usable[lesson]) }
             begun = try learn(Self.rounds[0], from: lessons, each: { sums in
                 guard isTelling.next() == true else { return }
                 pulls.append(contentsOf: [Float](unsafeUninitializedCapacity: length) { pull, count in
@@ -608,6 +718,11 @@ public enum PlaybackRemover {
                 if pb_moved(pulls, Int32(telling.count), take.sent.isStereo ? 2 : 1, first, &after) > limit {
                     return take.parts.firstIndex(of: telling[Int(after) - 1])!...take.parts.firstIndex(of: telling[Int(after)])!
                 }
+            }
+            if !quiet.isEmpty {
+                // The same way, so it's known better without them.
+                for lesson in quiet { usable.replaceSubrange(lesson, with: lesson.map { _ in 0 }) }
+                begun = nil
             }
             return nil
         }
@@ -633,7 +748,12 @@ public enum PlaybackRemover {
                 progress.advance(by: 0.13)
             }
             if volumeMoves { try learn(Self.volume, from: take.parts.filter { $0.overlaps(covers) }) }
-            if hasSilences { try findSilences() }
+            try findSilences()
+            if !silences.isEmpty {
+                // Without the silence, which the volume beside it was drawn to.
+                volumeMoves = try learn(Self.volume, from: lessons).use { pb_choose_gains(model.pointer, $0) != 0 }
+                if volumeMoves { try learn(Self.volume, from: take.parts.filter { $0.overlaps(covers) }) }
+            }
             return true
         }
     }

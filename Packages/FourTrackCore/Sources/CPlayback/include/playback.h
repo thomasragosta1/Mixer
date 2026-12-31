@@ -133,9 +133,11 @@ pb_found pb_find_delay(const pb_plan *plan, const double *cross, const double *s
 /// The evidence for that delay in a part of what was added up, compared to the
 /// most there could be.
 double pb_clarity(const pb_plan *plan, const double *cross, const double *spectrum, double power, int delay);
-/// How much louder each frame is in `rest` than in `mic`, in dB: the mean over
-/// where a phone's speaker plays. Both are as for `pb_scan`.
-void pb_louder(const pb_plan *plan, const pb_model *model, const float *mic, const float *rest, int frames, double *louder);
+/// How much louder `second` is than `first` in each frame, in dB. Frequencies
+/// in which they differ by about as much as is there count most.
+/// - first, second: from PB_FRAME / 2 before the first frame's middle,
+///   (frames - 1) * PB_HOP + PB_FRAME samples.
+void pb_louder(const pb_plan *plan, const pb_model *model, const float *first, const float *second, int frames, double *louder);
 
 // MARK: Learning
 
@@ -154,11 +156,13 @@ enum {
 /// - left, right: from PB_BEFORE before that until PB_AFTER after it.
 /// - total: length of the take.
 /// - usable: one factor per frame, 0 to leave it out.
+/// - audible: 0 for the frames that only the volume is learned from, because
+///   the playback may not be heard in them. The same as `usable` for the rest.
 /// - what: any of the above, added.
 /// - gains: PB_BANDS for each frame of the whole take. The owned ones are written.
 void pb_learn(const pb_plan *plan, const pb_model *model, const float *mic, const float *left, const float *right,
-              long long at, long long total, int frames, int own_from, int own_to, const double *usable, int what,
-              pb_sums *sums, float *gains);
+              long long at, long long total, int frames, int own_from, int own_to, const double *usable,
+              const double *audible, int what, pb_sums *sums, float *gains);
 
 /// First guess of the path's power, after learning PB_PATH from nothing.
 /// `ratio`: power of the microphone over that of the playback.
@@ -198,6 +202,9 @@ typedef struct {
     long long at;     // samples from the start
     long long seen;
 } pb_change;
+/// The same for a single piece, from its start. Where it hardly matters, as
+/// between two clicks, the middle.
+int pb_middle_of_change(const float *before, const float *after, int count);
 /// Looks through the next `count` samples of the two. `change`: all 0 at first.
 void pb_changeover(const float *before, const float *after, int count, pb_change *change);
 

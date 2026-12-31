@@ -693,6 +693,7 @@ struct pb_sums {
     double follow_matrix[FOLLOWS * FOLLOWS];
     double follow_target[FOLLOWS];
     double evidence[PRIORS];                        // for each guess of how much the volume moves
+    double volume_frames;                           // frames that it's from
     // For a chord that is held: each frame of the playback with a later one, real
     // and imaginary, and the power of both. Then the power of all of it, and of
     // the part that is not gone.
@@ -730,6 +731,7 @@ void pb_sums_add(pb_sums *to, const pb_sums *from) {
     add_all(to->follow_matrix, from->follow_matrix, FOLLOWS * FOLLOWS);
     add_all(to->follow_target, from->follow_target, FOLLOWS);
     add_all(to->evidence, from->evidence, PRIORS);
+    to->volume_frames += from->volume_frames;
     add_all(&to->steady[0][0], &from->steady[0][0], (size_t)BIN_8000 * 4);
     to->steady_power += from->steady_power;
     to->steady_rest += from->steady_rest;
@@ -1451,6 +1453,7 @@ static void learn_volume(part *p, pb_sums *sums, float *gains) {
         apply_volume(p, pieces, whole, found);
         weigh_frames(p);
     }
+    for (int t = p->own_from; t < p->own_to; t++) sums->volume_frames += p->usable[t];
     const double *own = found + (p->own_from + KNOTS_ASIDE) * PB_BANDS;
     for (int k = 0; k < (p->own_to - p->own_from) * PB_BANDS; k++) gains[k] = (float)own[k];
     free(matrix);
@@ -1653,12 +1656,17 @@ static void learn_stake(part *p, pb_sums *sums) {
 }
 
 void pb_learn(const pb_plan *plan, const pb_model *model, const float *mic, const float *left, const float *right,
-              long long at, long long total, int frames, int own_from, int own_to, const double *usable, int what,
-              pb_sums *sums, float *gains) {
+              long long at, long long total, int frames, int own_from, int own_to, const double *usable,
+              const double *audible, int what, pb_sums *sums, float *gains) {
     part p = {.plan = plan, .model = model, .frames = frames, .own_from = own_from, .own_to = own_to,
               .is_even = (what & PB_EVENLY) != 0, .usable = usable};
     part_load(&p, mic, left, right, at - PB_FRAME / 2, total, what);
     if (what & PB_GAINS) learn_volume(&p, sums, gains + (at / PB_HOP + own_from) * PB_BANDS);
+    // The volume is learned from every frame, the rest only from these.
+    p.usable = audible;
+    for (int t = 0; t < frames; t++) {
+        if (audible[t] <= 0) memset(bins_of(p.weight, t), 0, sizeof(float) * BINS);
+    }
     if (what & PB_STEADY) learn_steady(&p, sums);
     if (what & PB_LEVEL) learn_level(&p, sums);
     if (what & PB_PATH) learn_path(&p, sums);
@@ -2359,7 +2367,7 @@ int pb_choose_gains(pb_model *model, const pb_sums *sums) {
     // Notes that beat against the person's own look a little like a volume that
     // moves, so it has to be clear.
     double gain = sums->evidence[best] - sums->evidence[0];
-    model->volume_prior = gain > VOLUME_MOVES * sums->frames ? best : 0;
+    model->volume_prior = gain > VOLUME_MOVES * sums->volume_frames ? best : 0;
     return model->volume_prior != 0;
 }
 
@@ -2482,6 +2490,28 @@ double pb_moved(const float *pulls, int parts, int channels, int first, int *fro
     }
     free(alike);
     return contrast;
+}
+
+/// What counts as hardly any difference: this part of what a wrong moment costs.
+#define SAME_CHANGE 0.02
+
+int pb_middle_of_change(const float *before, const float *after, int count) {
+    // sum[i]: what is left when it changes at i, compared to changing at 0.
+    double *sum = zeroed((size_t)count + 1, sizeof(double));
+    int at = 0;
+    for (int i = 0; i < count; i++) {
+        sum[i + 1] = sum[i] + (double)before[i] * before[i] - (double)after[i] * after[i];
+        if (sum[i + 1] < sum[at]) at = i + 1;
+    }
+    double earlier = 0, later = 0;
+    for (int i = 0; i < at; i++) earlier = fmax(earlier, sum[i] - sum[at]);
+    for (int i = at; i <= count; i++) later = fmax(later, sum[i] - sum[at]);
+    double most = sum[at] + SAME_CHANGE * fmin(earlier, later);
+    int first = at, last = at;
+    for (int i = at; i >= 0; i--) if (sum[i] <= most) first = i;
+    for (int i = at; i <= count; i++) if (sum[i] <= most) last = i;
+    free(sum);
+    return first + (last - first) / 2;
 }
 
 void pb_changeover(const float *before, const float *after, int count, pb_change *change) {
@@ -2777,26 +2807,40 @@ double pb_clarity(const pb_plan *plan, const double *cross, const double *spectr
     return clarity;
 }
 
-void pb_louder(const pb_plan *plan, const pb_model *model, const float *mic, const float *rest, int frames, double *louder) {
+/// With less than this part of the bins changed, a frame counts for less.
+#define LEAST_CHANGED 0.02
+
+/// Power of one frame, evened out over neighbouring bins.
+static void smooth_power(const pb_plan *plan, workspace *work, const float *x, spectra bins, float *power) {
+    frame_spectrum(plan, work, x, bins);
+    find_power(bins, power);
+    for (int round = 0; round < 2; round++) smooth(power, work->previous);
+}
+
+void pb_louder(const pb_plan *plan, const pb_model *model, const float *first, const float *second, int frames, double *louder) {
     const float always = floor_in_bin(plan, model);
     workspace work = workspace_create();
     spectra bins = spectra_create(1, BINS);
-    float *power = floats(BINS);
+    float *difference = floats(PB_FRAME);
+    float *before = floats(BINS), *after = floats(BINS), *between = floats(BINS);
     for (int t = 0; t < frames; t++) {
-        size_t start = (size_t)t * PB_HOP;
-        frame_spectrum(plan, &work, mic + start, bins);
-        find_power(bins, power);
-        frame_spectrum(plan, &work, rest + start, bins);
-        find_power(bins, work.power);
-        for (int round = 0; round < 2; round++) {
-            smooth(power, work.previous);
-            smooth(work.power, work.previous);
+        const float *x = first + (size_t)t * PB_HOP, *y = second + (size_t)t * PB_HOP;
+        for (int k = 0; k < PB_FRAME; k++) difference[k] = x[k] - y[k];
+        smooth_power(plan, &work, x, bins, before);
+        smooth_power(plan, &work, y, bins, after);
+        smooth_power(plan, &work, difference, bins, between);
+        double sum = 0, all = LEAST_CHANGED * (BIN_6000 - BIN_300);
+        for (int f = BIN_300; f < BIN_6000; f++) {
+            double weight = between[f] / (between[f] + before[f] + always);
+            sum += weight * log10((after[f] + always) / (before[f] + always));
+            all += weight;
         }
-        double sum = 0;
-        for (int f = BIN_600; f < BIN_6000; f++) sum += log10((work.power[f] + always) / (power[f] + always));
-        louder[t] = 10 * sum / (BIN_6000 - BIN_600);
+        louder[t] = 10 * sum / all;
     }
-    free(power);
+    free(difference);
+    free(before);
+    free(after);
+    free(between);
     spectra_free(bins);
     workspace_free(&work);
 }

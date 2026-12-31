@@ -459,6 +459,90 @@ final class PlaybackRemoverTests: XCTestCase {
         }
     }
 
+    /// How far everything that is neither the person nor the noise is below
+    /// what the playback would have been at full volume, in dB.
+    private func below(_ take: Take, _ full: [Float], _ out: [Float]) -> (ClosedRange<Double>) -> Double {
+        let full = audible(full), wrong = audible(out.indices.map { out[$0] - take.person[$0] - take.noise[$0] })
+        return { seconds in
+            let from = Int(seconds.lowerBound * Double(Self.rate)), to = Int(seconds.upperBound * Double(Self.rate))
+            return self.dB(self.power(full[from..<to]) / self.power(wrong[from..<to]))
+        }
+    }
+
+    /// The volume goes all the way down for a moment, or far down for longer.
+    /// Taking out what isn't there would add the other track upside down.
+    func testVolumeDownForAMoment() throws {
+        let played = guitar(30, seed: 11)
+        var take = take(voice(30, seed: 3), left: played, right: played)
+        let full = take.echo
+        let moments: [(from: Double, to: Double, volume: Float)] = [(9.3, 10.8, 0), (15.3, 18, 0), (22, 27, 0.1)]
+        for moment in moments {
+            let from = Int(moment.from * Double(Self.rate)), to = Int(moment.to * Double(Self.rate))
+            for i in from..<to { take.echo[i] *= moment.volume }
+        }
+        let below = below(take, full, try clean(take, left: played, right: played).out)
+        for moment in moments {
+            let from = moment.from + 0.3, to = moment.to - 0.2
+            let inside = from...to
+            XCTAssertGreaterThan(below(inside), 20, "from \(moment.from) s")
+        }
+        let others: [ClosedRange<Double>] = [2...8.3, 11.8...14.3, 19...21, 28...30]
+        for heard in others {
+            XCTAssertGreaterThan(below(heard), 18, "\(heard)")
+        }
+    }
+
+    /// A hand over the microphone for the second half: everything is muffled
+    /// and a lot quieter there, but the other track can still be heard.
+    func testHandOverTheMicrophone() throws {
+        let played = guitar(30, seed: 11)
+        var take = take(voice(30, seed: 3), left: played, right: played, level: 14)
+        func muffle(_ x: inout [Float]) {
+            for _ in 0..<2 {
+                var low: Float = 0
+                for i in 15 * Self.rate..<x.count {
+                    low += 0.11 * (x[i] - low)
+                    x[i] = low
+                }
+            }
+        }
+        muffle(&take.person)
+        muffle(&take.echo)
+        for i in 15 * Self.rate..<take.echo.count { take.echo[i] *= 0.5 }
+        let below = below(take, take.echo, try clean(take, left: played, right: played).out)
+        XCTAssertGreaterThan(below(2...12), 18)
+        XCTAssertGreaterThan(below(19...30), 10)
+    }
+
+    /// The volume was all the way down between two of the moments of a long
+    /// take that are learned from.
+    func testVolumeDownBetweenTheMomentsLearnedFrom() throws {
+        let played = guitar(60, seed: 11)
+        var take = take(voice(60, seed: 3), left: played, right: played)
+        let full = take.echo
+        // Parts of 5.5 s. With 4 lessons, 16.4 to 21.8 s is one and 32.8 to 38.2 s the next.
+        for i in 23 * Self.rate..<31 * Self.rate { take.echo[i] = 0 }
+        let output = dir.appendingPathComponent("out.caf")
+        _ = try PlaybackRemover.remove(.init(url: write(played, played, "played.caf"), startFrame: 0), from: write(take.mic, "mic.caf"), to: output, learningFrom: 4)
+        let below = below(take, full, try CAFReader(url: output).readAll())
+        XCTAssertGreaterThan(below(23.2...30.8), 30)
+        XCTAssertGreaterThan(below(5...22), 18)
+        XCTAssertGreaterThan(below(33...55), 18)
+    }
+
+    /// With the volume all the way down for a third of the take, held chords
+    /// only show in the other two.
+    func testHeldChordsWithTheVolumeDownForAWhile() throws {
+        let played = organ(30, seed: 11)
+        var take = take(voice(30, seed: 3), left: played, right: played, level: 6)
+        let full = take.echo
+        for i in 9 * Self.rate..<19 * Self.rate { take.echo[i] = 0 }
+        let below = below(take, full, try clean(take, left: played, right: played).out)
+        XCTAssertGreaterThan(below(2...8), 12)
+        XCTAssertGreaterThan(below(9.3...18.8), 30)
+        XCTAssertGreaterThan(below(20...29), 12)
+    }
+
     /// The other track begins in the middle of the take, or is over by then.
     /// That isn't a phone that was moved, and there's nothing to learn from
     /// the part without it.
