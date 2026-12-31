@@ -310,6 +310,43 @@ final class DrumTests: XCTestCase {
         }
     }
 
+    /// The owner found the drums "super quiet when I'm playing them": kicks
+    /// landed at -16 to -18.5 and everything else under that.
+    func testKitsPlayLoud() {
+        for kit in DrumKit.allCases {
+            XCTAssertGreaterThan(DrumLevels.loudness(kit.sample(pad: 0), sampleRate: 48_000), -15, "\(kit) kick")
+            for pad in 1..<DrumKit.padCount {
+                for v in 0..<kit.variantCount {
+                    let quietest = -15 + DrumLevels.targetOffset(kit: kit, pad: pad) - 0.6
+                    XCTAssertGreaterThan(DrumLevels.loudness(kit.sample(pad: pad, variant: v), sampleRate: 48_000), quietest, "\(kit) \(kit.padNames[pad]) v\(v)")
+                }
+            }
+        }
+    }
+
+    /// Rounding off the tips of a hit leaves everything else exactly as it was,
+    /// and the hit still sounds like itself.
+    func testLoudHitsAreOnlyRoundedOff() {
+        let ramp = (-300...300).map { Float($0) / 100 }
+        let bent = DrumLevels.rounded(ramp, gain: 1)
+        for (x, y) in zip(ramp, bent) {
+            if abs(x) <= DrumLevels.roundedFrom { XCTAssertEqual(x, y) }
+            XCTAssertLessThanOrEqual(abs(y), DrumLevels.peakCeiling)
+        }
+        for (a, b) in zip(bent, bent.dropFirst()) { XCTAssertLessThanOrEqual(a, b, "not even") }
+
+        for kit in DrumKit.allCases {
+            for pad in 0..<DrumKit.padCount {
+                let raw = kit.rawSample(pad: pad, variant: 0, sampleRate: 48_000).map(Double.init)
+                let played = kit.sample(pad: pad).map(Double.init)
+                XCTAssertEqual(raw.count, played.count)
+                let gain = zip(raw, played).reduce(0) { $0 + $1.0 * $1.1 } / raw.reduce(0) { $0 + $1 * $1 }
+                let changed = zip(raw, played).reduce(0) { $0 + pow($1.1 - gain * $1.0, 2) } / played.reduce(0) { $0 + $1 * $1 }
+                XCTAssertLessThan(10 * log10(changed + 1e-12), -12, "\(kit) \(kit.padNames[pad]) sounds different")
+            }
+        }
+    }
+
     /// The 808 kick must carry on small speakers: real energy above the sub
     /// range (harmonics and click), not just a 40-50 Hz sine.
     func test808KickHasAudibleHarmonics() {

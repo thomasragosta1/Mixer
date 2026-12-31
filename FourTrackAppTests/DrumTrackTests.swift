@@ -399,6 +399,57 @@ final class DrumTrackTests: XCTestCase {
         model.close()
     }
 
+    /// What you play is what gets recorded, also in level: the same two hits
+    /// come out of the track as loud live as when the take is played back.
+    func testPadsSoundAsLoudLiveAsOnTheTrack() throws {
+        for kit in DrumKit.allCases {
+            var project = try store.create(mode: .full)
+            let hits = [DrumHit(time: 0.1, pad: 1), DrumHit(time: 0.7, pad: 1)]
+            project.tracks[0].kind = .drums
+            project.tracks[0].drumKit = kit
+            project.tracks[0].drumHits = hits
+            project.tracks[0].drumRenderVersion = DrumRenderer.version
+            project.tracks[0].audioFileName = ProjectStore.audioFileName(track: 0)
+            try DrumRenderer.write(hits, kit: kit, to: store.audioURL(project: project.id, track: 0))
+            store.refreshDurations(&project)
+            try store.save(project)
+            let model = ProjectViewModel(project: project, store: store)
+            model.activate()
+            model.arm(0)
+
+            /// Everything that comes out of the track while `body` runs.
+            func energy(_ body: () -> Void) -> Double {
+                let out = model.engineForTesting.chains[0].trackMixer
+                var sum = 0.0
+                let lock = NSLock()
+                out.installTap(onBus: 0, bufferSize: 1024, format: nil) { buffer, _ in
+                    guard let d = buffer.floatChannelData?[0] else { return }
+                    var s = 0.0
+                    for i in 0..<Int(buffer.frameLength) { s += Double(d[i] * d[i]) }
+                    lock.lock(); sum += s; lock.unlock()
+                }
+                body()
+                out.removeTap(onBus: 0)
+                lock.lock(); defer { lock.unlock() }
+                return sum
+            }
+            let live = energy {
+                for _ in hits {
+                    model.hitPad(1)
+                    spin(0.6)
+                }
+                spin(0.8)
+            }
+            let played = energy {
+                model.play()
+                spin(2)
+            }
+            XCTAssertGreaterThan(played, 0, "\(kit): the take was silent")
+            XCTAssertEqual(10 * log10(live / max(played, 1e-12)), 0, accuracy: 1.5, "\(kit): live pads against the recorded track, in dB")
+            model.close()
+        }
+    }
+
     /// Live pads choke like the recorded track: hammering the 808 kick must not
     /// stack its tails into something louder (and distorted) than one hit.
     func testRapid808KicksDontPileUpLive() throws {

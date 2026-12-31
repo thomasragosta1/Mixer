@@ -5,13 +5,20 @@ import Foundation
 /// Each one-shot is measured with ITU-R BS.1770 K-weighting (the loudness
 /// curve behind LUFS) over its loudest 150 ms, then gained to a target for its
 /// role: kick and snare up front, toms a little under, hats and shakers well
-/// under, cymbals in between. Peaks are kept below full scale.
+/// under, cymbals in between. The tips of loud hits are rounded off softly,
+/// which leaves room to play the whole kit louder.
 public enum DrumLevels {
     /// Loudness every kit's kick is set to (when its peak allows), in
     /// LUFS-style dB, so switching kits doesn't jump in level.
-    static let kickLoudness = -16.0
+    static let kickLoudness = -11.0
     /// Highest peak a pad may reach after balancing.
     static let peakCeiling: Float = 0.9
+    /// A hit may be raised until its peak would be this far over the ceiling.
+    /// What is above `roundedFrom` is then rounded off: the first milliseconds
+    /// of a kick or snare, which nobody hears as distortion, but which used to
+    /// keep the whole kit quiet.
+    static let mostRoundedDB = 6.0
+    static let roundedFrom: Float = 0.5
     /// Never boost or cut a sample by more than this.
     static let maxAdjustDB = 18.0
 
@@ -69,19 +76,38 @@ public enum DrumLevels {
     }
 
     static func gain(for samples: [Float], target: Double, sampleRate: Double) -> Float {
-        let loud = loudness(samples, sampleRate: sampleRate)
+        let (loud, loudest) = loudestPart(samples, sampleRate: sampleRate)
         guard loud.isFinite else { return 1 }
-        let adjust = min(max(target - loud, -maxAdjustDB), maxAdjustDB)
-        var g = Float(pow(10, adjust / 20))
         let peak = samples.reduce(Float(0)) { max($0, abs($1)) }
-        if peak * g > peakCeiling { g = peakCeiling / max(peak, 1e-9) }
-        return g
+        let most = min(maxAdjustDB, 20 * log10(Double(peakCeiling / max(peak, 1e-9))) + mostRoundedDB)
+        var adjust = min(max(target - loud, -maxAdjustDB), most)
+        // Rounding off takes a little loudness away again.
+        let part = Array(samples[loudest])
+        let before = loudness(part, sampleRate: sampleRate)
+        for _ in 0..<6 {
+            let lands = loud + loudness(rounded(part, gain: decibels(adjust)), sampleRate: sampleRate) - before
+            adjust = min(max(adjust + target - lands, -maxAdjustDB), most)
+        }
+        return decibels(adjust)
+    }
+
+    private static func decibels(_ db: Double) -> Float { Float(pow(10, db / 20)) }
+
+    /// A one-shot at its level: `gain` times the samples, with the tips of the
+    /// waveform bent towards the ceiling instead of going over it.
+    static func rounded(_ samples: [Float], gain: Float) -> [Float] {
+        let room = peakCeiling - roundedFrom
+        return samples.map { sample in
+            let x = sample * gain, over = abs(x) - roundedFrom
+            guard over > 0 else { return x }
+            return (x < 0 ? -1 : 1) * (roundedFrom + room * tanh(over / room))
+        }
     }
 
     /// Loudness a sample ends up at when aimed at `target` (peak permitting).
     static func landedLoudness(_ samples: [Float], target: Double, sampleRate: Double) -> Double {
         let g = gain(for: samples, target: target, sampleRate: sampleRate)
-        return loudness(samples, sampleRate: sampleRate) + 20 * log10(Double(max(g, 1e-9)))
+        return loudness(rounded(samples, gain: g), sampleRate: sampleRate)
     }
 
     /// Forgets cached gains (tests that swap the sample folder).
@@ -93,7 +119,12 @@ public enum DrumLevels {
 
     /// K-weighted loudness of the loudest 150 ms, in dB (LUFS-style).
     public static func loudness(_ samples: [Float], sampleRate: Double) -> Double {
-        guard !samples.isEmpty else { return -.infinity }
+        loudestPart(samples, sampleRate: sampleRate).loudness
+    }
+
+    /// The same, and which samples that is.
+    private static func loudestPart(_ samples: [Float], sampleRate: Double) -> (loudness: Double, range: Range<Int>) {
+        guard !samples.isEmpty else { return (-.infinity, 0..<0) }
         // BS.1770 K-weighting at 48 kHz: high shelf (+4 dB above ~1.5 kHz),
         // then a high-pass around 38 Hz. Other rates use the same filters,
         // close enough for balancing.
@@ -107,14 +138,14 @@ public enum DrumLevels {
             squares[i] = y * y
         }
         var sum = 0.0
-        var best = 0.0
+        var best = 0.0, end = 0
         for i in squares.indices {
             sum += squares[i]
             if i >= window { sum -= squares[i - window] }
-            best = max(best, sum)
+            if sum > best { (best, end) = (sum, i + 1) }
         }
         let mean = best / Double(min(window, samples.count))
-        return mean > 0 ? -0.691 + 10 * log10(mean) : -.infinity
+        return (mean > 0 ? -0.691 + 10 * log10(mean) : -.infinity, max(0, end - window)..<end)
     }
 
     private struct Biquad {

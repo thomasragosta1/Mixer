@@ -131,7 +131,7 @@ public enum DrumKit: String, Codable, CaseIterable, Sendable, Identifiable {
         let v = variant % max(variantCount, 1)
         let raw = rawSample(pad: pad, variant: v, sampleRate: sampleRate)
         let g = DrumLevels.gain(kit: self, pad: pad, variant: v, sampleRate: sampleRate) { raw }
-        return g == 1 ? raw : raw.map { $0 * g }
+        return DrumLevels.rounded(raw, gain: g)
     }
 
     /// The one-shot as recorded or synthesized, before balancing.
@@ -273,8 +273,8 @@ public enum DrumVoicing {
 /// Turns a list of hits into a track's audio.
 public enum DrumRenderer {
     /// Bumped when rendering changes audibly. 1: choke groups. 2: balanced pad
-    /// levels. 3: saturated 808 kick, lifted 5 dB.
-    public static let version = 3
+    /// levels. 3: saturated 808 kick, lifted 5 dB. 4: every kit 4 to 6 dB louder.
+    public static let version = 4
 
     /// Replaces the hits heard in [start, end) with `newHits` (tape-style
     /// overwrite) and returns the merged list, sorted by played time. With
