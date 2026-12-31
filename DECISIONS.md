@@ -169,7 +169,8 @@ Choices made where `CLAUDE.md` left room, or where the spec offered options. Eac
 - Existing drum takes re-render once (renderer version 4), so **drum tracks in existing songs get 4 to 6 dB louder against the other tracks**, as in earlier changes of the drum levels.
 - **The other cause is gone with voice processing:** after an overdub through the speaker everything the app played was quiet, the pads too (see "Recording through the speaker").
 - **Looked at, not changed: the session category.** An Apple engineer says on the developer forums (thread 820613) that the category "Playback" is louder than "PlayAndRecord", which this app always uses. How much that is on an iPhone speaker isn't said anywhere we found. Changing it for playback would stop the song at every punch-in and when switching between drum and audio tracks, which has to be seamless. Worth measuring on a phone if the level still disappoints.
-- An app test plays the same hits live and from the track for every kit and compares their level.
+- **Live pads were another 3 dB quieter than the same hits on the track**, on every kit: the pads' own mixer had a mono output, and Apple's mixer turns mono into mono down by 3 dB (mono into stereo it doesn't; measured in the simulator, not documented). It is stereo now. An app test plays the same hits live and from the track for every kit and compares their level.
+- **Tracks lose nothing on their way:** a test checks that a track at 0 dB comes out of an export as loud as it was recorded, less the 1 dB of headroom.
 
 ## Drum voices choke like real drums (owner report: 808 kick distorting on repeats)
 

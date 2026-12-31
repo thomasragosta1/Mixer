@@ -47,10 +47,9 @@ final class PadSampler {
     func connect(to chain: TrackChain, in engine: AVAudioEngine) {
         engine.connect(source, to: mixer, format: EngineFormat.mono)
         // Bus 0 and 1 of the chain's input mixer are the take and its Cleanup render.
-        // Stereo, although both sides are the same: a mixer turns whatever comes
-        // in as mono down by 3 dB, to put it in the middle. A take goes through
-        // one such step on its way into the chain. With mono here too, the pads
-        // went through two and were 3 dB quieter live than on the track.
+        // Stereo, although both sides are the same: a mixer with a mono output
+        // turns mono input down by 3 dB (measured; into stereo it doesn't).
+        // That made the pads 3 dB quieter live than on the track.
         engine.connect(mixer, to: chain.cleanupMix, fromBus: 0, toBus: 2, format: EngineFormat.stereo)
     }
 
