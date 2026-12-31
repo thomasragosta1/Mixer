@@ -9,15 +9,20 @@ import Foundation
 /// speaker is known exactly, so the way it reached the microphone (its delay,
 /// the speaker's sound, the room) can be learned from the take itself, and the
 /// playback as it was heard there is subtracted. Nothing is ever turned down,
-/// gated or filtered: the person's own sound only loses what matches the
-/// playback, even while both sound at once. Echo cancellation made for phone
-/// calls works the other way round and cuts into the performance.
+/// gated or filtered. Echo cancellation made for phone calls works the other
+/// way round and cuts into the performance.
 ///
-/// How it learns: per frequency, by least squares over the whole take, with the
-/// moments in which the person is loud counting little. Then a small correction
-/// for each stretch of six seconds, in case the phone or the volume moved. A
-/// correction, or the subtraction itself, is only used where it proves better
-/// on audio it wasn't fitted to, so a take without playback stays as it is.
+/// The danger is a person who plays the same notes as the playback: a note
+/// both hold could be taken for playback. So there is a single way from the
+/// speaker to the microphone for the whole take, which has to explain every
+/// frequency at once, and it's learned in very long frames (2.7 s): there a
+/// held note is a few frequencies among thousands, and counts as little as
+/// that. The beginnings of notes, noise and different notes decide. Only if the
+/// phone was moved during the take there are two ways, before and after that.
+///
+/// Before anything is taken out, one half of the take has to confirm what was
+/// learned from the other. If it doesn't, or if nobody could tell the two
+/// apart, the take stays as it was recorded.
 public enum PlaybackRemover {
     /// What the speaker was sent during the recording.
     public struct Playback: Sendable {
@@ -37,8 +42,8 @@ public enum PlaybackRemover {
         /// time with it. The delay is what the speaker, the air and the
         /// microphone added to `Playback.startFrame`.
         case removed(delayFrames: Int)
-        /// The speaker was silent, or the microphone didn't pick it up. No
-        /// file was written.
+        /// The speaker was silent, the microphone didn't pick it up, or it
+        /// can't be told from what the person played. No file was written.
         case nothingToRemove
     }
 
@@ -47,24 +52,48 @@ public enum PlaybackRemover {
     }
 
     /// Below this nothing audible left the speaker (-80 dB).
-    static let silence: Float = 1e-4
-    /// The delays that are looked for: the clock can be a little off, and some
-    /// speaker paths are slow.
-    static let delays = -7_200...16_800
-    /// How clearly the playback has to stand out in the recording.
-    static let leastClarity: Float = 8
-
+    static let silence = 1e-4
     /// In less than a second there's too little to learn from.
     static let shortest = Int64(CAFFormat.defaultSampleRate)
 
+    /// How much likelier the playback has to make the recording, as a
+    /// logarithm. Takes without any in them reach 50, the faintest that was
+    /// there 300.
+    private static let clear = 150.0
+    /// When every wrong delay makes the recording less likely, both play the
+    /// same few notes and chance can look like playback. Then it takes more.
+    private static let sameNotes = -50.0, clearDespiteSameNotes = 3_500.0
+    /// Sound arrives after it was sent, and not a quarter of a second later.
+    private static let plausibleDelays = -480...12_000
+    /// What isn't clear at once may be after a first try, but then by far.
+    private static let clearInTheEnd = 40_000.0
+    /// How low the speaker may play, in Hz. The one that makes the recording
+    /// likelier is taken: a speaker that plays lower leaves its low notes in
+    /// otherwise, and with one that doesn't, low notes of the person that the
+    /// playback has too could be mistaken for it.
+    private static let lowest = [300.0, 150.0]
+
     static let hop = Int(PB_HOP)
     static let frame = Int(PB_FRAME)
-    private static let framesAtOnce = 64
-    /// Frames from one stretch to the next; each overlaps the one before by half.
-    private static let stretch = 70
-    private static let passes = 4
-    /// A long take doesn't teach more after this (about six minutes).
-    private static let mostPartsToLearn = 128
+    /// Frames learned from at a time, and rendered at a time.
+    private static let framesAtOnce = 8
+    /// A long take doesn't teach more after this (about three minutes).
+    private static let mostPartsToLearn = 32
+    /// How much of the person may be at stake (`pb_at_stake`). When both hold
+    /// the same notes on the same sound, nobody can say for sure whose they
+    /// are. In simulated takes with more than this the person lost up to 8 dB in
+    /// a third of an octave; with less mostly under one, in a few up to 3 dB,
+    /// all of them with playback that was louder than the person.
+    private static let mostAtStake = 0.02
+    /// From here on the phone was moved (`pb_moved`): by the whole way, or by
+    /// the echoes of the room alone. Those change at every place, also when the
+    /// speaker and the microphone, which move together, sound the same.
+    private static let moved = 1.5, movedByEchoes = 0.7
+    /// The first tap that is an echo, 2 ms after the sound itself.
+    private static let firstEcho = PB_LEAD + 96
+    /// Frames to each side of that moment in which one side may take over from
+    /// the other, and the samples it takes (0.1 s).
+    private static let changeoverReach = 8, changeoverFade = 4_800
 
     /// - Parameters:
     ///   - takesItsTime: asked again and again, from any thread. While it says
@@ -75,283 +104,492 @@ public enum PlaybackRemover {
         _ playback: Playback, from recording: URL, to output: URL,
         takesItsTime: (@Sendable () -> Bool)? = nil, progress: (@Sendable (Double) -> Void)? = nil
     ) throws -> Outcome {
-        let mic = try CAFReader(url: recording)
-        let played = try CAFReader(url: playback.url)
-        let total = mic.frameCount
-        guard total >= shortest, played.frameCount > 0 else { return .nothingToRemove }
-
         let crew = try Crew(recording: recording, playback: playback.url, takesItsTime: takesItsTime)
-        guard let levels = try measure(crew, frames: played.frameCount), levels.peak >= silence else { return .nothingToRemove }
-        guard let delay = try findDelay(crew, startFrame: playback.startFrame, loudest: levels.loudest, total: total) else { return .nothingToRemove }
+        guard crew.mic.frameCount >= shortest, crew.played.frameCount > 0 else { return .nothingToRemove }
+        guard let sent = try measure(crew), sent.peak >= silence else { return .nothingToRemove }
 
-        // A frame earlier than the sound arrives, so the filter can reach back.
-        let shift = playback.startFrame + Int64(delay) - 240
-        let job = Job(crew: crew, total: total, shift: shift)
-        job.model.setLevels(levels.means)
-        let steps = Double(passes) + 2
-        try job.measureMicrophone()
-        for pass in 0..<passes {
-            try job.learn { progress?((Double(pass) + $0) / steps) }
+        let whole = try Job(Take(crew: crew, startFrame: playback.startFrame, sent: sent, progress: Progress(report: progress)))
+        guard let delay = try whole.find() else { return .nothingToRemove }
+        if let part = try whole.begin(), let two = try sides(of: whole, movedAt: part) {
+            try render([two.before, two.after], to: output)
+            return .removed(delayFrames: two.delay)
         }
-        try job.render(to: output) { progress?((Double(passes) + 2 * $0) / steps) }
+        guard try whole.learn() else { return .nothingToRemove }
+        try render([whole], to: output)
         return .removed(delayFrames: delay)
     }
 
-    // MARK: Before it starts
-
-    private struct Levels {
-        var means: [Double]
-        var peak: Float
-        /// Where the playback is loudest, as frames of its file.
-        var loudest: [Int64]
+    /// The phone was moved, or something else changed at once: then what comes
+    /// before and after is learned like two takes. nil if one of the two can't
+    /// be cleaned by itself; the whole take may still be.
+    private static func sides(of whole: Job, movedAt part: Int) throws -> (before: Job, after: Job, delay: Int)? {
+        let take = whole.take
+        take.progress.expect(twoSides: true)
+        defer { take.progress.expect(twoSides: false) }
+        let before = Job(take, only: 0..<part)
+        guard let delay = try before.find(), try before.learn() else { return nil }
+        let after = Job(take, only: part..<take.parts.count)
+        guard try after.find() != nil, try after.learn() else { return nil }
+        return (before, after, delay)
     }
 
-    private static let block = 65_536
+    // MARK: What was sent to the speaker
 
-    private static func measure(_ crew: Crew, frames: Int64) throws -> Levels? {
-        let warmup = Int(PB_WARMUP)
-        let count = Int((frames + Int64(block) - 1) / Int64(block))
-        var sums = [[Double]](repeating: [], count: count)
-        var peaks = [Float](repeating: 0, count: count)
-        let lock = NSLock()
-        try crew.run(count) { worker, k in
-            let start = Int64(k) * Int64(block)
-            let length = Int(min(Int64(block), frames - start))
-            let (left, right) = try worker.played.readStereo(from: start - Int64(warmup), count: warmup + length)
-            var sum = [Double](repeating: 0, count: 1 + Int(PB_BANDS))
-            var peak: Float = 0
-            pb_measure(left, right, Int32(warmup), Int32(length), &sum, &peak)
-            lock.whileLocked {
-                sums[k] = sum
-                peaks[k] = peak
-            }
-        }
-        guard let peak = peaks.max() else { return nil }
-        let means = (0...Int(PB_BANDS)).map { band in sums.reduce(0) { $0 + $1[band] } / Double(frames) }
-        let loudest = sums.indices.sorted { sums[$0][0] > sums[$1][0] }.prefix(40).map { Int64($0) * Int64(block) }
-        return Levels(means: means, peak: peak, loudest: loudest)
+    private struct Sent {
+        var peak: Double
+        /// For `pb_model_set_levels`.
+        var levels: [Double]
+        /// Left and right differ.
+        var isStereo: Bool
     }
 
-    /// Finds the playback in the recording: the delay at which the two match
-    /// best, most frequencies counting about the same. nil if it isn't there.
-    private static func findDelay(_ crew: Crew, startFrame: Int64, loudest: [Int64], total: Int64) throws -> Int? {
-        let bins = block / 2 + 1
-        let middle = (delays.lowerBound + delays.upperBound) / 2
-        var re = [Float](repeating: 0, count: bins), im = re
-        let window = (0..<block).map { Float(sin(Double.pi * (Double($0) + 0.5) / Double(block))) }
-        let fft = FFT(block)
-        let lock = NSLock()
-        try crew.run(loudest.count) { worker, k in
-            let start = loudest[k]
-            let at = start + startFrame + Int64(middle)
-            guard at < total, at + Int64(block) > 0 else { return }
-            var (left, right) = try worker.played.readStereo(from: start, count: block)
-            var heard = try worker.mic.read(from: at, count: block)
-            for i in 0..<block {
-                left[i] = (left[i] + right[i]) * window[i]
-                heard[i] *= window[i]
-            }
-            right = []
-            let x = fft.forward(left), y = fft.forward(heard)
-            var ownRe = [Float](repeating: 0, count: bins), ownIm = ownRe
-            // Where a phone's speaker plays and its microphone hears: 400 Hz to 8 kHz.
-            for f in block / 120..<block / 6 {
-                let r = y.re[f] * x.re[f] + y.im[f] * x.im[f]
-                let i = y.im[f] * x.re[f] - y.re[f] * x.im[f]
-                let size = (r * r + i * i).squareRoot()
-                guard size > 1e-12 else { continue }
-                let weight = powf(size, -0.7)
-                ownRe[f] = r * weight
-                ownIm[f] = i * weight
-            }
-            lock.whileLocked {
-                for f in 0..<bins {
-                    re[f] += ownRe[f]
-                    im[f] += ownIm[f]
-                }
+    private static func measure(_ crew: Crew) throws -> Sent? {
+        let block = 1 << 19, warmup = Int(PB_WARMUP)
+        let frames = Int(crew.played.frameCount)
+        var sums = [Double](repeating: 0, count: Int(PB_MEASURED))
+
+        func round(_ means: [Double]?) throws {
+            try crew.run((frames + block - 1) / block) { worker, k in
+                let count = min(block, frames - k * block)
+                let (left, right) = try worker.played.readStereo(from: Int64(k * block - warmup), count: warmup + count)
+                var own = [Double](repeating: 0, count: sums.count)
+                pb_measure(left, right, Int32(warmup), Int32(count), means, &own)
+                return own
+            } inOrder: { own in
+                for i in own.indices { sums[i] = i == PB_MEASURED - 1 ? max(sums[i], own[i]) : sums[i] + own[i] }
             }
         }
-        let match = fft.inverse(re: re, im: im)
-        var best = 0, top: Float = 0, sum: Float = 0
-        for delay in delays {
-            let v = abs(match[(delay - middle + block) % block])
-            sum += v * v
-            if v > top { (top, best) = (v, delay) }
-        }
-        let typical = (sum / Float(delays.count)).squareRoot()
-        return typical > 0 && top >= leastClarity * typical ? best : nil
+        try round(nil)
+        let power = [max(sums[1], 1e-30), max(sums[3], 1e-30)]
+        let means = [sums[0] / power[0], sums[2] / power[1]]
+        try round(means)
+        guard sums.allSatisfy(\.isFinite) else { throw Problem.notANumber }
+        let logs = [sums[4] / power[0], sums[6] / power[1]]
+        let spread = [sums[5] / power[0] - logs[0] * logs[0], sums[7] / power[1] - logs[1] * logs[1]]
+        // A side 70 dB below the middle is only rounding.
+        return Sent(peak: sums[Int(PB_MEASURED) - 1], levels: means + logs + spread, isStereo: sums[9] > 1e-7 * sums[8])
     }
 
     // MARK: The work
 
-    private final class Job {
+    /// The recording and what is known about it from the start.
+    private final class Take {
         let crew: Crew
-        let model = Model()
-        private let total: Int64
-        private let shift: Int64
-        private let frames: Int
-        private let usable: [UInt8]
-        private var sums = Sums()
+        let plan = Plan()
+        let progress: Progress
+        let startFrame: Int64
+        let sent: Sent
+        let total: Int64
+        /// The middle of frame t is at t * hop.
+        let frames: Int
+        /// 0 for frames in which the microphone missed something.
+        let usable: [Double]
+        /// Power per sample that is always taken to be there besides the playback.
+        let floor: Double
+        let parts: [Range<Int>]
 
-        init(crew: Crew, total: Int64, shift: Int64) {
+        init(crew: Crew, startFrame: Int64, sent: Sent, progress: Progress) throws {
             self.crew = crew
-            self.total = total
-            self.shift = shift
-            // The first frame ends just inside the recording, so every sample is
-            // in as many frames as any other.
-            let frames = Int((total + Int64(frame - hop) + Int64(hop) - 1) / Int64(hop))
+            self.startFrame = startFrame
+            self.sent = sent
+            self.progress = progress
+            total = crew.mic.frameCount
+            let total = total
+
+            let hops = Int((total + Int64(hop) - 1) / Int64(hop)), frames = hops + 1
             self.frames = frames
-            // Frames that hang over either end only see part of the playback.
-            let edge = frame / hop - 1
-            // The less there is to learn from, the simpler the model has to be, or
-            // it would mistake the person for playback.
-            pb_model_set_size(model.pointer, frames < 35 ? 1 : frames < 100 ? 5 : frames < 190 ? 9 : PB_SIZE)
-            usable = (0..<frames).map { frames <= 40 || ($0 >= edge && $0 < frames - edge) ? 1 : 0 }
+            var run: Int32 = 0, power = 0.0
+            var missing = [Int]()
+            for k in 0..<hops {
+                let mic = try crew.mic.read(from: Int64(k * hop), count: Int(min(Int64(hop), total - Int64(k * hop))))
+                missing.append(Int(pb_inspect(mic, Int32(mic.count), &run, &power)))
+            }
+            guard power.isFinite else { throw Problem.notANumber }
+            floor = 1e-6 * power / Double(total)
+            usable = (0..<frames).map { t in
+                missing[max(0, t - 2)..<min(hops, t + 2)].reduce(0, +) * 20 > frame ? 0 : 1
+            }
+
+            var parts = stride(from: 0, to: frames, by: framesAtOnce).map { $0..<min(frames, $0 + framesAtOnce) }
+            if parts.count > 1, let last = parts.last, last.count < 3 {
+                parts.removeLast(2)
+                parts.append(last.lowerBound - framesAtOnce..<last.upperBound)
+            }
+            self.parts = parts
+        }
+    }
+
+    /// Learns the way from the speaker to the microphone from a take, or from
+    /// one side of it.
+    private final class Job {
+        let take: Take
+        private let crew: Crew
+        private let plan: Plan
+        private let model: Model
+        private let progress: Progress
+        private let total: Int64, frames: Int, usable: [Double]
+        /// Where the playback's first sample is in the recording, less the lead.
+        private var shift: Int64 = 0
+        /// Those of the take's parts that are learned from: evenly spread over
+        /// a long take, all of a normal one.
+        private let lessons: [Range<Int>]
+        /// Frames of the take that this can be asked for.
+        let covers: Range<Int>
+        /// The volume over the take, PB_BANDS for each frame. Each thread writes its own frames.
+        private let gains: UnsafeMutableBufferPointer<Float>
+        private var volumeMoves = false
+        /// The playback was found at once.
+        private var isClear = false
+        /// What the first round of `learn` found, if `begin` did it already.
+        private var begun: Sums?
+
+        /// `only`: the parts of the side to learn from. What it can be asked for
+        /// goes a little further, to where the other side may begin.
+        init(_ take: Take, only side: Range<Int>? = nil) {
+            self.take = take
+            crew = take.crew
+            plan = take.plan
+            progress = take.progress
+            total = take.total
+            frames = take.frames
+            usable = take.usable
+            model = Model(channels: take.sent.isStereo ? 2 : 1)
+            pb_model_set_levels(model.pointer, take.sent.levels)
+            let own = take.parts[side ?? 0..<take.parts.count]
+            let step = (own.count + mostPartsToLearn - 1) / mostPartsToLearn
+            lessons = stride(from: own.startIndex, to: own.endIndex, by: step).map { own[$0] }
+            covers = side == nil ? 0..<frames
+                : max(0, own.first!.lowerBound - changeoverReach)..<min(frames, own.last!.upperBound + changeoverReach)
+            gains = .allocate(capacity: frames * Int(PB_BANDS))
+            gains.initialize(repeating: 0)
         }
 
-        private func start(_ t: Int) -> Int64 { Int64(t * hop) - Int64(frame - hop) }
+        deinit { gains.deallocate() }
 
-        private func readMic(_ worker: Worker, _ range: Range<Int>) throws -> [Float] {
-            try worker.mic.read(from: start(range.lowerBound - 1), count: (range.count + 1) * hop + frame)
+        // MARK: Reading
+
+        private func readPlayed(_ worker: Worker, from start: Int64, count: Int) throws -> (left: [Float], right: [Float]) {
+            try worker.played.readStereo(from: start - Int64(PB_BEFORE) - shift, count: Int(PB_BEFORE) + count + Int(PB_AFTER))
         }
 
-        private func load(_ worker: Worker, _ range: Range<Int>) throws {
-            let mic = try readMic(worker, range)
-            let before = Int(PB_BEFORE), after = Int(PB_AFTER), warmup = Int(PB_WARMUP)
-            let (left, right) = try worker.played.readStereo(
-                from: start(range.lowerBound - before) - Int64(warmup) - shift,
-                count: warmup + (range.count + before + after - 1) * hop + frame
-            )
-            pb_load(worker.work.pointer, model.pointer, mic, left, right, Int32(range.count))
-        }
-
-        /// Evenly spread over a long take, all of a normal one.
-        private lazy var parts: [Range<Int>] = {
-            let all = stride(from: 0, to: frames, by: framesAtOnce).map { $0..<min(frames, $0 + framesAtOnce) }
-            let step = max(1, (all.count + mostPartsToLearn - 1) / mostPartsToLearn)
-            return stride(from: 0, to: all.count, by: step).map { all[$0] }
-        }()
-
-        /// Adds up what `body` finds in every part of the take, in order, so the
-        /// result doesn't depend on how many cores there are.
-        private func addUp(progress: ((Double) -> Void)? = nil, _ body: (Worker, Range<Int>, Sums) throws -> Void) throws -> Sums {
-            let parts = parts
-            let all = Sums()
-            for batch in stride(from: 0, to: parts.count, by: crew.workers.count) {
-                let count = min(crew.workers.count, parts.count - batch)
-                try crew.run(count) { worker, k in
-                    pb_sums_clear(crew.sums[k].pointer)
-                    try body(worker, parts[batch + k], crew.sums[k])
-                }
-                for k in 0..<count { pb_sums_add(all.pointer, crew.sums[k].pointer) }
-                progress?(Double(batch + count) / Double(parts.count))
+        /// Adds up what `body` finds in the parts, in order, so the result
+        /// doesn't depend on how many cores there are. `each` gets to see them
+        /// one by one, in order too.
+        private func addUp(
+            _ parts: [Range<Int>], each: ((Sums) -> Void)? = nil, _ body: (Worker, Range<Int>, Sums) throws -> Void
+        ) throws -> Sums {
+            let all = Sums(), pool = Pool()
+            all.use { pb_sums_clear($0, model.pointer) }
+            try crew.run(parts.count) { worker, k in
+                let sums = pool.take()
+                sums.use { pb_sums_clear($0, model.pointer) }
+                try body(worker, parts[k], sums)
+                return sums
+            } inOrder: { sums in
+                each?(sums)
+                all.use { all in sums.use { pb_sums_add(all, $0) } }
+                pool.giveBack(sums)
             }
             return all
         }
 
-        func measureMicrophone() throws {
-            let power = try addUp { worker, range, sums in
-                pb_load_mic(worker.work.pointer, try self.readMic(worker, range), Int32(range.count))
-                pb_add_power(worker.work.pointer, sums.pointer)
-            }
-            pb_model_set_power(model.pointer, power.pointer)
-        }
-
-        func learn(progress: (Double) -> Void) throws {
-            sums = try withoutActuallyEscaping(progress) { progress in try addUp(progress: progress) { worker, range, sums in
-                try self.load(worker, range)
-                pb_learn(worker.work.pointer, self.model.pointer, Array(self.usable[range]), sums.pointer)
-            } }
-            pb_model_solve(model.pointer, sums.pointer)
-        }
-
-        func render(to output: URL, progress: (Double) -> Void) throws {
-            let writer = try CAFWriter(url: output, sampleRate: CAFFormat.defaultSampleRate)
-            let stretches = max(1, (frames - 1) / stretch)
-            var heard = [[Float]](repeating: [], count: crew.workers.count)
-            // The playback from `written` on, as far as it's known.
-            var pending: [Float] = []
-            var pendingStart = start(0)
-            let lock = NSLock()
-            for batch in stride(from: 0, to: stretches, by: crew.workers.count) {
-                let count = min(crew.workers.count, stretches - batch)
-                try crew.run(count) { worker, k in
-                    let s = batch + k
-                    let first = s * stretch
-                    let range = first..<(s == stretches - 1 ? self.frames : first + 2 * stretch)
-                    try self.load(worker, range)
-                    var out = [Float](repeating: 0, count: (range.count - 1) * hop + frame)
-                    pb_render(
-                        worker.work.pointer, self.model.pointer, self.sums.pointer, Array(self.usable[range]),
-                        1, Int32(stretch), s > 0 ? 1 : 0, s < stretches - 1 ? 1 : 0, &out
+        @discardableResult
+        private func learn(_ what: Int, from parts: [Range<Int>], each: ((Sums) -> Void)? = nil) throws -> Sums {
+            let context = what & (Int(PB_GAINS) | Int(PB_STEADY)) == 0 ? 0 : 2
+            return try addUp(parts, each: each) { worker, own, sums in
+                let loaded = max(0, own.lowerBound - context)..<min(frames, own.upperBound + context)
+                let start = Int64(loaded.lowerBound * hop - frame / 2), count = (loaded.count - 1) * hop + frame
+                let mic = try worker.mic.read(from: start, count: count)
+                let (left, right) = try readPlayed(worker, from: start, count: count)
+                sums.use {
+                    pb_learn(
+                        plan.pointer, model.pointer, mic, left, right, Int64(loaded.lowerBound * hop), total, Int32(loaded.count),
+                        Int32(own.lowerBound - loaded.lowerBound), Int32(own.upperBound - loaded.lowerBound),
+                        Array(usable[loaded]), Int32(what), $0, gains.baseAddress
                     )
-                    lock.whileLocked { heard[k] = out }
                 }
-                for k in 0..<count {
-                    let s = batch + k
-                    let at = Int(start(s * stretch) - pendingStart)
-                    if pending.count < at + heard[k].count { pending += [Float](repeating: 0, count: at + heard[k].count - pending.count) }
-                    for i in heard[k].indices { pending[at + i] += heard[k][i] }
-                    heard[k] = []
-                    // The next stretch adds nothing before its own first frame.
-                    let end = s == stretches - 1 ? total : min(total, start((s + 1) * stretch))
-                    let done = Int(end - pendingStart)
-                    guard done > 0 else { continue }
-                    let skip = Int(max(0, -pendingStart))
-                    if done > skip { try write(pending[skip..<done], from: pendingStart + Int64(skip), to: writer) }
-                    pending.removeSubrange(..<done)
-                    pendingStart = end
-                }
-                progress(Double(batch + count) / Double(stretches))
             }
-            try writer.finish()
         }
 
-        /// The recording without `playback`. Where the microphone delivered
-        /// nothing the take stays silent, or the playback would turn up there.
-        private func write(_ playback: ArraySlice<Float>, from start: Int64, to writer: CAFWriter) throws {
-            var out = try crew.workers[0].mic.read(from: start, count: playback.count)
-            var silent = 0
-            for (i, heard) in zip(out.indices, playback) {
-                // Something in the playback was broken. The recording isn't.
-                guard heard.isFinite else { throw Problem.notANumber }
-                let dry = out[i]
-                out[i] = dry - heard
-                silent = dry == 0 ? silent + 1 : 0
-                if silent == 240 {
-                    for k in i - 239...i { out[k] = 0 }
-                } else if silent > 240 {
-                    out[i] = 0
+        /// The recording without the playback, from a multiple of `hop` on.
+        func rendered(_ worker: Worker, from start: Int64, count: Int, gains: Bool? = nil) throws -> [Float] {
+            let gains = gains ?? volumeMoves
+            let mic = try worker.mic.read(from: start, count: count)
+            let (left, right) = try readPlayed(worker, from: start, count: count)
+            var out = [Float](repeating: 0, count: count)
+            pb_render(
+                plan.pointer, model.pointer, mic, left, right, start, Int32(count), total,
+                gains ? UnsafePointer(self.gains.baseAddress) : nil, Int32(frames), &out
+            )
+            return out
+        }
+
+        // MARK: Is it there?
+
+        private struct Match {
+            var found: pb_found
+            /// Power of the microphone over that of the playback.
+            var ratio: Double
+        }
+
+        private func search(knowingThePath: Bool) throws -> Match {
+            struct Part {
+                var cross = [Double](repeating: 0, count: 2 * Int(PB_DELAYS))
+                var spectrum = [Double](repeating: 0, count: Int(PB_BINS))
+                var power = [0.0, 0.0]
+                mutating func add(_ other: Part) {
+                    for i in cross.indices { cross[i] += other.cross[i] }
+                    for i in spectrum.indices { spectrum[i] += other.spectrum[i] }
+                    for i in power.indices { power[i] += other.power[i] }
                 }
             }
+            var all = Part()
+            let before = Int64(PB_SCAN_BEFORE), scale = pb_model_scale(model.pointer)
+            try crew.run(lessons.count) { worker, k in
+                let first = Int64(lessons[k].lowerBound * hop), start = first - Int64(frame / 2)
+                let count = (lessons[k].count - 1) * hop + frame
+                let mic = try worker.mic.read(from: start, count: count)
+                var rest = mic
+                if knowingThePath {
+                    rest = try rendered(worker, from: start, count: count, gains: false)
+                    // Outside the recording there is nothing to be left.
+                    for i in rest.indices.prefix(Int(max(0, -start))) { rest[i] = 0 }
+                    for i in rest.indices.suffix(Int(max(0, start + Int64(count) - total))) { rest[i] = 0 }
+                }
+                let (left, right) = try worker.played.readStereo(from: start - before - take.startFrame, count: count + Int(before) - Int(PB_FIRST_DELAY))
+                var part = Part()
+                pb_scan(
+                    plan.pointer, model.pointer, mic, rest, left, right, first, Int32(lessons[k].count),
+                    knowingThePath ? 0.01 * scale : 0, &part.cross, &part.spectrum, &part.power
+                )
+                return part
+            } inOrder: { all.add($0) }
+            let ratio = all.power[0] / max(all.power[1], 1e-30)
+            return Match(found: pb_find_delay(plan.pointer, all.cross, all.spectrum, knowingThePath ? scale : ratio), ratio: ratio)
+        }
+
+        /// Finds the playback in the recording and learns a first path. nil if
+        /// it isn't there, or can't be told from the person.
+        func find() throws -> Int? {
+            pb_model_reset(model.pointer, take.floor)
+            let tries = try lowest.map { hz in
+                pb_model_set_lowest(model.pointer, hz)
+                return (hz: hz, match: try search(knowingThePath: false))
+            }
+            let best = tries.dropFirst().reduce(tries[0]) { $1.match.found.evidence > $0.match.found.evidence ? $1 : $0 }
+            pb_model_set_lowest(model.pointer, best.hz)
+            let first = best.match
+            progress.advance(by: 0.06)
+            var found = first.found
+            let easy = found.elsewhere > sameNotes && plausibleDelays.contains(Int(found.delay))
+            isClear = found.evidence >= (easy ? clear : clearDespiteSameNotes)
+            if isClear {
+                try start(at: Int(found.delay), ratio: first.ratio, passes: 2)
+                return Int(found.delay)
+            }
+            // With a first idea of the path it's known where the person is
+            // loud, and the playback stands out more.
+            for _ in 0..<3 {
+                let tried = found.delay
+                try start(at: Int(tried), ratio: first.ratio, passes: 3)
+                found = try search(knowingThePath: true).found
+                if abs(found.delay - tried) <= Int32(PB_LEAD) { break }
+            }
+            guard found.evidence >= clearInTheEnd, found.evidence >= 2 * found.elsewhere else { return nil }
+            let sameChord = try learn(Int(PB_STEADY), from: lessons).use { pb_same_chord($0) != 0 }
+            return sameChord ? nil : Int(found.delay)
+        }
+
+        private func start(at delay: Int, ratio: Double, passes: Int) throws {
+            // A quarter of a millisecond later than found: the middle of the search's step.
+            shift = take.startFrame + Int64(delay) + 12 - Int64(PB_LEAD)
+            pb_model_reset(model.pointer, take.floor)
+            for pass in 0..<passes {
+                try learn(Int(PB_PATH), from: lessons).use { sums in
+                    if pass == 0 { pb_model_begin(model.pointer, sums, ratio) }
+                    pb_solve_path(plan.pointer, model.pointer, sums, Int32(pass))
+                }
+                progress.advance(by: 0.12)
+            }
+        }
+
+        // MARK: Learning it well
+
+        private static let path = Int(PB_PATH), level = Int(PB_LEVEL), volume = Int(PB_GAINS), stake = Int(PB_STAKE)
+        private static let rounds = [level | path, level | path, level | path | volume, path | volume | stake]
+
+        /// The first round of `learn`. On the way it finds out whether the way
+        /// from the speaker to the microphone changed during the take. Then it
+        /// returns the first of the take's parts after that.
+        func begin() throws -> Int? {
+            guard lessons.count >= 4 else { return nil }
+            var pulls = [Float]()
+            let length = Int(PB_TAPS) * (take.sent.isStereo ? 2 : 1)
+            pulls.reserveCapacity(length * lessons.count)
+            begun = try learn(Self.rounds[0], from: lessons, each: { sums in
+                pulls.append(contentsOf: [Float](unsafeUninitializedCapacity: length) { pull, count in
+                    sums.use { pb_path_pull($0, self.model.pointer, pull.baseAddress) }
+                    count = length
+                })
+            })
+            for (first, limit) in [(0, moved), (firstEcho, movedByEchoes)] {
+                var after: Int32 = 0
+                if pb_moved(pulls, Int32(lessons.count), take.sent.isStereo ? 2 : 1, first, &after) > limit {
+                    return take.parts.firstIndex(of: lessons[Int(after)])
+                }
+            }
+            return nil
+        }
+
+        /// False if too much of the person is at stake to take anything out.
+        func learn() throws -> Bool {
+            for (round, what) in Self.rounds.enumerated() {
+                let what = round == 3 && !volumeMoves ? what & ~Self.volume : what
+                let sums: Sums
+                if round == 0, let first = begun {
+                    sums = first
+                    begun = nil
+                } else {
+                    sums = try learn(what, from: lessons)
+                }
+                if what & Self.stake != 0, sums.use(pb_at_stake) > mostAtStake { return false }
+                sums.use { sums in
+                    if what & Self.volume != 0 { volumeMoves = pb_choose_gains(model.pointer, sums) != 0 }
+                    if what & Self.level != 0 { pb_solve_level(model.pointer, sums) }
+                    pb_solve_path(plan.pointer, model.pointer, sums, Int32(3 + round))
+                }
+                if round == 0 { pb_model_widen(model.pointer) }
+                progress.advance(by: 0.13)
+            }
+            if volumeMoves { try learn(Self.volume, from: take.parts.filter { $0.overlaps(covers) }) }
+            return true
+        }
+    }
+
+    // MARK: Taking it out
+
+    /// `jobs`: one for the whole take, or one for each side of it.
+    private static func render(_ jobs: [Job], to output: URL) throws {
+        let take = jobs[0].take, total = take.total
+        let over = jobs.count == 2 ? try changeover(from: jobs[0], to: jobs[1]) : .max
+        let writer = try CAFWriter(url: output, sampleRate: CAFFormat.defaultSampleRate)
+        let stretch = framesAtOnce * hop, margin = Int64(PB_GAP), fade = Int64(changeoverFade / 2)
+        let stretches = Int((total + Int64(stretch) - 1) / Int64(stretch))
+        let rest = take.progress.left
+        try take.crew.run(stretches) { worker, k in
+            let start = Int64(k * stretch), count = Int(min(Int64(stretch), total - start))
+            let whole = (count + hop - 1) / hop * hop
+            var out: [Float]
+            if start + Int64(count) <= over - fade || jobs.count == 1 {
+                out = try jobs[0].rendered(worker, from: start, count: whole)
+            } else if start >= over + fade {
+                out = try jobs[1].rendered(worker, from: start, count: whole)
+            } else {
+                out = try jobs[0].rendered(worker, from: start, count: whole)
+                let next = try jobs[1].rendered(worker, from: start, count: whole)
+                for i in out.indices {
+                    let part = Float(start + Int64(i) - over) / Float(changeoverFade) + 0.5
+                    out[i] += min(max(part, 0), 1) * (next[i] - out[i])
+                }
+            }
+            out.removeLast(out.count - count)
+            let mic = try worker.mic.read(from: start - margin, count: count + 2 * Int(margin))
+            guard pb_keep_gaps(mic, Int32(count), &out) != 0 else { throw Problem.notANumber }
+            return out
+        } inOrder: { out in
             try writer.write(out)
+            take.progress.advance(by: rest / Double(stretches))
+        }
+        try writer.finish()
+    }
+
+    /// The sample at which one side takes over from the other: near where they
+    /// meet, and so that the least is left.
+    private static func changeover(from before: Job, to after: Job) throws -> Int64 {
+        let take = before.take
+        let near = after.covers.lowerBound..<min(before.covers.upperBound, take.frames - 1)
+        let start = Int64(near.lowerBound * hop), end = min(take.total, Int64(near.upperBound * hop))
+        let sides = try [before, after].map { job in
+            var out = [Float]()
+            try take.crew.run(near.count) { worker, k in
+                try job.rendered(worker, from: start + Int64(k * hop), count: hop)
+            } inOrder: { out += $0 }
+            return out
+        }
+        return start + Int64(pb_changeover(sides[0], sides[1], Int32(end - start)))
+    }
+
+    /// How far it is. Never goes back, never says it's done before it is.
+    private final class Progress {
+        private let report: (@Sendable (Double) -> Void)?
+        private var done = 0.0
+        private var pace = 1.0
+        var left: Double { 1 - done }
+
+        init(report: (@Sendable (Double) -> Void)?) { self.report = report }
+
+        /// Learning two sides takes twice as long as learning a take.
+        func expect(twoSides: Bool) {
+            pace = twoSides ? 0.45 * left : 1
+        }
+
+        func advance(by step: Double) {
+            // Extra rounds share what is left.
+            done += min(step * pace, 0.5 * left)
+            report?(done)
+        }
+    }
+
+    // MARK: Memory of the C code
+
+    // The plan and the model belong to a job, which is there while it works.
+    private final class Plan {
+        let pointer: OpaquePointer = pb_plan_create()
+        deinit { pb_plan_destroy(pointer) }
+    }
+
+    private final class Model {
+        let pointer: OpaquePointer
+        init(channels: Int32) { pointer = pb_model_create(channels) }
+        deinit { pb_model_destroy(pointer) }
+    }
+
+    private final class Sums {
+        private let pointer: OpaquePointer = pb_sums_create()
+        deinit { pb_sums_destroy(pointer) }
+
+        /// The memory, for as long as `body` runs. Swift may let go of an object
+        /// once nobody mentions it any more, even if C still works with what it
+        /// holds.
+        func use<R>(_ body: (OpaquePointer) throws -> R) rethrows -> R {
+            try withExtendedLifetime(self) { try body(pointer) }
+        }
+    }
+
+    /// Sums are big (13 MB), so they're used again.
+    private final class Pool {
+        private let lock = NSLock()
+        private var idle: [Sums] = []
+
+        func take() -> Sums {
+            lock.lock()
+            defer { lock.unlock() }
+            return idle.popLast() ?? Sums()
+        }
+
+        func giveBack(_ sums: Sums) {
+            lock.lock()
+            defer { lock.unlock() }
+            idle.append(sums)
         }
     }
 
     // MARK: Workers
 
-    private final class Work {
-        let pointer: OpaquePointer
-        init(frames: Int) { pointer = pb_work_create(Int32(frames)) }
-        deinit { pb_work_destroy(pointer) }
-    }
-
-    private final class Sums {
-        let pointer: OpaquePointer = pb_sums_create()
-        deinit { pb_sums_destroy(pointer) }
-    }
-
-    private final class Model {
-        let pointer: OpaquePointer = pb_model_create()
-        deinit { pb_model_destroy(pointer) }
-        func setLevels(_ means: [Double]) { pb_model_set_levels(pointer, means) }
-    }
-
-    /// Files and memory of one thread.
+    /// The files, for one thread.
     private final class Worker {
         let mic: CAFReader
         let played: CAFReader
-        lazy var work = Work(frames: 2 * PlaybackRemover.stretch)
 
         init(recording: URL, playback: URL) throws {
             mic = try CAFReader(url: recording)
@@ -360,85 +598,67 @@ public enum PlaybackRemover {
     }
 
     private final class Crew {
-        let workers: [Worker]
-        let sums: [Sums]
-
+        private let workers: [Worker]
         private let takesItsTime: (@Sendable () -> Bool)?
+        var mic: CAFReader { workers[0].mic }
+        var played: CAFReader { workers[0].played }
 
         init(recording: URL, playback: URL, takesItsTime: (@Sendable () -> Bool)?) throws {
             self.takesItsTime = takesItsTime
-            // More than this would only cost memory, about 40 MB each.
-            let count = min(6, max(1, ProcessInfo.processInfo.activeProcessorCount))
+            // iPhones have two fast cores. More threads than this would mostly
+            // cost memory, about 100 MB each.
+            let count = min(3, max(1, ProcessInfo.processInfo.activeProcessorCount))
             workers = try (0..<count).map { _ in try Worker(recording: recording, playback: playback) }
-            sums = (0..<count).map { _ in Sums() }
         }
 
-        /// Runs `body` for 0..<count, each worker taking the next one when it's
-        /// done. Throws the first error.
-        func run(_ count: Int, _ body: (Worker, Int) throws -> Void) throws {
-            let lock = NSLock()
-            var next = 0
+        /// Runs `work` for 0..<count, each worker taking the next one when it's
+        /// done, and hands over the results one at a time and in order. Throws
+        /// the first error.
+        func run<Result>(_ count: Int, _ work: (Worker, Int) throws -> Result, inOrder handOver: (Result) throws -> Void) throws {
+            let state = NSCondition()
+            var next = 0, handedOver = 0
+            var waiting: [Int: Result] = [:]
             var problem: Error?
-            DispatchQueue.concurrentPerform(iterations: min(count, workers.count)) { w in
-                while true {
-                    let slowly = takesItsTime?() ?? false
-                    if slowly, w > 0 {
+            /// The next piece of work. Nobody runs far ahead of a slow core, or
+            /// the results would pile up.
+            func nextTask(_ worker: Int) -> Int? {
+                state.lock()
+                defer { state.unlock() }
+                while problem == nil, next < count {
+                    if worker > 0, takesItsTime?() == true {
                         // The first one does it alone for now.
-                        guard lock.whileLocked({ problem == nil && next < count }) else { return }
-                        Thread.sleep(forTimeInterval: 0.05)
-                        continue
-                    }
-                    let began = DispatchTime.now().uptimeNanoseconds
-                    let task: Int? = lock.whileLocked { () -> Int? in
-                        guard problem == nil, next < count else { return nil }
+                        _ = state.wait(until: Date(timeIntervalSinceNow: 0.05))
+                    } else if next > handedOver + workers.count {
+                        state.wait()
+                    } else {
                         next += 1
                         return next - 1
                     }
-                    guard let task else { return }
+                }
+                return nil
+            }
+            DispatchQueue.concurrentPerform(iterations: min(count, workers.count)) { w in
+                while let task = nextTask(w) {
+                    let began = DispatchTime.now().uptimeNanoseconds
+                    let result = Swift.Result { try work(workers[w], task) }
+                    state.lock()
                     do {
-                        try body(workers[w], task)
+                        waiting[task] = try result.get()
+                        while problem == nil, let result = waiting.removeValue(forKey: handedOver) {
+                            try handOver(result)
+                            handedOver += 1
+                        }
                     } catch {
-                        lock.whileLocked { problem = problem ?? error }
+                        problem = problem ?? error
                     }
-                    if slowly { Thread.sleep(forTimeInterval: Double(DispatchTime.now().uptimeNanoseconds - began) / 1e9) }
+                    state.broadcast()
+                    state.unlock()
+                    if takesItsTime?() == true {
+                        Thread.sleep(forTimeInterval: Double(DispatchTime.now().uptimeNanoseconds - began) / 1e9)
+                    }
                 }
             }
             if let problem { throw problem }
         }
-    }
-
-    private final class FFT {
-        private let n: Int
-        private let pointer: OpaquePointer
-
-        init(_ n: Int) {
-            self.n = n
-            pointer = pb_fft_create(Int32(n))
-        }
-
-        deinit { pb_fft_destroy(pointer) }
-
-        func forward(_ x: [Float]) -> (re: [Float], im: [Float]) {
-            var re = [Float](repeating: 0, count: n / 2 + 1), im = re
-            var scratch = [Float](repeating: 0, count: 2 * n)
-            pb_fft_forward(pointer, x, &re, &im, &scratch)
-            return (re, im)
-        }
-
-        func inverse(re: [Float], im: [Float]) -> [Float] {
-            var x = [Float](repeating: 0, count: n)
-            var scratch = [Float](repeating: 0, count: 2 * n)
-            pb_fft_inverse(pointer, re, im, &x, &scratch)
-            return x
-        }
-    }
-}
-
-private extension NSLock {
-    /// `withLock`, which Linux doesn't have yet.
-    func whileLocked<T>(_ body: () -> T) -> T {
-        lock()
-        defer { unlock() }
-        return body()
     }
 }
