@@ -221,10 +221,16 @@ struct AxisPan: UIViewRepresentable {
 
         @objc func handlePan(_ pan: UIPanGestureRecognizer) {
             let t = pan.translation(in: pan.view)
+            let travel = parent.axis == .horizontal ? t.x : -t.y
             switch pan.state {
             case .began, .changed:
-                parent.onChanged(parent.axis == .horizontal ? t.x : -t.y)
-            case .ended, .cancelled, .failed:
+                parent.onChanged(travel)
+            case .ended:
+                // While the phone is busy, most of a quick swipe only arrives
+                // together with the finger lifting.
+                parent.onChanged(travel)
+                parent.onEnded()
+            case .cancelled, .failed:
                 parent.onEnded()
             default:
                 break
@@ -236,7 +242,8 @@ struct AxisPan: UIViewRepresentable {
 
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard let pan = g as? UIPanGestureRecognizer else { return true }
-            let v = pan.velocity(in: pan.view)
+            var v = pan.velocity(in: pan.view)
+            if v == .zero { v = pan.translation(in: pan.view) }
             return parent.axis == .horizontal ? abs(v.x) > abs(v.y) : abs(v.y) > abs(v.x)
         }
 

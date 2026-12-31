@@ -56,6 +56,7 @@
 		CB133E1C9B175DEBFE72684C /* IncomingUpdate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FCC0755CB492731922FCCD /* IncomingUpdate.swift */; };
 		ABB52C284FD9A6E657602720 /* ProjectListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA0485F7114409F41682584 /* ProjectListTests.swift */; };
 		E40D759FEBBDA3ECE2046CEF /* SyncApplyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C85FBC95EA8B67C21AB6A7BE /* SyncApplyTests.swift */; };
+		BAFA03CD9C1E3C6A1B560894 /* SliderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB007335CA619FA550F52A0 /* SliderTests.swift */; };
 		90596E6A952B8BC851F5EBF9 /* ExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2D93CB8E92FF1CBE076B5F8 /* ExportTests.swift */; };
 		77935A3C9FA8B5540EB578F4 /* ProjectEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E4059E05AA7FA6ADBC667F /* ProjectEditingTests.swift */; };
 		2A0F7AE882E447C095610830 /* RecordingSafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9862CB0BDEB57698AC56F0F /* RecordingSafetyTests.swift */; };
@@ -143,6 +144,7 @@
 		A2FCC0755CB492731922FCCD /* IncomingUpdate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncomingUpdate.swift; sourceTree = "<group>"; };
 		6DA0485F7114409F41682584 /* ProjectListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectListTests.swift; sourceTree = "<group>"; };
 		C85FBC95EA8B67C21AB6A7BE /* SyncApplyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncApplyTests.swift; sourceTree = "<group>"; };
+		ABB007335CA619FA550F52A0 /* SliderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliderTests.swift; sourceTree = "<group>"; };
 		D2D93CB8E92FF1CBE076B5F8 /* ExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportTests.swift; sourceTree = "<group>"; };
 		88E4059E05AA7FA6ADBC667F /* ProjectEditingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectEditingTests.swift; sourceTree = "<group>"; };
 		A9862CB0BDEB57698AC56F0F /* RecordingSafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSafetyTests.swift; sourceTree = "<group>"; };
@@ -221,6 +223,7 @@
 				5D7E55A1C0FFEE0012345679 /* StressTests.swift */,
 				6DA0485F7114409F41682584 /* ProjectListTests.swift */,
 				C85FBC95EA8B67C21AB6A7BE /* SyncApplyTests.swift */,
+				ABB007335CA619FA550F52A0 /* SliderTests.swift */,
 				D2D93CB8E92FF1CBE076B5F8 /* ExportTests.swift */,
 				88E4059E05AA7FA6ADBC667F /* ProjectEditingTests.swift */,
 				A9862CB0BDEB57698AC56F0F /* RecordingSafetyTests.swift */,
@@ -473,6 +476,7 @@
 				5D7E55A1C0FFEE0012345678 /* StressTests.swift in Sources */,
 				ABB52C284FD9A6E657602720 /* ProjectListTests.swift in Sources */,
 				E40D759FEBBDA3ECE2046CEF /* SyncApplyTests.swift in Sources */,
+				BAFA03CD9C1E3C6A1B560894 /* SliderTests.swift in Sources */,
 				90596E6A952B8BC851F5EBF9 /* ExportTests.swift in Sources */,
 				77935A3C9FA8B5540EB578F4 /* ProjectEditingTests.swift in Sources */,
 				2A0F7AE882E447C095610830 /* RecordingSafetyTests.swift in Sources */,
