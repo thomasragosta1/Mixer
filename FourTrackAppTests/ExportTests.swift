@@ -88,6 +88,17 @@ final class ExportTests: XCTestCase {
         }
     }
 
+    /// With its fader at 0 dB a track comes out as loud as it was recorded,
+    /// less the 1 dB of headroom, and the fader does what it says.
+    func testFaderAtZeroKeepsTheLevelOfTheRecording() throws {
+        var project = try makeProject([("Guitar", tone(1_000, seconds: 1.5, amplitude: 0.25))])
+        for (slider, gain) in [(MacroCurves.volumeUnitySlider, 0.0), (1, 6), (MacroCurves.volumeSlider(forDB: -12), -12)] {
+            project.tracks[0].volume = slider
+            let level = try exportMix(project, .wav48).level(of: 1_000, from: 0.5, to: 1.2)
+            XCTAssertEqual(20 * log10(level / 0.25 / Double(MasterChain.headroomGain)), gain, accuracy: 0.2, "fader at \(gain) dB")
+        }
+    }
+
     /// Four loud tracks drive the limiter hard; converting the result to
     /// 44.1 kHz or AAC must not push it over full scale.
     func testLoudMixLeavesHeadroom() throws {
