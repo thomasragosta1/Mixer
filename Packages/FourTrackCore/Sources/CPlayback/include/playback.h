@@ -66,6 +66,8 @@ void pb_model_set_levels(pb_model *model, const double levels[6]);
 /// out before anything else.
 void pb_model_set_lowest(pb_model *model, double hz);
 /// Power of the microphone's playback over that of the playback itself.
+/// Before anything is learned with PB_EVENLY: what is expected of the path's power.
+void pb_model_set_scale(pb_model *model, double scale);
 double pb_model_scale(const pb_model *model);
 
 /// What the parts of a take say, added up. One per thread.
@@ -110,12 +112,13 @@ int pb_keep_gaps(const float *mic, int count, float *out);
 ///   counts little.
 /// - left, right: the playback from PB_SCAN_BEFORE samples before that, as many
 ///   samples and PB_SCAN_BEFORE - PB_FIRST_DELAY more.
+/// - usable: of each frame, 0 to leave it out.
 /// - damp: how much of the playback is always taken to be left.
 /// - cross: 2 x PB_DELAYS. spectrum: PB_BINS. power: of the microphone and the
 ///   playback where a phone's speaker plays.
 void pb_scan(const pb_plan *plan, const pb_model *model, const float *mic, const float *rest,
-             const float *left, const float *right, long long at, int frames, double damp,
-             double *cross, double *spectrum, double power[2]);
+             const float *left, const float *right, long long at, int frames, const double *usable,
+             double damp, double *cross, double *spectrum, double power[2]);
 
 typedef struct {
     int delay;
@@ -125,6 +128,12 @@ typedef struct {
 } pb_found;
 /// The most likely delay. `power`: the playback's in the microphone over its own.
 pb_found pb_find_delay(const pb_plan *plan, const double *cross, const double *spectrum, double power);
+/// The evidence for that delay in a part of what was added up, compared to the
+/// most there could be.
+double pb_clarity(const pb_plan *plan, const double *cross, const double *spectrum, double power, int delay);
+/// How much louder each frame is in `rest` than in `mic`, in dB: the mean over
+/// where a phone's speaker plays. Both are as for `pb_scan`.
+void pb_louder(const pb_plan *plan, const pb_model *model, const float *mic, const float *rest, int frames, double *louder);
 
 // MARK: Learning
 
@@ -134,6 +143,7 @@ enum {
     PB_GAINS = 4,   // the volume over the take
     PB_STEADY = 8,  // whether the playback is one chord that never changes
     PB_STAKE = 16,  // how much of the person could be mistaken for it
+    PB_EVENLY = 32, // with PB_PATH: the quietest moments count no more than others
 };
 
 /// Learns from the frames own_from ..< own_to of the `frames` that are loaded;
@@ -180,9 +190,14 @@ void pb_path_pull(const pb_sums *sums, const pb_model *model, float *pull);
 /// - first: the first tap of each channel to look at.
 /// - from: the first part after that point. There are at least two on each side.
 double pb_moved(const float *pulls, int parts, int channels, int first, int *from);
-/// Where to go over from one result to the other so that the least is left:
-/// samples from the start.
-int pb_changeover(const float *before, const float *after, int count);
+/// Where to go over from one result to the other so that the least is left.
+typedef struct {
+    double sum, least;
+    long long at;     // samples from the start
+    long long seen;
+} pb_change;
+/// Looks through the next `count` samples of the two. `change`: all 0 at first.
+void pb_changeover(const float *before, const float *after, int count, pb_change *change);
 
 // MARK: Taking it out
 

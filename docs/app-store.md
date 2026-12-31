@@ -120,7 +120,7 @@ Already answered in the build (`ITSAppUsesNonExemptEncryption = NO`): the app us
 
 ## Review notes (App Review Information → Notes)
 
-No account or login is needed. To try it: tap the red record button on the projects list, play or sing for a few seconds, tap stop, then tap "+" (Add Track 2) and record a second part while the first plays. Export is in the ⋯ menu. Drum pads: tap New Project on the projects list, choose Full, then "+" → Drum Track. The microphone is used only to record. It can stay on while a new take is played back and for up to 30 seconds after everything stops, so the next take starts at once; nothing is stored then.
+No account or login is needed. To try it: tap the red record button on the projects list, play or sing for a few seconds, tap stop, then tap "+" (Add Track 2) and record a second part while the first plays. Export is in the ⋯ menu. Drum pads: tap New Project on the projects list, choose Full, then "+" → Drum Track. The microphone is used only to record. It can stay on while a new take is saved and played back, and for up to 30 seconds after everything stops, so the next take starts at once; nothing is stored then.
 
 ## Before the release
 

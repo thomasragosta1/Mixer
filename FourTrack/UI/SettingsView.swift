@@ -50,7 +50,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Recording Without Headphones")
                 } footer: {
-                    Text("When you record through the iPhone speaker, the microphone also hears the other tracks and the click. They're taken out right after you stop, so only your new part is left. Turn this off to keep exactly what the microphone hears. Headphones give the cleanest takes.")
+                    Text("When you record through the iPhone speaker, the microphone also hears the other tracks and the click. They're taken out right after you stop. In very short takes, or when your part sounds just like the other tracks, they can stay in. Turn this off to keep exactly what the microphone hears. Headphones give the cleanest takes.")
                 }
 
                 if settings.developerMode {

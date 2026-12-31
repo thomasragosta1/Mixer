@@ -377,6 +377,78 @@ final class PlaybackRemoverTests: XCTestCase {
         }
     }
 
+    /// Only some moments of a long take are learned from. What lies between two
+    /// of them, one before the phone was moved and one after, is clean too.
+    func testPhoneMovesBetweenTheMomentsLearnedFrom() throws {
+        let played = guitar(60, seed: 11)
+        var take = take(voice(60, seed: 3), left: played, right: played)
+        let level = Float((power(take.echo[...]) / power(throughSpeaker(played, played, delay: 1_900)[...])).squareRoot())
+        let other = throughSpeaker(played, played, delay: 1_900, room: 5)
+        // Parts of 5.5 s. With 4 lessons, 16.4 to 21.8 s is one and 32.8 to 38.2 s the next.
+        for i in take.echo.indices where i > 22 * Self.rate { take.echo[i] = level * other[i] }
+        let output = dir.appendingPathComponent("out.caf")
+        _ = try PlaybackRemover.remove(.init(url: write(played, played, "played.caf"), startFrame: 0), from: write(take.mic, "mic.caf"), to: output, learningFrom: 4)
+        let out = try CAFReader(url: output).readAll()
+        let echo = audible(take.echo), wrong = audible(out.indices.map { out[$0] - take.person[$0] - take.noise[$0] })
+        for second in stride(from: 12, to: 42, by: 5) {
+            let part = second * Self.rate..<(second + 5) * Self.rate
+            XCTAssertGreaterThan(dB(power(echo[part]) / power(wrong[part])), 15, "from \(second) s")
+        }
+    }
+
+    /// The volume was all the way down for a part of the take: there nothing
+    /// can be learned, but the rest is as clean as any other take.
+    func testVolumeAllTheWayDownForAPart() throws {
+        let played = guitar(30, seed: 11)
+        let still = take(voice(30, seed: 3), left: played, right: played)
+        for (name, silent) in [("at first", 0..<6), ("first half", 0..<15), ("second half", 15..<30), ("at last", 24..<30)] {
+            for hiss in [Float(1), 0.1] {
+                var take = still
+                for i in silent.lowerBound * Self.rate..<silent.upperBound * Self.rate { take.echo[i] = 0 }
+                for i in take.noise.indices { take.noise[i] *= hiss }
+                let out = try clean(take, left: played, right: played).out
+                let echo = audible(still.echo), wrong = audible(out.indices.map { out[$0] - take.person[$0] - take.noise[$0] })
+                /// How far what is wrong is below what the playback would be.
+                func below(_ seconds: Range<Int>) -> Double {
+                    let part = seconds.lowerBound * Self.rate..<seconds.upperBound * Self.rate
+                    return dB(power(echo[part]) / power(wrong[part]))
+                }
+                let heard = silent.lowerBound == 0 ? silent.upperBound..<30 : 0..<silent.lowerBound
+                XCTAssertGreaterThan(below(heard), 18, "\(name), \(hiss)")
+                // And nothing is added where there was nothing.
+                XCTAssertGreaterThan(below(silent), 18, "\(name), \(hiss), silent part")
+            }
+        }
+    }
+
+    /// The other track begins in the middle of the take, or is over by then.
+    /// That isn't a phone that was moved, and there's nothing to learn from
+    /// the part without it.
+    func testPlaybackThatBeginsLateOrEndsEarly() throws {
+        // What rounding leaves of silence, far below anything that can be heard.
+        var dice = Dice(state: 9)
+        for (name, silent) in [("late", 0..<12), ("early", 8..<20)] {
+            var played = guitar(20, seed: 11)
+            for i in silent.lowerBound * Self.rate..<silent.upperBound * Self.rate {
+                played[i] = Float((Double(dice.next()) * 4).rounded() * 0x1p-58)
+            }
+            let take = take(voice(20, seed: 3), left: played, right: played, level: 6)
+            let result = try clean(take, left: played, right: played)
+            XCTAssertGreaterThan(result.removed, 30, name)
+            XCTAssertGreaterThan(result.clean, 26, name)
+        }
+    }
+
+    /// The other track is a lot quieter in one half. That says little about the
+    /// way, and isn't a phone that was moved.
+    func testPlaybackThatIsQuietForAWhile() throws {
+        var played = guitar(24, seed: 11)
+        for i in 12 * Self.rate..<played.count { played[i] *= 0.01 }
+        let take = take(voice(24, seed: 3), left: played, right: played, level: 6)
+        let result = try clean(take, left: played, right: played)
+        XCTAssertGreaterThan(result.removed, 35)
+    }
+
     /// Headphones, or the volume all the way down: the take isn't touched.
     func testTakeWithoutPlaybackInItStaysAsItIs() throws {
         let played = guitar(12, seed: 11)
@@ -479,6 +551,21 @@ final class PlaybackRemoverTests: XCTestCase {
         let result = try clean(take, left: played, right: played)
         XCTAssertTrue(result.out[gap].allSatisfy { $0 == 0 })
         XCTAssertGreaterThan(result.removed, 24)
+    }
+
+    /// The microphone cut out for longer. The rest is as clean as without that.
+    func testMissingSecondsDoNotSpoilTheRest() throws {
+        let played = guitar(16, seed: 11)
+        let whole = take(voice(16, seed: 3), left: played, right: played, level: -16)
+        for missing in [0..<2, 7..<10] {
+            var take = whole
+            for i in missing.lowerBound * Self.rate..<missing.upperBound * Self.rate {
+                take.person[i] = 0
+                take.echo[i] = 0
+                take.noise[i] = 0
+            }
+            XCTAssertGreaterThan(try clean(take, left: played, right: played).removed, 18, "\(missing)")
+        }
     }
 
     func testSameResultWhateverTheNumberOfFramesLeftOver() throws {

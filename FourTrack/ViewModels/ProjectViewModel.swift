@@ -477,7 +477,10 @@ final class ProjectViewModel {
     /// that's on without its copy because the app was closed while it was being
     /// made, or an undo went back to before it was.
     private func renderMissingAudio() {
-        for i in project.tracks.indices where project.tracks[i].needsDrumRerender { renderDrums(i) }
+        for i in project.tracks.indices where project.tracks[i].needsDrumRerender {
+            // Version 0: the hits changed, and the audio never followed.
+            renderDrums(i, isEdit: project.tracks[i].drumRenderVersion == 0)
+        }
         for i in project.tracks.indices where needsCleanUp(i) && audioFingerprint(i) != nil { runCleanup(i, isEdit: false) }
     }
 
@@ -1322,14 +1325,24 @@ final class ProjectViewModel {
         takesItsTime: @escaping @Sendable () -> Bool, progress: (@Sendable (Double) -> Void)?
     ) throws -> URL {
         guard let start = marker.playedFrom, (marker.removals ?? 0) < 2 else { return files.url }
-        var trying = marker
-        trying.removals = (marker.removals ?? 0) + 1
-        try? store.updateMarker(of: files, to: trying, project: project)
-        defer { try? store.updateMarker(of: files, to: marker, project: project) }
+        // Counts how often the app didn't live through this. While it's in the
+        // background it can end for reasons that say nothing about the take.
+        let attempt = RemovalAttempt { counts in
+            var now = marker
+            if counts { now.removals = (marker.removals ?? 0) + 1 }
+            try? store.updateMarker(of: files, to: now, project: project)
+        }
+        attempt.setCounts(!takesItsTime())
+        defer { attempt.setCounts(false) }
         do {
             let outcome = try PlaybackRemover.remove(
                 .init(url: files.playedURL, startFrame: start), from: files.url, to: files.dryURL,
-                takesItsTime: takesItsTime, progress: progress
+                takesItsTime: {
+                    let isInBackground = takesItsTime()
+                    attempt.setCounts(!isInBackground)
+                    return isInBackground
+                },
+                progress: progress
             )
             return outcome == .nothingToRemove ? files.url : files.dryURL
         } catch where isOutOfSpace(error) {
@@ -1924,16 +1937,19 @@ final class ProjectViewModel {
     }
 
     /// Renders a drum track's hits with its kit into its audio file, off the main thread.
-    private func renderDrums(_ index: Int) {
+    /// `isEdit`: false if only the sound of the drums has changed with an update.
+    private func renderDrums(_ index: Int, isEdit: Bool = true) {
         guard !project.tracks[index].drumHits.isEmpty else {
             emptyDrumTrack(index)
             return
         }
         // Saved right away, marked as not rendered: the audio on disk isn't
         // what the hits say yet, so if this render never finishes it's done
-        // again when the project is next opened.
-        project.tracks[index].drumRenderVersion = 0
-        saveNow()
+        // again when the project is next opened. An older version says the same.
+        if isEdit {
+            project.tracks[index].drumRenderVersion = 0
+            saveNow()
+        }
         let track = project.tracks[index]
         let hits = track.playableDrumHits
         let kit = track.drumKit
@@ -1971,7 +1987,8 @@ final class ProjectViewModel {
                 self.project.tracks[index].drumRenderVersion = DrumRenderer.version
                 self.peaks[index] = newPeaks
                 self.store.refreshDurations(&self.project)
-                self.saveNow()
+                if !isEdit { self.countAsUnchanged(drumsOf: index) }
+                self.saveNow(evenIfUnchanged: !isEdit)
                 // A screen that has closed only needed to save the track.
                 guard !self.isClosed else { return }
                 self.reloadAudio()
@@ -1981,6 +1998,19 @@ final class ProjectViewModel {
                 self.errorMessage = "The drum track couldn't be saved. Check that this iPhone has free storage, then close this project and open it again."
             }
         }
+    }
+
+    /// Nobody changed anything: opening a project mustn't make it look newer
+    /// than a take another device has recorded into it.
+    private func countAsUnchanged(drumsOf index: Int) {
+        func update(_ saved: inout Project) {
+            saved.tracks[index].audioFileName = project.tracks[index].audioFileName
+            saved.tracks[index].drumRenderVersion = project.tracks[index].drumRenderVersion
+            saved.tracks[index].durationSeconds = project.tracks[index].durationSeconds
+            saved.durationSeconds = project.durationSeconds
+        }
+        update(&lastSaved)
+        update(&openedAs)
     }
 
     /// A take removed every hit: the track is empty again.
@@ -3025,6 +3055,25 @@ final class ProgressBox: @unchecked Sendable {
     var isCancelled: Bool { lock.withLock { _cancelled } }
 
     func cancel() { lock.withLock { _cancelled = true } }
+}
+
+/// Whether an attempt to take the playback out of a take would count if the app
+/// ended now. `write` puts that on disk, only when it changes.
+final class RemovalAttempt: @unchecked Sendable {
+    private let lock = NSLock()
+    private let write: (Bool) -> Void
+    private var counts = false
+
+    init(write: @escaping (Bool) -> Void) { self.write = write }
+
+    /// From any thread.
+    func setCounts(_ new: Bool) {
+        lock.withLock {
+            guard new != counts else { return }
+            counts = new
+            write(new)
+        }
+    }
 }
 
 /// Whether the app is in the background, for work on other threads.

@@ -661,6 +661,10 @@ void pb_model_set_lowest(pb_model *model, double hz) {
     model->lowest = hz;
 }
 
+void pb_model_set_scale(pb_model *model, double scale) {
+    model->scale = scale;
+}
+
 double pb_model_scale(const pb_model *model) {
     return model->scale;
 }
@@ -1173,6 +1177,7 @@ typedef struct {
     const pb_plan *plan;
     const pb_model *model;
     int frames, own_from, own_to;
+    int is_even;                                    // see PB_EVENLY
     const double *usable;
     int inputs;
     int length;                                     // samples of the microphone
@@ -1234,7 +1239,8 @@ static void set_floor(part *p, int frame) {
     float *floor = bins_of(p->floor, frame);
     for (int f = 0; f < BINS; f++) {
         const double *share = model->share + bands->band[f];
-        const float expected = (float)(model->scale * (share[0] + bands->upper[f] * (share[1] - share[0])));
+        const double taken = p->is_even ? 1 : share[0] + bands->upper[f] * (share[1] - share[0]);
+        const float expected = (float)(model->scale * taken);
         floor[f] = expected * (played.re[f] * played.re[f] + played.im[f] * played.im[f]) + always;
     }
 }
@@ -1649,7 +1655,8 @@ static void learn_stake(part *p, pb_sums *sums) {
 void pb_learn(const pb_plan *plan, const pb_model *model, const float *mic, const float *left, const float *right,
               long long at, long long total, int frames, int own_from, int own_to, const double *usable, int what,
               pb_sums *sums, float *gains) {
-    part p = {.plan = plan, .model = model, .frames = frames, .own_from = own_from, .own_to = own_to, .usable = usable};
+    part p = {.plan = plan, .model = model, .frames = frames, .own_from = own_from, .own_to = own_to,
+              .is_even = (what & PB_EVENLY) != 0, .usable = usable};
     part_load(&p, mic, left, right, at - PB_FRAME / 2, total, what);
     if (what & PB_GAINS) learn_volume(&p, sums, gains + (at / PB_HOP + own_from) * PB_BANDS);
     if (what & PB_STEADY) learn_steady(&p, sums);
@@ -2454,17 +2461,15 @@ double pb_moved(const float *pulls, int parts, int channels, int first, int *fro
     return contrast;
 }
 
-int pb_changeover(const float *before, const float *after, int count) {
-    double sum = 0, least = 0;
-    int at = 0;
+void pb_changeover(const float *before, const float *after, int count, pb_change *change) {
     for (int i = 0; i < count; i++) {
-        sum += (double)before[i] * before[i] - (double)after[i] * after[i];
-        if (sum < least) {
-            least = sum;
-            at = i + 1;
+        change->sum += (double)before[i] * before[i] - (double)after[i] * after[i];
+        if (change->sum < change->least) {
+            change->least = change->sum;
+            change->at = change->seen + i + 1;
         }
     }
-    return at;
+    change->seen += count;
 }
 
 // MARK: Taking it out
@@ -2545,7 +2550,8 @@ enum {
 /// the power of what is scanned. `playback`: with the microphone, if there were
 /// no delay.
 static float *weigh_for_scan(const pb_plan *plan, const pb_model *model, const float *mic, const float *rest,
-                             const float *playback, int frames, double damp, double *products, double power[2]) {
+                             const float *playback, int frames, const double *usable, double damp,
+                             double *products, double power[2]) {
     const float damping = (float)damp;
     const float always = floor_in_bin(plan, model);
     workspace work = workspace_create();
@@ -2554,6 +2560,8 @@ static float *weigh_for_scan(const pb_plan *plan, const pb_model *model, const f
     float *weight = floats(BINS);
     float *signal = floats((size_t)(frames - 1) * PB_HOP + PB_FRAME);
     for (int t = 0; t < frames; t++) {
+        // Where the microphone missed something, nothing is left and everything would count.
+        if (usable[t] <= 0) continue;
         size_t start = (size_t)t * PB_HOP;
         frame_spectrum(plan, &work, rest + start, heard);
         find_power(heard, work.power);
@@ -2580,15 +2588,15 @@ static float *weigh_for_scan(const pb_plan *plan, const pb_model *model, const f
 }
 
 void pb_scan(const pb_plan *plan, const pb_model *model, const float *mic, const float *rest,
-             const float *left, const float *right, long long at, int frames, double damp,
-             double *cross, double *spectrum, double power[2]) {
+             const float *left, const float *right, long long at, int frames, const double *usable,
+             double damp, double *cross, double *spectrum, double power[2]) {
     const int length = (frames - 1) * PB_HOP + PB_FRAME;
     const int most = PB_DELAYS - 1;
     float *middle = floats(SCAN_WARMUP + most + length);
     take_channel(left, right, 0, model->lowest, SCAN_WARMUP + most + length, middle);
     const float *playback = middle + SCAN_WARMUP;
     const float *in_time = playback + most + PB_FIRST_DELAY;
-    float *signal = weigh_for_scan(plan, model, mic, rest, in_time, frames, damp, spectrum, power);
+    float *signal = weigh_for_scan(plan, model, mic, rest, in_time, frames, usable, damp, spectrum, power);
 
     float *block = floats(BLOCK);
     float *scratch = floats(2 * BLOCK);
@@ -2648,7 +2656,8 @@ static double *tried_dependence(const pb_plan *plan, const double *spectrum, con
 static void invert_half(const double *dependence, double scale, double *factor, double *inverse) {
     enum { n = TRIED_TAPS };
     for (int i = 0; i < n * n; i++) factor[i] = dependence[i] * scale / 2;
-    for (int i = 0; i < n; i++) factor[i * n + i] += 1;
+    // A little more on the diagonal, for what rounding does.
+    for (int i = 0; i < n; i++) factor[i * n + i] = factor[i * n + i] * (1 + 1e-6) + 1;
     cholesky(n, factor, 1e-2);
     memset(inverse, 0, sizeof(double) * n * n);
     for (int c = 0; c < n; c++) {
@@ -2688,7 +2697,9 @@ static double try_delay(const double *inverse, const double *cross, const double
     return evidence;
 }
 
-pb_found pb_find_delay(const pb_plan *plan, const double *cross, const double *spectrum, double power) {
+/// The evidence for delays number from ..< to. `evidence`: for all of them.
+static void try_delays(const pb_plan *plan, const double *cross, const double *spectrum, double power,
+                       int from, int to, double *evidence) {
     double root[TRIED_TAPS], sum = 0;
     for (int i = 0; i < TRIED_TAPS; i++) {
         root[i] = exp(-i / TRIED_FADE);
@@ -2698,18 +2709,25 @@ pb_found pb_find_delay(const pb_plan *plan, const double *cross, const double *s
     double *dependence = tried_dependence(plan, spectrum, root);
     double *factor = doubles(TRIED_TAPS * TRIED_TAPS);
     double *inverse = doubles(TRIED_TAPS * TRIED_TAPS);
-    double *evidence = doubles(TRIED);
-    for (int k = 0; k < TRIED; k++) evidence[k] = -1e300;
+    for (int k = from; k < to; k++) evidence[k] = -1e300;
 
     // The path may have less power than that: by 0, 10, 20 or 30 dB.
     for (int tens = 0; tens < 4; tens++) {
         double scale = pow(10, -tens);
         invert_half(dependence, scale, factor, inverse);
-        for (int k = 0; k < TRIED; k++) {
+        for (int k = from; k < to; k++) {
             double now = try_delay(inverse, cross + k * TRIED_STEP, root, scale);
             if (now > evidence[k]) evidence[k] = now;
         }
     }
+    free(dependence);
+    free(factor);
+    free(inverse);
+}
+
+pb_found pb_find_delay(const pb_plan *plan, const double *cross, const double *spectrum, double power) {
+    double *evidence = doubles(TRIED);
+    try_delays(plan, cross, spectrum, power, 0, TRIED, evidence);
     int best = 0;
     for (int k = 1; k < TRIED; k++) {
         if (evidence[k] > evidence[best]) best = k;
@@ -2721,9 +2739,41 @@ pb_found pb_find_delay(const pb_plan *plan, const double *cross, const double *s
         if (is_wrong && evidence[k] > elsewhere) elsewhere = evidence[k];
     }
     pb_found found = {best * TRIED_STEP + PB_FIRST_DELAY, evidence[best], elsewhere};
-    free(dependence);
-    free(factor);
-    free(inverse);
     free(evidence);
     return found;
+}
+
+double pb_clarity(const pb_plan *plan, const double *cross, const double *spectrum, double power, int delay) {
+    const int at = (delay - PB_FIRST_DELAY) / TRIED_STEP;
+    double *evidence = doubles(TRIED);
+    double most = 0;
+    for (int f = 0; f < PB_BINS; f++) most += spectrum[f] * power;
+    try_delays(plan, cross, spectrum, power, at, at + 1, evidence);
+    double clarity = evidence[at] / (most > 1e-30 ? most : 1e-30);
+    free(evidence);
+    return clarity;
+}
+
+void pb_louder(const pb_plan *plan, const pb_model *model, const float *mic, const float *rest, int frames, double *louder) {
+    const float always = floor_in_bin(plan, model);
+    workspace work = workspace_create();
+    spectra bins = spectra_create(1, BINS);
+    float *power = floats(BINS);
+    for (int t = 0; t < frames; t++) {
+        size_t start = (size_t)t * PB_HOP;
+        frame_spectrum(plan, &work, mic + start, bins);
+        find_power(bins, power);
+        frame_spectrum(plan, &work, rest + start, bins);
+        find_power(bins, work.power);
+        for (int round = 0; round < 2; round++) {
+            smooth(power, work.previous);
+            smooth(work.power, work.previous);
+        }
+        double sum = 0;
+        for (int f = BIN_600; f < BIN_6000; f++) sum += log10((work.power[f] + always) / (power[f] + always));
+        louder[t] = 10 * sum / (BIN_6000 - BIN_600);
+    }
+    free(power);
+    spectra_free(bins);
+    workspace_free(&work);
 }

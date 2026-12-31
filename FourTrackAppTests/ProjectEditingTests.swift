@@ -265,6 +265,33 @@ final class ProjectEditingTests: XCTestCase {
 
     // MARK: Drums
 
+    /// The drums sound different after an update, so their audio is made again.
+    /// Nobody edited the song: it mustn't look newer than what another device
+    /// has recorded into it.
+    func testNewDrumSoundsAreNoEdit() async throws {
+        let edited = Date(timeIntervalSince1970: 1_700_000_000)
+        let model = try openProject {
+            self.makeDrums(&$0, track: 0, hits: [0.1, 2])
+            try self.writeTake([0.5, 0.5], to: 0, of: &$0)
+            $0.tracks[0].drumRenderVersion = DrumRenderer.version - 1
+            $0.updatedAt = edited
+        }
+        await saved(model)
+        let now = try onDisk(model)
+        XCTAssertEqual(now.tracks[0].drumRenderVersion, DrumRenderer.version)
+        XCTAssertGreaterThan(now.tracks[0].durationSeconds, 2)
+        XCTAssertEqual(now.updatedAt.timeIntervalSince(edited), 0, accuracy: 0.001)
+        XCTAssertTrue(model.canAcceptRemoteUpdate)
+
+        // Hits that never got their audio are an edit.
+        let unfinished = try openProject {
+            self.makeDrums(&$0, track: 0, hits: [0.1, 2])
+            $0.updatedAt = edited
+        }
+        await saved(unfinished)
+        XCTAssertGreaterThan(try onDisk(unfinished).updatedAt, edited)
+    }
+
     /// The app was killed during a drum take: what was played goes into its
     /// track, once, and can be undone.
     func testADrumTakeThatWasCutShortIsRecovered() async throws {

@@ -458,6 +458,20 @@ final class RecordingSafetyTests: XCTestCase {
         }
     }
 
+    /// An app that ends in the background didn't end because of the take.
+    func testOnlyEndingInFrontOfThePersonCountsAgainstATake() {
+        var written = [Bool]()
+        let attempt = RemovalAttempt { written.append($0) }
+        for isInBackground in [false, false, true, true, false, false] { attempt.setCounts(!isInBackground) }
+        attempt.setCounts(false)
+        XCTAssertEqual(written, [true, false, true, false])
+        written = []
+        let hidden = RemovalAttempt { written.append($0) }
+        hidden.setCounts(false)
+        hidden.setCounts(false)
+        XCTAssertEqual(written, [])
+    }
+
     /// It needs room for a copy. Without it the take waits, whole.
     func testTakingPlaybackOutWaitsForStorage() async throws {
         let (person, played, mic) = speakerTake()
