@@ -91,8 +91,10 @@ final class DrumFlowUITests: XCTestCase {
         let tune = app.descendants(matching: .any)["Snare tune"].firstMatch
         XCTAssertTrue(tune.waitForExistence(timeout: 5), "pad settings didn't open")
         XCTAssertFalse(revert.exists, "there's nothing to revert yet")
+        let place = tune.frame
         tune.swipeRight()
-        XCTAssertTrue(revert.waitForExistence(timeout: 3), "a changed sound can be reverted")
+        let isChanged = revert.waitForExistence(timeout: 3)
+        XCTAssertTrue(isChanged, "a changed sound can be reverted. Tune says \(tune.value ?? "nothing"), at \(place) before the swipe and \(tune.frame) after it")
         revert.tap()
         XCTAssertTrue(app.buttons["Are you sure?"].firstMatch.waitForExistence(timeout: 3))
         app.buttons["Are you sure?"].firstMatch.tap()

@@ -18,6 +18,10 @@ on:
         description: "Run only this test (e.g. FourTrackTests/StressTests); 'all' runs every test including the 500 stress sessions; empty runs everything but the stress sessions"
         type: string
         default: ""
+      times:
+        description: "How often to run it (to catch something that happens now and then)"
+        type: string
+        default: "1"
       runner:
         description: "Where to build: macos-26 has Xcode 26, xcode-27 has Xcode 27"
         type: choice
@@ -32,7 +36,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  # A run of a single test doesn't stop the run of all of them.
+  group: ios-${{ github.ref }}-${{ inputs.only }}
   cancel-in-progress: true
 
 jobs:
@@ -74,6 +79,7 @@ jobs:
         timeout-minutes: 120
         env:
           ONLY: ${{ inputs.only }}
+          TIMES: ${{ inputs.times || '1' }}
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           echo "Simulator: $UDID"
@@ -85,6 +91,8 @@ jobs:
           # (and skip themselves unless STRESS=1 reaches the tests).
           case "$ONLY" in all|FourTrackTests|FourTrackTests/StressTests*) export TEST_RUNNER_STRESS=1;; esac
           if [ "$ONLY" = "all" ]; then SELECT=""; elif [ -n "$ONLY" ]; then SELECT="-only-testing:$ONLY"; else SELECT="-skip-testing:FourTrackTests/StressTests"; fi
+          case "$TIMES" in ''|*[!0-9]*) echo "::error::times must be a number"; exit 1;; esac
+          if [ "$TIMES" -gt 1 ]; then SELECT="$SELECT -test-iterations $TIMES"; fi
           set +e
           xcodebuild test \
             -project FourTrack.xcodeproj \
@@ -92,6 +100,7 @@ jobs:
             -destination "id=$UDID" \
             -skip-testing:FourTrackUITests/ScreenshotTests \
             -skip-testing:FourTrackCoreTests \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             $SELECT \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | tee test.log | grep --line-buffered -E "error:|Test Case|Cleanup of|STRESS (batch|.*(FAIL|alert|unavailable))|crash|Terminating|exception|TEST (SUCCEEDED|FAILED)|\*\* TEST"
           status=${PIPESTATUS[0]}
@@ -110,6 +119,22 @@ jobs:
           if grep -q "testRecordOverdubAndUndoWithMicrophone.* skipped" test.log; then
             echo "::warning::The microphone test was skipped, so recording wasn't tested: the simulator has no microphone, or the app wasn't allowed to use it."
           fi
+
+      # What the simulator showed when a test failed.
+      - name: Keep the screens of failed tests
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/failed"
+          xcrun xcresulttool export attachments --only-failures --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/failed" > /dev/null || true
+          ls "$RUNNER_TEMP/failed" | head -50
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failed-tests
+          path: ${{ runner.temp }}/failed
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Check secrets
         id: secrets
