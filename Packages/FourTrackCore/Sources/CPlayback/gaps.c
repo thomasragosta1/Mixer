@@ -35,3 +35,12 @@ int pb_keep_gaps(const float *mic, int count, float *out) {
     for (int i = 0; i < count; i++) whole &= isfinite(out[i]) != 0;
     return whole;
 }
+
+float pb_loudest(const float *x, int count) {
+    float most = 0;
+    for (int i = 0; i < count; i++) {
+        float here = fabsf(x[i]);
+        if (here > most) most = here;
+    }
+    return most;
+}

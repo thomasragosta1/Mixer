@@ -101,6 +101,8 @@ int pb_inspect(const float *mic, int count, int *run, double *power);
 /// would turn up there. `mic`: from PB_GAP samples before `out` until PB_GAP
 /// after it. Returns 0 if anything in `out` isn't a number.
 int pb_keep_gaps(const float *mic, int count, float *out);
+/// The highest absolute value.
+float pb_loudest(const float *x, int count);
 
 // MARK: Is it there, and how late?
 

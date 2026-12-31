@@ -49,6 +49,8 @@ public enum PlaybackRemover {
 
     enum Problem: Error {
         case notANumber
+        /// The result would be a lot louder than the recording.
+        case tooLoud
     }
 
     /// Below this nothing audible left the speaker (-80 dB).
@@ -647,7 +649,8 @@ public enum PlaybackRemover {
         let margin = Int64(PB_GAP), fade = Int64(changeoverFade / 2)
         let stretches = Int((total + Int64(stretch) - 1) / Int64(stretch))
         let rest = take.progress.left
-        try take.crew.run(stretches) { worker, k in
+        var loudest: (mic: Float, out: Float) = (0, 0)
+        try take.crew.run(stretches) { (worker: Worker, k: Int) -> (out: [Float], loudest: (mic: Float, out: Float)) in
             let start = Int64(k * stretch), count = Int(min(Int64(stretch), total - start))
             var out: [Float]
             if near == nil || start + Int64(count) <= over - fade {
@@ -664,11 +667,14 @@ public enum PlaybackRemover {
             }
             let mic = try worker.mic.read(from: start - margin, count: count + 2 * Int(margin))
             guard pb_keep_gaps(mic, Int32(count), &out) != 0 else { throw Problem.notANumber }
-            return out
-        } inOrder: { out in
-            try writer.write(out)
+            return (out, (pb_loudest(mic, Int32(mic.count)), pb_loudest(out, Int32(count))))
+        } inOrder: { done in
+            try writer.write(done.out)
+            loudest = (max(loudest.mic, done.loudest.mic), max(loudest.out, done.loudest.out))
             take.progress.advance(by: rest / Double(stretches))
         }
+        // Whatever went wrong then: the recording is better than this.
+        guard loudest.out <= 2 * loudest.mic else { throw Problem.tooLoud }
         try writer.finish()
     }
 

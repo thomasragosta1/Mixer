@@ -2256,10 +2256,33 @@ static void learn_expected(pb_model *model, const pb_sums *sums) {
     free(shape);
 }
 
+/// Takes out of a path what it says about frequencies that nothing is learned
+/// about: the used bins end at BINS. If the sound doesn't fit into the path's
+/// time, as after the phone was moved, a path that explains it best would be
+/// thousands of times too loud there, and nothing would object.
+static void keep_to_the_known(solver *s, double *path) {
+    const double hz = RATE / PATH_BLOCK, top = BINS * RATE / PB_FRAME, slope = 500;
+    spectra one = spectra_create(1, PATH_BINS);
+    for (int c = 0; c < s->inputs; c++, path += PB_TAPS) {
+        memset(s->samples, 0, sizeof(float) * PATH_BLOCK);
+        for (int k = 0; k < PB_TAPS; k++) s->samples[k] = (float)path[k];
+        pb_fft_forward(s->plan->path, s->samples, one.re, one.im, s->scratch);
+        for (int f = 0; f < PATH_BINS; f++) {
+            float keep = (float)(0.5 + 0.5 * cos(PI * clamp((f * hz - top) / slope + 0.5, 0, 1)));
+            one.re[f] *= keep;
+            one.im[f] *= keep;
+        }
+        pb_fft_inverse(s->plan->path, one.re, one.im, s->samples, s->scratch);
+        for (int k = 0; k < PB_TAPS; k++) path[k] = s->samples[k];
+    }
+    spectra_free(one);
+}
+
 void pb_solve_path(const pb_plan *plan, pb_model *model, const pb_sums *sums, int pass) {
     solver s;
     solver_open(&s, plan, sums, model->expected);
     find_path(&s, sums->pull, model->path);
+    keep_to_the_known(&s, model->path);
     draw_error(&s, sums, pass + 1, model->draw);
     solver_close(&s);
     if (pass < 2) find_arrival(model);

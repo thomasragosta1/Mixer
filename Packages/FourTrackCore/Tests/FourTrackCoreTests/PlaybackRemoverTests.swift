@@ -294,6 +294,26 @@ final class PlaybackRemoverTests: XCTestCase {
         }
     }
 
+    /// Nothing is learned about what is above 18 kHz, so nothing may be taken
+    /// out there. A path that was free to do anything there once filled a take
+    /// with sound a hundred times too loud, after the phone was moved early on.
+    func testNothingAboveWhatIsLearnedChanges() throws {
+        var dice = Dice(state: 5)
+        let left = guitar(12, seed: 11).map { $0 + 0.02 * dice.next() }, right = organ(12, seed: 21).map { $0 + 0.02 * dice.next() }
+        var take = take(voice(12, seed: 3), left: left, right: right, level: 12)
+        let moved = throughSpeaker(left, right, delay: 1_700, room: 5), before = throughSpeaker(left, right, delay: 1_900)
+        let gain = Float((power(take.echo[...]) / power(before[...])).squareRoot())
+        for i in take.echo.indices where i > 4 * Self.rate { take.echo[i] = gain * moved[i] }
+        let out = try clean(take, left: left, right: right).out, mic = take.mic
+        /// Power from 18.5 kHz on.
+        func top(_ x: [Float]) -> Double {
+            let n = 1 << 19, spectrum = TestFFT(n).forward(Array(x.prefix(n)))
+            return (18_500 * n / 48_000..<n / 2).reduce(0) { $0 + Double(spectrum.re[$1] * spectrum.re[$1] + spectrum.im[$1] * spectrum.im[$1]) }
+        }
+        XCTAssertLessThan(dB(top(zip(mic, out).map { $0 - $1 }) / top(mic)), -40)
+        XCTAssertLessThan(out.map(abs).max()!, 1.2 * mic.map(abs).max()!)
+    }
+
     /// The person listens for a while and then plays along on the same
     /// instrument. That's no reason to think the playback can't be heard.
     func testPersonWhoPlaysAlongLater() throws {
