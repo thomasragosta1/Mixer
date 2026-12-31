@@ -69,6 +69,8 @@ void pb_model_set_lowest(pb_model *model, double hz);
 /// Before anything is learned with PB_EVENLY: what is expected of the path's power.
 void pb_model_set_scale(pb_model *model, double scale);
 double pb_model_scale(const pb_model *model);
+/// 0 if nothing was learned, or it went wrong: then nothing would be taken out.
+int pb_has_path(const pb_model *model);
 
 /// What the parts of a take say, added up. One per thread.
 typedef struct pb_sums pb_sums;

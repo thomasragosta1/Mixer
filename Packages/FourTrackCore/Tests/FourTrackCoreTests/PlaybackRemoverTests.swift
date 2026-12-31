@@ -1,3 +1,4 @@
+import CPlayback
 import XCTest
 @testable import FourTrackCore
 
@@ -486,6 +487,8 @@ final class PlaybackRemoverTests: XCTestCase {
             let inside = from...to
             XCTAssertGreaterThan(below(inside), 20, "from \(moment.from) s")
         }
+        // At a tenth of the volume it is 20 dB down by itself.
+        XCTAssertGreaterThan(below(23.2...25.8), 28, "quiet, but not off")
         let others: [ClosedRange<Double>] = [2...8.3, 11.8...14.3, 19...21, 28...30]
         for heard in others {
             XCTAssertGreaterThan(below(heard), 18, "\(heard)")
@@ -531,16 +534,88 @@ final class PlaybackRemoverTests: XCTestCase {
     }
 
     /// With the volume all the way down for a third of the take, held chords
-    /// only show in the other two.
+    /// only show in the other two. In the second of these takes the delay is
+    /// only right if it's looked for in those alone.
     func testHeldChordsWithTheVolumeDownForAWhile() throws {
-        let played = organ(30, seed: 11)
-        var take = take(voice(30, seed: 3), left: played, right: played, level: 6)
-        let full = take.echo
-        for i in 9 * Self.rate..<19 * Self.rate { take.echo[i] = 0 }
-        let below = below(take, full, try clean(take, left: played, right: played).out)
-        XCTAssertGreaterThan(below(2...8), 12)
-        XCTAssertGreaterThan(below(9.3...18.8), 30)
-        XCTAssertGreaterThan(below(20...29), 12)
+        for (seconds, silent, least) in [(30.0, 9..<19, 12.0), (24, 6..<14, 28)] {
+            let played = organ(seconds, seed: 11)
+            var take = take(voice(seconds, seed: 3), left: played, right: played, level: 6)
+            let full = take.echo
+            for i in silent.lowerBound * Self.rate..<silent.upperBound * Self.rate { take.echo[i] = 0 }
+            let below = below(take, full, try clean(take, left: played, right: played).out)
+            let from = Double(silent.lowerBound), to = Double(silent.upperBound)
+            XCTAssertGreaterThan(below(2...from - 1), least, "\(seconds) s")
+            XCTAssertGreaterThan(below(from + 0.3...to - 0.2), 30, "\(seconds) s")
+            XCTAssertGreaterThan(below(to + 1...seconds - 1), least, "\(seconds) s")
+        }
+    }
+
+    /// Far below what the person plays, chance decides whether a frame gets a
+    /// little louder or quieter without the playback. That's no silence, however
+    /// long it goes on; one at either end takes as much as one in the middle.
+    func testChanceMakesNoSilence() {
+        let chance = (0..<60).map { [0.4, -0.3, 0.2, -0.2][$0 % 4] }
+        XCTAssertEqual(PlaybackRemover.silentStretches(chance), [])
+        XCTAssertEqual(PlaybackRemover.silentStretches([]), [])
+        let heard = [Double](repeating: -3, count: 6)
+        for more in [1.5, 2.5] {
+            // 6 or 10 altogether, and two changes cost 8.
+            let silent = [Double](repeating: more, count: 4)
+            let found = [0..<4, 6..<10, 6..<10].map { more > 2 ? [$0] : [] }
+            XCTAssertEqual(PlaybackRemover.silentStretches(silent + heard), found[0])
+            XCTAssertEqual(PlaybackRemover.silentStretches(heard + silent + heard), found[1])
+            XCTAssertEqual(PlaybackRemover.silentStretches(heard + silent), found[2])
+            XCTAssertEqual(PlaybackRemover.silentStretches(silent), more > 2 ? [0..<4] : [])
+        }
+        let twice = [Double](repeating: 5, count: 3)
+        XCTAssertEqual(PlaybackRemover.silentStretches(twice + heard + twice), [0..<3, 9..<12])
+    }
+
+    /// The volume goes off and on again somewhere between two clicks. The click
+    /// before that and the one after it are taken out like all the others, and
+    /// none turns up in between.
+    func testVolumeOffBetweenClicks() throws {
+        let click = (0..<24 * Self.rate).map { i -> Float in
+            let k = i % (Self.rate / 2)
+            return k < 960 ? 0.5 * sin(Float(k) * 2 * .pi * 1_000 / 48_000) * exp(-Float(k) / 200) : 0
+        }
+        let still = take(voice(24, seed: 3), left: click, right: click)
+        for (from, to) in [(8.3, 12.2), (9.1, 14.4)] {
+            var take = still
+            for i in Int(from * Double(Self.rate))..<Int(to * Double(Self.rate)) { take.echo[i] = 0 }
+            let below = below(take, still.echo, try clean(take, left: click, right: click).out)
+            XCTAssertGreaterThan(below(from - 0.6...from), 30, "before \(from) s")
+            XCTAssertGreaterThan(below(from...to), 30, "from \(from) s")
+            XCTAssertGreaterThan(below(to...to + 0.6), 30, "after \(to) s")
+        }
+    }
+
+    /// Loud held notes that are all but absent from the microphone, as when the
+    /// volume went down while they sounded. They count by far the most then,
+    /// and rounding alone once broke the search for the way: the whole other
+    /// track stayed in a take of ten minutes.
+    func testLoudNotesThatTheMicrophoneHardlyHears() {
+        let plan: OpaquePointer = pb_plan_create(), model: OpaquePointer = pb_model_create(1), sums: OpaquePointer = pb_sums_create()
+        defer {
+            pb_plan_destroy(plan)
+            pb_model_destroy(model)
+            pb_sums_destroy(sums)
+        }
+        let frames = 8, length = (frames - 1) * Int(PB_HOP) + Int(PB_FRAME)
+        var dice = Dice(state: 9)
+        let mic = (0..<length).map { _ in dice.next() * 1e-4 }
+        var played = [Float](repeating: 0, count: Int(PB_BEFORE) + length + Int(PB_AFTER))
+        for hz in [262.0, 330, 392, 524, 660, 1_048] {
+            for i in played.indices { played[i] += 0.1 * Float(sin(Double(i) * 2 * .pi * hz / 48_000)) }
+        }
+        let all = [Double](repeating: 1, count: frames)
+        pb_model_reset(model, 1e-12)
+        pb_sums_clear(sums, model)
+        pb_learn(plan, model, mic, played, played, Int64(PB_FRAME) / 2, Int64(length), Int32(frames), 0, Int32(frames), all, all, Int32(PB_PATH), sums, nil)
+        pb_model_begin(model, sums, 1)
+        pb_solve_path(plan, model, sums, 0)
+        XCTAssertEqual(pb_has_path(model), 1)
+        XCTAssertLessThan(pb_model_scale(model), 1e-3, "hardly anything gets to the microphone")
     }
 
     /// The other track begins in the middle of the take, or is over by then.

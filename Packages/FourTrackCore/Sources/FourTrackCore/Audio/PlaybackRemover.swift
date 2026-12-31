@@ -268,6 +268,8 @@ public enum PlaybackRemover {
         /// Where the playback can't be heard, because the volume was all the
         /// way down. Nothing is taken out there.
         private var silences: [Range<Int64>] = []
+        /// The same in frames, which is only about where.
+        private var silentFrames: [Range<Int>] = []
         /// Lessons that are left out although the playback is in them. The way
         /// may be another one there.
         private var quiet: [Range<Int>] = []
@@ -414,6 +416,7 @@ public enum PlaybackRemover {
             } inOrder: { part, own in
                 if all.isEmpty { all = own.map { _ in [Double](repeating: 0, count: frames) } }
                 for i in own.indices { all[i].replaceSubrange(part, with: own[i]) }
+                progress.advance(by: 0.04 / Double(parts.count))
             }
             return all
         }
@@ -486,15 +489,17 @@ public enum PlaybackRemover {
         /// What only those lessons say that have the playback in them for sure.
         /// nil unless at least two do, at the same delay: with this many tries,
         /// one alone could be chance.
-        private func onlyWhereClear(_ match: Match) -> Match? {
+        private func onlyWhereClear(_ match: Match) throws -> Match? {
             func find(_ scan: Scan) -> (found: pb_found, ratio: Double) {
                 let ratio = scan.power[0] / max(scan.power[1], 1e-30)
                 return (pb_find_delay(plan.pointer, scan.cross, scan.spectrum, ratio), ratio)
             }
+            let telling = match.scans.filter(\.isTelling)
             var clearOnes = [(scan: Scan, found: pb_found)]()
-            for scan in match.scans where scan.isTelling {
-                let found = find(scan).found
-                if isClear(found) { clearOnes.append((scan, found)) }
+            try crew.run(telling.count) { _, k in
+                (telling[k], find(telling[k]).found)
+            } inOrder: { one in
+                if isClear(one.1) { clearOnes.append(one) }
             }
             guard let best = clearOnes.max(by: { $0.found.evidence < $1.found.evidence }) else { return nil }
             let agreeing = clearOnes.filter { abs($0.found.delay - best.found.delay) <= Int32(PB_LEAD) }
@@ -528,12 +533,14 @@ public enum PlaybackRemover {
                 // the playback in the others.
                 let again = try tries(damp: 0.01 * first.match.ratio)
                 all += again
-                // Or it's only looked for where it's heard.
-                let inParts = all.compactMap { one in onlyWhereClear(one.match).map { Try(hz: one.hz, match: $0) } }
                 if isClear(likeliest(again).match.found) {
                     first = likeliest(again)
-                } else if !inParts.isEmpty {
-                    first = likeliest(inParts)
+                } else {
+                    // Or it's only looked for where it's heard.
+                    let inParts = try all.compactMap { one in
+                        try onlyWhereClear(one.match).map { Try(hz: one.hz, match: $0) }
+                    }
+                    if !inParts.isEmpty { first = likeliest(inParts) }
                 }
             }
             pb_model_set_lowest(model.pointer, first.hz)
@@ -545,7 +552,7 @@ public enum PlaybackRemover {
                 let clarity = zip(first.match.clarity, isTelling).filter(\.1).map(\.0)
                 if clarity.min()! < faint * clarity.max()! {
                     // Those that don't have it only blur what the others say.
-                    if let better = onlyWhereClear(first.match), better.found.evidence > found.evidence {
+                    if let better = try onlyWhereClear(first.match), better.found.evidence > found.evidence {
                         found = better.found
                         ratio = better.ratio
                         try leaveOutSilences(better)
@@ -607,11 +614,15 @@ public enum PlaybackRemover {
                 for t in usable.indices { usable[t] = louder[t] > makesLouder ? 0 : take.usable[t] }
                 if usable == known { break }
             }
-            for (k, lesson) in lessons.enumerated() where !usable[lesson].contains(where: { $0 > 0 }) {
+            let leftOut = lessons.indices.filter { k in isTelling[k] && !usable[lessons[k]].contains(where: { $0 > 0 }) }
+            try crew.run(leftOut.count) { _, i in
+                isHeard(in: match.scans[leftOut[i]], at: delay, ratio) ? leftOut[i] : nil
+            } inOrder: { heard in
                 // Turned down a lot, or with a hand on the microphone, it's
                 // quieter than that path says but still there.
-                if isTelling[k], isHeard(in: match.scans[k], at: delay, ratio) { quiet.append(lesson) } else { isTelling[k] = false }
+                if let heard { quiet.append(lessons[heard]) }
             }
+            for k in leftOut where !quiet.contains(lessons[k]) { isTelling[k] = false }
             // From here on as if this hadn't happened.
             pb_model_set_scale(model.pointer, 0)
         }
@@ -645,27 +656,15 @@ public enum PlaybackRemover {
         private func findSilences() throws {
             let parts = take.parts.filter { $0.overlaps(covers) }
             let louder = volumeMoves ? try louderWithoutVolume(parts) : try louder(parts, gains: false)
-            // The best way through the take, where each change costs something.
-            var on = 0.0, off = 0.0
-            var cameFrom: [(on: Bool, off: Bool)] = []
-            for more in louder {
-                let stay = (on: on >= off - changeCost, off: off >= on - changeCost)
-                (on, off) = (stay.on ? on : off - changeCost, (stay.off ? off : on - changeCost) + more)
-                cameFrom.append((on: stay.on, off: !stay.off))
-            }
-            var isOn = on >= off, end = frames
-            silences = []
-            for t in louder.indices.reversed() {
-                let before = isOn ? cameFrom[t].on : cameFrom[t].off
-                if before != isOn || t == 0 {
-                    if !isOn {
-                        let from = try edge(at: t, silentAfter: true), to = try edge(at: end, silentAfter: false)
-                        // The two are looked for apart, so those of a short one can cross.
-                        if from < to { silences.append(from..<to) }
-                    }
-                    end = t
-                }
-                isOn = before
+            silentFrames = PlaybackRemover.silentStretches(louder)
+        }
+
+        /// Where exactly the silences begin and end, with the volume as it's known.
+        private func findEdges() throws {
+            silences = try silentFrames.compactMap { silent in
+                let from = try edge(at: silent.lowerBound, silentAfter: true), to = try edge(at: silent.upperBound, silentAfter: false)
+                // The two are looked for apart, so those of a short one can cross.
+                return from < to ? from..<to : nil
             }
         }
 
@@ -706,6 +705,13 @@ public enum PlaybackRemover {
             pulls.reserveCapacity(length * telling.count)
             var isTelling = isTelling.makeIterator()
             for lesson in quiet { usable.replaceSubrange(lesson, with: take.usable[lesson]) }
+            defer {
+                // A way for the whole take is learned better without them.
+                if !quiet.isEmpty {
+                    for lesson in quiet { usable.replaceSubrange(lesson, with: lesson.map { _ in 0 }) }
+                    begun = nil
+                }
+            }
             begun = try learn(Self.rounds[0], from: lessons, each: { sums in
                 guard isTelling.next() == true else { return }
                 pulls.append(contentsOf: [Float](unsafeUninitializedCapacity: length) { pull, count in
@@ -718,11 +724,6 @@ public enum PlaybackRemover {
                 if pb_moved(pulls, Int32(telling.count), take.sent.isStereo ? 2 : 1, first, &after) > limit {
                     return take.parts.firstIndex(of: telling[Int(after) - 1])!...take.parts.firstIndex(of: telling[Int(after)])!
                 }
-            }
-            if !quiet.isEmpty {
-                // The same way, so it's known better without them.
-                for lesson in quiet { usable.replaceSubrange(lesson, with: lesson.map { _ in 0 }) }
-                begun = nil
             }
             return nil
         }
@@ -745,17 +746,53 @@ public enum PlaybackRemover {
                     pb_solve_path(plan.pointer, model.pointer, sums, Int32(3 + round))
                 }
                 if round == 0 { pb_model_widen(model.pointer) }
-                progress.advance(by: 0.13)
+                progress.advance(by: 0.1)
             }
-            if volumeMoves { try learn(Self.volume, from: take.parts.filter { $0.overlaps(covers) }) }
+            // Without a way there would be nothing to take out.
+            guard pb_has_path(model.pointer) != 0 else { return false }
+            if volumeMoves { try followVolume() }
             try findSilences()
+            try findEdges()
             if !silences.isEmpty {
                 // Without the silence, which the volume beside it was drawn to.
                 volumeMoves = try learn(Self.volume, from: lessons).use { pb_choose_gains(model.pointer, $0) != 0 }
-                if volumeMoves { try learn(Self.volume, from: take.parts.filter { $0.overlaps(covers) }) }
+                if volumeMoves { try followVolume() }
+                try findEdges()
             }
             return true
         }
+
+        /// The volume in all of the take, not only where the rest is learned.
+        private func followVolume() throws {
+            let parts = take.parts.filter { $0.overlaps(covers) }
+            try learn(Self.volume, from: parts, each: { _ in self.progress.advance(by: 0.05 / Double(parts.count)) })
+        }
+    }
+
+    /// The stretches of frames that get louder altogether when the playback is
+    /// taken out, by more than a change costs at both of their ends. That goes
+    /// for the start and the end of the take too: it was heard somewhere, and
+    /// `louder` says little about one far below what the person plays.
+    static func silentStretches(_ louder: [Double]) -> [Range<Int>] {
+        // The best way through the take, which is `on` before and after it.
+        var on = 0.0, off = -changeCost
+        var cameFrom: [(on: Bool, off: Bool)] = []
+        for more in louder {
+            let stay = (on: on >= off - changeCost, off: off >= on - changeCost)
+            (on, off) = (stay.on ? on : off - changeCost, (stay.off ? off : on - changeCost) + more)
+            cameFrom.append((on: stay.on, off: !stay.off))
+        }
+        var stretches: [Range<Int>] = []
+        var isOn = on >= off - changeCost, end = louder.count
+        for t in louder.indices.reversed() {
+            let before = isOn ? cameFrom[t].on : cameFrom[t].off
+            if before != isOn || t == 0 {
+                if !isOn { stretches.append(t..<end) }
+                end = t
+            }
+            isOn = before
+        }
+        return stretches.reversed()
     }
 
     // MARK: Taking it out

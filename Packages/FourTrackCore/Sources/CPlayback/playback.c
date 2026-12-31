@@ -455,8 +455,9 @@ static double dot_floats(const float *a, const float *b, int n) {
 }
 
 /// Replaces the lower half of a symmetric n x n matrix by its factor.
-/// `least`: the smallest pivot.
-static void cholesky(int n, double *matrix, double least) {
+/// `least`: the smallest pivot. Returns how many had to be raised to that.
+static int cholesky(int n, double *matrix, double least) {
+    int raised = 0;
     for (int j = 0; j < n; j++) {
         double *row = matrix + (size_t)j * n;
         for (int k = 0; k < j; k++) {
@@ -466,8 +467,11 @@ static void cholesky(int n, double *matrix, double least) {
         }
         double sum = dot(row, row, j);
         double pivot = row[j] - sum;
-        row[j] = sqrt(pivot > least ? pivot : least);
+        int is_fine = pivot > least;
+        row[j] = sqrt(is_fine ? pivot : least);
+        raised += !is_fine;
     }
+    return raised;
 }
 
 /// Solves factor x = x.
@@ -671,6 +675,12 @@ double pb_model_scale(const pb_model *model) {
 
 static int model_inputs(const pb_model *model) {
     return model->channels + model->level_inputs;
+}
+
+int pb_has_path(const pb_model *model) {
+    double sum = 0;
+    for (int k = 0; k < model_inputs(model) * PB_TAPS; k++) sum += fabs(model->path[k]);
+    return isfinite(sum) && sum > 0;
 }
 
 /// What is always there besides the playback, in a bin of a whole frame.
@@ -1763,11 +1773,11 @@ static int exact_tap(const solver *s, int index) {
     return index / s->exact * PB_TAPS + EXACT_FROM + index % s->exact;
 }
 
-static void build_exact(solver *s) {
+/// Fills `factor` with what the exact block has to invert.
+/// `more`: how much of itself is added to the diagonal.
+static void fill_exact(solver *s, double more) {
     const int exact = s->exact;
     const int size = s->inputs * exact;
-    s->factor = doubles((size_t)size * size);
-    s->solved = doubles(size);
     spectra pair = spectra_create(1, PATH_BINS);
     for (int a = 0; a < s->inputs; a++) {
         for (int b = 0; b <= a; b++) {
@@ -1784,10 +1794,21 @@ static void build_exact(solver *s) {
         double *row = s->factor + (size_t)a * size;
         double root = s->root[exact_tap(s, a)];
         for (int b = 0; b <= a; b++) row[b] *= root * s->root[exact_tap(s, b)];
-        // A little more on the diagonal, for what rounding does to a pure tone.
-        row[a] = row[a] * (1 + 1e-7) + 1;
+        row[a] = row[a] * (1 + more) + 1;
     }
-    cholesky(size, s->factor, 1e-2);
+}
+
+static void build_exact(solver *s) {
+    const int size = s->inputs * s->exact;
+    s->factor = doubles((size_t)size * size);
+    s->solved = doubles(size);
+    // A little more on the diagonal, for what rounding does to a pure tone. If
+    // a tone is loud in the playback and all but absent from the microphone, as
+    // when the volume went down in the middle of it, that takes more.
+    for (double more = 1e-7; more < 1; more *= 10) {
+        fill_exact(s, more);
+        if (cholesky(size, s->factor, 1e-2) == 0) break;
+    }
 }
 
 /// From 0 to 1 around `middle`.
@@ -1990,7 +2011,10 @@ static void conjugate_gradients(solver *s, double enough, float *u) {
         for (int k = 0; k < taps; k++) scaled[k] = root[k] * direction[k];
         apply_correlations(s, scaled, image);
         for (int k = 0; k < taps; k++) image[k] = direction[k] + root[k] * image[k];
-        float ahead = (float)(size / dot_floats(direction, image, taps));
+        double along = dot_floats(direction, image, taps);
+        // Only rounding is left.
+        if (!(along > 0)) break;
+        float ahead = (float)(size / along);
         for (int k = 0; k < taps; k++) {
             u[k] += ahead * direction[k];
             residual[k] -= ahead * image[k];
