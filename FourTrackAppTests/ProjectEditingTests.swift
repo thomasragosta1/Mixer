@@ -274,13 +274,23 @@ final class ProjectEditingTests: XCTestCase {
             self.makeDrums(&$0, track: 0, hits: [0.1, 2])
             try self.writeTake([0.5, 0.5], to: 0, of: &$0)
             $0.tracks[0].drumRenderVersion = DrumRenderer.version - 1
+            // Two at once: either may finish while the other's audio is there
+            // but not yet in the project.
+            self.makeDrums(&$0, track: 1, hits: [0.1, 40])
+            try self.writeTake([0.5, 0.5], to: 1, of: &$0)
+            $0.tracks[1].drumRenderVersion = DrumRenderer.version - 1
             $0.updatedAt = edited
         }
         await saved(model)
         let now = try onDisk(model)
         XCTAssertEqual(now.tracks[0].drumRenderVersion, DrumRenderer.version)
         XCTAssertGreaterThan(now.tracks[0].durationSeconds, 2)
-        XCTAssertEqual(now.updatedAt.timeIntervalSince(edited), 0, accuracy: 0.001)
+        XCTAssertEqual(now.tracks[1].drumRenderVersion, DrumRenderer.version)
+        XCTAssertGreaterThan(now.tracks[1].durationSeconds, 40)
+        // Later than the same song with the old sound on another device, or
+        // both would keep replacing the other. But older than any real edit.
+        XCTAssertGreaterThan(now.updatedAt, edited)
+        XCTAssertLessThan(now.updatedAt.timeIntervalSince(edited), 0.01)
         XCTAssertTrue(model.canAcceptRemoteUpdate)
 
         // Hits that never got their audio are an edit.

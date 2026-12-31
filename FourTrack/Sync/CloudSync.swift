@@ -352,6 +352,12 @@ final class CloudSync {
 
     // MARK: The project on screen
 
+    /// The project on screen was saved again, but by nobody's edit: a newer
+    /// version can still take its place without a question.
+    func openProjectIsUnedited(_ id: UUID) {
+        if openProject == id { openedVersion = localProject(id)?.updatedAt }
+    }
+
     /// `delegate` is the screen's model (held weakly). Without one, updates
     /// wait until the project is closed.
     func projectOpened(_ id: UUID, delegate: OpenProjectSyncDelegate? = nil) {

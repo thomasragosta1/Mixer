@@ -1987,8 +1987,7 @@ final class ProjectViewModel {
                 self.project.tracks[index].drumRenderVersion = DrumRenderer.version
                 self.peaks[index] = newPeaks
                 self.store.refreshDurations(&self.project)
-                if !isEdit { self.countAsUnchanged(drumsOf: index) }
-                self.saveNow(evenIfUnchanged: !isEdit)
+                if isEdit { self.saveNow() } else { self.saveNewSound(ofDrums: index) }
                 // A screen that has closed only needed to save the track.
                 guard !self.isClosed else { return }
                 self.reloadAudio()
@@ -2001,16 +2000,23 @@ final class ProjectViewModel {
     }
 
     /// Nobody changed anything: opening a project mustn't make it look newer
-    /// than a take another device has recorded into it.
-    private func countAsUnchanged(drumsOf index: Int) {
+    /// than a take another device has recorded into it. It's dated just a
+    /// millisecond later, so this version wins over the same song with the old
+    /// sound. With the same date, two devices would keep putting their own
+    /// version back into iCloud.
+    private func saveNewSound(ofDrums index: Int) {
         func update(_ saved: inout Project) {
             saved.tracks[index].audioFileName = project.tracks[index].audioFileName
             saved.tracks[index].drumRenderVersion = project.tracks[index].drumRenderVersion
-            saved.tracks[index].durationSeconds = project.tracks[index].durationSeconds
+            // Of every track: another one's new audio may be there already.
+            for i in saved.tracks.indices { saved.tracks[i].durationSeconds = project.tracks[i].durationSeconds }
             saved.durationSeconds = project.durationSeconds
+            saved.updatedAt += 0.001
         }
         update(&lastSaved)
         update(&openedAs)
+        project.updatedAt += 0.001
+        if saveNow(evenIfUnchanged: true), !isEdited { CloudSync.shared.openProjectIsUnedited(project.id) }
     }
 
     /// A take removed every hit: the track is empty again.
