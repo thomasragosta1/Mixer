@@ -294,6 +294,16 @@ final class PlaybackRemoverTests: XCTestCase {
         }
     }
 
+    /// The person listens for a while and then plays along on the same
+    /// instrument. That's no reason to think the playback can't be heard.
+    func testPersonWhoPlaysAlongLater() throws {
+        let played = organ(26, seed: 21)
+        var person = organ(26, seed: 22, tones: [1, 0.35, 0.4, 0.2, 0.05])
+        for i in 0..<10 * Self.rate { person[i] = 0 }
+        let take = take(person, left: played, right: played, level: 3)
+        XCTAssertGreaterThan(try clean(take, left: played, right: played).removed, 20)
+    }
+
     /// Both hold the same few notes and the playback is louder: at first it
     /// isn't clear that it's there at all, and only a second look finds it.
     func testLoudPlaybackOfTheSameOrgan() throws {

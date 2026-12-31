@@ -534,6 +534,8 @@ public enum PlaybackRemover {
                 if usable == known { break }
             }
             hasSilences = usable != take.usable
+            // From here on as if this hadn't happened.
+            pb_model_set_scale(model.pointer, 0)
         }
 
         /// The stretches in which taking the playback out makes things louder.
