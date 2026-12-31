@@ -326,7 +326,9 @@ final class ProjectEditingTests: XCTestCase {
 
     /// The take that's done over begins where the bad one did.
     func testUndoOfADrumTakeGoesBackToWhereItBegan() async throws {
-        let model = try openProject { self.makeDrums(&$0, track: 0, hits: [0.1, 3]) }
+        // The second hit is so late that even a slow machine stops before it's
+        // recorded over.
+        let model = try openProject { self.makeDrums(&$0, track: 0, hits: [0.1, 25]) }
         await saved(model)
         model.seek(to: 1)
         await model.startRecording()
@@ -335,7 +337,7 @@ final class ProjectEditingTests: XCTestCase {
         model.hitPad(1)
         model.stopRecording()
         await saved(model)
-        XCTAssertEqual(model.project.tracks[0].drumHits.count, 3)
+        XCTAssertEqual(model.project.tracks[0].drumHits.count, 3, "\(model.project.tracks[0].drumHits.map(\.time)), stopped at \(model.playhead)")
         XCTAssertGreaterThan(model.playhead, 1.2)
         model.undo()
         XCTAssertEqual(model.project.tracks[0].drumHits.count, 2)

@@ -364,16 +364,25 @@ final class RecordingSafetyTests: XCTestCase {
     }
 
     /// Four seconds in which the speaker plays bursts of noise and someone sings.
+    /// Like a phone's, the speaker has no bass and next to nothing above 18 kHz,
+    /// where `PlaybackRemover` leaves everything as it is.
     private func speakerTake() -> (person: [Float], played: [Float], mic: [Float]) {
         var seed: UInt32 = 7
         let n = 4 * 48_000
         let pitches: [Float] = [220, 262, 294, 247]
-        var person = [Float](repeating: 0, count: n), played = person
+        var person = [Float](repeating: 0, count: n), played = person, speaker = person
+        var last: Float = 0, secondLast: Float = 0, low: Float = 0, low2: Float = 0
         for i in 0..<n {
             seed = seed &* 1_664_525 &+ 1_013_904_223
-            let noise: Float = Float(seed >> 8) / 8_388_608 - 1
+            let next: Float = Float(seed >> 8) / 8_388_608 - 1
+            let noise: Float = (secondLast + 2 * last + next) / 4
+            secondLast = last
+            last = next
             let fade: Float = exp(-Float(i % 20_000) / 6_000)
             played[i] = 0.4 * noise * fade
+            low += 0.05 * (played[i] - low)
+            low2 += 0.05 * (played[i] - low - low2)
+            speaker[i] = played[i] - low - low2
             // A note every second, with a breath after it.
             let t = Float(i % 48_000) / 48_000
             guard t < 0.7 else { continue }
@@ -385,7 +394,7 @@ final class RecordingSafetyTests: XCTestCase {
         for i in 0..<n {
             mic[i] += 1e-5
             guard i >= 1_000 else { continue }
-            let direct: Float = played[i - 900], bounced: Float = played[i - 931]
+            let direct: Float = speaker[i - 900], bounced: Float = speaker[i - 931]
             mic[i] += 0.4 * direct + 0.2 * bounced
         }
         return (person, played, mic)
